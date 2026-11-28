@@ -47,50 +47,54 @@ whose Schreier vector is indexed by this numbering.
 
 module Groups.Permutations.Symmetric where
 
-open import Agda.Primitive using () renaming ( Set to Type )
+open import Agda.Primitive
+  using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Fin.Base                using  ( Fin ; zero ; suc ; combine
-                                                ; remQuot ; punchIn ; punchOut )
-open import Data.Fin.Permutation         using  ( Permutation′ ; permutation
-                                                ; _⟨$⟩ʳ_ ; _⟨$⟩ˡ_ ; inverseʳ
-                                                ; inverseˡ ; insert ; remove
-                                                ; insert-remove ; remove-insert
-                                                ; transpose )
-                                         renaming ( id to idᵖ ; _≈_ to _≈ᵖ_ )
-open import Data.Fin.Properties          using  ( punchOut-cong ; any?
-                                                ; combine-remQuot
-                                                ; remQuot-combine )
-                                         renaming ( _≟_ to _≟ᶠ_ )
-open import Data.Nat.Base                using  ( ℕ ; zero ; suc ; _! )
-open import Data.Product.Base            using  ( _,_ ; proj₁ ; proj₂ ; map₂
-                                                ; uncurry )
-open import Data.Vec.Base                using  ( Vec ; lookup ; tabulate )
-open import Data.Vec.Properties          using  ( lookup∘tabulate ; ≡-dec
-                                                ; tabulate∘lookup
-                                                ; tabulate-cong )
-open import Function.Base                using  ( id ; _∘_ )
-open import Function.Bundles             using  ( Inverse )
-open import Level                        using  ( 0ℓ )
-open import Relation.Binary.Bundles      using  ( Setoid )
-open import Relation.Binary.Definitions  using  ( Decidable )
+open import Data.Fin.Base
+  using  ( Fin ; zero ; suc ; combine ; remQuot ; punchIn ; punchOut )
+open import Data.Fin.Permutation
+  using  ( Permutation′ ; permutation ; _⟨$⟩ʳ_ ; _⟨$⟩ˡ_ ; inverseʳ ; inverseˡ
+         ; insert ; remove ; insert-remove ; remove-insert ; transpose )
+  renaming ( id to idᵖ ; _≈_ to _≈ᵖ_ )
+open import Data.Fin.Properties
+  using  ( punchOut-cong ; any? ; combine-remQuot ; remQuot-combine )
+  renaming ( _≟_ to _≟ᶠ_ )
+open import Data.Nat.Base
+  using  ( ℕ ; zero ; suc ; _! )
+open import Data.Product.Base
+  using  ( _,_ ; proj₁ ; proj₂ ; map₂ ; uncurry )
+open import Data.Vec.Base
+  using  ( Vec ; lookup ; tabulate )
+open import Data.Vec.Properties
+  using  ( lookup∘tabulate ; ≡-dec ; tabulate∘lookup ; tabulate-cong )
+open import Function.Base
+  using  ( id ; _∘_ )
+open import Function.Bundles
+  using  ( Inverse )
+open import Level
+  using  ( 0ℓ )
+open import Relation.Binary.Bundles
+  using  ( Setoid )
+open import Relation.Binary.Definitions
+  using  ( Decidable )
 open import Relation.Binary.PropositionalEquality
-                                         using  ( _≡_ ; _≢_ ; refl ; sym ; trans
-                                                ; cong ; cong₂
-                                                ; module ≡-Reasoning )
-                                         renaming ( setoid to ≡-setoid )
-open import Relation.Nullary.Decidable   using  ( yes ; no )
+  using  ( _≡_ ; _≢_ ; refl ; sym ; trans ; cong ; cong₂ ; module ≡-Reasoning )
+  renaming ( setoid to ≡-setoid )
+open import Relation.Nullary.Decidable
+  using  ( yes ; no )
 
 import Relation.Binary.Construct.On as On
 
--- Imports from agda-algebras ----------------------------------------------------
-open import Classical.Structures.Group  using  ( Group ; setoidEqsToGroup
-                                               ; _⨁_ ; ⨁-assoc )
+-- Imports from agda-algebras --------------------------------------------------
+open import Classical.Structures.Group
+  using  ( Group ; setoidEqsToGroup ; _⨁_ ; ⨁-assoc )
 
--- Imports from agda-groups ------------------------------------------------------
-open import Groups.Finite.Group   using  ( FiniteGroup )
-open import Groups.Finite.Setoid  using  ( FiniteSetoid ; fromInverse
-                                         ; toIrredundant )
+-- Imports from agda-groups ----------------------------------------------------
+open import Groups.Finite.Group
+  using  ( FiniteGroup )
+open import Groups.Finite.Setoid
+  using  ( FiniteSetoid ; fromInverse ; toIrredundant )
 
 open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; step-≡-⟨ ; _∎ )
 ```

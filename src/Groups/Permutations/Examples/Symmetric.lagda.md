@@ -29,30 +29,39 @@ its Boolean, `does`.  A permutation is written by its vector of images,
 module Groups.Permutations.Examples.Symmetric where
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Bool.Base              using  ( true ; false )
-open import Data.Fin.Base               using  ( toℕ )
-open import Data.Fin.Patterns           using  ( 0F ; 1F ; 2F ; 3F ; 4F )
-open import Data.List.Base              using  ( [] ; _∷_ ; map ; allFin
-                                               ; upTo )
-open import Data.Nat.Base               using  ( _! )
-open import Data.Vec.Base               using  ( tabulate )
-                                        renaming ( [] to []ᵛ
-                                                 ; _∷_ to infixr 5 _∷ᵛ_ )
-open import Level                       using  ( 0ℓ )
+open import Data.Bool.Base
+  using  ( true ; false )
+open import Data.Fin.Base
+  using  ( toℕ )
+open import Data.Fin.Patterns
+  using  ( 0F ; 1F ; 2F ; 3F ; 4F )
+open import Data.List.Base
+  using  ( [] ; _∷_ ; map ; allFin ; upTo )
+open import Data.Nat.Base
+  using  ( _! )
+open import Data.Vec.Base
+  using  ( tabulate )
+  renaming ( [] to []ᵛ ; _∷_ to infixr 5 _∷ᵛ_ )
+open import Level
+  using  ( 0ℓ )
 open import Relation.Binary.PropositionalEquality
-                                        using  ( _≡_ ; refl )
-open import Relation.Nullary.Decidable  using  ( does )
+  using  ( _≡_ ; refl )
+open import Relation.Nullary.Decidable
+  using  ( does )
 
--- Imports from agda-groups ------------------------------------------------------
-open import Groups.Finite.Group        using  ( FiniteGroup )
-open import Groups.Subgroups.Basic            using  ( module Subgroups )
-open import Groups.Subgroups.Generated  using  ( module Generated )
-open import Groups.Subgroups.Notions    using  ( module Notions )
-open import Groups.Permutations.Symmetric           using  ( Perm ; images ; fromImages
-                                              ; _∘ₚ_ ; idₚ ; _⁻¹ ; _≟_ ; Sym
-                                              ; rank ; unrank ; transposition
-                                              ; tabulateₚ ; lookupₚ )
-                                       renaming ( _≈_ to _≈ₚ_ )
+-- Imports from agda-groups ----------------------------------------------------
+open import Groups.Finite.Group
+  using  ( FiniteGroup )
+open import Groups.Subgroups.Basic
+  using  ( module Subgroups )
+open import Groups.Subgroups.Generated
+  using  ( module Generated )
+open import Groups.Subgroups.Notions
+  using  ( module Notions )
+open import Groups.Permutations.Symmetric
+  using  ( Perm ; images ; fromImages ; _∘ₚ_ ; idₚ ; _⁻¹ ; _≟_ ; Sym ; rank
+         ; unrank ; transposition ; tabulateₚ ; lookupₚ )
+  renaming ( _≈_ to _≈ₚ_ )
 
 open FiniteGroup using ( order )
 ```

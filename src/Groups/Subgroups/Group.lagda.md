@@ -31,23 +31,35 @@ group, is a subgroup of G (its *image*) of the same order.
 
 module Groups.Subgroups.Group where
 
--- Imports from the Agda Standard Library
-open import Data.Product.Base                      using ( Σ-syntax ; _,_ ; proj₁ ; proj₂ )
-open import Level                                  using ( Level ; _⊔_ )
-open import Relation.Binary.Bundles                using ( Setoid )
-open import Relation.Binary.PropositionalEquality  using ( _≡_ ; refl )
-open import Relation.Nullary.Decidable             using ( yes ; no ; map′ )
-open import Relation.Unary                         using ( Pred ; _∈_ )
+-- Imports from agda-stdlib ----------------------------------------------------
+open import Data.Product.Base
+  using  ( Σ-syntax ; _,_ ; proj₁ ; proj₂ )
+open import Level
+  using  ( Level ; _⊔_ )
+open import Relation.Binary.Bundles
+  using  ( Setoid )
+open import Relation.Binary.PropositionalEquality
+  using  ( _≡_ ; refl )
+open import Relation.Nullary.Decidable
+  using  ( yes ; no ; map′ )
+open import Relation.Unary
+  using  ( Pred ; _∈_ )
 
--- Imports from the Agda Universal Algebra Library
-open import Classical.Structures.Group.Basic       using ( Group ; module Group-Op ; setoidEqsToGroup )
-open import Classical.Structures.Group.Subgroups   using ( IsSubgroup ; mkIsSubgroup ; DecSubgroup )
+-- Imports from agda-algebras --------------------------------------------------
+open import Classical.Structures.Group.Basic
+  using  ( Group ; module Group-Op ; setoidEqsToGroup )
+open import Classical.Structures.Group.Subgroups
+  using  ( IsSubgroup ; mkIsSubgroup ; DecSubgroup )
 
--- Imports from this library
-open import Groups.Finite.Group                    using ( FiniteGroup )
-open import Groups.Finite.Setoid                   using ( toIrredundant ; inverse⇒≡ )
-open import Groups.Finite.Subset                   using ( subsetoid ; module Counting )
-open import Groups.Subgroups.Basic                 using ( module Subgroups )
+-- Imports from agda-groups ----------------------------------------------------
+open import Groups.Finite.Group
+  using  ( FiniteGroup )
+open import Groups.Finite.Setoid
+  using  ( toIrredundant ; inverse⇒≡ )
+open import Groups.Finite.Subset
+  using  ( subsetoid ; module Counting )
+open import Groups.Subgroups.Basic
+  using  ( module Subgroups )
 
 private variable α ρ : Level
 ```

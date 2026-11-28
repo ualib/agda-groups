@@ -34,49 +34,61 @@ are agda-stdlib's `+↔⊎` and `*↔×`, unfolded into the enumerations.
 
 module Groups.Finite.Sum where
 
-open import Agda.Primitive using () renaming ( Set to Type )
+open import Agda.Primitive
+  using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Bool.Base                      using  ( Bool ; true ; false
-                                                       ; not ; if_then_else_ )
-open import Data.Empty                          using  ( ⊥-elim )
-open import Data.Fin.Base                       using  ( Fin ; zero ; suc ; remQuot
-                                                       ; splitAt ; join ; combine )
-open import Data.Fin.Properties                 using  ( splitAt-join ; join-splitAt
-                                                       ; remQuot-combine ; Least⟨_⟩
-                                                       ; combine-remQuot ; <-cmp
-                                                       ; search-least⟨_⟩ )
-                                                renaming ( _≟_ to _≟ᶠ_ )
-open import Data.Nat.Base                       using  ( ℕ ; zero ; suc ; _+_
-                                                       ; _*_ ; _^_ ; _%_ ; NonZero )
-open import Data.Nat.Divisibility               using  ( _∣_ ; divides ; _∣0
-                                                       ; ∣m∣n⇒∣m+n ; ∣m+n∣m⇒∣n )
-open import Data.Nat.DivMod                     using  ( [m+kn]%n≡m%n )
-open import Data.Nat.Properties                 using  ( +-identityʳ ; *-identityʳ
-                                                       ; *-zeroʳ ; +-comm
-                                                       ; +-0-commutativeMonoid )
-open import Data.Product.Base                   using  ( _,_ ; proj₁ ; proj₂
-                                                       ; _×_ ; ∃-syntax )
-                                                renaming ( map to map× )
-open import Data.Product.Relation.Binary.Pointwise.NonDependent using ( _×ₛ_ )
-open import Data.Sum.Base                       using  ( _⊎_ ; inj₁ ; inj₂ ; [_,_]′ )
-                                                renaming ( map to map⊎ )
-open import Data.Sum.Relation.Binary.Pointwise  using  ( _⊎ₛ_ ; Pointwise
-                                                       ; inj₁ ; inj₂ )
-open import Data.Vec.Functional                 using  ( [] ; _∷_ ; head ; tail )
-open import Function.Base                       using  ( _∘_ ; id )
-open import Function.Bundles                    using  ( Inverse ; _⇔_ ; mk⇔ )
-open import Level                               using  ( Level ; 0ℓ )
-open import Relation.Binary.Bundles             using  ( Setoid )
-open import Relation.Binary.Definitions         using  ( Decidable ; tri<
-                                                       ; tri≈ ; tri> )
+open import Data.Bool.Base
+  using  ( Bool ; true ; false ; not ; if_then_else_ )
+open import Data.Empty
+  using  ( ⊥-elim )
+open import Data.Fin.Base
+  using  ( Fin ; zero ; suc ; remQuot ; splitAt ; join ; combine )
+open import Data.Fin.Properties
+  using  ( splitAt-join ; join-splitAt ; remQuot-combine ; Least⟨_⟩
+         ; combine-remQuot ; <-cmp ; search-least⟨_⟩ )
+  renaming ( _≟_ to _≟ᶠ_ )
+open import Data.Nat.Base
+  using  ( ℕ ; zero ; suc ; _+_ ; _*_ ; _^_ ; _%_ ; NonZero )
+open import Data.Nat.Divisibility
+  using  ( _∣_ ; divides ; _∣0 ; ∣m∣n⇒∣m+n ; ∣m+n∣m⇒∣n )
+open import Data.Nat.DivMod
+  using  ( [m+kn]%n≡m%n )
+open import Data.Nat.Properties
+  using  ( +-identityʳ ; *-identityʳ ; *-zeroʳ ; +-comm
+         ; +-0-commutativeMonoid )
+open import Data.Product.Base
+  using  ( _,_ ; proj₁ ; proj₂ ; _×_ ; ∃-syntax )
+  renaming ( map to map× )
+open import Data.Product.Relation.Binary.Pointwise.NonDependent
+  using  ( _×ₛ_ )
+open import Data.Sum.Base
+  using  ( _⊎_ ; inj₁ ; inj₂ ; [_,_]′ )
+  renaming ( map to map⊎ )
+open import Data.Sum.Relation.Binary.Pointwise
+  using  ( _⊎ₛ_ ; Pointwise ; inj₁ ; inj₂ )
+open import Data.Vec.Functional
+  using  ( [] ; _∷_ ; head ; tail )
+open import Function.Base
+  using  ( _∘_ ; id )
+open import Function.Bundles
+  using  ( Inverse ; _⇔_ ; mk⇔ )
+open import Level
+  using  ( Level ; 0ℓ )
+open import Relation.Binary.Bundles
+  using  ( Setoid )
+open import Relation.Binary.Definitions
+  using  ( Decidable ; tri< ; tri≈ ; tri> )
 open import Relation.Binary.PropositionalEquality
-                                                using  ( _≡_ ; refl ; sym ; trans
-                                                       ; cong ; cong₂ ; subst )
-open import Relation.Binary.Structures          using  ( IsEquivalence )
-open import Relation.Nullary.Decidable          using  ( Dec ; yes ; no ; does ; ¬? )
-open import Relation.Nullary.Negation           using  ( ¬_ ; contradiction )
-open import Relation.Unary                      using  ( Pred )
+  using  ( _≡_ ; refl ; sym ; trans ; cong ; cong₂ ; subst )
+open import Relation.Binary.Structures
+  using  ( IsEquivalence )
+open import Relation.Nullary.Decidable
+  using  ( Dec ; yes ; no ; does ; ¬? )
+open import Relation.Nullary.Negation
+  using  ( ¬_ ; contradiction )
+open import Relation.Unary
+  using  ( Pred )
 
 import Data.Fin.Subset as Sub
 import Data.Vec.Base as Vec
@@ -85,16 +97,19 @@ import Relation.Binary.PropositionalEquality as ≡
 import Relation.Unary as U
 
 open import Algebra.Properties.CommutativeMonoid.Sum +-0-commutativeMonoid
-  using ( sum ; sum-syntax ; sum-cong-≗ ; ∑-comm ; ∑-distrib-+ )
+  using  ( sum ; sum-syntax ; sum-cong-≗ ; ∑-comm ; ∑-distrib-+ )
 
--- Imports from agda-algebras ----------------------------------------------------
-open import Overture                     using ( Equivalence )
-open import Setoid.Relations.Quotients   using ( _/_ )
+-- Imports from agda-algebras --------------------------------------------------
+open import Overture
+  using  ( Equivalence )
+open import Setoid.Relations.Quotients
+  using  ( _/_ )
 
--- Imports from agda-groups  ----------------------------------------------------
-open import Groups.Finite.Setoid  using  ( FiniteSetoid ; Finᶠ ; transport )
-open import Groups.Finite.Subset  using  ( DecSubset ; set ; respects ; decide
-                                         ; subsetoid ; module Counting )
+-- Imports from agda-groups ----------------------------------------------------
+open import Groups.Finite.Setoid
+  using  ( FiniteSetoid ; Finᶠ ; transport )
+open import Groups.Finite.Subset
+  using  ( DecSubset ; set ; respects ; decide ; subsetoid ; module Counting )
 
 private variable a b ℓ ℓ′ d : Level
 

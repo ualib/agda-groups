@@ -26,28 +26,43 @@ the time of building it and the time of counting it are reported apart.
 
 module Groups.Subgroups.Examples where
 
--- Imports from the Agda Standard Library
-open import Data.Bool.Base                         using ( true ; false )
-open import Data.Fin.Base                          using ( Fin )
-open import Data.Fin.Patterns                      using ( 0F ; 1F ; 2F ; 3F ; 4F )
-open import Data.List.Base                         using ( List ; [] ; _∷_ )
-open import Data.Nat.Base                          using ( ℕ )
-open import Level                                  using ( 0ℓ )
-open import Relation.Binary.PropositionalEquality  using ( _≡_ ; refl )
-open import Relation.Nullary.Decidable             using ( does )
+-- Imports from agda-stdlib ----------------------------------------------------
+open import Data.Bool.Base
+  using  ( true ; false )
+open import Data.Fin.Base
+  using  ( Fin )
+open import Data.Fin.Patterns
+  using  ( 0F ; 1F ; 2F ; 3F ; 4F )
+open import Data.List.Base
+  using  ( List ; [] ; _∷_ )
+open import Data.Nat.Base
+  using  ( ℕ )
+open import Level
+  using  ( 0ℓ )
+open import Relation.Binary.PropositionalEquality
+  using  ( _≡_ ; refl )
+open import Relation.Nullary.Decidable
+  using  ( does )
 
--- Imports from the Agda Universal Algebra Library
+-- Imports from agda-algebras --------------------------------------------------
 open import Examples.Classical.Groups.AlternatingGroup5
-                                                   using ( a5-act ; _·_ )
+  using  ( a5-act ; _·_ )
 
--- Imports from this library
-open import Groups.Examples.Small                  using ( v4 ; s3 ; a5 ; a5-s ; a5-t ; a5-v₁ ; a5-v₂ )
-open import Groups.Finite.Group                    using ( FiniteGroup )
-open import Groups.Finite.Subset                   using ( module Counting )
-open import Groups.Subgroups.Basic                 using ( module Subgroups )
-open import Groups.Subgroups.Generated             using ( module Generated )
-open import Groups.Subgroups.Group                 using ( module AsGroup )
-open import Groups.Subgroups.Notions               using ( module Notions )
+-- Imports from agda-groups ----------------------------------------------------
+open import Groups.Examples.Small
+  using  ( v4 ; s3 ; a5 ; a5-s ; a5-t ; a5-v₁ ; a5-v₂ )
+open import Groups.Finite.Group
+  using  ( FiniteGroup )
+open import Groups.Finite.Subset
+  using  ( module Counting )
+open import Groups.Subgroups.Basic
+  using  ( module Subgroups )
+open import Groups.Subgroups.Generated
+  using  ( module Generated )
+open import Groups.Subgroups.Group
+  using  ( module AsGroup )
+open import Groups.Subgroups.Notions
+  using  ( module Notions )
 
 open FiniteGroup using ( order )
 ```

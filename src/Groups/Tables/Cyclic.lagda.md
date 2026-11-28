@@ -30,22 +30,28 @@ division and remainder take, and which its primes supply.
 module Groups.Tables.Cyclic where
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Fin.Base        using  ( Fin ; toℕ )
-open import Data.Fin.Properties  using  ( toℕ-injective ; toℕ<n ; toℕ-fromℕ< )
-open import Data.Nat.Base        using  ( ℕ ; suc ; _+_ ; _∸_ ; _%_ ; NonZero
-                                        ; >-nonZero⁻¹ )
-open import Data.Nat.DivMod      using  ( _mod_ ; m%n<n ; m%n%n≡m%n ; n%n≡0
-                                        ; %-distribˡ-+ ; m<n⇒m%n≡m )
-open import Data.Nat.Properties  using  ( +-assoc ; +-comm ; m∸n+n≡m ; <⇒≤ )
-open import Level                using  ( 0ℓ )
+open import Data.Fin.Base
+  using  ( Fin ; toℕ )
+open import Data.Fin.Properties
+  using  ( toℕ-injective ; toℕ<n ; toℕ-fromℕ< )
+open import Data.Nat.Base
+  using  ( ℕ ; suc ; _+_ ; _∸_ ; _%_ ; NonZero ; >-nonZero⁻¹ )
+open import Data.Nat.DivMod
+  using  ( _mod_ ; m%n<n ; m%n%n≡m%n ; n%n≡0 ; %-distribˡ-+ ; m<n⇒m%n≡m )
+open import Data.Nat.Properties
+  using  ( +-assoc ; +-comm ; m∸n+n≡m ; <⇒≤ )
+open import Level
+  using  ( 0ℓ )
 open import Relation.Binary.PropositionalEquality
-                                 using  ( _≡_ ; refl ; sym ; trans ; cong
-                                        ; cong₂ ; module ≡-Reasoning )
+  using  ( _≡_ ; refl ; sym ; trans ; cong ; cong₂ ; module ≡-Reasoning )
 
--- Imports from agda-groups ------------------------------------------------------
-open import Groups.Finite.Group      using  ( FiniteGroup )
-open import Groups.Subgroups.Notions  using  ( module Notions )
-open import Groups.Tables.Basic             using  ( FinGroup ; fromEqs )
+-- Imports from agda-groups ----------------------------------------------------
+open import Groups.Finite.Group
+  using  ( FiniteGroup )
+open import Groups.Subgroups.Notions
+  using  ( module Notions )
+open import Groups.Tables.Basic
+  using  ( FinGroup ; fromEqs )
 
 open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; step-≡-⟨ ; _∎ )
 ```

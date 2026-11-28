@@ -43,41 +43,52 @@ smallest groups.
 module Groups.Permutations.Cayley where
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Fin.Base               using  ( Fin )
-open import Data.Product.Base           using  ( Σ-syntax ; _,_ ; proj₁
-                                               ; proj₂ )
-open import Data.Vec.Base               using  ( lookup ; tabulate )
-open import Data.Vec.Properties         using  ( lookup∘tabulate
-                                               ; tabulate-cong )
-open import Function.Bundles            using  ( Func ; Inverse )
-open import Level                       using  ( Level ; 0ℓ )
-open import Relation.Binary.Bundles     using  ( Setoid )
+open import Data.Fin.Base
+  using  ( Fin )
+open import Data.Product.Base
+  using  ( Σ-syntax ; _,_ ; proj₁ ; proj₂ )
+open import Data.Vec.Base
+  using  ( lookup ; tabulate )
+open import Data.Vec.Properties
+  using  ( lookup∘tabulate ; tabulate-cong )
+open import Function.Bundles
+  using  ( Func ; Inverse )
+open import Level
+  using  ( Level ; 0ℓ )
+open import Relation.Binary.Bundles
+  using  ( Setoid )
 open import Relation.Binary.PropositionalEquality
-                                        using  ( _≡_ ; refl ; sym ; trans ; cong
-                                               ; cong₂ )
-open import Relation.Nullary.Decidable  using  ( Dec ; yes ; no )
-open import Relation.Unary              using  ( Pred )
+  using  ( _≡_ ; refl ; sym ; trans ; cong ; cong₂ )
+open import Relation.Nullary.Decidable
+  using  ( Dec ; yes ; no )
+open import Relation.Unary
+  using  ( Pred )
 
--- Imports from agda-algebras ----------------------------------------------------
-open import Classical.Structures.Group         using  ( Group ; module Group-Op
-                                                      ; module Regular
-                                                      ; IsSubgroup ; DecSubgroup
-                                                      ; mkIsSubgroup ; _⨁_ )
-open import Setoid.Algebras.Basic              using  ( Algebra ; 𝔻[_] ; _^_ )
-open import Setoid.Homomorphisms.Basic         using  ( hom ; mon )
-open import Setoid.Homomorphisms.Isomorphisms  using  ( _≅_ )
+-- Imports from agda-algebras --------------------------------------------------
+open import Classical.Structures.Group
+  using  ( Group ; module Group-Op ; module Regular ; IsSubgroup ; DecSubgroup
+         ; mkIsSubgroup ; _⨁_ )
+open import Setoid.Algebras.Basic
+  using  ( Algebra ; 𝔻[_] ; _^_ )
+open import Setoid.Homomorphisms.Basic
+  using  ( hom ; mon )
+open import Setoid.Homomorphisms.Isomorphisms
+  using  ( _≅_ )
 
--- Imports from agda-groups ------------------------------------------------------
-open import Groups.Finite.Group    using  ( FiniteGroup )
-open import Groups.Finite.Setoid   using  ( inverse⇒≡ )
-open import Groups.Homomorphisms.Basic    using  ( module Homomorphisms
-                                          ; module Isomorphisms )
-open import Groups.Subgroups.Basic        using  ( module Subgroups )
-open import Groups.Subgroups.Group  using  ( module AsGroup )
-open import Groups.Permutations.Symmetric       using  ( Perm ; perm ; _∘ₚ_ ; idₚ ; ⁻¹-cong
-                                          ; symGroup ; Sym ; ι ; _⟨$⟩_ )
-                                   renaming ( setoid to permSetoid ; _≈_ to _≈ₚ_
-                                            ; _≟_ to _≟ₚ_ )
+-- Imports from agda-groups ----------------------------------------------------
+open import Groups.Finite.Group
+  using  ( FiniteGroup )
+open import Groups.Finite.Setoid
+  using  ( inverse⇒≡ )
+open import Groups.Homomorphisms.Basic
+  using  ( module Homomorphisms ; module Isomorphisms )
+open import Groups.Subgroups.Basic
+  using  ( module Subgroups )
+open import Groups.Subgroups.Group
+  using  ( module AsGroup )
+open import Groups.Permutations.Symmetric
+  using  ( Perm ; perm ; _∘ₚ_ ; idₚ ; ⁻¹-cong ; symGroup ; Sym ; ι ; _⟨$⟩_ )
+  renaming ( setoid to permSetoid ; _≈_ to _≈ₚ_ ; _≟_ to _≟ₚ_ )
 
 private variable α ρ : Level
 ```

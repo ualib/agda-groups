@@ -35,34 +35,53 @@ counting fact is agda-stdlib's fact about `Fin`, transported along the enumerati
 
 module Groups.Finite.Setoid where
 
--- Imports from the Agda Standard Library
-open import Agda.Primitive                         using () renaming ( Set to Type )
-open import Data.Fin.Base                          using ( Fin ; suc ; _<_ ; punchOut )
-open import Data.Nat.Base                          using ( ℕ ; suc ; _≤_ )
-                                                   renaming ( _<_ to _<ℕ_ )
-open import Data.Nat.Properties                    using ( ≤-antisym ; n<1+n )
-open import Data.Product.Base                      using ( _,_ ; proj₁ ; proj₂ ; _×_
-                                                         ; ∃ ; ∃-syntax ; ∃₂ )
-open import Function.Base                          using ( _∘_ ; id )
-open import Function.Bundles                       using ( Inverse ; Bijection )
-open import Function.Definitions                   using ( Injective ; StrictlySurjective )
-open import Function.Properties.Inverse            using ( Inverse⇒Bijection )
-open import Level                                  using ( Level ; _⊔_ )
-open import Relation.Binary.Bundles                using ( Setoid ; DecSetoid )
-open import Relation.Binary.Definitions            using ( Decidable ; _Respects_ )
-open import Relation.Binary.PropositionalEquality  using ( _≡_ ; refl ; sym ; trans ; cong )
-open import Relation.Nullary.Decidable             using ( Dec ; yes ; no ; map′ )
-open import Relation.Nullary.Negation              using ( ¬_ ; contradiction )
-open import Relation.Unary                         using ( Pred )
+-- Imports from agda-stdlib ----------------------------------------------------
+open import Agda.Primitive
+  using () renaming ( Set to Type )
+open import Data.Fin.Base
+  using  ( Fin ; suc ; _<_ ; punchOut )
+open import Data.Nat.Base
+  using  ( ℕ ; suc ; _≤_ )
+  renaming ( _<_ to _<ℕ_ )
+open import Data.Nat.Properties
+  using  ( ≤-antisym ; n<1+n )
+open import Data.Product.Base
+  using  ( _,_ ; proj₁ ; proj₂ ; _×_ ; ∃ ; ∃-syntax ; ∃₂ )
+open import Function.Base
+  using  ( _∘_ ; id )
+open import Function.Bundles
+  using  ( Inverse ; Bijection )
+open import Function.Definitions
+  using  ( Injective ; StrictlySurjective )
+open import Function.Properties.Inverse
+  using  ( Inverse⇒Bijection )
+open import Level
+  using  ( Level ; _⊔_ )
+open import Relation.Binary.Bundles
+  using  ( Setoid ; DecSetoid )
+open import Relation.Binary.Definitions
+  using  ( Decidable ; _Respects_ )
+open import Relation.Binary.PropositionalEquality
+  using  ( _≡_ ; refl ; sym ; trans ; cong )
+open import Relation.Nullary.Decidable
+  using  ( Dec ; yes ; no ; map′ )
+open import Relation.Nullary.Negation
+  using  ( ¬_ ; contradiction )
+open import Relation.Unary
+  using  ( Pred )
 
-import Data.Fin.Properties                         as Fin
-import Relation.Binary.PropositionalEquality       as ≡
+import Data.Fin.Properties as Fin
+import Relation.Binary.PropositionalEquality as ≡
 
--- Imports from the agda-algebras ---------------------------------------------------------
-open import Overture                               using ( 𝓞 ; 𝓥 ; Signature )
-open import Setoid.Algebras.Basic                  using ( Algebra ; 𝔻[_] )
-open import Setoid.Algebras.Finite                 using ( FiniteAlgebra )
-open import Setoid.Algebras.Finite.Irredundant     using ( IrredundantEnumeration )
+-- Imports from agda-algebras --------------------------------------------------
+open import Overture
+  using  ( 𝓞 ; 𝓥 ; Signature )
+open import Setoid.Algebras.Basic
+  using  ( Algebra ; 𝔻[_] )
+open import Setoid.Algebras.Finite
+  using  ( FiniteAlgebra )
+open import Setoid.Algebras.Finite.Irredundant
+  using  ( IrredundantEnumeration )
 
 import Relation.Binary.Reasoning.Setoid as ≈-Reasoning
 
