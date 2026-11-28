@@ -38,7 +38,7 @@ and the findings of issue 8).
 
 A **group of permutations** of `Fin n` is a subgroup of Sym(n); given by
 generators, as GAP gives one, it is `⟨ 𝔸 ⟩` for a record `𝔸 =
-mkGenerators A _` of `Groups.Subgroup.Generated`'s `Generated (Sym n)`,
+mkGenerators A _` of `Groups.Subgroups.Generated`'s `Generated (Sym n)`,
 whose Schreier vector is indexed by this numbering.
 
 <!--

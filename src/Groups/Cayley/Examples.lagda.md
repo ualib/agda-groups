@@ -41,7 +41,7 @@ open import Examples.Classical.Groups.AlternatingGroup5 using ( _·_ )
 -- Imports from agda-groups ------------------------------------------------------
 open import Groups.Cayley          using  ( module Cayley ; cayley )
 open import Groups.Examples.Small  using  ( v4 ; s3 ; a5 ; a5-s ; a5-t )
-open import Groups.Subgroup        using  ( module Subgroups )
+open import Groups.Subgroups.Basic        using  ( module Subgroups )
 open import Groups.Symmetric       using  ( Perm ; images ; fromImages ; _∘ₚ_
                                           ; Sym )
 ```

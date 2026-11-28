@@ -44,9 +44,9 @@ open import Relation.Nullary.Decidable  using  ( does )
 
 -- Imports from agda-groups ------------------------------------------------------
 open import Groups.Finite.Group        using  ( FiniteGroup )
-open import Groups.Subgroup            using  ( module Subgroups )
-open import Groups.Subgroup.Generated  using  ( module Generated )
-open import Groups.Subgroup.Notions    using  ( module Notions )
+open import Groups.Subgroups.Basic            using  ( module Subgroups )
+open import Groups.Subgroups.Generated  using  ( module Generated )
+open import Groups.Subgroups.Notions    using  ( module Notions )
 open import Groups.Symmetric           using  ( Perm ; images ; fromImages
                                               ; _∘ₚ_ ; idₚ ; _⁻¹ ; _≟_ ; Sym
                                               ; rank ; unrank ; transposition

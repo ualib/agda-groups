@@ -71,8 +71,8 @@ open import Groups.Finite.Group    using  ( FiniteGroup )
 open import Groups.Finite.Setoid   using  ( inverse⇒≡ )
 open import Groups.Homomorphism    using  ( module Homomorphisms
                                           ; module Isomorphisms )
-open import Groups.Subgroup        using  ( module Subgroups )
-open import Groups.Subgroup.Group  using  ( module AsGroup )
+open import Groups.Subgroups.Basic        using  ( module Subgroups )
+open import Groups.Subgroups.Group  using  ( module AsGroup )
 open import Groups.Symmetric       using  ( Perm ; perm ; _∘ₚ_ ; idₚ ; ⁻¹-cong
                                           ; symGroup ; Sym ; ι ; _⟨$⟩_ )
                                    renaming ( setoid to permSetoid ; _≈_ to _≈ₚ_
@@ -257,7 +257,7 @@ products, the identity and inverses (λ(g⁻¹) is λ(g)⁻¹, the inverse vecto
 
 #### G is isomorphic to the image
 
-G is isomorphic to the image as a group (`Groups.Subgroup.Group`): g goes
+G is isomorphic to the image as a group (`Groups.Subgroups.Group`): g goes
 to λ(g), and an element (σ, g, p) of the image back to g.  So the image
 has the order of G.
 

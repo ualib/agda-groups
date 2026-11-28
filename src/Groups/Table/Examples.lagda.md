@@ -59,10 +59,10 @@ open import Overture.Operations.Properties
 open import Groups.Cyclic              using  ( ℤ/_ ; _+ₘ_ ; -ₘ_ ; 1ₘ )
 open import Groups.Examples.Small      using  ( v4 ; z2 ; z3 ; z6 ; s3 ; a5 )
 open import Groups.Finite.Group        using  ( FiniteGroup )
-open import Groups.Subgroup            using  ( module Subgroups )
-open import Groups.Subgroup.Generated  using  ( module Generated )
-open import Groups.Subgroup.Group      using  ( module AsGroup )
-open import Groups.Subgroup.Notions    using  ( module Notions )
+open import Groups.Subgroups.Basic            using  ( module Subgroups )
+open import Groups.Subgroups.Generated  using  ( module Generated )
+open import Groups.Subgroups.Group      using  ( module AsGroup )
+open import Groups.Subgroups.Notions    using  ( module Notions )
 open import Groups.Table               using  ( FinGroup ; module Retabulation
                                               ; module TableGroup )
 
@@ -235,7 +235,7 @@ module Cyclic where
 
 #### Re-tabulation
 
-A₃ = ⟨r⟩ inside S₃, as a finite group (`Groups.Subgroup.Group`), is
+A₃ = ⟨r⟩ inside S₃, as a finite group (`Groups.Subgroups.Group`), is
 enumerated by the indices 0, 1 and 2 of S₃ that it holds, the elements e,
 r and r²; re-tabulated, it is a group on `Fin 3`, and its table is that
 of ℤ/3.
