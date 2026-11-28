@@ -1,28 +1,29 @@
 ---
 layout: default
-file: "src/Groups/Cayley/Examples.lagda.md"
-title: "Groups.Cayley.Examples module"
+file: "src/Groups/Permutations/Examples/Cayley.lagda.md"
+title: "Groups.Permutations.Examples.Cayley module"
 date: "2026-11-27"
 author: "the agda-groups development team"
 ---
 
 ### Cayley's theorem, evaluated
 
-This is the `Groups.Cayley.Examples` module of the agda-groups library.
+This is the `Groups.Permutations.Examples.Cayley` module of the
+agda-groups library.
 
-It evaluates the left regular representations of `Groups.Cayley` on V₄,
-S₃ and A₅ (`Groups.Examples.Small`), in Sym(4), Sym(6) and Sym(60).  Each
-check is a named definition proved by `refl`, so that Agda computes both
-sides while it checks the module and `--profile=definitions` reports the
-time of each; a decision is checked by its Boolean, `does`.  A
-permutation is written by its vector of images, σ(0), σ(1), ..., and in
-the comments in cycle notation.
+It evaluates the left regular representations of
+`Groups.Permutations.Cayley` on V₄, S₃ and A₅ (`Groups.Examples.Small`),
+in Sym(4), Sym(6) and Sym(60).  Each check is a named definition proved by
+`refl`, so that Agda computes both sides while it checks the module and
+`--profile=definitions` reports the time of each; a decision is checked by
+its Boolean, `does`.  A permutation is written by its vector of images,
+σ(0), σ(1), ..., and in the comments in cycle notation.
 
 <!--
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
 
-module Groups.Cayley.Examples where
+module Groups.Permutations.Examples.Cayley where
 
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Bool.Base              using  ( true ; false )
@@ -39,10 +40,10 @@ open import Relation.Nullary.Decidable  using  ( does )
 open import Examples.Classical.Groups.AlternatingGroup5 using ( _·_ )
 
 -- Imports from agda-groups ------------------------------------------------------
-open import Groups.Cayley          using  ( module Cayley ; cayley )
+open import Groups.Permutations.Cayley          using  ( module Cayley ; cayley )
 open import Groups.Examples.Small  using  ( v4 ; s3 ; a5 ; a5-s ; a5-t )
 open import Groups.Subgroups.Basic        using  ( module Subgroups )
-open import Groups.Symmetric       using  ( Perm ; images ; fromImages ; _∘ₚ_
+open import Groups.Permutations.Symmetric       using  ( Perm ; images ; fromImages ; _∘ₚ_
                                           ; Sym )
 ```
 -->

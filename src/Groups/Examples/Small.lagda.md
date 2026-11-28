@@ -15,7 +15,7 @@ It makes the groups of the Agda Universal Algebra Library's
 four-group V₄, the cyclic groups ℤ/2, ℤ/3 and ℤ/6, the symmetric group S₃
 and the alternating group A₅.  Each is a group on `Fin n` under
 propositional equality, with 0 the identity, built by that library's
-`eqsToGroup`, so `Groups.Table`'s `onFin` gives it the identity
+`eqsToGroup`, so `Groups.Tables.Basic`'s `onFin` gives it the identity
 enumeration, whose index map is the identity (ADR 0001, § 1), and keeps
 the group itself: `FiniteGroup.group a5` is `a5-group`, and that
 library's theorems about it (A₅ is simple, say) apply unchanged.
@@ -47,7 +47,7 @@ open import Examples.Classical.Groups.SymmetricGroup3
 
 -- Imports from agda-groups ------------------------------------------------------
 open import Groups.Finite.Group  using  ( FiniteGroup )
-open import Groups.Table         using  ( onFin )
+open import Groups.Tables.Basic         using  ( onFin )
 ```
 -->
 

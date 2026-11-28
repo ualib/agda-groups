@@ -1,14 +1,14 @@
 ---
 layout: default
-file: "src/Groups/Homomorphism.lagda.md"
-title: "Groups.Homomorphism module"
+file: "src/Groups/Homomorphisms/Basic.lagda.md"
+title: "Groups.Homomorphisms.Basic module"
 date: "2026-11-27"
 author: "the agda-groups development team"
 ---
 
 ### Homomorphisms of groups
 
-This is the `Groups.Homomorphism` module of the agda-groups library.
+This is the `Groups.Homomorphisms.Basic` module of the agda-groups library.
 
 A **homomorphism** of groups is a map h from G to H with h(xy) = h(x)h(y)
 for all x and y in G (Aschbacher, § 1); it then sends the identity to
@@ -26,7 +26,7 @@ monomorphism (`groupMon`), and one with an inverse map is an isomorphism
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
 
-module Groups.Homomorphism where
+module Groups.Homomorphisms.Basic where
 
 open import Agda.Primitive using () renaming ( Set to Type )
 

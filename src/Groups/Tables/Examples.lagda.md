@@ -1,31 +1,31 @@
 ---
 layout: default
-file: "src/Groups/Table/Examples.lagda.md"
-title: "Groups.Table.Examples module"
+file: "src/Groups/Tables/Examples.lagda.md"
+title: "Groups.Tables.Examples module"
 date: "2026-11-27"
 author: "the agda-groups development team"
 ---
 
 ### Groups on Fin n, evaluated
 
-This is the `Groups.Table.Examples` module of the agda-groups library.
+This is the `Groups.Tables.Examples` module of the agda-groups library.
 
-It evaluates the constructions of `Groups.Table` and `Groups.Cyclic`: the
-orders of the Agda Universal Algebra Library's example groups as finite
-groups (`Groups.Examples.Small`); S₃ built by that library's
-`TableGroupBuilder` from its action on three points, with the rotations
-A₃ as a Boolean subgroup; the cyclic groups ℤ/n, against that
-library's tables of ℤ/3 and ℤ/6; and A₃ inside S₃, re-tabulated, which is
-ℤ/3 table for table.  Each check is a named definition proved by `refl`,
-so that Agda computes both sides while it checks the module and
-`--profile=definitions` reports the time of each; a decision is checked
-by its Boolean, `does`.
+It evaluates the constructions of `Groups.Tables.Basic` and
+`Groups.Tables.Cyclic`: the orders of the Agda Universal Algebra Library's
+example groups as finite groups (`Groups.Examples.Small`); S₃ built by
+that library's `TableGroupBuilder` from its action on three points, with
+the rotations A₃ as a Boolean subgroup; the cyclic groups ℤ/n, against
+that library's tables of ℤ/3 and ℤ/6; and A₃ inside S₃, re-tabulated,
+which is ℤ/3 table for table.  Each check is a named definition proved by
+`refl`, so that Agda computes both sides while it checks the module and
+`--profile=definitions` reports the time of each; a decision is checked by
+its Boolean, `does`.
 
 <!--
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
 
-module Groups.Table.Examples where
+module Groups.Tables.Examples where
 
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Bool.Base              using  ( Bool ; true ; false )
@@ -56,14 +56,14 @@ open import Overture.Operations.Properties
                                                ; LeftInverse? ; RightInverse? )
 
 -- Imports from agda-groups ------------------------------------------------------
-open import Groups.Cyclic              using  ( ℤ/_ ; _+ₘ_ ; -ₘ_ ; 1ₘ )
+open import Groups.Tables.Cyclic              using  ( ℤ/_ ; _+ₘ_ ; -ₘ_ ; 1ₘ )
 open import Groups.Examples.Small      using  ( v4 ; z2 ; z3 ; z6 ; s3 ; a5 )
 open import Groups.Finite.Group        using  ( FiniteGroup )
 open import Groups.Subgroups.Basic            using  ( module Subgroups )
 open import Groups.Subgroups.Generated  using  ( module Generated )
 open import Groups.Subgroups.Group      using  ( module AsGroup )
 open import Groups.Subgroups.Notions    using  ( module Notions )
-open import Groups.Table               using  ( FinGroup ; module Retabulation
+open import Groups.Tables.Basic               using  ( FinGroup ; module Retabulation
                                               ; module TableGroup )
 
 open FiniteGroup using ( order )

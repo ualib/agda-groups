@@ -1,0 +1,28 @@
+---
+layout: default
+file: "src/Groups/Homomorphisms.lagda.md"
+title: "Groups.Homomorphisms module"
+date: "2026-11-28"
+author: "the agda-groups development team"
+---
+
+### Homomorphisms
+
+This is the `Groups.Homomorphisms` module of the agda-groups library.
+
+It is a barrel module: it declares nothing of its own and re-exports the
+modules under `Groups/Homomorphisms/`.  A homomorphism of groups is the
+Agda Universal Algebra Library's homomorphism of algebras, `hom`, built
+from a map that preserves the product.  The modules are the following:
+
++  `Groups.Homomorphisms.Basic`: homomorphisms, monomorphisms and
+   isomorphisms of groups, each built from a map of the setoids that
+   preserves the product (`groupHom`, `groupMon`, `groupIso`).
+
+```agda
+{-# OPTIONS --without-K --exact-split --safe #-}
+
+module Groups.Homomorphisms where
+
+open import Groups.Homomorphisms.Basic  public
+```

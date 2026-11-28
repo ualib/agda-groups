@@ -1,14 +1,14 @@
 ---
 layout: default
-file: "src/Groups/Table.lagda.md"
-title: "Groups.Table module"
+file: "src/Groups/Tables/Basic.lagda.md"
+title: "Groups.Tables.Basic module"
 date: "2026-11-27"
 author: "the agda-groups development team"
 ---
 
 ### Groups on Fin n, and groups from tables
 
-This is the `Groups.Table` module of the agda-groups library.
+This is the `Groups.Tables.Basic` module of the agda-groups library.
 
 A **group on `Fin n`** is a group whose carrier is `Fin n` under
 propositional equality: a multiplication table, an identity and an
@@ -43,7 +43,7 @@ Two constructions, as follows:
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
 
-module Groups.Table where
+module Groups.Tables.Basic where
 
 open import Agda.Primitive using () renaming ( Set to Type )
 
@@ -74,7 +74,7 @@ open import Setoid.Homomorphisms.Isomorphisms
 
 -- Imports from agda-groups ------------------------------------------------------
 open import Groups.Finite.Group  using  ( FiniteGroup )
-open import Groups.Homomorphism  using  ( module Homomorphisms
+open import Groups.Homomorphisms.Basic  using  ( module Homomorphisms
                                         ; module Isomorphisms )
 
 private variable α ρ : Level

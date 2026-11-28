@@ -1,14 +1,14 @@
 ---
 layout: default
-file: "src/Groups/Symmetric.lagda.md"
-title: "Groups.Symmetric module"
+file: "src/Groups/Permutations/Symmetric.lagda.md"
+title: "Groups.Permutations.Symmetric module"
 date: "2026-11-27"
 author: "the agda-groups development team"
 ---
 
 ### The symmetric groups Sym(n)
 
-This is the `Groups.Symmetric` module of the agda-groups library.
+This is the `Groups.Permutations.Symmetric` module of the agda-groups library.
 
 The **symmetric group** Sym(X) on a set X is the group of all
 permutations of X under composition, and when X has n elements it has
@@ -26,15 +26,15 @@ Sym(n) is a finite group of order n!, enumerated by a **factorial
 numbering**: a permutation σ of `Fin (n + 1)` is the image σ(0), one of
 n + 1 points, together with the permutation of `Fin n` that σ induces on
 the other points, agda-stdlib's `remove 0 σ`; and conversely agda-stdlib's
-`insert 0 j π` sends 0 to j and acts as π elsewhere.  So the index of σ
-is the digit σ(0) followed by the index of `remove 0 σ`, read in
-agda-stdlib's `combine`, a bijection of `Fin (n + 1) × Fin n!` with `Fin
-(n + 1)!`.  The index map computes σ's digits from its vector of images
-and normalizes no proof, as ADR 0001, § 1, asks; the enumeration is its
-inverse, which builds the vectors of images by `insert`.  Measured, the
-permutation at an index and the index of a permutation take about 0.5
-ms together in Sym(5), and 1.9 ms in Sym(6) (`Groups.Symmetric.Examples`
-and the findings of issue 8).
+`insert 0 j π` sends 0 to j and acts as π elsewhere.  So the index of σ is
+the digit σ(0) followed by the index of `remove 0 σ`, read in
+agda-stdlib's `combine`, a bijection of `Fin (n + 1) × Fin n!` with
+`Fin (n + 1)!`.  The index map computes σ's digits from its vector of
+images and normalizes no proof, as ADR 0001, § 1, asks; the enumeration is
+its inverse, which builds the vectors of images by `insert`.  Measured,
+the permutation at an index and the index of a permutation take about 0.5
+ms together in Sym(5), and 1.9 ms in Sym(6)
+(`Groups.Permutations.Examples.Symmetric` and the findings of issue 8).
 
 A **group of permutations** of `Fin n` is a subgroup of Sym(n); given by
 generators, as GAP gives one, it is `⟨ 𝔸 ⟩` for a record `𝔸 =
@@ -45,7 +45,7 @@ whose Schreier vector is indexed by this numbering.
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
 
-module Groups.Symmetric where
+module Groups.Permutations.Symmetric where
 
 open import Agda.Primitive using () renaming ( Set to Type )
 

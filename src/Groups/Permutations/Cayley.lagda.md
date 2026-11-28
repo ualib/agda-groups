@@ -1,14 +1,14 @@
 ---
 layout: default
-file: "src/Groups/Cayley.lagda.md"
-title: "Groups.Cayley module"
+file: "src/Groups/Permutations/Cayley.lagda.md"
+title: "Groups.Permutations.Cayley module"
 date: "2026-11-27"
 author: "the agda-groups development team"
 ---
 
 ### Cayley's theorem
 
-This is the `Groups.Cayley` module of the agda-groups library.
+This is the `Groups.Permutations.Cayley` module of the agda-groups library.
 
 **Cayley's theorem** (Gorenstein 1.2.16; Rotman 3.12; Isaacs, p. 2):
 every group of order n is isomorphic to a subgroup of the symmetric group
@@ -21,25 +21,26 @@ by the *regular permutation representation* x ↦ xg, a homomorphism for
 their product, which applies its left factor first.  Aschbacher states
 no theorem of Cayley's.)
 
-Here G is a finite group with its enumeration e and index map idx, and
-the symmetric group is Sym(|G|) of `Groups.Symmetric`, whose product
-applies its right factor first, so that the left regular representation
-is a homomorphism.  The permutation λ(g) of `Fin |G|` sends the index of
-x to the index of g x: it sends i to idx(g e(i)), the operation g of the
-Agda Universal Algebra Library's regular action (`Regular` in
-`Classical.Structures.Group.RegularAction`, G acting on itself by left
-translation) read through the enumeration.  Its image is a subgroup of
-Sym(|G|), the set of the λ(g), and it is decided without a search: a
-permutation σ is λ(g) for some g exactly when it is λ(e(σ(idx 1))), since
-λ(g) sends the index of 1 to the index of g.  The decider compares
-vectors of images, |G| points, and computes no index of Sym(|G|), whose
-order |G|! is out of reach of evaluation beyond the smallest groups.
+Here G is a finite group with its enumeration e and index map idx, and the
+symmetric group is Sym(|G|) of `Groups.Permutations.Symmetric`, whose
+product applies its right factor first, so that the left regular
+representation is a homomorphism.  The permutation λ(g) of `Fin |G|` sends
+the index of x to the index of g x: it sends i to idx(g e(i)), the
+operation g of the Agda Universal Algebra Library's regular action
+(`Regular` in `Classical.Structures.Group.RegularAction`, G acting on
+itself by left translation) read through the enumeration.  Its image is a
+subgroup of Sym(|G|), the set of the λ(g), and it is decided without a
+search: a permutation σ is λ(g) for some g exactly when it is
+λ(e(σ(idx 1))), since λ(g) sends the index of 1 to the index of g.  The
+decider compares vectors of images, |G| points, and computes no index of
+Sym(|G|), whose order |G|! is out of reach of evaluation beyond the
+smallest groups.
 
 <!--
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
 
-module Groups.Cayley where
+module Groups.Permutations.Cayley where
 
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Fin.Base               using  ( Fin )
@@ -69,11 +70,11 @@ open import Setoid.Homomorphisms.Isomorphisms  using  ( _≅_ )
 -- Imports from agda-groups ------------------------------------------------------
 open import Groups.Finite.Group    using  ( FiniteGroup )
 open import Groups.Finite.Setoid   using  ( inverse⇒≡ )
-open import Groups.Homomorphism    using  ( module Homomorphisms
+open import Groups.Homomorphisms.Basic    using  ( module Homomorphisms
                                           ; module Isomorphisms )
 open import Groups.Subgroups.Basic        using  ( module Subgroups )
 open import Groups.Subgroups.Group  using  ( module AsGroup )
-open import Groups.Symmetric       using  ( Perm ; perm ; _∘ₚ_ ; idₚ ; ⁻¹-cong
+open import Groups.Permutations.Symmetric       using  ( Perm ; perm ; _∘ₚ_ ; idₚ ; ⁻¹-cong
                                           ; symGroup ; Sym ; ι ; _⟨$⟩_ )
                                    renaming ( setoid to permSetoid ; _≈_ to _≈ₚ_
                                             ; _≟_ to _≟ₚ_ )

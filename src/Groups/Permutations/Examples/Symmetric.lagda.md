@@ -1,31 +1,32 @@
 ---
 layout: default
-file: "src/Groups/Symmetric/Examples.lagda.md"
-title: "Groups.Symmetric.Examples module"
+file: "src/Groups/Permutations/Examples/Symmetric.lagda.md"
+title: "Groups.Permutations.Examples.Symmetric module"
 date: "2026-11-27"
 author: "the agda-groups development team"
 ---
 
 ### The symmetric groups, evaluated
 
-This is the `Groups.Symmetric.Examples` module of the agda-groups library.
+This is the `Groups.Permutations.Examples.Symmetric` module of the
+agda-groups library.
 
-It evaluates `Groups.Symmetric`: the orders of Sym(3), Sym(4) and
-Sym(5), and the factorial numbering, whose index map every count in
+It evaluates `Groups.Permutations.Symmetric`: the orders of Sym(3), Sym(4)
+and Sym(5), and the factorial numbering, whose index map every count in
 Sym(n) walks; and groups of permutations given by generators, in Sym(4)
-(Sym(4) itself, A₄, the Klein four-group V, the dihedral group D₄ of
-order 8, a Sylow 2-subgroup, and a Sylow 3-subgroup, with their
-normalizers) and in Sym(5) (A₅).  Each check is a named definition
-proved by `refl`, so that Agda computes both sides while it checks the
-module and `--profile=definitions` reports the time of each; a decision
-is checked by its Boolean, `does`.  A permutation is written by its
-vector of images, σ(0), σ(1), ..., and in the comments in cycle notation.
+(Sym(4) itself, A₄, the Klein four-group V, the dihedral group D₄ of order
+8, a Sylow 2-subgroup, and a Sylow 3-subgroup, with their normalizers) and
+in Sym(5) (A₅).  Each check is a named definition proved by `refl`, so
+that Agda computes both sides while it checks the module and
+`--profile=definitions` reports the time of each; a decision is checked by
+its Boolean, `does`.  A permutation is written by its vector of images,
+σ(0), σ(1), ..., and in the comments in cycle notation.
 
 <!--
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
 
-module Groups.Symmetric.Examples where
+module Groups.Permutations.Examples.Symmetric where
 
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Bool.Base              using  ( true ; false )
@@ -47,7 +48,7 @@ open import Groups.Finite.Group        using  ( FiniteGroup )
 open import Groups.Subgroups.Basic            using  ( module Subgroups )
 open import Groups.Subgroups.Generated  using  ( module Generated )
 open import Groups.Subgroups.Notions    using  ( module Notions )
-open import Groups.Symmetric           using  ( Perm ; images ; fromImages
+open import Groups.Permutations.Symmetric           using  ( Perm ; images ; fromImages
                                               ; _∘ₚ_ ; idₚ ; _⁻¹ ; _≟_ ; Sym
                                               ; rank ; unrank ; transposition
                                               ; tabulateₚ ; lookupₚ )
