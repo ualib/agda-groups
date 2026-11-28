@@ -74,7 +74,7 @@ import Data.Fin.Properties as Fin
 import Relation.Binary.PropositionalEquality as ≡
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Overture
+open import Overture.Signatures
   using  ( 𝓞 ; 𝓥 ; Signature )
 open import Setoid.Algebras.Basic
   using  ( Algebra ; 𝔻[_] )

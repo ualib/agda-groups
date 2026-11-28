@@ -70,9 +70,10 @@ open import Relation.Binary.PropositionalEquality
   renaming ( setoid to ≡-setoid )
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Structures.Group
-  using  ( Group ; module Group-Op ; opsToBareGroup ; _⊨ᵍᵖ_ ; eqsToGroup ; _⨁_
-         ; module TableGroupBuilder )
+open import Classical.Structures.Group.Basic
+  using  ( Group ; module Group-Op ; opsToBareGroup ; _⊨ᵍᵖ_ ; eqsToGroup )
+open import Classical.Structures.Group.TableGroup
+  using  ( _⨁_ ; module TableGroupBuilder )
 open import Classical.Theories.Group
   using  ( Th-Group )
 open import Setoid.Algebras.Basic

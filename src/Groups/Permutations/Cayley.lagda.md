@@ -65,9 +65,14 @@ open import Relation.Unary
   using  ( Pred )
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Structures.Group
-  using  ( Group ; module Group-Op ; module Regular ; IsSubgroup ; DecSubgroup
-         ; mkIsSubgroup ; _⨁_ )
+open import Classical.Structures.Group.Basic
+  using  ( Group ; module Group-Op )
+open import Classical.Structures.Group.RegularAction
+  using  ( module Regular )
+open import Classical.Structures.Group.Subgroups
+  using  ( IsSubgroup ; DecSubgroup ; mkIsSubgroup )
+open import Classical.Structures.Group.TableGroup
+  using  ( _⨁_ )
 open import Setoid.Algebras.Basic
   using  ( Algebra ; 𝔻[_] ; _^_ )
 open import Setoid.Homomorphisms.Basic

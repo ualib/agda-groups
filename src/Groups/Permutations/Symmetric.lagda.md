@@ -87,8 +87,10 @@ open import Relation.Nullary.Decidable
 import Relation.Binary.Construct.On as On
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Structures.Group
-  using  ( Group ; setoidEqsToGroup ; _⨁_ ; ⨁-assoc )
+open import Classical.Structures.Group.Basic
+  using  ( Group ; setoidEqsToGroup )
+open import Classical.Structures.Group.TableGroup
+  using  ( _⨁_ ; ⨁-assoc )
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Finite.Group

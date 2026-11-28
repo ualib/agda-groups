@@ -28,7 +28,9 @@ module Groups.Examples.Small where
 
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Fin
-  using  ( Fin ; #_ )
+  using  ( #_ )
+open import Data.Fin.Base
+  using  ( Fin )
 open import Data.Product.Base
   using  ( proj₂ )
 open import Level

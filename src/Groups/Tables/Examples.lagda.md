@@ -49,8 +49,10 @@ open import Relation.Nullary.Decidable
   using  ( does ; from-yes )
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Structures.Group
-  using  ( DecSubgroup ; _⨁_ )
+open import Classical.Structures.Group.Subgroups
+  using  ( DecSubgroup )
+open import Classical.Structures.Group.TableGroup
+  using  ( _⨁_ )
 open import Examples.Classical.Groups.AlternatingGroup5
   using  ( a5-group )
 open import Examples.Classical.Groups.CyclicGroup3

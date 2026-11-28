@@ -100,7 +100,7 @@ open import Algebra.Properties.CommutativeMonoid.Sum +-0-commutativeMonoid
   using  ( sum ; sum-syntax ; sum-cong-≗ ; ∑-comm ; ∑-distrib-+ )
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Overture
+open import Overture.Relations
   using  ( Equivalence )
 open import Setoid.Relations.Quotients
   using  ( _/_ )

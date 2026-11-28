@@ -72,7 +72,7 @@ open import Data.Nat.Base
   using  ( ℕ ; zero ; suc )
 open import Data.Product.Base
   using  ( Σ-syntax ; _×_ ; _,_ ; proj₁ ; proj₂ )
-open import Data.Unit.Polymorphic
+open import Data.Unit.Polymorphic.Base
   using  ( ⊤ ; tt )
 open import Data.Vec.Base
   using  ( Vec ; replicate )

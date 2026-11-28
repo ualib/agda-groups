@@ -94,7 +94,7 @@ open import Setoid.Algebras.Finite
 open import Setoid.Algebras.Finite.Irredundant
   using  ( IrredundantEnumeration ; irredundantEnumeration )
 
-import Overture
+import Overture.Relations
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Finite.Setoid
@@ -131,7 +131,7 @@ _≡₃_ : Fin 6 → Fin 6 → Set
 i ≡₃ j = toℕ i % 3 ≡ toℕ j % 3
 
 -- Congruence modulo 3 is an equivalence, in agda-algebras' sense.
-≡₃-equivalence : Overture.Equivalence (Fin 6) {0ℓ}
+≡₃-equivalence : Overture.Relations.Equivalence (Fin 6) {0ℓ}
 ≡₃-equivalence = _≡₃_ , record { refl = refl ; sym = sym ; trans = trans }
 
 -- Congruence modulo 3 is decidable.

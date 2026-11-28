@@ -51,12 +51,13 @@ open import Classical.Bundles.Group
   using  ( ⟨_⟩ᵍᵖ )
 open import Classical.Signatures.Group
   using  ( ∙-Op ; ε-Op ; ⁻¹-Op )
-open import Classical.Structures.Group
-  using  ( Group ; module Group-Op ; interp-tuple-∙ ; interp-tuple-ε
-         ; interp-tuple-⁻¹ )
+open import Classical.Structures.Group.Basic
+  using  ( Group ; module Group-Op )
+open import Classical.Structures.Group.Subgroups
+  using  ( interp-tuple-∙ ; interp-tuple-ε ; interp-tuple-⁻¹ )
 open import Setoid.Algebras.Basic
   using  ( Algebra ; 𝔻[_] )
-open import Setoid.Functions
+open import Setoid.Functions.Injective
   using  ( IsInjective )
 open import Setoid.Homomorphisms.Basic
   using  ( hom ; mkhom ; mon ; IsMon ; compatible-map )
