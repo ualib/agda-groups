@@ -388,14 +388,20 @@ Lagrange's theorem chooses its transversal, § 9.9).
    finite group); `Groups.Subgroups.Notions` (normal subgroups, abelian
    groups, powers, elementary abelian p-groups, the subgroups between two
    with the generator condition, complements, minimal normal subgroups);
-+  M2-4 ([#8]): `Groups.Table` (groups on `Fin n`, re-tabulation, and
-   agda-algebras' examples as finite groups); `Groups.Cyclic`,
-   `Groups.Symmetric`, `Groups.Cayley`.
++  M2-4 ([#8]), by subject: `Groups.Homomorphisms.Basic` (homomorphisms
+   from maps that preserve the product); `Groups.Tables.Basic` (groups on
+   `Fin n`, re-tabulation, and agda-algebras' table groups) and
+   `Groups.Tables.Cyclic` (ℤ/n); `Groups.Permutations.Symmetric` (Sym(n))
+   and `Groups.Permutations.Cayley` (Cayley's theorem); and agda-algebras'
+   examples as finite groups in `Groups.Examples.Small`.
 
 Each directory `Groups/X/` has a barrel `Groups.X`, which lists the
 directory's modules and re-exports them, and `Groups` re-exports the
 barrels; an examples module is named in its barrel and imported by
-none (William, 2026-11-27).
+none (William, 2026-11-27).  The barrels are for readers and for users
+of the library: no module inside `src/` imports one, but each name
+comes from the module that declares it (William, 2026-11-28, with the
+measurements in [ADR 0001], § 8).
 
 ## 8.  What the spike measured
 
