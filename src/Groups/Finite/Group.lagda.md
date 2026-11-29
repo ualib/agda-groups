@@ -38,34 +38,24 @@ compute through.
 module Groups.Finite.Group where
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Agda.Primitive
-  using () renaming ( Set to Type )
-open import Data.Nat.Base
-  using  ( ℕ )
-open import Data.Product.Base
-  using  ( proj₁ )
-open import Level
-  using  ( Level ; _⊔_ )
-  renaming ( suc to lsuc )
-open import Relation.Binary.Bundles
-  using  ( Setoid )
+open import Agda.Primitive           using  () renaming ( Set to Type )
+open import Data.Nat.Base            using  ( ℕ )
+open import Data.Product.Base        using  ( proj₁ )
+open import Level                    using  ( Level ; _⊔_ )
+                                     renaming ( suc to lsuc )
+open import Relation.Binary.Bundles  using  ( Setoid )
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Signatures.Group
-  using  ( Sig-Group )
-open import Classical.Structures.Group.Basic
-  using  ( Group )
-open import Setoid.Algebras.Basic
-  using  ( Algebra ; 𝕌[_] ; 𝔻[_] )
-open import Setoid.Algebras.Finite
-  using  ( FiniteAlgebra )
-open import Setoid.Algebras.Finite.Irredundant
-  using  ( IrredundantEnumeration ; irredundantEnumeration )
+open import Classical.Signatures.Group          using  ( Sig-Group )
+open import Classical.Structures.Group.Basic    using  ( Group )
+open import Setoid.Algebras.Basic               using  ( Algebra ; 𝕌[_] ; 𝔻[_] )
+open import Setoid.Algebras.Finite              using  ( FiniteAlgebra )
+open import Setoid.Algebras.Finite.Irredundant  using  ( IrredundantEnumeration
+                                                       ; irredundantEnumeration )
 
 -- Imports from agda-groups ----------------------------------------------------
-open import Groups.Finite.Setoid
-  using  ( FiniteSetoid ; fromIrredundant )
-  renaming ( toFiniteAlgebra to toFiniteAlgebraᶠ )
+open import Groups.Finite.Setoid  using  ( FiniteSetoid ; fromIrredundant )
+                                  renaming ( toFiniteAlgebra to toFiniteAlgebraᶠ )
 
 private variable α ρ : Level
 ```

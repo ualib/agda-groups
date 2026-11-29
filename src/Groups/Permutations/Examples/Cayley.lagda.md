@@ -26,32 +26,24 @@ its Boolean, `does`.  A permutation is written by its vector of images,
 module Groups.Permutations.Examples.Cayley where
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Bool.Base
-  using  ( true ; false )
-open import Data.Fin.Patterns
-  using  ( 0F ; 1F ; 2F ; 3F ; 4F ; 5F )
-open import Data.Product.Base
-  using  ( proj₁ )
-open import Data.Vec.Base
-  using () renaming ( [] to []ᵛ ; _∷_ to infixr 5 _∷ᵛ_ )
+open import Data.Bool.Base              using  ( true ; false )
+open import Data.Fin.Patterns           using  ( 0F ; 1F ; 2F ; 3F ; 4F ; 5F )
+open import Data.Product.Base           using  ( proj₁ )
+open import Data.Vec.Base               using  () renaming ( [] to []ᵛ
+                                                           ; _∷_ to infixr 5 _∷ᵛ_ )
 open import Relation.Binary.PropositionalEquality
-  using  ( _≡_ ; refl )
-open import Relation.Nullary.Decidable
-  using  ( does )
+                                        using  ( _≡_ ; refl )
+open import Relation.Nullary.Decidable  using  ( does )
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Examples.Classical.Groups.AlternatingGroup5
-  using  ( _·_ )
+open import Examples.Classical.Groups.AlternatingGroup5  using  ( _·_ )
 
 -- Imports from agda-groups ----------------------------------------------------
-open import Groups.Permutations.Cayley
-  using  ( module Cayley ; cayley )
-open import Groups.Examples.Small
-  using  ( v4 ; s3 ; a5 ; a5-s ; a5-t )
-open import Groups.Subgroups.Basic
-  using  ( module Subgroups )
-open import Groups.Permutations.Symmetric
-  using  ( Perm ; images ; fromImages ; _∘ₚ_ ; Sym )
+open import Groups.Permutations.Cayley     using  ( module Cayley ; cayley )
+open import Groups.Examples.Small          using  ( v4 ; s3 ; a5 ; a5-s ; a5-t )
+open import Groups.Subgroups.Basic         using  ( module Subgroups )
+open import Groups.Permutations.Symmetric  using  ( Perm ; images ; fromImages
+                                                  ; _∘ₚ_ ; Sym )
 ```
 -->
 

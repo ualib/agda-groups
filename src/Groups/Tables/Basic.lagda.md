@@ -45,49 +45,37 @@ Two constructions, as follows:
 
 module Groups.Tables.Basic where
 
-open import Agda.Primitive
-  using () renaming ( Set to Type )
+open import Agda.Primitive using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Fin.Base
-  using  ( Fin )
-open import Data.Nat.Base
-  using  ( ℕ )
-open import Data.Product.Base
-  using  ( _,_ ; proj₁ ; proj₂ )
-open import Data.Vec.Base
-  using  ( Vec )
-open import Function.Base
-  using  ( id )
-open import Function.Bundles
-  using  ( Func )
-open import Level
-  using  ( Level ; 0ℓ )
-open import Relation.Binary.Bundles
-  using  ( Setoid )
+open import Data.Fin.Base            using  ( Fin )
+open import Data.Nat.Base            using  ( ℕ )
+open import Data.Product.Base        using  ( _,_ ; proj₁ ; proj₂ )
+open import Data.Vec.Base            using  ( Vec )
+open import Function.Base            using  ( id )
+open import Function.Bundles         using  ( Func )
+open import Level                    using  ( Level ; 0ℓ )
+open import Relation.Binary.Bundles  using  ( Setoid )
 open import Relation.Binary.PropositionalEquality
-  using  ( _≡_ ; refl ; trans )
-  renaming ( setoid to ≡-setoid )
+                                     using  ( _≡_ ; refl ; trans )
+                                     renaming ( setoid to ≡-setoid )
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Structures.Group.Basic
-  using  ( Group ; module Group-Op ; opsToBareGroup ; _⊨ᵍᵖ_ ; eqsToGroup )
-open import Classical.Structures.Group.TableGroup
-  using  ( _⨁_ ; module TableGroupBuilder )
-open import Classical.Theories.Group
-  using  ( Th-Group )
-open import Setoid.Algebras.Basic
-  using  ( Algebra )
-open import Setoid.Algebras.Finite.Irredundant
-  using  ( IrredundantEnumeration )
-open import Setoid.Homomorphisms.Isomorphisms
-  using  ( _≅_ )
+open import Classical.Structures.Group.Basic       using  ( Group
+                                                          ; module Group-Op
+                                                          ; opsToBareGroup
+                                                          ; _⊨ᵍᵖ_ ; eqsToGroup )
+open import Classical.Structures.Group.TableGroup  using  ( _⨁_
+                                                          ; module TableGroupBuilder )
+open import Classical.Theories.Group               using  ( Th-Group )
+open import Setoid.Algebras.Basic                  using  ( Algebra )
+open import Setoid.Algebras.Finite.Irredundant     using  ( IrredundantEnumeration )
+open import Setoid.Homomorphisms.Isomorphisms      using  ( _≅_ )
 
 -- Imports from agda-groups ----------------------------------------------------
-open import Groups.Finite.Group
-  using  ( FiniteGroup )
-open import Groups.Homomorphisms.Basic
-  using  ( module Homomorphisms ; module Isomorphisms )
+open import Groups.Finite.Group         using  ( FiniteGroup )
+open import Groups.Homomorphisms.Basic  using  ( module Homomorphisms
+                                               ; module Isomorphisms )
 
 private variable α ρ : Level
 ```

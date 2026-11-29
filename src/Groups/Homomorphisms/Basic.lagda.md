@@ -28,41 +28,32 @@ monomorphism (`groupMon`), and one with an inverse map is an isomorphism
 
 module Groups.Homomorphisms.Basic where
 
-open import Agda.Primitive
-  using () renaming ( Set to Type )
+open import Agda.Primitive using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Fin.Patterns
-  using  ( 0F ; 1F )
-open import Data.Product.Base
-  using  ( _,_ ; proj₁ ; proj₂ )
-open import Function.Bundles
-  using  ( Func )
-open import Level
-  using  ( Level ; _⊔_ )
-open import Relation.Binary.Bundles
-  using  ( Setoid )
+open import Data.Fin.Patterns        using  ( 0F ; 1F )
+open import Data.Product.Base        using  ( _,_ ; proj₁ ; proj₂ )
+open import Function.Bundles         using  ( Func )
+open import Level                    using  ( Level ; _⊔_ )
+open import Relation.Binary.Bundles  using  ( Setoid )
 
-import Algebra.Properties.Group as GroupProperties
-import Relation.Binary.Reasoning.Setoid as SetoidReasoning
+import Algebra.Properties.Group          as GroupProperties
+import Relation.Binary.Reasoning.Setoid  as SetoidReasoning
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Bundles.Group
-  using  ( ⟨_⟩ᵍᵖ )
-open import Classical.Signatures.Group
-  using  ( ∙-Op ; ε-Op ; ⁻¹-Op )
-open import Classical.Structures.Group.Basic
-  using  ( Group ; module Group-Op )
-open import Classical.Structures.Group.Subgroups
-  using  ( interp-tuple-∙ ; interp-tuple-ε ; interp-tuple-⁻¹ )
-open import Setoid.Algebras.Basic
-  using  ( Algebra ; 𝔻[_] )
-open import Setoid.Functions.Injective
-  using  ( IsInjective )
-open import Setoid.Homomorphisms.Basic
-  using  ( hom ; mkhom ; mon ; IsMon ; compatible-map )
-open import Setoid.Homomorphisms.Isomorphisms
-  using  ( _≅_ ; mkiso )
+open import Classical.Bundles.Group               using  ( ⟨_⟩ᵍᵖ )
+open import Classical.Signatures.Group            using  ( ∙-Op ; ε-Op ; ⁻¹-Op )
+open import Classical.Structures.Group.Basic      using  ( Group
+                                                         ; module Group-Op )
+open import Classical.Structures.Group.Subgroups  using  ( interp-tuple-∙
+                                                         ; interp-tuple-ε
+                                                         ; interp-tuple-⁻¹ )
+open import Setoid.Algebras.Basic                 using  ( Algebra ; 𝔻[_] )
+open import Setoid.Functions.Injective            using  ( IsInjective )
+open import Setoid.Homomorphisms.Basic            using  ( hom ; mkhom ; mon
+                                                         ; IsMon
+                                                         ; compatible-map )
+open import Setoid.Homomorphisms.Isomorphisms     using  ( _≅_ ; mkiso )
 
 open Func using ( cong ) renaming ( to to _⟨$⟩_ )
 

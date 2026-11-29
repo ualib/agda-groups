@@ -45,61 +45,45 @@ conjugation by g and by g⁻¹ maps H into H.
 module Groups.Subgroups.Basic where
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Agda.Primitive
-  using () renaming ( Set to Type )
-open import Data.Fin.Base
-  using  ( zero )
-open import Data.Nat.Base
-  using  ( ℕ ; _≤_ )
-open import Data.Nat.Properties
-  using  ( ≤-antisym )
-open import Data.Product.Base
-  using  ( _,_ ; proj₁ ; proj₂ ; _×_ ; ∃-syntax )
-open import Data.Unit.Base
-  using  ( tt )
-open import Function.Bundles
-  using  ( _⇔_ ; mk⇔ )
-open import Level
-  using  ( Level ; _⊔_ ; 0ℓ ; Lift ; lift ; lower )
-open import Relation.Binary.Bundles
-  using  ( Setoid )
-open import Relation.Binary.Definitions
-  using  ( _Respects_ )
+open import Agda.Primitive               using  () renaming ( Set to Type )
+open import Data.Fin.Base                using  ( zero )
+open import Data.Nat.Base                using  ( ℕ ; _≤_ )
+open import Data.Nat.Properties          using  ( ≤-antisym )
+open import Data.Product.Base            using  ( _,_ ; proj₁ ; proj₂ ; _×_
+                                                ; ∃-syntax )
+open import Data.Unit.Base               using  ( tt )
+open import Function.Bundles             using  ( _⇔_ ; mk⇔ )
+open import Level                        using  ( Level ; _⊔_ ; 0ℓ ; Lift ; lift
+                                                ; lower )
+open import Relation.Binary.Bundles      using  ( Setoid )
+open import Relation.Binary.Definitions  using  ( _Respects_ )
 open import Relation.Binary.PropositionalEquality
-  using  ( _≡_ ; trans )
-open import Relation.Nullary.Decidable
-  using  ( Dec ; yes ; map′ ; _×?_ ; _→?_ )
-open import Relation.Unary
-  using  ( Pred ; _∈_ ; _∉_ ; _⊆_ ; _⊈_ ; _≐_ ; _∩_ )
+                                         using  ( _≡_ ; trans )
+open import Relation.Nullary.Decidable   using  ( Dec ; yes ; map′ ; _×?_ ; _→?_ )
+open import Relation.Unary               using  ( Pred ; _∈_ ; _∉_ ; _⊆_ ; _⊈_
+                                                ; _≐_ ; _∩_ )
 
 import Algebra.Properties.Group as GroupProperties
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Bundles.Group
-  using  ( ⟨_⟩ᵍᵖ )
-open import Classical.Structures.Group.Basic
-  using  ( Group ; module Group-Op )
-open import Classical.Structures.Group.Centralizer
-  using  ( module Centralizer )
-open import Classical.Structures.Group.Complexes
-  using  ( module Complex )
-open import Classical.Structures.Group.Congruences
-  using  ( module GroupCongruences )
-open import Classical.Structures.Group.Conjugation
-  using  ( module Conjugate )
-open import Classical.Structures.Group.NormalClosure
-  using  ( module NormalClosureᵈ )
-open import Classical.Structures.Group.Subgroups
-  using  ( IsSubgroup ; mkIsSubgroup ; DecSubgroup ; trivialSubgroup
-         ; fullSubgroup )
+open import Classical.Bundles.Group                   using  ( ⟨_⟩ᵍᵖ )
+open import Classical.Structures.Group.Basic          using  ( Group
+                                                             ; module Group-Op )
+open import Classical.Structures.Group.Centralizer    using  ( module Centralizer )
+open import Classical.Structures.Group.Complexes      using  ( module Complex )
+open import Classical.Structures.Group.Congruences    using  ( module GroupCongruences )
+open import Classical.Structures.Group.Conjugation    using  ( module Conjugate )
+open import Classical.Structures.Group.NormalClosure  using  ( module NormalClosureᵈ )
+open import Classical.Structures.Group.Subgroups      using  ( IsSubgroup
+                                                             ; mkIsSubgroup
+                                                             ; DecSubgroup
+                                                             ; trivialSubgroup
+                                                             ; fullSubgroup )
 
 -- Imports from agda-groups ----------------------------------------------------
-open import Groups.Finite.Group
-  using  ( FiniteGroup )
-open import Groups.Finite.Setoid
-  using  ( Finᶠ ; injective⇒≤ )
-open import Groups.Finite.Subset
-  using  ( DecSubset ; full ; module Counting )
+open import Groups.Finite.Group   using ( FiniteGroup )
+open import Groups.Finite.Setoid  using ( Finᶠ ; injective⇒≤ )
+open import Groups.Finite.Subset  using ( DecSubset ; full ; module Counting )
 
 private variable α ρ : Level
 ```

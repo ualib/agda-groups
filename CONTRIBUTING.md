@@ -184,28 +184,36 @@ Algebra Library that yours imports.
    prose, as the Agda Universal Algebra Library's modules do.
 +  **Imports**.  Every `open import` names what it takes, in a `using`
    clause or by `renaming` (a barrel re-exports with `public`).  The
-   module stands alone on its line, and each clause goes below it, two
-   spaces in: `using  ( ... )`, `renaming ( ... )`, `hiding ( ... )`, with
-   an empty `using ()` on the line of the `renaming` after it.  A list is
-   filled to 80 columns, its continuation lines starting `; ` under the
-   `(`, and no line is padded to line up with another, so that a new
-   import moves no other line.  The imports are grouped under three
-   headings, padded with dashes to 80 columns, in the following form:
+   clauses line up: under each heading, every `using  ( ... )` (two spaces
+   after `using`) starts on the line of its `open import`, at one column,
+   two past the longest module name, and a `renaming ( ... )` or
+   `hiding ( ... )` after it starts at that column on the next line, or
+   on the same line after an empty `using ()`.  A list is filled to about
+   80 columns, its continuation lines starting `; ` under the `(`.  A
+   module name too long for the column, such as agda-stdlib's
+   `Relation.Binary.PropositionalEquality`, stands alone, with its
+   `using` on the next line at the column.  The imports are grouped under
+   three headings, padded with dashes to 80 columns, in the following
+   form:
 
        -- Imports from agda-stdlib ----------------------------------------------------
-       open import Agda.Primitive
-         using () renaming ( Set to Type )
+       open import Agda.Primitive     using  () renaming ( Set to Type )
+       open import Data.Product.Base  using  ( _,_ ; proj₁ ; proj₂ ; _×_ ; ∃-syntax )
+       open import Level              using  ( Level ; _⊔_ )
+                                      renaming ( suc to lsuc )
        open import Relation.Binary.PropositionalEquality
-         using  ( _≡_ ; trans )
+                                      using  ( _≡_ ; trans )
+       open import Relation.Unary     using  ( Pred ; _∈_ ; _∉_ ; _⊆_ ; _⊈_ ; _≐_
+                                             ; _∩_ )
 
        -- Imports from agda-algebras --------------------------------------------------
-       open import Classical.Structures.Group.Subgroups
-         using  ( IsSubgroup ; mkIsSubgroup ; DecSubgroup ; trivialSubgroup
-                ; fullSubgroup )
+       open import Classical.Bundles.Group               using  ( ⟨_⟩ᵍᵖ )
+       open import Classical.Structures.Group.Subgroups  using  ( IsSubgroup
+                                                                ; DecSubgroup )
 
        -- Imports from agda-groups ----------------------------------------------------
-       open import Groups.Finite.Group
-         using  ( FiniteGroup )
+       open import Groups.Finite.Group   using  ( FiniteGroup )
+       open import Groups.Finite.Subset  using  ( DecSubset ; full ; module Counting )
 
 ### Imported, never copied
 

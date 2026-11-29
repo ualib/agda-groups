@@ -28,88 +28,71 @@ members 0, 1 and 2.  Each evaluation is a named definition, so that
 module Groups.Finite.Examples where
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Bool.Base
-  using  ( Bool ; true ; false ; T )
-open import Data.Empty
-  using  ( ⊥-elim )
-open import Data.Fin.Base
-  using  ( Fin ; toℕ ; _↑ˡ_ )
-open import Data.Fin.Patterns
-  using  ( 0F ; 1F ; 2F ; 3F ; 4F ; 5F )
-open import Data.Nat.Base
-  using  ( ℕ ; _%_ ; _<_ ; _≤_ ; _+_ ; _*_ ; _^_ ; _∸_ )
-open import Data.Nat.Divisibility
-  using  ( _∣_ ; divides )
-open import Data.Nat.Properties
-  using  ( n<1+n ; _<?_ ; ≤-refl )
-  renaming ( _≟_ to _≟ℕ_ )
-open import Data.Product.Base
-  using  ( _,_ ; proj₁ ; proj₂ ; _×_ )
-open import Data.Sum.Base
-  using  ( inj₂ )
-open import Data.Unit.Base
-  using  ( ⊤ ; tt )
-open import Data.Vec.Base
-  using  ( [] ; _∷_ ; lookup )
-open import Function.Base
-  using  ( _∘_ ; id )
-open import Data.Vec.Functional
-  using () renaming ( [] to []ᶠ ; _∷_ to _∷ᶠ_ )
-open import Function.Bundles
-  using  ( Equivalence ; Inverse )
-open import Function.Properties.Inverse
-  using  ( Inverse⇒Bijection )
-open import Level
-  using  ( 0ℓ )
-open import Relation.Binary.Bundles
-  using  ( Setoid ; DecSetoid )
-open import Relation.Binary.Definitions
-  using  ( Decidable ; _Respects_ )
-open import Relation.Binary.PropositionalEquality
-  using  ( _≡_ ; refl ; sym ; trans ; cong )
-open import Relation.Nullary.Decidable
-  using  ( Dec ; does ; _→?_ ; ¬? ; toWitness ; toWitnessFalse )
-open import Relation.Nullary.Negation
-  using  ( ¬_ )
-open import Relation.Unary
-  using  ( _∈_ ; _⊆_ ; _⊈_ ; _≐_ )
+open import Data.Bool.Base                         using  ( Bool ; true ; false ; T )
+open import Data.Empty                             using  ( ⊥-elim )
+open import Data.Fin.Base                          using  ( Fin ; toℕ ; _↑ˡ_ )
+open import Data.Fin.Patterns                      using  ( 0F ; 1F ; 2F ; 3F ; 4F ; 5F )
+open import Data.Nat.Base                          using  ( ℕ ; _%_ ; _<_ ; _≤_
+                                                          ; _+_ ; _*_ ; _^_ ; _∸_ )
+open import Data.Nat.Divisibility                  using  ( _∣_ ; divides )
+open import Data.Nat.Properties                    using  ( n<1+n ; _<?_ ; ≤-refl )
+                                                   renaming ( _≟_ to _≟ℕ_ )
+open import Data.Product.Base                      using  ( _,_ ; proj₁ ; proj₂ ; _×_ )
+open import Data.Sum.Base                          using  ( inj₂ )
+open import Data.Unit.Base                         using  ( ⊤ ; tt )
+open import Data.Vec.Base                          using  ( [] ; _∷_ ; lookup )
+open import Function.Base                          using  ( _∘_ ; id )
+open import Data.Vec.Functional                    using  ()
+                                                   renaming ( [] to []ᶠ ; _∷_ to _∷ᶠ_ )
+open import Function.Bundles                       using  ( Equivalence ; Inverse )
+open import Function.Properties.Inverse            using  ( Inverse⇒Bijection )
+open import Level                                  using  ( 0ℓ )
+open import Relation.Binary.Bundles                using  ( Setoid ; DecSetoid )
+open import Relation.Binary.Definitions            using  ( Decidable ; _Respects_ )
+open import Relation.Binary.PropositionalEquality  using  ( _≡_ ; refl ; sym
+                                                          ; trans ; cong )
+open import Relation.Nullary.Decidable             using  ( Dec ; does ; _→?_ ; ¬?
+                                                          ; toWitness ; toWitnessFalse )
+open import Relation.Nullary.Negation              using  ( ¬_ )
+open import Relation.Unary                         using  ( _∈_ ; _⊆_ ; _⊈_ ; _≐_ )
 
-import Data.Bool.Properties as Bool
-import Data.Fin.Properties as Fin
-import Data.Fin.Subset as Sub
+import Data.Bool.Properties                        as Bool
+import Data.Fin.Properties                         as Fin
+import Data.Fin.Subset                             as Sub
 import Data.Nat.Properties
-import Data.Vec.Base as Vec
-import Relation.Binary.PropositionalEquality as ≡
+import Data.Vec.Base                               as Vec
+import Relation.Binary.PropositionalEquality       as ≡
 
 open import Algebra.Properties.CommutativeMonoid.Sum
   Data.Nat.Properties.+-0-commutativeMonoid        using  ( sum ; sum-syntax )
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Signatures.Group
-  using  ( Sig-Group )
-open import Setoid.Algebras.Basic
-  using  ( 𝔻[_] )
-open import Setoid.Algebras.Finite
-  using  ( FiniteAlgebra ; 𝟏 ; 𝟏-FiniteAlgebra )
-open import Setoid.Algebras.Finite.Irredundant
-  using  ( IrredundantEnumeration ; irredundantEnumeration )
+open import Classical.Signatures.Group          using  ( Sig-Group )
+open import Setoid.Algebras.Basic               using  ( 𝔻[_] )
+open import Setoid.Algebras.Finite              using  ( FiniteAlgebra ; 𝟏
+                                                       ; 𝟏-FiniteAlgebra )
+open import Setoid.Algebras.Finite.Irredundant  using  ( IrredundantEnumeration
+                                                       ; irredundantEnumeration )
 
 import Overture.Relations
 
 -- Imports from agda-groups ----------------------------------------------------
-open import Groups.Finite.Setoid
-  using  ( FiniteSetoid ; fromInverse ; transport ; Finᶠ ; fromIrredundant
-         ; toIrredundant ; toFiniteAlgebra ; injective⇒≤ ; bijection⇒≡
-         ; inverse⇒≡ ; size-unique ; pigeonhole ; pigeonholeˢ
-         ; injective⇒onto-Fin ; injective⇒onto )
-open import Groups.Finite.Subset
-  using  ( DecSubset ; set ; respects ; decide ; ∁ ; full ; empty ; subsetoid
-         ; module Counting )
-open import Groups.Finite.Sum
-  using  ( _⊎ᶠ_ ; _×ᶠ_ ; ∷-inverse ; _^ᶠ_ ; size-^ᶠ ; 𝟙 ; ∣tabulate∣≡∑ ; ∑-const
-         ; ∑-δ ; ∣P∣≡∑ ; ∑-unique ; module Partition ; sumOn ; enumerable⇒finite
-         ; ∣-sum ; sumOn-1 ; sumOn-cong ; sum≡sumOn+sumOn∁ ; p∣sumOn∁
-         ; sum≡sumOn+q*p ; sum%p≡sumOn%p ; p∣sum⇔p∣sumOn )
+open import Groups.Finite.Setoid  using  ( FiniteSetoid ; fromInverse ; transport
+                                         ; Finᶠ ; fromIrredundant ; toIrredundant
+                                         ; toFiniteAlgebra ; injective⇒≤
+                                         ; bijection⇒≡ ; inverse⇒≡ ; size-unique
+                                         ; pigeonhole ; pigeonholeˢ
+                                         ; injective⇒onto-Fin ; injective⇒onto )
+open import Groups.Finite.Subset  using  ( DecSubset ; set ; respects ; decide
+                                         ; ∁ ; full ; empty ; subsetoid
+                                         ; module Counting )
+open import Groups.Finite.Sum     using  ( _⊎ᶠ_ ; _×ᶠ_ ; ∷-inverse ; _^ᶠ_ ; size-^ᶠ ; 𝟙
+                                         ; ∣tabulate∣≡∑ ; ∑-const ; ∑-δ ; ∣P∣≡∑
+                                         ; ∑-unique ; module Partition ; sumOn
+                                         ; enumerable⇒finite ; ∣-sum ; sumOn-1
+                                         ; sumOn-cong ; sum≡sumOn+sumOn∁ ; p∣sumOn∁
+                                         ; sum≡sumOn+q*p ; sum%p≡sumOn%p
+                                         ; p∣sum⇔p∣sumOn )
 
 open FiniteSetoid using ( size ; enum ; idx )
 ```

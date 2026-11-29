@@ -51,67 +51,47 @@ library's finite groups and decidable subgroups.
 module Groups.Subgroups.Notions where
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Agda.Primitive
-  using () renaming ( Set to Type )
-open import Data.Empty
-  using  ( ⊥-elim )
-open import Data.Fin.Base
-  using  ( zero ; suc )
-open import Data.List.Base
-  using  ( List ; _∷_ ; lookup )
-open import Data.Nat.Base
-  using  ( ℕ ; _+_ ; _*_ )
-open import Data.Nat.Primality
-  using  ( Prime ; prime? )
-open import Data.Product.Base
-  using  ( _,_ ; proj₁ ; proj₂ ; _×_ ; ∃-syntax ; Σ-syntax )
-open import Data.Sum.Base
-  using  ( _⊎_ ; inj₁ ; inj₂ )
-open import Function.Base
-  using  ( _∘_ )
-open import Level
-  using  ( Level ; _⊔_ )
-  renaming ( suc to lsuc )
-open import Relation.Binary.Bundles
-  using  ( Setoid )
-open import Relation.Binary.Definitions
-  using  ( _Respects_ )
-open import Relation.Nullary.Decidable
-  using  ( Dec ; yes ; no ; map′ ; _×?_ ; _→?_ ; ¬? )
-open import Relation.Nullary.Negation
-  using  ( ¬_ )
-open import Relation.Unary
-  using  ( Pred ; _∈_ ; _∉_ ; _⊆_ ; _≐_ ; _∩_ )
+open import Agda.Primitive               using  () renaming ( Set to Type )
+open import Data.Empty                   using  ( ⊥-elim )
+open import Data.Fin.Base                using  ( zero ; suc )
+open import Data.List.Base               using  ( List ; _∷_ ; lookup )
+open import Data.Nat.Base                using  ( ℕ ; _+_ ; _*_ )
+open import Data.Nat.Primality           using  ( Prime ; prime? )
+open import Data.Product.Base            using  ( _,_ ; proj₁ ; proj₂ ; _×_
+                                                ; ∃-syntax ; Σ-syntax )
+open import Data.Sum.Base                using  ( _⊎_ ; inj₁ ; inj₂ )
+open import Function.Base                using  ( _∘_ )
+open import Level                        using  ( Level ; _⊔_ )
+                                         renaming ( suc to lsuc )
+open import Relation.Binary.Bundles      using  ( Setoid )
+open import Relation.Binary.Definitions  using  ( _Respects_ )
+open import Relation.Nullary.Decidable   using  ( Dec ; yes ; no ; map′ ; _×?_
+                                                ; _→?_ ; ¬? )
+open import Relation.Nullary.Negation    using  ( ¬_ )
+open import Relation.Unary               using  ( Pred ; _∈_ ; _∉_ ; _⊆_ ; _≐_
+                                                ; _∩_ )
 
-import Algebra.Bundles as Std
-import Algebra.Properties.Monoid.Mult as Mult
-import Data.Fin.Properties as Fin
+import Algebra.Bundles                 as Std
+import Algebra.Properties.Monoid.Mult  as Mult
+import Data.Fin.Properties             as Fin
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Bundles.Group
-  using  ( ⟨_⟩ᵍᵖ )
-open import Classical.Structures.Group.Basic
-  using  ( Group ; module Group-Op )
-open import Classical.Structures.Group.Complements
-  using  ( module Complements )
-open import Classical.Structures.Group.Conjugation
-  using  ( module Conjugate )
+open import Classical.Bundles.Group                     using  ( ⟨_⟩ᵍᵖ )
+open import Classical.Structures.Group.Basic            using  ( Group
+                                                               ; module Group-Op )
+open import Classical.Structures.Group.Complements      using  ( module Complements )
+open import Classical.Structures.Group.Conjugation      using  ( module Conjugate )
 open import Classical.Structures.Group.MinimalNormalDescent
-  using  ( module MinimalNormalDescent )
-open import Classical.Structures.Group.SubgroupLattice
-  using  ( module GroupSublattice )
-open import Classical.Structures.Group.Subgroups
-  using  ( IsSubgroup ; DecSubgroup )
+                                                        using  ( module MinimalNormalDescent )
+open import Classical.Structures.Group.SubgroupLattice  using  ( module GroupSublattice )
+open import Classical.Structures.Group.Subgroups        using  ( IsSubgroup
+                                                               ; DecSubgroup )
 
 -- Imports from agda-groups ----------------------------------------------------
-open import Groups.Finite.Group
-  using  ( FiniteGroup )
-open import Groups.Finite.Subset
-  using  ( DecSubset )
-open import Groups.Subgroups.Basic
-  using  ( module Subgroups )
-open import Groups.Subgroups.Generated
-  using  ( module Generated )
+open import Groups.Finite.Group         using  ( FiniteGroup )
+open import Groups.Finite.Subset        using  ( DecSubset )
+open import Groups.Subgroups.Basic      using  ( module Subgroups )
+open import Groups.Subgroups.Generated  using  ( module Generated )
 
 private variable α ρ : Level
 ```

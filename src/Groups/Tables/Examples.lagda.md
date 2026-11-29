@@ -28,59 +28,41 @@ its Boolean, `does`.
 module Groups.Tables.Examples where
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Bool.Base
-  using  ( Bool ; true ; false )
-open import Data.Fin.Base
-  using  ( Fin )
-open import Data.Fin.Patterns
-  using  ( 0F ; 1F ; 2F ; 3F ; 4F ; 5F )
-open import Data.List.Base
-  using  ( [] ; _∷_ )
-open import Data.Nat.Base
-  using  ( nonZero )
-open import Data.Vec.Base
-  using  ( Vec ; lookup ; tabulate )
-  renaming ( [] to []ᵛ ; _∷_ to infixr 5 _∷ᵛ_ )
-open import Level
-  using  ( 0ℓ )
+open import Data.Bool.Base              using  ( Bool ; true ; false )
+open import Data.Fin.Base               using  ( Fin )
+open import Data.Fin.Patterns           using  ( 0F ; 1F ; 2F ; 3F ; 4F ; 5F )
+open import Data.List.Base              using  ( [] ; _∷_ )
+open import Data.Nat.Base               using  ( nonZero )
+open import Data.Vec.Base               using  ( Vec ; lookup ; tabulate )
+                                        renaming ( [] to []ᵛ
+                                                 ; _∷_ to infixr 5 _∷ᵛ_ )
+open import Level                       using  ( 0ℓ )
 open import Relation.Binary.PropositionalEquality
-  using  ( _≡_ ; refl )
-open import Relation.Nullary.Decidable
-  using  ( does ; from-yes )
+                                        using  ( _≡_ ; refl )
+open import Relation.Nullary.Decidable  using  ( does ; from-yes )
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Structures.Group.Subgroups
-  using  ( DecSubgroup )
-open import Classical.Structures.Group.TableGroup
-  using  ( _⨁_ )
-open import Examples.Classical.Groups.AlternatingGroup5
-  using  ( a5-group )
-open import Examples.Classical.Groups.CyclicGroup3
-  using  ( z3-table )
-open import Examples.Classical.Groups.CyclicGroup6
-  using  ( z6-table )
-open import Examples.Classical.Groups.SymmetricGroup3
-  using  ( _·_ ; s3-inv )
-open import Overture.Operations.Properties
-  using  ( LeftIdentity? ; RightIdentity? ; LeftInverse? ; RightInverse? )
+open import Classical.Structures.Group.Subgroups         using  ( DecSubgroup )
+open import Classical.Structures.Group.TableGroup        using  ( _⨁_ )
+open import Examples.Classical.Groups.AlternatingGroup5  using  ( a5-group )
+open import Examples.Classical.Groups.CyclicGroup3       using  ( z3-table )
+open import Examples.Classical.Groups.CyclicGroup6       using  ( z6-table )
+open import Examples.Classical.Groups.SymmetricGroup3    using  ( _·_ ; s3-inv )
+open import Overture.Operations.Properties               using  ( LeftIdentity?
+                                                                ; RightIdentity?
+                                                                ; LeftInverse?
+                                                                ; RightInverse? )
 
 -- Imports from agda-groups ----------------------------------------------------
-open import Groups.Tables.Cyclic
-  using  ( ℤ/_ ; _+ₘ_ ; -ₘ_ ; 1ₘ )
-open import Groups.Examples.Small
-  using  ( v4 ; z2 ; z3 ; z6 ; s3 ; a5 )
-open import Groups.Finite.Group
-  using  ( FiniteGroup )
-open import Groups.Subgroups.Basic
-  using  ( module Subgroups )
-open import Groups.Subgroups.Generated
-  using  ( module Generated )
-open import Groups.Subgroups.Group
-  using  ( module AsGroup )
-open import Groups.Subgroups.Notions
-  using  ( module Notions )
-open import Groups.Tables.Basic
-  using  ( FinGroup ; module Retabulation ; module TableGroup )
+open import Groups.Tables.Cyclic        using  ( ℤ/_ ; _+ₘ_ ; -ₘ_ ; 1ₘ )
+open import Groups.Examples.Small       using  ( v4 ; z2 ; z3 ; z6 ; s3 ; a5 )
+open import Groups.Finite.Group         using  ( FiniteGroup )
+open import Groups.Subgroups.Basic      using  ( module Subgroups )
+open import Groups.Subgroups.Generated  using  ( module Generated )
+open import Groups.Subgroups.Group      using  ( module AsGroup )
+open import Groups.Subgroups.Notions    using  ( module Notions )
+open import Groups.Tables.Basic         using  ( FinGroup ; module Retabulation
+                                               ; module TableGroup )
 
 open FiniteGroup using ( order )
 ```
