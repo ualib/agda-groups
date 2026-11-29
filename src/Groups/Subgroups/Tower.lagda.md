@@ -10,10 +10,13 @@ author: "the agda-groups development team"
 
 This is the `Groups.Subgroups.Tower` module of the agda-groups library.
 
-For subgroups K ⊆ H of a finite group G, the index |H : K| is the index
-of K in H as a finite group in its own right (`Groups.Subgroups.Group`):
-K restricted to H's carrier is a decidable subgroup of H, and its order,
-counted over H's enumeration, is |K|.  The **tower law** (Isaacs X.10;
+For subgroups H and K of a finite group G, K restricted to H's carrier
+is H ∩ K as a decidable subgroup of H, a finite group in its own right
+(`Groups.Subgroups.Group`), so its index there is |H : H ∩ K|, for every
+K.  When K ⊆ H that subgroup is K, its order counted over H's
+enumeration is |K|, and its index is the index |H : K| of K in H, which a
+textbook defines only for K ⊆ H; so the library's |H : K| takes the
+inclusion as an argument.  The **tower law** (Isaacs X.10;
 Rotman, Exercise 2.10) says that indices multiply:
 
     |G : K| = |G : H| |H : K|.
@@ -85,10 +88,18 @@ module Tower (𝔾 : FiniteGroup α ρ) where
 
 #### The index of K in H
 
+`index∩ H K` is |H : H ∩ K|, for any K; `indexIn H K K⊆H` is |H : K|,
+the same number, stated only where K ⊆ H, so that no caller reads the
+first as the second.
+
 ```agda
-    -- |H : K|, the index of K in H as a finite group.
-    indexIn : ℕ
-    indexIn = Cosets.index ℍ K∣H
+    -- |H : H ∩ K|, the index of H ∩ K in H as a finite group.
+    index∩ : ℕ
+    index∩ = Cosets.index ℍ K∣H
+
+    -- |H : K|, the index of K in H as a finite group, for K ⊆ H.
+    indexIn : set K ⊆ set H → ℕ
+    indexIn _ = index∩
 
     -- K restricted to H has the order of K, when K ⊆ H.
     ∣K∣H∣≡∣K∣ : set K ⊆ set H → Subgroups.∣_∣ ℍ K∣H ≡ ∣ K ∣
@@ -110,17 +121,17 @@ and in H, whose order is |H| by definition, |H| = |H : K| |K|.  So
 
 ```agda
     -- The tower law (Isaacs X.10): |G : K| = |G : H| |H : K| for K ⊆ H.
-    tower : set K ⊆ set H → index K ≡ index H * indexIn
-    tower K⊆H = *-cancelʳ-≡ (index K) (index H * indexIn) ∣ K ∣
+    tower : (K⊆H : set K ⊆ set H) → index K ≡ index H * indexIn K⊆H
+    tower K⊆H = *-cancelʳ-≡ (index K) (index H * index∩) ∣ K ∣
       ⦃ >-nonZero (0<∣H∣ K) ⦄
       (trans  (sym (lagrange K))
       (trans  (lagrange H)
       (trans  (cong (index H *_) lagrangeᴴ)
-              (sym (*-assoc (index H) indexIn ∣ K ∣)))))
+              (sym (*-assoc (index H) index∩ ∣ K ∣)))))
       where
-      lagrangeᴴ : ∣ H ∣ ≡ indexIn * ∣ K ∣
+      lagrangeᴴ : ∣ H ∣ ≡ index∩ * ∣ K ∣
       lagrangeᴴ = trans  (Cosets.lagrange ℍ K∣H)
-                         (cong (indexIn *_) (∣K∣H∣≡∣K∣ K⊆H))
+                         (cong (index∩ *_) (∣K∣H∣≡∣K∣ K⊆H))
 ```
 
 A subgroup K of H of index 1 in H has the index of H in G, so it
@@ -128,7 +139,7 @@ contains H (`Groups.Subgroups.Cosets`' `K⊆H∧index≡⇒H⊆K`).
 
 ```agda
     -- A subgroup K of H with |H : K| = 1 contains H.
-    indexIn≡1⇒H⊆K : set K ⊆ set H → indexIn ≡ 1 → set H ⊆ set K
+    indexIn≡1⇒H⊆K : (K⊆H : set K ⊆ set H) → indexIn K⊆H ≡ 1 → set H ⊆ set K
     indexIn≡1⇒H⊆K K⊆H e = Cosets.K⊆H∧index≡⇒H⊆K 𝔾 K H K⊆H
       (trans (tower K⊆H) (trans (cong (index H *_) e) (*-identityʳ (index H))))
 ```

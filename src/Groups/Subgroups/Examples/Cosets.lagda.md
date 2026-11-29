@@ -33,7 +33,7 @@ open import Data.Fin.Patterns            using  ( 0F ; 1F ; 2F ; 3F ; 4F ; 5F )
 open import Data.List.Base               using  ( [] ; _∷_ ; tabulate )
 open import Data.Nat.Base                using  ( _*_ ; _<_ )
 open import Data.Nat.Divisibility        using  ( _∣_ )
-open import Data.Product.Base            using  ( _,_ ; proj₁ )
+open import Data.Product.Base            using  ( _,_ ; proj₁ ; _×_ )
 open import Data.Unit.Base               using  ( tt )
 open import Function.Bundles             using  ( Inverse )
 open import Level                        using  ( 0ℓ )
@@ -83,7 +83,8 @@ module S₃-cosets where
                             ; gH↦Hg⁻¹ ; index≡indexʳ ; lagrange ; lagrangeʳ
                             ; ∣H∣∣∣G∣ ; index∣∣G∣ ; 0<∣H∣ ; index/
                             ; index/≡index ; index≡1⇒∈H ; K⊆H∧index≡⇒H⊆K )
-  open Tower s3      using  ( indexIn ; ∣K∣H∣≡∣K∣ ; tower ; indexIn≡1⇒H⊆K )
+  open Tower s3      using  ( index∩ ; indexIn ; ∣K∣H∣≡∣K∣ ; tower
+                            ; indexIn≡1⇒H⊆K )
   open Counting (FiniteGroup.finite s3) using () renaming ( ∣_∣ to ∣_∣ˢ )
 
   -- ⟨s⟩, ⟨rs⟩, ⟨r²s⟩ and A₃ = ⟨r⟩, by generators.
@@ -255,17 +256,23 @@ indices gives N(⟨s⟩) ⊆ ⟨s⟩.
 ```
 
 The tower law in S₃, for 1 ⊆ A₃: |S₃ : 1| = |S₃ : A₃| |A₃ : 1|, 6 = 2 · 3,
-with |A₃ : 1| = 3 counted in A₃ as a group; and A₃ remembered as a table
-lies in A₃ with index 1 there, so it contains A₃.
+with |A₃ : 1| = 3 counted in A₃ as a group; ⟨s⟩ does not lie in A₃,
+so |A₃ : ⟨s⟩| is not defined, and the index of A₃ ∩ ⟨s⟩ = 1 in A₃ is
+3; and A₃ remembered as a table lies in A₃ with index 1 there, so it
+contains A₃.
 
 ```agda
   -- 1 ⊆ A₃, by A₃'s decider.
   1⊆A₃ : set trivial ⊆ set ⟨ 𝔸₃ ⟩
   1⊆A₃ = toWitness {a? = trivial ⊆? ⟨ 𝔸₃ ⟩} tt
 
-  -- |A₃ : 1| = 3, and |1| counted in A₃ is 1.
-  index-in-A₃ : indexIn ⟨ 𝔸₃ ⟩ trivial ≡ 3
+  -- |A₃ : 1| = 3.
+  index-in-A₃ : indexIn ⟨ 𝔸₃ ⟩ trivial 1⊆A₃ ≡ 3
   index-in-A₃ = refl
+
+  -- ⟨s⟩ ⊄ A₃, and |A₃ : A₃ ∩ ⟨s⟩| = |A₃ : 1| = 3.
+  index∩-A₃-⟨s⟩ : does (⟨ 𝕊 ⟩ ⊆? ⟨ 𝔸₃ ⟩) ≡ false × index∩ ⟨ 𝔸₃ ⟩ ⟨ 𝕊 ⟩ ≡ 3
+  index∩-A₃-⟨s⟩ = refl , refl
 
   -- The order of 1, counted in A₃, is the order of 1.
   ∣1∣-in-A₃ : 1 ≡ 1
@@ -277,5 +284,6 @@ lies in A₃ with index 1 there, so it contains A₃.
 
   -- A₃ remembered as a table, of index 1 in A₃, contains A₃.
   A₃⊆memo : set ⟨ 𝔸₃ ⟩ ⊆ set (memo ⟨ 𝔸₃ ⟩)
-  A₃⊆memo = indexIn≡1⇒H⊆K ⟨ 𝔸₃ ⟩ (memo ⟨ 𝔸₃ ⟩) (memo-≐ ⟨ 𝔸₃ ⟩ .proj₁) refl
+  A₃⊆memo =
+    indexIn≡1⇒H⊆K ⟨ 𝔸₃ ⟩ (memo ⟨ 𝔸₃ ⟩) (memo-≐ ⟨ 𝔸₃ ⟩ .proj₁) refl
 ```

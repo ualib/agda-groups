@@ -31,9 +31,11 @@ open import Data.Unit.Base              using  ( tt )
 open import Relation.Binary.PropositionalEquality
                                         using  ( _≡_ ; refl )
 open import Relation.Nullary.Decidable  using  ( toWitness )
+open import Relation.Unary              using  ( _⊆_ )
 
 -- Imports from agda-groups ----------------------------------------------------
-open import Groups.Examples.Small       using  ( a5 ; a5-v₁ ; a5-v₂ )
+open import Groups.Examples.Small       using  ( a5 ; a5-t ; a5-v₁ ; a5-v₂ )
+open import Groups.Subgroups.Basic      using  ( module Subgroups )
 open import Groups.Subgroups.Cosets     using  ( module Cosets )
 open import Groups.Subgroups.Examples.Basic
                                         using  ( module A₅ )
@@ -48,14 +50,24 @@ A₅'s Sylow 5-subgroup ⟨s⟩, Sylow 3-subgroup ⟨t⟩, Sylow 2-subgroup V
 and the point stabilizer A₄ (`Groups.Subgroups.Examples.Basic`), of
 orders 5, 3, 4 and 12, have indices 12, 20, 15 and 5, by each form.  In
 A₄, V has index 3 and ⟨t⟩ index 4, and the tower law for V ⊆ A₄ says
-15 = 5 · 3, with V ⊆ A₄ decided by V's generators (`gen⊆?`).
+15 = 5 · 3; the inclusions V ⊆ A₄ and ⟨t⟩ ⊆ A₄ that |A₄ : V|, |A₄ : ⟨t⟩|
+and the tower law take are decided by the generators (`gen⊆?`).
 
 ```agda
 module A₅-indices where
   open A₅            using  ( 𝔾₅ ; 𝔾₃ ; 𝕍 ; 𝔸₄ )
+  open Subgroups a5  using  ( set )
   open Generated a5  using  ( ⟨_⟩ ; gen⊆? )
   open Cosets a5     using  ( index ; indexᶜ ; index/ )
   open Tower a5      using  ( indexIn ; tower )
+
+  -- V ⊆ A₄, decided by V's generators ...
+  V⊆A₄ : set ⟨ 𝕍 ⟩ ⊆ set ⟨ 𝔸₄ ⟩
+  V⊆A₄ = toWitness {a? = gen⊆? (a5-v₁ ∷ a5-v₂ ∷ []) ⟨ 𝔸₄ ⟩} tt
+
+  -- ... and ⟨t⟩ ⊆ A₄, by t.
+  ⟨t⟩⊆A₄ : set ⟨ 𝔾₃ ⟩ ⊆ set ⟨ 𝔸₄ ⟩
+  ⟨t⟩⊆A₄ = toWitness {a? = gen⊆? (a5-t ∷ []) ⟨ 𝔸₄ ⟩} tt
 
   -- |A₅ : ⟨s⟩| = 12, by first members ...
   index-⟨s⟩ : index ⟨ 𝔾₅ ⟩ ≡ 12
@@ -84,11 +96,11 @@ module A₅-indices where
   indices/ = refl
 
   -- In A₄, V has index 3 and ⟨t⟩ index 4.
-  indices-in-A₄ : indexIn ⟨ 𝔸₄ ⟩ ⟨ 𝕍 ⟩ ∷ indexIn ⟨ 𝔸₄ ⟩ ⟨ 𝔾₃ ⟩ ∷ [] ≡ 3 ∷ 4 ∷ []
+  indices-in-A₄ : indexIn ⟨ 𝔸₄ ⟩ ⟨ 𝕍 ⟩ V⊆A₄ ∷ indexIn ⟨ 𝔸₄ ⟩ ⟨ 𝔾₃ ⟩ ⟨t⟩⊆A₄ ∷ []
+                ≡ 3 ∷ 4 ∷ []
   indices-in-A₄ = refl
 
   -- The tower law for V ⊆ A₄: 15 = 5 · 3.
   tower-V⊆A₄ : 15 ≡ 5 * 3
-  tower-V⊆A₄ = tower ⟨ 𝔸₄ ⟩ ⟨ 𝕍 ⟩
-    (toWitness {a? = gen⊆? (a5-v₁ ∷ a5-v₂ ∷ []) ⟨ 𝔸₄ ⟩} tt)
+  tower-V⊆A₄ = tower ⟨ 𝔸₄ ⟩ ⟨ 𝕍 ⟩ V⊆A₄
 ```
