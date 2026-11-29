@@ -16,7 +16,8 @@ Agda Universal Algebra Library's decidable subgroup, `DecSubgroup`, and
 two subgroups are equal when they have the same elements, `≐` (ADR 0001,
 §§ 2 and 3).  Each module holds one module parameterized by the finite
 group, to be opened with `using`: `Subgroups 𝔾`, `Generated 𝔾`,
-`AsGroup 𝔾` and `Notions 𝔾`.  The modules are the following:
+`AsGroup 𝔾`, `Notions 𝔾`, `Cosets 𝔾` and `Tower 𝔾`.  The modules are the
+following:
 
 +  `Groups.Subgroups.Basic`: the order |H| of a subgroup, inclusion and
    equality decided, and the subgroups that later modules build, each
@@ -32,12 +33,19 @@ group, to be opened with `using`: `Subgroups 𝔾`, `Generated 𝔾`,
 +  `Groups.Subgroups.Notions`: normal, abelian and elementary abelian
    subgroups, the subgroups between two, complements, and minimal normal
    subgroups, with the theorem that every nontrivial normal subgroup
-   contains one.
+   contains one;
++  `Groups.Subgroups.Cosets`: left and right cosets, each in bijection
+   with H, the coset spaces as finite setoids, the index |G : H| as the
+   number of cosets, as the size of the Agda Universal Algebra Library's
+   coset space and as |G|/|H|, and Lagrange's theorem;
++  `Groups.Subgroups.Tower`: the index |H : K| of K in H as a finite
+   group, and the tower law |G : K| = |G : H| |H : K|.
 
-`Groups.Subgroups.Examples` evaluates the orders and decisions of these
-modules on V₄, S₃ and A₅ (`Groups.Examples.Small`).  No barrel imports
-it, so a module that imports this one neither checks the examples nor
-takes their names.
+The examples modules under `Groups/Subgroups/Examples/`, re-exported by
+`Groups.Subgroups.Examples`, evaluate the orders, decisions, cosets and
+indices of these modules on V₄, S₃ and A₅ (`Groups.Examples.Small`).  No
+barrel imports them, so a module that imports this one neither checks
+the examples nor takes their names.
 
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
@@ -48,4 +56,6 @@ open import Groups.Subgroups.Basic      public
 open import Groups.Subgroups.Generated  public
 open import Groups.Subgroups.Group      public
 open import Groups.Subgroups.Notions    public
+open import Groups.Subgroups.Cosets     public
+open import Groups.Subgroups.Tower      public
 ```
