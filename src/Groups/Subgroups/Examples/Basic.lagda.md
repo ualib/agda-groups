@@ -1,14 +1,15 @@
 ---
 layout: default
-file: "src/Groups/Subgroups/Examples.lagda.md"
-title: "Groups.Subgroups.Examples module"
+file: "src/Groups/Subgroups/Examples/Basic.lagda.md"
+title: "Groups.Subgroups.Examples.Basic module"
 date: "2026-11-27"
 author: "the agda-groups development team"
 ---
 
 ### Finite groups and their subgroups, evaluated
 
-This is the `Groups.Subgroups.Examples` module of the agda-groups library.
+This is the `Groups.Subgroups.Examples.Basic` module of the agda-groups
+library.
 
 It evaluates the orders of finite groups and of their subgroups, and the
 decisions of `Groups.Subgroups.Basic`, `Groups.Subgroups.Generated`,
@@ -24,7 +25,7 @@ the time of building it and the time of counting it are reported apart.
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
 
-module Groups.Subgroups.Examples where
+module Groups.Subgroups.Examples.Basic where
 
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Bool.Base              using  ( true ; false )
