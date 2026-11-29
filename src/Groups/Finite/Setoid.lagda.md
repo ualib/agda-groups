@@ -35,34 +35,36 @@ counting fact is agda-stdlib's fact about `Fin`, transported along the enumerati
 
 module Groups.Finite.Setoid where
 
--- Imports from the Agda Standard Library
-open import Agda.Primitive                         using () renaming ( Set to Type )
-open import Data.Fin.Base                          using ( Fin ; suc ; _<_ ; punchOut )
-open import Data.Nat.Base                          using ( ℕ ; suc ; _≤_ )
-                                                   renaming ( _<_ to _<ℕ_ )
-open import Data.Nat.Properties                    using ( ≤-antisym ; n<1+n )
-open import Data.Product.Base                      using ( _,_ ; proj₁ ; proj₂ ; _×_
-                                                         ; ∃ ; ∃-syntax ; ∃₂ )
-open import Function.Base                          using ( _∘_ ; id )
-open import Function.Bundles                       using ( Inverse ; Bijection )
-open import Function.Definitions                   using ( Injective ; StrictlySurjective )
-open import Function.Properties.Inverse            using ( Inverse⇒Bijection )
-open import Level                                  using ( Level ; _⊔_ )
-open import Relation.Binary.Bundles                using ( Setoid ; DecSetoid )
-open import Relation.Binary.Definitions            using ( Decidable ; _Respects_ )
-open import Relation.Binary.PropositionalEquality  using ( _≡_ ; refl ; sym ; trans ; cong )
-open import Relation.Nullary.Decidable             using ( Dec ; yes ; no ; map′ )
-open import Relation.Nullary.Negation              using ( ¬_ ; contradiction )
-open import Relation.Unary                         using ( Pred )
+-- Imports from agda-stdlib ----------------------------------------------------
+open import Agda.Primitive               using  () renaming ( Set to Type )
+open import Data.Fin.Base                using  ( Fin ; suc ; _<_ ; punchOut )
+open import Data.Nat.Base                using  ( ℕ ; suc ; _≤_ )
+                                         renaming ( _<_ to _<ℕ_ )
+open import Data.Nat.Properties          using  ( ≤-antisym ; n<1+n )
+open import Data.Product.Base            using  ( _,_ ; proj₁ ; proj₂ ; _×_
+                                                ; ∃ ; ∃-syntax ; ∃₂ )
+open import Function.Base                using  ( _∘_ ; id )
+open import Function.Bundles             using  ( Inverse ; Bijection )
+open import Function.Definitions         using  ( Injective ; StrictlySurjective )
+open import Function.Properties.Inverse  using  ( Inverse⇒Bijection )
+open import Level                        using  ( Level ; _⊔_ )
+open import Relation.Binary.Bundles      using  ( Setoid ; DecSetoid )
+open import Relation.Binary.Definitions  using  ( Decidable ; _Respects_ )
+open import Relation.Binary.PropositionalEquality
+                                         using  ( _≡_ ; refl ; sym ; trans ; cong )
+open import Relation.Nullary.Decidable   using  ( Dec ; yes ; no ; map′ )
+open import Relation.Nullary.Negation    using  ( ¬_ ; contradiction )
+open import Relation.Unary               using  ( Pred )
 
-import Data.Fin.Properties                         as Fin
-import Relation.Binary.PropositionalEquality       as ≡
+import Data.Fin.Properties as Fin
+import Relation.Binary.PropositionalEquality as ≡
 
--- Imports from the agda-algebras ---------------------------------------------------------
-open import Overture                               using ( 𝓞 ; 𝓥 ; Signature )
-open import Setoid.Algebras.Basic                  using ( Algebra ; 𝔻[_] )
-open import Setoid.Algebras.Finite                 using ( FiniteAlgebra )
-open import Setoid.Algebras.Finite.Irredundant     using ( IrredundantEnumeration )
+-- Imports from agda-algebras --------------------------------------------------
+open import Overture.Signatures          using ( 𝓞 ; 𝓥 ; Signature )
+open import Setoid.Algebras.Basic        using ( Algebra ; 𝔻[_] )
+open import Setoid.Algebras.Finite       using ( FiniteAlgebra )
+open import Setoid.Algebras.Finite.Irredundant
+                                         using ( IrredundantEnumeration )
 
 import Relation.Binary.Reasoning.Setoid as ≈-Reasoning
 
@@ -81,7 +83,7 @@ position, the index of the enumerated element it is equal to.
 record FiniteSetoid (S : Setoid a ℓ) : Type (a ⊔ ℓ) where
   open Setoid S  using ( Carrier ; _≈_ ; reflexive )
                  renaming ( refl to ≈refl ; sym to ≈sym ; trans to ≈trans )
-  open ≈-Reasoning S
+  open ≈-Reasoning S  using ( begin_ ; step-≈-⟩ ; step-≈-⟨ ; _∎ )
 
   field
     size      : ℕ
@@ -226,7 +228,8 @@ derived decidable equality.  The library's finite groups carry the first
 ```agda
 module _ {𝑆 : Signature 𝓞 𝓥} {𝑨 : Algebra {𝑆 = 𝑆} α ρ} where
 
-  -- An irredundant enumeration of an algebra's carrier is a finite structure on its domain ...
+  -- An irredundant enumeration of an algebra's carrier is a finite structure on
+  -- its domain ...
   fromIrredundant : IrredundantEnumeration 𝑨 → FiniteSetoid 𝔻[ 𝑨 ]
   fromIrredundant I = record
     { size = icard ; enum = ienum[_] ; enum-sur = ienum-sur ; enum-inj = ienum-inj }
@@ -284,7 +287,8 @@ module _
 
   -- Setoids in bijection have the same size.
   bijection⇒≡ : Bijection S T → size F ≡ size G
-  bijection⇒≡ β = ≤-antisym (injective⇒≤ F G to injective) (injective⇒≤ G F to⁻ to⁻-inj)
+  bijection⇒≡ β =
+    ≤-antisym (injective⇒≤ F G to injective) (injective⇒≤ G F to⁻ to⁻-inj)
     where
     open Bijection β  using ( to ; injective ; to⁻ ; strictlySurjective )
                       renaming ( cong to to-cong )
@@ -335,7 +339,8 @@ module _
   -- The pigeonhole principle, for a map between finite setoids with |T| < |S|.
   pigeonholeˢ : size G <ℕ size F → (f : A → B) → ∃[ x ] ∃[ y ] ¬ (x ≈₁ y) × f x ≈₂ f y
   pigeonholeˢ lt f with pigeonhole G lt (f ∘ enum F)
-  ... | i , j , i<j , e = enum F i , enum F j , (λ eq → Fin.<-irrefl (enum-inj F eq) i<j) , e
+  ... | i , j , i<j , e =  enum F i , enum F j ,
+                           (λ eq → Fin.<-irrefl (enum-inj F eq) i<j) , e
 ```
 
 Its corollary: a one-to-one map from a finite setoid into one of the same

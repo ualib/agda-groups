@@ -20,7 +20,15 @@ re-exports the modules of its directory, as follows:
 +  `Groups.Subgroups`: the subgroups of a finite group, decided and
    counted, the subgroups given by generators, a subgroup as a finite
    group, and the notions about subgroups that later modules state;
-+  `Groups.Examples`: the small groups V₄, S₃ and A₅ as finite groups.
++  `Groups.Homomorphisms`: homomorphisms, monomorphisms and isomorphisms
+   of groups, from maps that preserve the product;
++  `Groups.Tables`: groups on `Fin n`, every finite group re-tabulated as
+   one, the Agda Universal Algebra Library's table groups, and the cyclic
+   groups ℤ/n;
++  `Groups.Permutations`: the symmetric groups Sym(n) and Cayley's
+   theorem;
++  `Groups.Examples`: the small groups V₄, ℤ/2, ℤ/3, ℤ/6, S₃ and A₅ as
+   finite groups.
 
 The examples modules of each directory, which evaluate its lemmas, are
 listed in its barrel and imported by none.
@@ -30,9 +38,12 @@ listed in its barrel and imported by none.
 
 module Groups where
 
-open import Groups.Finite     public
-open import Groups.Subgroups  public
-open import Groups.Examples   public
+open import Groups.Finite         public
+open import Groups.Subgroups      public
+open import Groups.Homomorphisms  public
+open import Groups.Tables         public
+open import Groups.Permutations   public
+open import Groups.Examples       public
 ```
 
 [Agda Universal Algebra Library]: https://github.com/ualib/agda-algebras

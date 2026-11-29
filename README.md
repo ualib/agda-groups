@@ -39,7 +39,8 @@ the textbooks that state it.
 The repository holds its plan, its toolchain, ADR 0001 (how a finite
 group and its subgroups are represented) and its first modules.  The
 module `Groups` re-exports them all, through a barrel module for each
-directory under `src/Groups/` (`Groups.Finite`, `Groups.Subgroups` and
+directory under `src/Groups/` (`Groups.Finite`, `Groups.Subgroups`,
+`Groups.Homomorphisms`, `Groups.Tables`, `Groups.Permutations` and
 `Groups.Examples`), which lists its modules and re-exports them.  They
 are the following:
 
@@ -53,9 +54,21 @@ are the following:
    (subgroups given by generators), `Groups.Subgroups.Group` (a subgroup
    as a finite group) and `Groups.Subgroups.Notions` (normal subgroups,
    abelian and elementary abelian groups, the subgroups between two,
-   complements and minimal normal subgroups), with V₄, S₃ and A₅ as
-   finite groups in `Groups.Examples.Small` and the evaluations in
-   `Groups.Subgroups.Examples`.
+   complements and minimal normal subgroups), with the evaluations in
+   `Groups.Subgroups.Examples`;
++  homomorphisms: `Groups.Homomorphisms.Basic` (homomorphisms and
+   isomorphisms from maps that preserve the product);
++  groups on `Fin n`: `Groups.Tables.Basic` (groups given by tables,
+   re-tabulation, and the Agda Universal Algebra Library's table groups)
+   and `Groups.Tables.Cyclic` (ℤ/n), with that library's example groups
+   (V₄, ℤ/2, ℤ/3, ℤ/6, S₃ and A₅) as finite groups in
+   `Groups.Examples.Small` and the evaluations in `Groups.Tables.Examples`;
++  permutation groups: `Groups.Permutations.Symmetric` (Sym(n), of order
+   n!, with permutations stored as vectors of images and enumerated by a
+   factorial numbering) and `Groups.Permutations.Cayley` (Cayley's
+   theorem, by the left regular representation), with the evaluations in
+   `Groups.Permutations.Examples.Symmetric` and
+   `Groups.Permutations.Examples.Cayley`.
 
 No barrel imports an examples module, so a module that imports a barrel
 neither checks the evaluations nor takes their names; `make check` checks

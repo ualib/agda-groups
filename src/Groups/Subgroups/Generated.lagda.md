@@ -55,39 +55,46 @@ concrete group.
 
 module Groups.Subgroups.Generated where
 
--- Imports from the Agda Standard Library
-open import Agda.Primitive                         using () renaming ( Set to Type )
-open import Data.Bool.Base                         using ( Bool ; true ; false ; T )
-open import Data.Empty                             using ( ⊥-elim )
-open import Data.Fin.Base                          using ( Fin ; zero ; suc )
-open import Data.List.Base                         using ( List ; [] ; _∷_ ; _++_ ; length ; lookup ; map
-                                                         ; allFin )
-open import Data.Maybe.Base                        using ( Maybe ; just ; nothing ; is-just )
-open import Data.Nat.Base                          using ( ℕ ; zero ; suc )
-open import Data.Product.Base                      using ( Σ-syntax ; _×_ ; _,_ ; proj₁ ; proj₂ )
-open import Data.Unit.Polymorphic                  using ( ⊤ ; tt )
-open import Data.Vec.Base                          using ( Vec ; replicate )
-                                                   renaming ( lookup to lookupᵛ ; _[_]≔_ to _[_]≔ᵛ_ )
-open import Function.Bundles                       using ( _⇔_ ; mk⇔ )
-open import Level                                  using ( Level ; _⊔_ )
-open import Relation.Binary.Bundles                using ( Setoid )
-open import Relation.Binary.PropositionalEquality  using ( subst )
-open import Relation.Nullary.Decidable             using ( Dec ; yes ; no ; map′ ; _×?_ ; _→?_ ; True
-                                                         ; toWitness ; T? )
-open import Relation.Unary                         using ( Pred ; _∈_ ; _⊆_ ; _≐_ )
+-- Imports from agda-stdlib ----------------------------------------------------
+open import Agda.Primitive              using  () renaming ( Set to Type )
+open import Data.Bool.Base              using  ( Bool ; true ; false ; T )
+open import Data.Empty                  using  ( ⊥-elim )
+open import Data.Fin.Base               using  ( Fin ; zero ; suc )
+open import Data.List.Base              using  ( List ; [] ; _∷_ ; _++_ ; length
+                                               ; lookup ; map ; allFin )
+open import Data.Maybe.Base             using  ( Maybe ; just ; nothing
+                                               ; is-just )
+open import Data.Nat.Base               using  ( ℕ ; zero ; suc )
+open import Data.Product.Base           using  ( Σ-syntax ; _×_ ; _,_ ; proj₁
+                                               ; proj₂ )
+open import Data.Unit.Polymorphic.Base  using  ( ⊤ ; tt )
+open import Data.Vec.Base               using  ( Vec ; replicate )
+                                        renaming ( lookup to lookupᵛ
+                                                 ; _[_]≔_ to _[_]≔ᵛ_ )
+open import Function.Bundles            using  ( _⇔_ ; mk⇔ )
+open import Level                       using  ( Level ; _⊔_ )
+open import Relation.Binary.Bundles     using  ( Setoid )
+open import Relation.Binary.PropositionalEquality
+                                        using  ( subst )
+open import Relation.Nullary.Decidable  using  ( Dec ; yes ; no ; map′ ; _×?_
+                                               ; _→?_ ; True ; toWitness ; T? )
+open import Relation.Unary              using  ( Pred ; _∈_ ; _⊆_ ; _≐_ )
 
-import Algebra.Properties.Group                    as GroupProperties
-import Data.Fin.Properties                         as Fin
+import Algebra.Properties.Group  as GroupProperties
+import Data.Fin.Properties       as Fin
 
--- Imports from the Agda Universal Algebra Library
-open import Classical.Bundles.Group                using ( ⟨_⟩ᵍᵖ )
-open import Classical.Structures.Group.Basic       using ( Group ; module Group-Op )
-open import Classical.Structures.Group.Conjugation using ( module Conjugate )
-open import Classical.Structures.Group.Subgroups   using ( IsSubgroup ; mkIsSubgroup ; DecSubgroup )
+-- Imports from agda-algebras --------------------------------------------------
+open import Classical.Bundles.Group                 using  ( ⟨_⟩ᵍᵖ )
+open import Classical.Structures.Group.Basic        using  ( Group
+                                                           ; module Group-Op )
+open import Classical.Structures.Group.Conjugation  using  ( module Conjugate )
+open import Classical.Structures.Group.Subgroups    using  ( IsSubgroup
+                                                           ; mkIsSubgroup
+                                                           ; DecSubgroup )
 
--- Imports from this library
-open import Groups.Finite.Group                    using ( FiniteGroup )
-open import Groups.Subgroups.Basic                 using ( module Subgroups )
+-- Imports from agda-groups ----------------------------------------------------
+open import Groups.Finite.Group     using  ( FiniteGroup )
+open import Groups.Subgroups.Basic  using  ( module Subgroups )
 
 private variable α ρ : Level
 ```
@@ -100,6 +107,7 @@ module `Generated`.
 ```agda
 module Generated (𝔾 : FiniteGroup α ρ) where
   private
+    -- The underlying group of 𝔾.
     𝒢 : Group α ρ
     𝒢 = FiniteGroup.group 𝔾
 
@@ -261,6 +269,7 @@ each round that does not stop reaches a new index.
         bfs (suc k)  sv []        = sv
         bfs (suc k)  sv (f ∷ fr)  = next k (round (f ∷ fr) (sv , []))
 
+        -- After a round, the search goes on from the new frontier.
         next : ℕ → SV × Frontier → SV
         next k (sv , fr) = bfs k sv fr
 
@@ -287,6 +296,7 @@ word's value, and the decider reads its answer off the vector.
     Sound nothing   i = ⊤
     Sound (just w)  i = eval w ≈ enum i
 
+    -- Whether the word at i, if any, evaluates to the element at i.
     sound? : (m : Maybe Word) (i : Fin order) → Dec (Sound m i)
     sound? nothing   i = yes tt
     sound? (just w)  i = eval w ≟ enum i

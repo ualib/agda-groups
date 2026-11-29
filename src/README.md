@@ -16,10 +16,16 @@ The modules are arranged as follows:
    (`Groups/X.lagda.md`), which lists the modules of the directory with
    a line or two on each and re-exports them; the directory's first
    module, which the others build on, is `Groups.X.Basic` where it has
-   one.  The barrels now are `Groups.Finite`, `Groups.Subgroups` and
+   one.  The barrels now are `Groups.Finite`, `Groups.Subgroups`,
+   `Groups.Homomorphisms`, `Groups.Tables`, `Groups.Permutations` and
    `Groups.Examples`.
 +  An examples module, `Groups/X/Examples.lagda.md`, evaluates the lemmas
-   of its directory.  Its barrel lists it and does not import it.
+   of its directory.  Its barrel lists it and does not import it.  Where
+   the examples take more than one module, they are a directory of their
+   own, `Groups/X/Examples/`, whose barrel no other barrel imports.
++  The barrels are for readers and for users of the library.  No module
+   here imports one: each imports a name from the module that declares
+   it.
 
 `make check` writes the aggregator `EverythingGroups.agda` here, which
 imports every module, examples included, and is not tracked.  The plan,

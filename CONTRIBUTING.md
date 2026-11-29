@@ -63,8 +63,8 @@ and then the lint's count of the plan's milestones, labels and issues,
 with 0 errors and 0 warnings:
 
     bash scripts/check-safety.sh src agda-groups.agda-lib
-    safety: 15 modules, each with the pragma and no postulate or unsafe pragma
-    wrote src/EverythingGroups.agda (15 modules)
+    safety: 27 modules, each with the pragma and no postulate or unsafe pragma
+    wrote src/EverythingGroups.agda (27 modules)
     agda +RTS -M6G -A128M -RTS  src/EverythingGroups.agda
     gh-project-lint docs/GITHUB_PROJECT.md
 
@@ -100,7 +100,12 @@ Algebra Library that yours imports.
 
 +  A module's name is `Groups.` followed by its path under `src/Groups/`:
    `Groups.Subgroups.Generated` is `src/Groups/Subgroups/Generated.lagda.md`.
-   ADR 0001's § 8 names the first modules, nested by topic.
+   ADR 0001's § 8 names the first modules.
++  **By subject**.  A module goes in the directory of its subject, as
+   Aschbacher's chapters group them: `Groups.Permutations` holds the
+   symmetric groups and Cayley's theorem, and the actions of M3-2 join
+   them there.  A new subject gets a directory of its own, with its
+   barrel.
 +  **A barrel for each directory**.  A directory `src/Groups/X/` has a
    *barrel* `Groups.X` beside it, `src/Groups/X.lagda.md`, a module that
    declares nothing of its own: its prose lists each module of the
@@ -115,7 +120,22 @@ Algebra Library that yours imports.
    module, `Groups.X.Examples`, is named in its barrel's prose and
    imported by no barrel, so that a module that imports a barrel neither
    checks the evaluations nor takes their names; the generated aggregator
-   imports it, so `make check` checks it.
+   imports it, so `make check` checks it.  When a directory's examples
+   take more than one module, each under three seconds, they go in a
+   directory `Examples/` of their own, whose barrel no other barrel
+   imports (`Groups.Permutations.Examples.Symmetric` and
+   `Groups.Permutations.Examples.Cayley`, under
+   `Groups.Permutations.Examples`).
++  **Import the module, not its barrel**.  Inside `src/`, a module
+   imports each name from the module that declares it, never through a
+   barrel, this library's or another's (the Agda Universal Algebra
+   Library's `Classical.Structures.Group`, `Overture` and
+   `Setoid.Functions` are barrels too), and from agda-stdlib's `.Base`
+   module where that holds the name.  Importing a module loads
+   everything it imports, so a barrel costs every module behind it, and
+   an edit to any of them re-checks every module that imports the barrel
+   (ADR 0001, § 8).  The barrels are for readers and for users of the
+   library, who may write `open import Groups using ( ... )`.
 +  **A published name is kept**.  Once a module or a definition is in a
    release, its name does not change silently.  To rename one, keep the
    old name beside the new for at least one release, with a warning:
@@ -163,10 +183,37 @@ Algebra Library that yours imports.
    and `-->` around the fence), so that the rendered page opens with
    prose, as the Agda Universal Algebra Library's modules do.
 +  **Imports**.  Every `open import` names what it takes, in a `using`
-   clause or by `renaming` (a module that only re-exports others uses
-   `public`), grouped under the comments `-- Imports from the Agda
-   Standard Library`, `-- Imports from the Agda Universal Algebra Library`
-   and `-- Imports from this library`.
+   clause or by `renaming` (a barrel re-exports with `public`).  The
+   clauses line up: under each heading, every `using  ( ... )` (two spaces
+   after `using`) starts on the line of its `open import`, at one column,
+   two past the longest module name, and a `renaming ( ... )` or
+   `hiding ( ... )` after it starts at that column on the next line, or
+   on the same line after an empty `using ()`.  A list is filled to about
+   80 columns, its continuation lines starting `; ` under the `(`.  A
+   module name too long for the column, such as agda-stdlib's
+   `Relation.Binary.PropositionalEquality`, stands alone, with its
+   `using` on the next line at the column.  The imports are grouped under
+   three headings, padded with dashes to 80 columns, in the following
+   form:
+
+       -- Imports from agda-stdlib ----------------------------------------------------
+       open import Agda.Primitive     using  () renaming ( Set to Type )
+       open import Data.Product.Base  using  ( _,_ ; proj₁ ; proj₂ ; _×_ ; ∃-syntax )
+       open import Level              using  ( Level ; _⊔_ )
+                                      renaming ( suc to lsuc )
+       open import Relation.Binary.PropositionalEquality
+                                      using  ( _≡_ ; trans )
+       open import Relation.Unary     using  ( Pred ; _∈_ ; _∉_ ; _⊆_ ; _⊈_ ; _≐_
+                                             ; _∩_ )
+
+       -- Imports from agda-algebras --------------------------------------------------
+       open import Classical.Bundles.Group               using  ( ⟨_⟩ᵍᵖ )
+       open import Classical.Structures.Group.Subgroups  using  ( IsSubgroup
+                                                                ; DecSubgroup )
+
+       -- Imports from agda-groups ----------------------------------------------------
+       open import Groups.Finite.Group   using  ( FiniteGroup )
+       open import Groups.Finite.Subset  using  ( DecSubset ; full ; module Counting )
 
 ### Imported, never copied
 
