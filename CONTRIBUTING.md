@@ -186,15 +186,20 @@ Algebra Library that yours imports.
    clause or by `renaming` (a barrel re-exports with `public`).  The
    clauses line up: under each heading, every `using  ( ... )` (two spaces
    after `using`) starts on the line of its `open import`, at one column,
-   two past the longest module name, and a `renaming ( ... )` or
-   `hiding ( ... )` after it starts at that column on the next line, or
-   on the same line after an empty `using ()`.  A list is filled to about
-   80 columns, its continuation lines starting `; ` under the `(`.  A
-   module name too long for the column, such as agda-stdlib's
-   `Relation.Binary.PropositionalEquality`, stands alone, with its
-   `using` on the next line at the column.  The imports are grouped under
-   three headings, padded with dashes to 80 columns, in the following
-   form:
+   and a `renaming ( ... )` or `hiding ( ... )` after it starts at that
+   column on the next line, or on the same line after an empty
+   `using ()`.  The column sits two past the longest of the group's
+   shorter names (column 40 or 41 under agda-stdlib's heading, in most
+   modules), not past its longest: a long name, such as agda-stdlib's
+   `Relation.Binary.PropositionalEquality` or the Agda Universal Algebra
+   Library's `Setoid.Algebras.Finite.Irredundant`, stands alone, with its
+   `using` on the next line at the column, rather than push the column
+   out.  A list is filled to about 80 columns, its continuation lines
+   starting `; ` under the `(`.  An `import M as N` takes one space before
+   `as`, and a plain `open M` whose arguments fill its line takes its
+   `using` on the next line, two spaces in.  The imports are grouped
+   under three headings, padded with dashes to 80 columns, in the
+   following form:
 
        -- Imports from agda-stdlib ----------------------------------------------------
        open import Agda.Primitive     using  () renaming ( Set to Type )
@@ -206,10 +211,13 @@ Algebra Library that yours imports.
        open import Relation.Unary     using  ( Pred ; _∈_ ; _∉_ ; _⊆_ ; _⊈_ ; _≐_
                                              ; _∩_ )
 
+       import Data.Fin.Properties as Fin
+
        -- Imports from agda-algebras --------------------------------------------------
-       open import Classical.Bundles.Group               using  ( ⟨_⟩ᵍᵖ )
-       open import Classical.Structures.Group.Subgroups  using  ( IsSubgroup
-                                                                ; DecSubgroup )
+       open import Classical.Bundles.Group  using  ( ⟨_⟩ᵍᵖ )
+       open import Classical.Structures.Group.Subgroups
+                                            using  ( IsSubgroup ; DecSubgroup )
+       open import Setoid.Algebras.Basic    using  ( Algebra ; 𝔻[_] )
 
        -- Imports from agda-groups ----------------------------------------------------
        open import Groups.Finite.Group   using  ( FiniteGroup )

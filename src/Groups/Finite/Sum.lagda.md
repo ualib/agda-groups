@@ -44,7 +44,7 @@ open import Data.Fin.Base               using  ( Fin ; zero ; suc ; remQuot
                                                ; splitAt ; join ; combine )
 open import Data.Fin.Properties         using  ( splitAt-join ; search-least⟨_⟩
                                                ; remQuot-combine ; combine-remQuot
-                                               ; Least⟨_⟩ ; join-splitAt; <-cmp )
+                                               ; Least⟨_⟩ ; join-splitAt ; <-cmp )
                                         renaming ( _≟_ to _≟ᶠ_ )
 open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _+_
                                                ; _*_ ; _^_ ; _%_ ; NonZero )
