@@ -22,9 +22,9 @@ library's evaluations use, as follows:
    a Klein four-group.
 
 The evaluations are in each topic's own examples modules,
-`Groups.Finite.Examples`, `Groups.Subgroups.Examples`,
-`Groups.Tables.Examples` and those under `Groups/Permutations/Examples/`,
-which no barrel imports.
+`Groups.Finite.Examples`, `Groups.Tables.Examples` and those under
+`Groups/Subgroups/Examples/` and `Groups/Permutations/Examples/`, which no
+barrel imports.
 
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}

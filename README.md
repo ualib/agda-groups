@@ -54,8 +54,14 @@ are the following:
    (subgroups given by generators), `Groups.Subgroups.Group` (a subgroup
    as a finite group) and `Groups.Subgroups.Notions` (normal subgroups,
    abelian and elementary abelian groups, the subgroups between two,
-   complements and minimal normal subgroups), with the evaluations in
-   `Groups.Subgroups.Examples`;
+   complements and minimal normal subgroups);
++  cosets and the index: `Groups.Subgroups.Cosets` (left and right
+   cosets, the coset spaces as finite setoids, the index in three forms,
+   and Lagrange's theorem) and `Groups.Subgroups.Tower` (the index in a
+   subgroup and the tower law), with the evaluations of the subgroup
+   modules in `Groups.Subgroups.Examples.Basic`,
+   `Groups.Subgroups.Examples.Cosets` and
+   `Groups.Subgroups.Examples.Indices`;
 +  homomorphisms: `Groups.Homomorphisms.Basic` (homomorphisms and
    isomorphisms from maps that preserve the product);
 +  groups on `Fin n`: `Groups.Tables.Basic` (groups given by tables,

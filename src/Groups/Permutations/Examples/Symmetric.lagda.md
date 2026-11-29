@@ -38,7 +38,7 @@ open import Data.Nat.Base               using  ( _! )
 open import Data.Vec.Base               using  ( tabulate )
                                         renaming ( [] to []ᵛ
                                                  ; _∷_ to infixr 5 _∷ᵛ_ )
-open import Function                    using  ( _∘_ )
+open import Function.Base               using  ( _∘_ )
 open import Level                       using  ( 0ℓ )
 open import Relation.Binary.PropositionalEquality
                                         using  ( _≡_ ; refl )
