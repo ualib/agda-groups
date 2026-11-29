@@ -112,6 +112,7 @@ module `Subgroups`; a later module opens `Subgroups 𝔾`.
 ```agda
 module Subgroups (𝔾 : FiniteGroup α ρ) where
   private
+    -- The underlying group of 𝔾.
     𝒢 : Group α ρ
     𝒢 = FiniteGroup.group 𝔾
 

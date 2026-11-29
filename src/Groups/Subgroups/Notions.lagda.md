@@ -124,6 +124,7 @@ module `Notions`.
 ```agda
 module Notions (𝔾 : FiniteGroup α ρ) where
   private
+    -- The underlying group of 𝔾.
     𝒢 : Group α ρ
     𝒢 = FiniteGroup.group 𝔾
 
@@ -237,10 +238,11 @@ xⁿ, and (xⁿ)ᵐ = xᵐⁿ.
   ^ⁿ-cong : (n : ℕ) {x y : Carrier} → x ≈ y → x ^ⁿ n ≈ y ^ⁿ n
   ^ⁿ-cong n = ×-congʳ n
 
-  -- ... and add and multiply their exponents.
+  -- ... add their exponents ...
   ^ⁿ-+ : (x : Carrier) (m n : ℕ) → x ^ⁿ (m + n) ≈ x ^ⁿ m ∙ x ^ⁿ n
   ^ⁿ-+ = ×-homo-+
 
+  -- ... and multiply them.
   ^ⁿ-* : (x : Carrier) (m n : ℕ) → (x ^ⁿ n) ^ⁿ m ≈ x ^ⁿ (m * n)
   ^ⁿ-* = ×-assocˡ
 ```

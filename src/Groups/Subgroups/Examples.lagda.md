@@ -103,10 +103,11 @@ module A₅ where
   orders : order a5 ∷ ∣ trivial ∣ ∷ ∣ whole 0ℓ ∣ ∷ [] ≡ 60 ∷ 1 ∷ 60 ∷ []
   orders = refl
 
-  -- v₁ and v₂ fix the point 4 and are involutions.
+  -- v₁ and v₂ fix the point 4 ...
   v-fix : a5-act a5-v₁ 4F ∷ a5-act a5-v₂ 4F ∷ [] ≡ 4F ∷ 4F ∷ []
   v-fix = refl
 
+  -- ... and are involutions.
   v-involution : a5-v₁ · a5-v₁ ∷ a5-v₂ · a5-v₂ ∷ [] ≡ 0F ∷ 0F ∷ []
   v-involution = refl
 
@@ -117,16 +118,19 @@ module A₅ where
   𝕍   = mkGenerators (a5-v₁ ∷ a5-v₂ ∷ []) _
   𝔸₄  = mkGenerators (a5-t ∷ a5-v₁ ∷ []) _
 
-  -- Their orders.
+  -- Their orders: |⟨s⟩| = 5 ...
   order-⟨s⟩ : ∣ ⟨ 𝔾₅ ⟩ ∣ ≡ 5
   order-⟨s⟩ = refl
 
+  -- ... |⟨t⟩| = 3 ...
   order-⟨t⟩ : ∣ ⟨ 𝔾₃ ⟩ ∣ ≡ 3
   order-⟨t⟩ = refl
 
+  -- ... |V| = 4 ...
   order-V : ∣ ⟨ 𝕍 ⟩ ∣ ≡ 4
   order-V = refl
 
+  -- ... and |A₄| = 12.
   order-A₄ : ∣ ⟨ 𝔸₄ ⟩ ∣ ≡ 12
   order-A₄ = refl
 ```
@@ -160,6 +164,7 @@ module S₃-decisions where
   𝕊   = mkGenerators (3F ∷ []) _
   𝟙   = mkGenerators [] _
 
+  -- Their orders: |A₃| = 3, |⟨s⟩| = 2 and |⟨⟩| = 1.
   generated : ∣ ⟨ 𝔸₃ ⟩ ∣ ∷ ∣ ⟨ 𝕊 ⟩ ∣ ∷ ∣ ⟨ 𝟙 ⟩ ∣ ∷ [] ≡ 3 ∷ 2 ∷ 1 ∷ []
   generated = refl
 
@@ -236,23 +241,27 @@ module A₅-decisions where
   open Subgroups a5 using ( ∣_∣ ; normalizer ; memo )
   open Generated a5 using ( ⟨_⟩ ; normalizerGen )
 
-  -- N(⟨s⟩), N(⟨t⟩) and N(V), by the generators.
+  -- |N(⟨s⟩)| = 10, by the generators ...
   normalizer₅ : ∣ normalizerGen 𝔾₅ ∣ ≡ 10
   normalizer₅ = refl
 
+  -- ... |N(⟨t⟩)| = 6 ...
   normalizer₃ : ∣ normalizerGen 𝔾₃ ∣ ≡ 6
   normalizer₃ = refl
 
+  -- ... and |N(V)| = 12.
   normalizer₂ : ∣ normalizerGen 𝕍 ∣ ≡ 12
   normalizer₂ = refl
 
-  -- The same, by the textbook decider.
+  -- The same, by the textbook decider: |N(⟨s⟩)| = 10 ...
   normalizer₅ᵗ : ∣ normalizer ⟨ 𝔾₅ ⟩ ∣ ≡ 10
   normalizer₅ᵗ = refl
 
+  -- ... |N(⟨t⟩)| = 6 ...
   normalizer₃ᵗ : ∣ normalizer ⟨ 𝔾₃ ⟩ ∣ ≡ 6
   normalizer₃ᵗ = refl
 
+  -- ... and |N(V)| = 12.
   normalizer₂ᵗ : ∣ normalizer ⟨ 𝕍 ⟩ ∣ ≡ 12
   normalizer₂ᵗ = refl
 

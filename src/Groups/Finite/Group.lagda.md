@@ -87,13 +87,15 @@ record FiniteGroup (α ρ : Level) : Type (lsuc (α ⊔ ρ)) where
     group        : Group α ρ
     irredundant  : IrredundantEnumeration (proj₁ group)
 
-  -- The algebra of the group, its setoid and its carrier.
+  -- The algebra of the group ...
   algebra : Algebra {𝑆 = Sig-Group} α ρ
   algebra = proj₁ group
 
+  -- ... its setoid ...
   setoid : Setoid α ρ
   setoid = 𝔻[ algebra ]
 
+  -- ... and its carrier.
   Carrier : Type α
   Carrier = 𝕌[ algebra ]
 

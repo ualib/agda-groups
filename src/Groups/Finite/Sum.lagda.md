@@ -440,7 +440,7 @@ when every class has k elements.
       ∑[ c < size C ] ∑[ i < n ] 𝟙 (does (R? (enum C c) (enum F i)))  ≡⟨ sum-cong-≗ (λ c → sym (∣P∣≡∑ F (class (enum C c)))) ⟩
       ∑[ c < size C ] ∣ class (enum C c) ∣                         ∎
       where
-      open ≡.≡-Reasoning
+      open ≡.≡-Reasoning using ( begin_ ; step-≡-⟩ ; _∎ )
       one : ∀ i → ∑[ c < size C ] 𝟙 (does (R? (enum C c) (enum F i))) ≡ 1
       one i = ∑-unique C (enum F i) (λ c → R? (enum C c) (enum F i))
 

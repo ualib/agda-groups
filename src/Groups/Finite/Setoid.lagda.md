@@ -100,7 +100,7 @@ position, the index of the enumerated element it is equal to.
 record FiniteSetoid (S : Setoid a ℓ) : Type (a ⊔ ℓ) where
   open Setoid S  using ( Carrier ; _≈_ ; reflexive )
                  renaming ( refl to ≈refl ; sym to ≈sym ; trans to ≈trans )
-  open ≈-Reasoning S
+  open ≈-Reasoning S  using ( begin_ ; step-≈-⟩ ; step-≈-⟨ ; _∎ )
 
   field
     size      : ℕ

@@ -120,6 +120,7 @@ module `Generated`.
 ```agda
 module Generated (𝔾 : FiniteGroup α ρ) where
   private
+    -- The underlying group of 𝔾.
     𝒢 : Group α ρ
     𝒢 = FiniteGroup.group 𝔾
 
@@ -281,6 +282,7 @@ each round that does not stop reaches a new index.
         bfs (suc k)  sv []        = sv
         bfs (suc k)  sv (f ∷ fr)  = next k (round (f ∷ fr) (sv , []))
 
+        -- After a round, the search goes on from the new frontier.
         next : ℕ → SV × Frontier → SV
         next k (sv , fr) = bfs k sv fr
 
@@ -307,6 +309,7 @@ word's value, and the decider reads its answer off the vector.
     Sound nothing   i = ⊤
     Sound (just w)  i = eval w ≈ enum i
 
+    -- Whether the word at i, if any, evaluates to the element at i.
     sound? : (m : Maybe Word) (i : Fin order) → Dec (Sound m i)
     sound? nothing   i = yes tt
     sound? (just w)  i = eval w ≟ enum i

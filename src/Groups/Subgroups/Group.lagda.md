@@ -74,6 +74,7 @@ module `AsGroup`, and one decidable subgroup H of it.
 ```agda
 module AsGroup (𝔾 : FiniteGroup α ρ) where
   private
+    -- The underlying group of 𝔾.
     𝒢 : Group α ρ
     𝒢 = FiniteGroup.group 𝔾
 
