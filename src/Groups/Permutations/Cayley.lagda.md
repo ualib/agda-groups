@@ -168,7 +168,7 @@ The textbook's three facts: λ respects equality, λ(g h) = λ(g) ∘ λ(h), and
 ```agda
   -- λ respects equality.
   leftRegular-cong : {g h : Carrier} → g ≈ h → leftRegular g ≈ₚ leftRegular h
-  leftRegular-cong g≈h = tabulate-cong λ i → idx-cong (∙-cong g≈h ≈refl)
+  leftRegular-cong g≈h = tabulate-cong λ _ → idx-cong (∙-cong g≈h ≈refl)
 
   -- λ(g h) = λ(g) ∘ λ(h).
   leftRegular-∙ : (g h : Carrier)

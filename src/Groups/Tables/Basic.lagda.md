@@ -61,16 +61,17 @@ open import Relation.Binary.PropositionalEquality
                                      renaming ( setoid to ≡-setoid )
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Structures.Group.Basic       using  ( Group
-                                                          ; module Group-Op
-                                                          ; opsToBareGroup
-                                                          ; _⊨ᵍᵖ_ ; eqsToGroup )
-open import Classical.Structures.Group.TableGroup  using  ( _⨁_
-                                                          ; module TableGroupBuilder )
-open import Classical.Theories.Group               using  ( Th-Group )
-open import Setoid.Algebras.Basic                  using  ( Algebra )
-open import Setoid.Algebras.Finite.Irredundant     using  ( IrredundantEnumeration )
-open import Setoid.Homomorphisms.Isomorphisms      using  ( _≅_ )
+open import Classical.Structures.Group.Basic
+                                      using  ( Group ; module Group-Op ; _⊨ᵍᵖ_
+                                             ; opsToBareGroup ; eqsToGroup )
+open import Classical.Structures.Group.TableGroup
+                                      using  ( _⨁_ ; module TableGroupBuilder )
+open import Classical.Theories.Group  using  ( Th-Group )
+open import Setoid.Algebras.Basic     using  ( Algebra )
+open import Setoid.Algebras.Finite.Irredundant
+                                      using  ( IrredundantEnumeration )
+open import Setoid.Homomorphisms.Isomorphisms
+                                      using  ( _≅_ )
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Finite.Group         using  ( FiniteGroup )

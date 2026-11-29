@@ -37,46 +37,46 @@ module Groups.Finite.Sum where
 open import Agda.Primitive using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Bool.Base                      using  ( Bool ; true ; false
-                                                       ; not ; if_then_else_ )
-open import Data.Empty                          using  ( ⊥-elim )
-open import Data.Fin.Base                       using  ( Fin ; zero ; suc ; remQuot
-                                                       ; splitAt ; join ; combine )
-open import Data.Fin.Properties                 using  ( splitAt-join ; join-splitAt
-                                                       ; remQuot-combine ; Least⟨_⟩
-                                                       ; combine-remQuot ; <-cmp
-                                                       ; search-least⟨_⟩ )
-                                                renaming ( _≟_ to _≟ᶠ_ )
-open import Data.Nat.Base                       using  ( ℕ ; zero ; suc ; _+_
-                                                       ; _*_ ; _^_ ; _%_ ; NonZero )
-open import Data.Nat.Divisibility               using  ( _∣_ ; divides ; _∣0
-                                                       ; ∣m∣n⇒∣m+n ; ∣m+n∣m⇒∣n )
-open import Data.Nat.DivMod                     using  ( [m+kn]%n≡m%n )
-open import Data.Nat.Properties                 using  ( +-identityʳ ; *-identityʳ
-                                                       ; *-zeroʳ ; +-comm
-                                                       ; +-0-commutativeMonoid )
-open import Data.Product.Base                   using  ( _,_ ; proj₁ ; proj₂
-                                                       ; _×_ ; ∃-syntax )
-                                                renaming ( map to map× )
-open import Data.Product.Relation.Binary.Pointwise.NonDependent using ( _×ₛ_ )
-open import Data.Sum.Base                       using  ( _⊎_ ; inj₁ ; inj₂ ; [_,_]′ )
-                                                renaming ( map to map⊎ )
-open import Data.Sum.Relation.Binary.Pointwise  using  ( _⊎ₛ_ ; Pointwise
-                                                       ; inj₁ ; inj₂ )
-open import Data.Vec.Functional                 using  ( [] ; _∷_ ; head ; tail )
-open import Function.Base                       using  ( _∘_ ; id )
-open import Function.Bundles                    using  ( Inverse ; _⇔_ ; mk⇔ )
-open import Level                               using  ( Level ; 0ℓ )
-open import Relation.Binary.Bundles             using  ( Setoid )
-open import Relation.Binary.Definitions         using  ( Decidable ; tri<
-                                                       ; tri≈ ; tri> )
+open import Data.Bool.Base              using  ( Bool ; true ; false ; not
+                                               ; if_then_else_ )
+open import Data.Empty                  using  ( ⊥-elim )
+open import Data.Fin.Base               using  ( Fin ; zero ; suc ; remQuot
+                                               ; splitAt ; join ; combine )
+open import Data.Fin.Properties         using  ( splitAt-join ; search-least⟨_⟩
+                                               ; remQuot-combine ; combine-remQuot
+                                               ; Least⟨_⟩ ; join-splitAt; <-cmp )
+                                        renaming ( _≟_ to _≟ᶠ_ )
+open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _+_
+                                               ; _*_ ; _^_ ; _%_ ; NonZero )
+open import Data.Nat.Divisibility       using  ( _∣_ ; divides ; _∣0
+                                               ; ∣m∣n⇒∣m+n ; ∣m+n∣m⇒∣n )
+open import Data.Nat.DivMod             using  ( [m+kn]%n≡m%n )
+open import Data.Nat.Properties         using  ( +-identityʳ ; *-identityʳ
+                                               ; *-zeroʳ ; +-comm
+                                               ; +-0-commutativeMonoid )
+open import Data.Product.Base           using  ( _,_ ; proj₁ ; proj₂
+                                               ; _×_ ; ∃-syntax )
+                                        renaming ( map to map× )
+open import Data.Product.Relation.Binary.Pointwise.NonDependent
+                                        using  ( _×ₛ_ )
+open import Data.Sum.Base               using  ( _⊎_ ; inj₁ ; inj₂ ; [_,_]′ )
+                                        renaming ( map to map⊎ )
+open import Data.Sum.Relation.Binary.Pointwise
+                                        using  ( _⊎ₛ_ ; Pointwise
+                                               ; inj₁ ; inj₂ )
+open import Data.Vec.Functional         using  ( [] ; _∷_ ; head ; tail )
+open import Function.Base               using  ( _∘_ ; id )
+open import Function.Bundles            using  ( Inverse ; _⇔_ ; mk⇔ )
+open import Level                       using  ( Level ; 0ℓ )
+open import Relation.Binary.Bundles     using  ( Setoid )
+open import Relation.Binary.Definitions using  ( Decidable ; tri< ; tri≈ ; tri> )
 open import Relation.Binary.PropositionalEquality
-                                                using  ( _≡_ ; refl ; sym ; trans
-                                                       ; cong ; cong₂ ; subst )
-open import Relation.Binary.Structures          using  ( IsEquivalence )
-open import Relation.Nullary.Decidable          using  ( Dec ; yes ; no ; does ; ¬? )
-open import Relation.Nullary.Negation           using  ( ¬_ ; contradiction )
-open import Relation.Unary                      using  ( Pred )
+                                        using  ( _≡_ ; refl ; sym ; trans
+                                               ; cong ; cong₂ ; subst )
+open import Relation.Binary.Structures  using  ( IsEquivalence )
+open import Relation.Nullary.Decidable  using  ( Dec ; yes ; no ; does ; ¬? )
+open import Relation.Nullary.Negation   using  ( ¬_ ; contradiction )
+open import Relation.Unary              using  ( Pred )
 
 import Data.Fin.Subset as Sub
 import Data.Vec.Base as Vec
@@ -88,8 +88,8 @@ open import Algebra.Properties.CommutativeMonoid.Sum +-0-commutativeMonoid
   using ( sum ; sum-syntax ; sum-cong-≗ ; ∑-comm ; ∑-distrib-+ )
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Overture.Relations           using ( Equivalence )
-open import Setoid.Relations.Quotients   using ( _/_ )
+open import Overture.Relations          using ( Equivalence )
+open import Setoid.Relations.Quotients  using ( _/_ )
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Finite.Setoid  using  ( FiniteSetoid ; Finᶠ ; transport )
@@ -162,7 +162,7 @@ module _ {S : Setoid a ℓ} {T : Setoid b ℓ′} where
   F ×ᶠ G = record
     { size      = m * n
     ; enum      = e
-    ; enum-sur  = λ (x , y) → combine {m} {n} (idx F x) (idx G y) , sur x y
+    ; enum-sur  = λ (x , y) → combine (idx F x) (idx G y) , sur x y
     ; enum-inj  = λ {k} {k′} (eq₁ , eq₂)
                   → trans  (sym (combine-remQuot {m} n k))
                            (trans  (cong₂ combine (enum-inj F eq₁) (enum-inj G eq₂))
@@ -266,10 +266,11 @@ module _ {S : Setoid a ℓ} (F : FiniteSetoid S) where
     → ∣ P ∣ ≡ ∑[ i < size F ] 𝟙 (does (decide P (enum F i)))
   ∣P∣≡∑ P = ∣tabulate∣≡∑ (λ i → does (decide P (enum F i)))
 
-  -- Each element is enumerated exactly once: the indicator of its positions sums to 1.
+  -- Each element is enumerated exactly once: the indicator of its positions sums
+  -- to 1.
   ∑-unique : (y : Carrier) (d : ∀ i → Dec (enum F i ≈ y))
     → ∑[ i < size F ] 𝟙 (does (d i)) ≡ 1
-  ∑-unique y d = trans (sum-cong-≗ (λ i → cong 𝟙 (same i))) (∑-δ (idx F y))
+  ∑-unique y d = trans (sum-cong-≗ (cong 𝟙 ∘ same)) (∑-δ (idx F y))
     where
     same : ∀ i → does (d i) ≡ does (i ≟ᶠ idx F y)
     same i with d i | i ≟ᶠ idx F y
@@ -399,8 +400,9 @@ classes enumerated by them.
                          subst  (λ i → enum F i ∼ x)
                                 (sym (enum-idx firsts (least x , least-first x)))
                                 (least-∼ x)
-    ; enum-inj  = λ {c} {c′} e → enum-inj firsts (first-unique  (enum firsts c .proj₂)
-                                                                (enum firsts c′ .proj₂) e)
+    ; enum-inj  = λ {c} {c′} e
+                  → enum-inj firsts (first-unique  (enum firsts c .proj₂)
+                                                   (enum firsts c′ .proj₂) e)
     }
 
   -- The number of classes is the number of first members.
@@ -419,11 +421,14 @@ when every class has k elements.
     -- The size of S is the sum of the sizes of its classes.
     size≡∑∣class∣ : size F ≡ ∑[ c < size C ] ∣ class (enum C c) ∣
     size≡∑∣class∣ = begin
-      n                                                            ≡⟨ sym (trans (∑-const n 1) (*-identityʳ n)) ⟩
-      ∑[ i < n ] 1                                                 ≡⟨ sum-cong-≗ (λ i → sym (one i)) ⟩
-      ∑[ i < n ] ∑[ c < size C ] 𝟙 (does (R? (enum C c) (enum F i)))  ≡⟨ ∑-comm (λ i c → 𝟙 (does (R? (enum C c) (enum F i)))) ⟩
-      ∑[ c < size C ] ∑[ i < n ] 𝟙 (does (R? (enum C c) (enum F i)))  ≡⟨ sum-cong-≗ (λ c → sym (∣P∣≡∑ F (class (enum C c)))) ⟩
-      ∑[ c < size C ] ∣ class (enum C c) ∣                         ∎
+      n                  ≡⟨ sym (trans (∑-const n 1) (*-identityʳ n)) ⟩
+      ∑[ i < n ] 1       ≡⟨ sum-cong-≗ (sym ∘ one) ⟩
+      ∑[ i < n ] ∑[ c < size C ] 𝟙 (does (R? (enum C c) (enum F i)))
+                         ≡⟨ ∑-comm (λ i c → 𝟙 (does (R? (enum C c) (enum F i)))) ⟩
+      ∑[ c < size C ] ∑[ i < n ] 𝟙 (does (R? (enum C c) (enum F i)))
+                         ≡⟨ sum-cong-≗ (λ c → sym (∣P∣≡∑ F (class (enum C c)))) ⟩
+      ∑[ c < size C ] ∣ class (enum C c) ∣
+                         ∎
       where
       open ≡.≡-Reasoning using ( begin_ ; step-≡-⟩ ; _∎ )
       one : ∀ i → ∑[ c < size C ] 𝟙 (does (R? (enum C c) (enum F i))) ≡ 1
@@ -431,7 +436,9 @@ when every class has k elements.
 
     -- When every class has k elements, |S| = (the number of classes) k.
     size≡#classes*k : ∀ {k} → (∀ x → ∣ class x ∣ ≡ k) → size F ≡ size C * k
-    size≡#classes*k {k} h = trans size≡∑∣class∣ (trans (sum-cong-≗ (λ c → h (enum C c))) (∑-const (size C) k))
+    size≡#classes*k {k} h =
+      trans  size≡∑∣class∣
+             (trans (sum-cong-≗ (h ∘ (enum C))) (∑-const (size C) k))
 ```
 
 A setoid is *finitely enumerable* when some map from `Fin m` reaches every
@@ -450,7 +457,8 @@ normalizing a proof.
 
 ```agda
 module _ {T : Setoid b ℓ′} where
-  open Setoid T using ( Carrier ; _≈_ ) renaming ( refl to ≈refl ; sym to ≈sym ; trans to ≈trans )
+  open Setoid T  using ( Carrier ; _≈_ )
+                 renaming ( refl to ≈refl ; sym to ≈sym ; trans to ≈trans )
 
   -- A finitely enumerable discrete setoid is finite.
   enumerable⇒finite : ∀ {m} (f : Fin m → Carrier)
@@ -463,12 +471,12 @@ module _ {T : Setoid b ℓ′} where
     I : Inverse K.classSetoid T
     I = record
       { to         = f
-      ; from       = λ y → sur y .proj₁
-      ; to-cong    = λ e → e
+      ; from       = proj₁ ∘ sur
+      ; to-cong    = id
       ; from-cong  = λ {y} {y′} e → ≈trans  (sur y .proj₂)
                                             (≈trans e (≈sym (sur y′ .proj₂)))
       ; inverse    = (λ {y} e →  ≈trans e (sur y .proj₂)) ,
-                                 (λ {_} {y} e → ≈trans (sur y .proj₂) e)
+                     (λ {_} {y} e → ≈trans (sur y .proj₂) e)
       }
 ```
 

@@ -38,6 +38,7 @@ open import Data.Nat.Base               using  ( _! )
 open import Data.Vec.Base               using  ( tabulate )
                                         renaming ( [] to []ᵛ
                                                  ; _∷_ to infixr 5 _∷ᵛ_ )
+open import Function                    using  ( _∘_ )
 open import Level                       using  ( 0ℓ )
 open import Relation.Binary.PropositionalEquality
                                         using  ( _≡_ ; refl )
@@ -48,10 +49,9 @@ open import Groups.Finite.Group            using  ( FiniteGroup )
 open import Groups.Subgroups.Basic         using  ( module Subgroups )
 open import Groups.Subgroups.Generated     using  ( module Generated )
 open import Groups.Subgroups.Notions       using  ( module Notions )
-open import Groups.Permutations.Symmetric  using  ( Perm ; images ; fromImages
-                                                  ; _∘ₚ_ ; idₚ ; _⁻¹ ; _≟_ ; Sym
-                                                  ; rank ; unrank
-                                                  ; transposition ; tabulateₚ
+open import Groups.Permutations.Symmetric  using  ( Perm ; images ; fromImages ; _⁻¹
+                                                  ; _∘ₚ_ ; idₚ ; _≟_ ; Sym ; rank
+                                                  ; unrank ; transposition ; tabulateₚ
                                                   ; lookupₚ )
                                            renaming ( _≈_ to _≈ₚ_ )
 
@@ -84,15 +84,15 @@ module Orders where
   counted = refl
 
   -- The index of the permutation at k is k, for every k < 4! ...
-  numbering₄ : map (λ k → toℕ (rank (unrank {4} k))) (allFin (4 !)) ≡ upTo 24
+  numbering₄ : map (toℕ ∘ rank ∘ unrank {4}) (allFin (4 !)) ≡ upTo 24
   numbering₄ = refl
 
   -- ... and for every k < 5!.
-  numbering₅ : map (λ k → toℕ (rank (unrank {5} k))) (allFin (5 !)) ≡ upTo 120
+  numbering₅ : map (toℕ ∘ rank ∘ unrank {5}) (allFin (5 !)) ≡ upTo 120
   numbering₅ = refl
 
   -- Sym(3), in the order of the numbering.
-  sym₃ :  tabulate (λ k → images (unrank {3} k))
+  sym₃ :  tabulate (images ∘ unrank {3})
           ≡  (0F ∷ᵛ 1F ∷ᵛ 2F ∷ᵛ []ᵛ) ∷ᵛ (0F ∷ᵛ 2F ∷ᵛ 1F ∷ᵛ []ᵛ) ∷ᵛ
              (1F ∷ᵛ 0F ∷ᵛ 2F ∷ᵛ []ᵛ) ∷ᵛ (1F ∷ᵛ 2F ∷ᵛ 0F ∷ᵛ []ᵛ) ∷ᵛ
              (2F ∷ᵛ 0F ∷ᵛ 1F ∷ᵛ []ᵛ) ∷ᵛ (2F ∷ᵛ 1F ∷ᵛ 0F ∷ᵛ []ᵛ) ∷ᵛ []ᵛ

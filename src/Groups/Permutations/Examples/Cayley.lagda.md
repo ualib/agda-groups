@@ -26,14 +26,14 @@ its Boolean, `does`.  A permutation is written by its vector of images,
 module Groups.Permutations.Examples.Cayley where
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Bool.Base              using  ( true ; false )
-open import Data.Fin.Patterns           using  ( 0F ; 1F ; 2F ; 3F ; 4F ; 5F )
-open import Data.Product.Base           using  ( proj₁ )
-open import Data.Vec.Base               using  () renaming ( [] to []ᵛ
-                                                           ; _∷_ to infixr 5 _∷ᵛ_ )
+open import Data.Bool.Base     using ( true ; false )
+open import Data.Fin.Patterns  using ( 0F ; 1F ; 2F ; 3F ; 4F ; 5F )
+open import Data.Product.Base  using ( proj₁ )
+open import Data.Vec.Base      using () renaming ( [] to []ᵛ ; _∷_ to infixr 5 _∷ᵛ_ )
 open import Relation.Binary.PropositionalEquality
-                                        using  ( _≡_ ; refl )
-open import Relation.Nullary.Decidable  using  ( does )
+                               using ( _≡_ ; refl )
+open import Relation.Nullary.Decidable
+                               using ( does )
 
 -- Imports from agda-algebras --------------------------------------------------
 open import Examples.Classical.Groups.AlternatingGroup5  using  ( _·_ )

@@ -37,23 +37,22 @@ open import Function.Bundles         using  ( Func )
 open import Level                    using  ( Level ; _⊔_ )
 open import Relation.Binary.Bundles  using  ( Setoid )
 
-import Algebra.Properties.Group          as GroupProperties
-import Relation.Binary.Reasoning.Setoid  as SetoidReasoning
+import Algebra.Properties.Group as GroupProperties
+import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Bundles.Group               using  ( ⟨_⟩ᵍᵖ )
-open import Classical.Signatures.Group            using  ( ∙-Op ; ε-Op ; ⁻¹-Op )
-open import Classical.Structures.Group.Basic      using  ( Group
-                                                         ; module Group-Op )
-open import Classical.Structures.Group.Subgroups  using  ( interp-tuple-∙
-                                                         ; interp-tuple-ε
-                                                         ; interp-tuple-⁻¹ )
-open import Setoid.Algebras.Basic                 using  ( Algebra ; 𝔻[_] )
-open import Setoid.Functions.Injective            using  ( IsInjective )
-open import Setoid.Homomorphisms.Basic            using  ( hom ; mkhom ; mon
-                                                         ; IsMon
-                                                         ; compatible-map )
-open import Setoid.Homomorphisms.Isomorphisms     using  ( _≅_ ; mkiso )
+open import Classical.Bundles.Group            using  ( ⟨_⟩ᵍᵖ )
+open import Classical.Signatures.Group         using  ( ∙-Op ; ε-Op ; ⁻¹-Op )
+open import Classical.Structures.Group.Basic   using  ( Group ; module Group-Op )
+open import Classical.Structures.Group.Subgroups
+                                               using  ( interp-tuple-∙
+                                                      ; interp-tuple-ε
+                                                      ; interp-tuple-⁻¹ )
+open import Setoid.Algebras.Basic              using  ( Algebra ; 𝔻[_] )
+open import Setoid.Functions.Injective         using  ( IsInjective )
+open import Setoid.Homomorphisms.Basic         using  ( hom ; mkhom ; mon ; IsMon
+                                                      ; compatible-map )
+open import Setoid.Homomorphisms.Isomorphisms  using  ( _≅_ ; mkiso )
 
 open Func using ( cong ) renaming ( to to _⟨$⟩_ )
 
@@ -126,15 +125,15 @@ module Homomorphisms (𝒢 : Group α ρ) (ℋ : Group β ρ′) where
     compatible {∙-Op}  {a} =
       ≈trans  (cong h (interp-tuple-∙ 𝒢 a))
               (≈trans  (h-∙ (a 0F) (a 1F))
-                       (≈sym (interp-tuple-∙ ℋ (λ i → h ⟨$⟩ a i))))
+                       (≈sym (interp-tuple-∙ ℋ λ i → h ⟨$⟩ a i)))
     compatible {ε-Op}  {a} =
       ≈trans  (cong h (interp-tuple-ε 𝒢 a))
               (≈trans  preserves-ε
-                       (≈sym (interp-tuple-ε ℋ (λ i → h ⟨$⟩ a i))))
+                       (≈sym (interp-tuple-ε ℋ λ i → h ⟨$⟩ a i)))
     compatible {⁻¹-Op} {a} =
       ≈trans  (cong h (interp-tuple-⁻¹ 𝒢 a))
               (≈trans  (preserves-⁻¹ (a 0F))
-                       (≈sym (interp-tuple-⁻¹ ℋ (λ i → h ⟨$⟩ a i))))
+                       (≈sym (interp-tuple-⁻¹ ℋ λ i → h ⟨$⟩ a i)))
 ```
 
 A map that preserves the product is a homomorphism of the algebras, and

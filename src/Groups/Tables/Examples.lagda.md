@@ -149,10 +149,9 @@ module S₃-table where
   invʳ : ∀ a → a · s3-inv a ≡ 0F
   invʳ = from-yes (RightInverse? _·_ 0F s3-inv)
 
-  open Build inj hom idˡ idʳ invˡ invʳ  using  ( finiteGroup ; chiPred ; chi-∙?
-                                               ; chi-ε? ; chi-⁻¹?
-                                               ; boolSubgroup )
-  open Subgroups finiteGroup            using  ( ∣_∣ )
+  open Build inj hom idˡ idʳ invˡ invʳ
+    using ( finiteGroup ; chiPred ; chi-∙? ; chi-ε? ; chi-⁻¹? ; boolSubgroup )
+  open Subgroups finiteGroup using  ( ∣_∣ )
 
   -- S₃, built from its action, of order 6.
   order-S₃ : order finiteGroup ≡ 6

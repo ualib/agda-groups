@@ -46,39 +46,36 @@ module Groups.Finite.Subset where
 open import Agda.Primitive using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Bool.Base                         using  ( true ; false ; not ; T )
-open import Data.Empty                             using  ( ⊥-elim )
-open import Data.Fin.Base                          using  ( Fin ; zero ; suc )
-open import Data.Fin.Subset                        using  ( Subset )
-open import Data.Nat.Base                          using  ( ℕ ; zero ; suc ; _≤_
-                                                          ; _<_ ; _∸_ ; _+_ )
-open import Data.Nat.Properties                    using  ( ≤-reflexive ; <⇒≱
-                                                          ; m+[n∸m]≡n )
-open import Data.Product.Base                      using  ( _,_ ; proj₁ ; _×_
-                                                          ; Σ ; ∃-syntax )
-open import Data.Unit.Base                         using  ( tt )
-open import Data.Vec.Base                          using  ( _∷_ ; tabulate ; lookup )
-open import Data.Vec.Properties                    using  ( lookup∘tabulate
-                                                          ; tabulate∘lookup
-                                                          ; tabulate-cong ; tabulate-∘
-                                                          ; []=⇒lookup ; lookup⇒[]= )
-open import Level                                  using  ( Level ; _⊔_ ; 0ℓ )
-                                                   renaming ( suc to lsuc )
-open import Relation.Binary.Bundles                using  ( Setoid )
-open import Relation.Binary.Definitions            using  ( _Respects_ )
-open import Relation.Binary.PropositionalEquality  using  ( _≡_ ; refl ; sym
-                                                          ; trans ; cong ; subst )
-open import Relation.Nullary.Decidable             using  ( Dec ; yes ; no ; does
-                                                          ; map′ ; _×?_ ; _→?_ ; ¬?
-                                                          ; T? ; decidable-stable )
-open import Relation.Unary                         using  ( Pred ; Decidable ; _∈_
-                                                          ; _∉_ ; _⊆_ ; _⊈_ ; _⊂_
-                                                          ; _≐_ ; U ; ∅ )
-import Data.Fin.Properties           as Fin
-import Data.Fin.Subset               as Sub
-import Data.Fin.Subset.Properties    as SubP
-import Relation.Binary.Construct.On  as On
-import Relation.Unary                as U
+open import Data.Bool.Base               using  ( true ; false ; not ; T )
+open import Data.Empty                   using  ( ⊥-elim )
+open import Data.Fin.Base                using  ( Fin ; zero ; suc )
+open import Data.Fin.Subset              using  ( Subset )
+open import Data.Nat.Base                using  ( ℕ ; zero ; suc ; _≤_
+                                                ; _<_ ; _∸_ ; _+_ )
+open import Data.Nat.Properties          using  ( ≤-reflexive ; <⇒≱ ; m+[n∸m]≡n )
+open import Data.Product.Base            using  ( _,_ ; proj₁ ; _×_ ; Σ ; ∃-syntax )
+open import Data.Unit.Base               using  ( tt )
+open import Data.Vec.Base                using  ( _∷_ ; tabulate ; lookup )
+open import Data.Vec.Properties          using  ( lookup∘tabulate ; tabulate∘lookup
+                                                ; tabulate-cong ; tabulate-∘
+                                                ; []=⇒lookup ; lookup⇒[]= )
+open import Level                        using  ( Level ; _⊔_ ; 0ℓ )
+                                         renaming ( suc to lsuc )
+open import Relation.Binary.Bundles      using  ( Setoid )
+open import Relation.Binary.Definitions  using  ( _Respects_ )
+open import Relation.Binary.PropositionalEquality
+                                         using  ( _≡_ ; refl ; sym
+                                                ; trans ; cong ; subst )
+open import Relation.Nullary.Decidable   using  ( Dec ; yes ; no ; does ; map′
+                                                ; _×?_ ; _→?_ ; ¬? ; T?
+                                                ; decidable-stable )
+open import Relation.Unary               using  ( Pred ; Decidable ; _∈_ ; _∉_
+                                                ; _⊆_ ; _⊈_ ; _⊂_ ; _≐_ ; U ; ∅ )
+import Data.Fin.Properties as Fin
+import Data.Fin.Subset as Sub
+import Data.Fin.Subset.Properties as SubP
+import Relation.Binary.Construct.On as On
+import Relation.Unary as U
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Finite.Setoid using ( FiniteSetoid )
