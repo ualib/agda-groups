@@ -115,22 +115,25 @@ module Subgroups (𝔾 : FiniteGroup α ρ) where
     𝒢 : Group α ρ
     𝒢 = FiniteGroup.group 𝔾
 
-  open FiniteGroup 𝔾  using ( Carrier ; setoid ; finite ; order ; toFiniteAlgebra ; _≟_ ; all? ; any? )
-  open Setoid setoid  using ( _≈_ ) renaming ( refl to ≈refl ; sym to ≈sym ; trans to ≈trans )
-  open Group-Op 𝒢     using ( _∙_ ; ε ; _⁻¹ ; ∙-cong ; ⁻¹-cong )
-  open Conjugate 𝒢    using ( conj-syntax ; conjugate-syntax ; IsNormal ; conj-cong ; conj-congᵍ ; conj-ε
-                            ; conj-∙-hom ; conj-⁻¹ ; conj-action-∙ ; conj-action-ε ; conj-conj⁻¹
-                            ; conj⁻¹-conj ; mem-conjugate )
-  open Centralizer 𝒢  using ( C[_] ; C-isSubgroup )
-  open Complex 𝒢      using ( _∙ᶜ_ ; ∙ᶜ-respects )
-  open GroupProperties ⟨ 𝒢 ⟩ᵍᵖ
-                      using ( ε⁻¹≈ε ; ⁻¹-involutive ; ⁻¹-anti-homo-∙ ; \\-leftDividesˡ ; \\-leftDividesʳ )
-  open Counting finite
-                      using ( table ; fromTable ; fromTable-table ; P≐Q⇒∣P∣≡∣Q∣ ; P⊆Q⇒∣P∣≤∣Q∣ ; ∣P∣≤n
-                            ; P⊆Q∧∣P∣≡∣Q∣⇒P≐Q ; ∣full∣≡n ; ∈⇒0<∣P∣ )
-                      renaming ( ∣_∣ to ∣_∣ˢ ; _⊆?_ to _⊆?ˢ_ ; _≐?_ to _≐?ˢ_ ; ⊈⇒∃ to ⊈⇒∃ˢ
-                               ; finite to finiteˢ )
-
+  open FiniteGroup 𝔾  using  ( Carrier ; setoid ; finite ; order ; toFiniteAlgebra
+                             ; _≟_ ; all? ; any? )
+  open Setoid setoid  using  ( _≈_ )
+                      renaming ( refl to ≈refl ; sym to ≈sym ; trans to ≈trans )
+  open Group-Op 𝒢     using  ( _∙_ ; ε ; _⁻¹ ; ∙-cong ; ⁻¹-cong )
+  open Conjugate 𝒢    using  ( conj-syntax ; conjugate-syntax ; IsNormal
+                             ; conj-cong ; conj-congᵍ ; conj-ε ; conj-∙-hom
+                             ; conj-⁻¹ ; conj-action-∙ ; conj-action-ε
+                             ; conj-conj⁻¹ ; conj⁻¹-conj ; mem-conjugate )
+  open Centralizer 𝒢  using  ( C[_] ; C-isSubgroup )
+  open Complex 𝒢      using  ( _∙ᶜ_ ; ∙ᶜ-respects )
+  open GroupProperties ⟨ 𝒢 ⟩ᵍᵖ  using  ( ε⁻¹≈ε ; ⁻¹-involutive ; ⁻¹-anti-homo-∙
+                                       ; \\-leftDividesˡ ; \\-leftDividesʳ )
+  open Counting finite          using  ( table ; fromTable ; fromTable-table
+                                       ; P≐Q⇒∣P∣≡∣Q∣ ; P⊆Q⇒∣P∣≤∣Q∣ ; ∣P∣≤n
+                                       ; P⊆Q∧∣P∣≡∣Q∣⇒P≐Q ; ∣full∣≡n ; ∈⇒0<∣P∣ )
+                                renaming  ( ∣_∣ to ∣_∣ˢ ; _⊆?_ to _⊆?ˢ_
+                                          ; _≐?_ to _≐?ˢ_ ; ⊈⇒∃ to ⊈⇒∃ˢ
+                                          ; finite to finiteˢ )
   private variable ℓ ℓ′ p : Level
 ```
 -->
@@ -145,11 +148,11 @@ that subset's size.
 ```agda
   -- The predicate of a subgroup ...
   set : DecSubgroup 𝒢 ℓ → Pred Carrier ℓ
-  set H = proj₁ (proj₁ H)
+  set H = H .proj₁ .proj₁
 
   -- ... the proof that it is a subgroup ...
   isSubgroup : (H : DecSubgroup 𝒢 ℓ) → IsSubgroup 𝒢 (set H)
-  isSubgroup H = proj₂ (proj₁ H)
+  isSubgroup H = H .proj₁ .proj₂
 
   -- ... and its decider.
   infix 4 _∈?_
@@ -158,7 +161,9 @@ that subset's size.
 
   -- A subgroup as a decidable subset of the carrier.
   subset : DecSubgroup 𝒢 ℓ → DecSubset setoid ℓ
-  subset H = record { set = set H ; respects = IsSubgroup.respects (isSubgroup H) ; decide = proj₂ H }
+  subset H = record  { set = set H
+                     ; respects = IsSubgroup.respects (isSubgroup H)
+                     ; decide = proj₂ H }
 
   -- The order of a subgroup: the number of enumerated elements it holds.
   ∣_∣ : DecSubgroup 𝒢 ℓ → ℕ
@@ -172,11 +177,13 @@ same order is equal to it.
 
 ```agda
   -- Equal subgroups have equal orders.
-  H≐K⇒∣H∣≡∣K∣ : (H : DecSubgroup 𝒢 ℓ) (K : DecSubgroup 𝒢 ℓ′) → set H ≐ set K → ∣ H ∣ ≡ ∣ K ∣
+  H≐K⇒∣H∣≡∣K∣ : (H : DecSubgroup 𝒢 ℓ) (K : DecSubgroup 𝒢 ℓ′)
+    → set H ≐ set K → ∣ H ∣ ≡ ∣ K ∣
   H≐K⇒∣H∣≡∣K∣ H K = P≐Q⇒∣P∣≡∣Q∣ (subset H) (subset K)
 
   -- A subgroup of a subgroup has no larger order.
-  H⊆K⇒∣H∣≤∣K∣ : (H : DecSubgroup 𝒢 ℓ) (K : DecSubgroup 𝒢 ℓ′) → set H ⊆ set K → ∣ H ∣ ≤ ∣ K ∣
+  H⊆K⇒∣H∣≤∣K∣ : (H : DecSubgroup 𝒢 ℓ) (K : DecSubgroup 𝒢 ℓ′)
+    → set H ⊆ set K → ∣ H ∣ ≤ ∣ K ∣
   H⊆K⇒∣H∣≤∣K∣ H K = P⊆Q⇒∣P∣≤∣Q∣ (subset H) (subset K)
 
   -- No subgroup is larger than the group.
@@ -184,8 +191,8 @@ same order is equal to it.
   ∣H∣≤∣G∣ H = ∣P∣≤n (subset H)
 
   -- A subgroup of a subgroup with the same order is equal to it.
-  H⊆K∧∣H∣≡∣K∣⇒H≐K : (H : DecSubgroup 𝒢 ℓ) (K : DecSubgroup 𝒢 ℓ′) → set H ⊆ set K → ∣ H ∣ ≡ ∣ K ∣
-    → set H ≐ set K
+  H⊆K∧∣H∣≡∣K∣⇒H≐K : (H : DecSubgroup 𝒢 ℓ) (K : DecSubgroup 𝒢 ℓ′)
+    → set H ⊆ set K → ∣ H ∣ ≡ ∣ K ∣ → set H ≐ set K
   H⊆K∧∣H∣≡∣K∣⇒H≐K H K = P⊆Q∧∣P∣≡∣Q∣⇒P≐Q (subset H) (subset K)
 ```
 
@@ -211,7 +218,8 @@ for two subgroups at one level; these take any two levels.)
   H ≐? K = subset H ≐?ˢ subset K
 
   -- A failed inclusion has a witness.
-  ⊈⇒∃ : (H : DecSubgroup 𝒢 ℓ) (K : DecSubgroup 𝒢 ℓ′) → set H ⊈ set K → ∃[ x ] (x ∈ set H × x ∉ set K)
+  ⊈⇒∃ : (H : DecSubgroup 𝒢 ℓ) (K : DecSubgroup 𝒢 ℓ′)
+    → set H ⊈ set K → ∃[ x ] (x ∈ set H × x ∉ set K)
   ⊈⇒∃ H K = ⊈⇒∃ˢ (subset H) (subset K)
 ```
 
@@ -220,18 +228,20 @@ subgroup carried to a higher level is the same subgroup.
 
 ```agda
   -- A predicate with the elements of a subgroup is a subgroup.
-  ≐-isSubgroup : {P : Pred Carrier ℓ′} (H : DecSubgroup 𝒢 ℓ) → P ≐ set H → IsSubgroup 𝒢 P
+  ≐-isSubgroup : {P : Pred Carrier ℓ′} (H : DecSubgroup 𝒢 ℓ)
+    → P ≐ set H → IsSubgroup 𝒢 P
   ≐-isSubgroup H (P⊆H , H⊆P) = mkIsSubgroup 𝒢
     (λ x≈y px → H⊆P (respects x≈y (P⊆H px)))
     (λ px py → H⊆P (∙-closed (P⊆H px) (P⊆H py)))
     (H⊆P ε-closed)
     (λ px → H⊆P (⁻¹-closed (P⊆H px)))
-    where open IsSubgroup (isSubgroup H) using ( respects ; ∙-closed ; ε-closed ; ⁻¹-closed )
+    where open IsSubgroup (isSubgroup H) using  ( respects ; ∙-closed
+                                                ; ε-closed ; ⁻¹-closed )
 
   -- A subgroup at a higher level ...
   liftᵈ : (ℓ′ : Level) → DecSubgroup 𝒢 ℓ → DecSubgroup 𝒢 (ℓ ⊔ ℓ′)
-  liftᵈ ℓ′ H = ((λ x → Lift ℓ′ (x ∈ set H)) , ≐-isSubgroup H (lower , lift))
-             , (λ x → map′ lift lower (x ∈? H))
+  liftᵈ ℓ′ H =  ((λ x → Lift ℓ′ (x ∈ set H)) , ≐-isSubgroup H (lower , lift)) ,
+                (λ x → map′ lift lower (x ∈? H))
 
   -- ... is the same subgroup.
   liftᵈ-≐ : (ℓ′ : Level) (H : DecSubgroup 𝒢 ℓ) → set (liftᵈ ℓ′ H) ≐ set H
@@ -250,11 +260,11 @@ members map one-to-one into a set with one element.
 ```agda
   -- The trivial subgroup {1}.
   trivial : DecSubgroup 𝒢 ρ
-  trivial = trivialSubgroup 𝒢 , (λ x → x ≟ ε)
+  trivial = trivialSubgroup 𝒢 , _≟ ε
 
   -- The whole group, as a subgroup at any level.
   whole : (ℓ : Level) → DecSubgroup 𝒢 ℓ
-  whole ℓ = fullSubgroup 𝒢 ℓ , (λ _ → yes (lift tt))
+  whole ℓ = fullSubgroup 𝒢 ℓ , λ _ → yes (lift tt)
 
   -- The trivial subgroup has order 1 ...
   ∣trivial∣≡1 : ∣ trivial ∣ ≡ 1
@@ -265,7 +275,9 @@ members map one-to-one into a set with one element.
 
   -- ... and the whole group has the order of the group.
   ∣whole∣≡∣G∣ : (ℓ : Level) → ∣ whole ℓ ∣ ≡ order
-  ∣whole∣≡∣G∣ ℓ = trans (P≐Q⇒∣P∣≡∣Q∣ (subset (whole ℓ)) full ((λ _ → tt) , (λ _ → lift tt))) ∣full∣≡n
+  ∣whole∣≡∣G∣ ℓ =
+    trans  (P≐Q⇒∣P∣≡∣Q∣ (subset (whole ℓ)) full ((λ _ → tt) , (λ _ → lift tt)))
+           ∣full∣≡n
 ```
 
 #### Intersections
@@ -278,12 +290,12 @@ deciders.
 
   -- The intersection H ∩ K.
   _∩ᵈ_ : DecSubgroup 𝒢 ℓ → DecSubgroup 𝒢 ℓ′ → DecSubgroup 𝒢 (ℓ ⊔ ℓ′)
-  H ∩ᵈ K = ( set H ∩ set K
-           , mkIsSubgroup 𝒢 (λ x≈y (h , k) → H.respects x≈y h , K.respects x≈y k)
-                            (λ (h , k) (h′ , k′) → H.∙-closed h h′ , K.∙-closed k k′)
-                            (H.ε-closed , K.ε-closed)
-                            (λ (h , k) → H.⁻¹-closed h , K.⁻¹-closed k) )
-         , (λ x → (x ∈? H) ×? (x ∈? K))
+  H ∩ᵈ K =  ( set H ∩ set K ,
+              mkIsSubgroup 𝒢  (λ x≈y (h , k) → H.respects x≈y h , K.respects x≈y k)
+                              (λ (h , k) (h′ , k′) → H.∙-closed h h′ , K.∙-closed k k′)
+                              (H.ε-closed , K.ε-closed)
+                              (λ (h , k) → H.⁻¹-closed h , K.⁻¹-closed k) )
+            , λ x → (x ∈? H) ×? (x ∈? K)
     where
     module H = IsSubgroup (isSubgroup H)
     module K = IsSubgroup (isSubgroup K)
@@ -301,19 +313,25 @@ H, that library's `[ H ]^ g`; the theorem `conjugateᵈ-≐` says that the
 two have the same elements.
 
 ```agda
-  -- The preimage of H under conjugation by g: the x with x ^ g in H, that is, g⁻¹ H g.
+  -- The preimage of H under conjugation by g:
+  -- the x with x ^ g in H, that is, g⁻¹ H g.
   preimage : Carrier → DecSubgroup 𝒢 ℓ → DecSubgroup 𝒢 ℓ
-  preimage g H = (P , mkIsSubgroup 𝒢 resp ∙-c ε-c ⁻¹-c) , (λ x → x ^ g ∈? H)
+  preimage g H = (P , mkIsSubgroup 𝒢 resp ∙-c ε-c ⁻¹-c) , λ x → x ^ g ∈? H
     where
-    open IsSubgroup (isSubgroup H) using ( respects ; ∙-closed ; ε-closed ; ⁻¹-closed )
+    open IsSubgroup (isSubgroup H) using  ( respects ; ∙-closed
+                                          ; ε-closed ; ⁻¹-closed )
     P : Pred Carrier _
     P x = x ^ g ∈ set H
+
     resp : P Respects _≈_
     resp x≈y = respects (conj-cong g x≈y)
+
     ∙-c : ∀ {x y} → P x → P y → P (x ∙ y)
     ∙-c {x} {y} px py = respects (≈sym (conj-∙-hom g x y)) (∙-closed px py)
+
     ε-c : P ε
     ε-c = respects (≈sym (conj-ε g)) ε-closed
+
     ⁻¹-c : ∀ {x} → P x → P (x ⁻¹)
     ⁻¹-c {x} px = respects (≈sym (conj-⁻¹ g x)) (⁻¹-closed px)
 
@@ -322,10 +340,12 @@ two have the same elements.
   conjugateᵈ g = preimage (g ⁻¹)
 
   -- It is the textbook's g H g⁻¹, the set of the h ^ g for h in H.
-  conjugateᵈ-≐ : (g : Carrier) (H : DecSubgroup 𝒢 ℓ) → set (conjugateᵈ g H) ≐ [ set H ]^ g
-  conjugateᵈ-≐ g H = (λ {x} p → x ^ (g ⁻¹) , p , ≈sym (conj-conj⁻¹ g x))
-                   , (λ (h , h∈H , x≈hᵍ) →
-                        respects (≈trans (≈sym (conj⁻¹-conj g h)) (conj-cong (g ⁻¹) (≈sym x≈hᵍ))) h∈H)
+  conjugateᵈ-≐ : (g : Carrier) (H : DecSubgroup 𝒢 ℓ)
+    → set (conjugateᵈ g H) ≐ [ set H ]^ g
+  conjugateᵈ-≐ g H =  (λ {x} p → x ^ (g ⁻¹) , p , ≈sym (conj-conj⁻¹ g x)) ,
+                      (λ (h , h∈H , x≈hᵍ)
+                         → respects (≈trans  (≈sym (conj⁻¹-conj g h))
+                                             (conj-cong (g ⁻¹) (≈sym x≈hᵍ))) h∈H)
     where open IsSubgroup (isSubgroup H) using ( respects )
 ```
 
@@ -350,35 +370,40 @@ group.
     where
     open IsSubgroup (isSubgroup H) using ( respects )
     resp : Normalizes H Respects _≈_
-    resp {g} {h} g≈h N x∈H =  respects (conj-congᵍ _ g≈h) (proj₁ (N x∈H))
-                           ,  respects (conj-congᵍ _ (⁻¹-cong g≈h)) (proj₂ (N x∈H))
+    resp {g} {h} g≈h N x∈H =  respects (conj-congᵍ _ g≈h) (N x∈H .proj₁)
+                           ,  respects (conj-congᵍ _ (⁻¹-cong g≈h)) (N x∈H .proj₂)
     ∙-c : ∀ {g h} → Normalizes H g → Normalizes H h → Normalizes H (g ∙ h)
     ∙-c {g} {h} Ng Nh {x} x∈H =
-         respects (≈sym (conj-action-∙ g h x)) (proj₁ (Ng (proj₁ (Nh x∈H))))
-      ,  respects (≈sym (≈trans (conj-congᵍ x (⁻¹-anti-homo-∙ g h)) (conj-action-∙ (h ⁻¹) (g ⁻¹) x)))
-                  (proj₂ (Nh (proj₂ (Ng x∈H))))
+      respects  (≈sym (conj-action-∙ g h x)) (Ng (Nh x∈H .proj₁) .proj₁) ,
+      respects  (≈sym (≈trans  (conj-congᵍ x (⁻¹-anti-homo-∙ g h))
+                               (conj-action-∙ (h ⁻¹) (g ⁻¹) x)))
+                (Nh (Ng x∈H .proj₂) .proj₂)
     ε-c : Normalizes H ε
-    ε-c {x} x∈H =  respects (≈sym (conj-action-ε x)) x∈H
-                ,  respects (≈sym (≈trans (conj-congᵍ x ε⁻¹≈ε) (conj-action-ε x))) x∈H
+    ε-c {x} x∈H =  respects (≈sym (conj-action-ε x)) x∈H ,
+                   respects (≈sym (≈trans (conj-congᵍ x ε⁻¹≈ε) (conj-action-ε x))) x∈H
     ⁻¹-c : ∀ {g} → Normalizes H g → Normalizes H (g ⁻¹)
-    ⁻¹-c {g} Ng {x} x∈H =  proj₂ (Ng x∈H)
-                        ,  respects (≈sym (conj-congᵍ x (⁻¹-involutive g))) (proj₁ (Ng x∈H))
+    ⁻¹-c {g} Ng {x} x∈H =
+      Ng x∈H .proj₂ , respects (≈sym (conj-congᵍ x (⁻¹-involutive g))) (Ng x∈H .proj₁)
 
   -- g normalizes H exactly when g H g⁻¹ = H, the textbook's condition.
-  Normalizes⇔ : (H : DecSubgroup 𝒢 ℓ) (g : Carrier) → Normalizes H g ⇔ ([ set H ]^ g ≐ set H)
+  Normalizes⇔ : (H : DecSubgroup 𝒢 ℓ) (g : Carrier)
+    → Normalizes H g  ⇔  [ set H ]^ g ≐ set H
   Normalizes⇔ H g = mk⇔ to from
     where
     open IsSubgroup (isSubgroup H) using ( respects )
     to : Normalizes H g → [ set H ]^ g ≐ set H
-    to N = (λ (h , h∈H , x≈hᵍ) → respects (≈sym x≈hᵍ) (proj₁ (N h∈H)))
-         , (λ x∈H → proj₁ (conjugateᵈ-≐ g H) (proj₂ (N x∈H)))
+    to N =  (λ (h , h∈H , x≈hᵍ) → respects (≈sym x≈hᵍ) (N h∈H .proj₁)) ,
+            (λ x∈H → conjugateᵈ-≐ g H .proj₁ (N x∈H .proj₂))
     from : [ set H ]^ g ≐ set H → Normalizes H g
-    from (Hᵍ⊆H , H⊆Hᵍ) x∈H = Hᵍ⊆H (mem-conjugate g x∈H) , proj₂ (conjugateᵈ-≐ g H) (H⊆Hᵍ x∈H)
+    from (Hᵍ⊆H , H⊆Hᵍ) x∈H =
+      Hᵍ⊆H (mem-conjugate g x∈H) , conjugateᵈ-≐ g H .proj₂ (H⊆Hᵍ x∈H)
 
   -- The textbook decider: test every enumerated element of H.
   normalizes? : (H : DecSubgroup 𝒢 ℓ) (g : Carrier) → Dec (Normalizes H g)
-  normalizes? H g = map′ (λ t {x} → t x) (λ N x → N {x})
-    (all? resp (λ x → (x ∈? H) →? ((x ^ g ∈? H) ×? (x ^ (g ⁻¹) ∈? H))))
+  normalizes? H g =
+    map′  (λ t {x} → t x)
+          (λ N x → N {x})
+          (all? resp (λ x → (x ∈? H) →? ((x ^ g ∈? H) ×? (x ^ (g ⁻¹) ∈? H))))
     where
     open IsSubgroup (isSubgroup H) using ( respects )
     resp : (λ x → x ∈ set H → (x ^ g ∈ set H) × (x ^ (g ⁻¹) ∈ set H)) Respects _≈_
@@ -406,7 +431,8 @@ remembered (2026-11-27, by `--profile=definitions`).
 ```agda
   private
     -- A decidable subset with the elements of H, as a subgroup.
-    tabled : (H : DecSubgroup 𝒢 ℓ) (M : DecSubset setoid 0ℓ) → DecSubset.set M ≐ set H → DecSubgroup 𝒢 0ℓ
+    tabled : (H : DecSubgroup 𝒢 ℓ) (M : DecSubset setoid 0ℓ)
+      → DecSubset.set M ≐ set H → DecSubgroup 𝒢 0ℓ
     tabled H M eq = (DecSubset.set M , ≐-isSubgroup H eq) , DecSubset.decide M
 
   -- H with its decider remembered as a table ...
@@ -429,12 +455,13 @@ decided by testing every enumerated element of S.
 ```agda
   -- The centralizer of a decidable subset S.
   centralizer : DecSubset setoid p → DecSubgroup 𝒢 (α ⊔ ρ ⊔ p)
-  centralizer S = (C[ DecSubset.set S ] , C-isSubgroup (DecSubset.set S))
-                , (λ g → all? (resp g) (λ x → DecSubset.decide S x →? (g ∙ x ≟ x ∙ g)))
+  centralizer S =  (C[ DecSubset.set S ] , C-isSubgroup (DecSubset.set S)) ,
+                   λ g → all? (resp g) λ x → DecSubset.decide S x →? (g ∙ x ≟ x ∙ g)
     where
     resp : ∀ g → (λ x → x ∈ DecSubset.set S → g ∙ x ≈ x ∙ g) Respects _≈_
-    resp g x≈y c y∈S = ≈trans (∙-cong ≈refl (≈sym x≈y))
-                         (≈trans (c (DecSubset.respects S (≈sym x≈y) y∈S)) (∙-cong x≈y ≈refl))
+    resp g x≈y c y∈S =
+      ≈trans  (∙-cong ≈refl (≈sym x≈y))
+              (≈trans (c (DecSubset.respects S (≈sym x≈y) y∈S)) (∙-cong x≈y ≈refl))
 ```
 
 The normal closure of an element y, the least normal subgroup that holds
@@ -446,8 +473,9 @@ run it.
 
 ```agda
   open NormalClosureᵈ 𝒢 toFiniteAlgebra using ( ⟪_⟫ ; ⟪⟫-dec ; ⟪⟫-mem ; ⟪⟫-least )
-  open GroupCongruences 𝒢 using () renaming ( set to setᴺ ; set-isSubgroup to setᴺ-isSubgroup
-                                            ; set-normal to setᴺ-normal )
+  open GroupCongruences 𝒢 using () renaming  ( set to setᴺ
+                                             ; set-isSubgroup to setᴺ-isSubgroup
+                                             ; set-normal to setᴺ-normal )
 
   -- The normal closure of y.
   normalClosure : Carrier → DecSubgroup 𝒢 (α ⊔ ρ)
@@ -462,8 +490,8 @@ run it.
   normalClosure-∋ = ⟪⟫-mem
 
   -- ... and it lies in every normal subgroup that holds y.
-  normalClosure-least : (y : Carrier) (N : DecSubgroup 𝒢 (α ⊔ ρ)) → IsNormal (set N) → y ∈ set N
-    → set (normalClosure y) ⊆ set N
+  normalClosure-least : (y : Carrier) (N : DecSubgroup 𝒢 (α ⊔ ρ))
+    → IsNormal (set N) → y ∈ set N → set (normalClosure y) ⊆ set N
   normalClosure-least y N nrm = ⟪⟫-least y (set N , isSubgroup N , nrm)
 ```
 
@@ -481,16 +509,23 @@ is given as a subset.
   H ∙ᵈ K = record
     { set       = set H ∙ᶜ set K
     ; respects  = ∙ᶜ-respects (set H) (set K)
-    ; decide    = λ x → map′ (to x) (from x) (any? (resp x) (λ h → (h ∈? H) ×? (h ⁻¹ ∙ x ∈? K)))
+    ; decide    = λ x → map′  (to x)
+                              (from x)
+                              (any? (resp x) (λ h → (h ∈? H) ×? (h ⁻¹ ∙ x ∈? K)))
     }
     where
     module H = IsSubgroup (isSubgroup H)
     module K = IsSubgroup (isSubgroup K)
     to : ∀ x → ∃[ h ] (h ∈ set H × h ⁻¹ ∙ x ∈ set K) → x ∈ (set H ∙ᶜ set K)
     to x (h , h∈H , k∈K) = h , h ⁻¹ ∙ x , h∈H , k∈K , ≈sym (\\-leftDividesˡ h x)
+
     from : ∀ x → x ∈ (set H ∙ᶜ set K) → ∃[ h ] (h ∈ set H × h ⁻¹ ∙ x ∈ set K)
     from x (h , k , h∈H , k∈K , x≈hk) =
-      h , h∈H , K.respects (≈sym (≈trans (∙-cong ≈refl x≈hk) (\\-leftDividesʳ h k))) k∈K
+      h ,
+      h∈H ,
+      K.respects (≈sym (≈trans (∙-cong ≈refl x≈hk) (\\-leftDividesʳ h k))) k∈K
+
     resp : ∀ x → (λ h → h ∈ set H × h ⁻¹ ∙ x ∈ set K) Respects _≈_
-    resp x h≈h′ (h∈H , k∈K) = H.respects h≈h′ h∈H , K.respects (∙-cong (⁻¹-cong h≈h′) ≈refl) k∈K
+    resp x h≈h′ (h∈H , k∈K) =
+      H.respects h≈h′ h∈H , K.respects (∙-cong (⁻¹-cong h≈h′) ≈refl) k∈K
 ```
