@@ -54,7 +54,8 @@ each with `nix develop --command`).
 ### `make check`
 
 `make check` runs the options check (`make safety`,
-`scripts/check-safety.sh`), generates the aggregator
+`scripts/check-safety.sh`) and the barrel check (`make barrels`,
+`scripts/check-barrels.sh`, below), generates the aggregator
 `src/EverythingGroups.agda`, which imports every module under `src/`,
 type-checks it with a heap limit of 6 GiB, and lints the plan
 (`make lint`).  It exits 0 when every module checks.  On the library as
@@ -63,8 +64,10 @@ and then the lint's count of the plan's milestones, labels and issues,
 with 0 errors and 0 warnings:
 
     bash scripts/check-safety.sh src agda-groups.agda-lib
-    safety: 32 modules, each with the pragma and no postulate or unsafe pragma
-    wrote src/EverythingGroups.agda (32 modules)
+    safety: 40 modules, each with the pragma and no postulate or unsafe pragma
+    bash scripts/check-barrels.sh src "$ALGEBRAS/src"
+    barrels: 40 modules, 10 of them barrels; no other module imports a barrel
+    wrote src/EverythingGroups.agda (40 modules)
     agda +RTS -M6G -A128M -RTS  src/EverythingGroups.agda
     gh-project-lint docs/GITHUB_PROJECT.md
 
@@ -76,12 +79,13 @@ under `.deps/agda-algebras/_build/`.
 
 ### `make check-lean`
 
-`make check-lean` runs the options check, its cases (`make safety-test`,
-`scripts/test-check-safety.sh`) and the plan's lint, with no Agda, in a
-few seconds; `nix develop .#lean --command make check-lean` runs it in a
-shell that fetches no Agda at all.  Run it whenever you change
-`scripts/check-safety.sh`: a new rule of the check comes with a case that
-passes, a case that fails, and the message the failure prints.
+`make check-lean` runs the options check, the barrel check, their cases
+(`make safety-test`, `scripts/test-check-safety.sh`, and
+`make barrels-test`, `scripts/test-check-barrels.sh`) and the plan's
+lint, with no Agda, in a few seconds; `nix develop .#lean --command make
+check-lean` runs it in a shell that fetches no Agda at all.  Run it
+whenever you change either check: a new rule of a check comes with a case
+that passes, a case that fails, and the message the failure prints.
 
 ### CI
 
@@ -135,7 +139,15 @@ Algebra Library that yours imports.
    everything it imports, so a barrel costs every module behind it, and
    an edit to any of them re-checks every module that imports the barrel
    (ADR 0001, § 8).  The barrels are for readers and for users of the
-   library, who may write `open import Groups using ( ... )`.
+   library, who may write `open import Groups using ( ... )`.  `make
+   barrels` checks the rule, with the Agda Universal Algebra Library's
+   definition of a barrel (its style guide, "Barrels and slow modules"):
+   a module whose code, once its comments and pragmas are set aside, is
+   module headers, imports and `open` statements, whether or not it
+   re-exports with `public`.  A barrel may import barrels, and the
+   generated aggregator is exempt.  By this definition a module that
+   only imports, even with tight `using` clauses, is a barrel, so no
+   other module may import it.
 +  **A published name is kept**.  Once a module or a definition is in a
    release, its name does not change silently.  To rename one, keep the
    old name beside the new for at least one release, with a warning:

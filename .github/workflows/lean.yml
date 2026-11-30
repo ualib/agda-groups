@@ -3,8 +3,9 @@
 #  ----------------------------------------------------------------------------
 #
 #  One job, `nix develop .#lean --command make check-lean`: the options
-#  check, its cases and the plan's lint, in the shell without Agda, so that
-#  a missing pragma or a broken plan is reported in about a minute.  It runs
+#  check, the barrel check, their cases and the plan's lint, in the shell
+#  without Agda, so that a missing pragma, an import of a barrel or a
+#  broken plan is reported in about a minute.  It runs
 #  on every push to a pull request and to main, with no skip.  The full
 #  check, with Agda, is check.yml.
 #
@@ -33,7 +34,7 @@ permissions:
 
 jobs:
   lean:
-    name: The options check, its cases and the plan's lint
+    name: The options and barrel checks, their cases and the plan's lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
 

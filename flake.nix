@@ -7,7 +7,8 @@
 # and Agda Universal Algebra Library (agda-algebras) this library is checked
 # against, and the roadmap engine that keeps the plan.  `nix develop .#lean`
 # drops you in a shell without Agda, for the checks that need none
-# (`make check-lean`).
+# (`make check-lean`).  Both export ALGEBRAS, the root of the pinned
+# agda-algebras, whose sources the barrel check reads (`make barrels`).
 #
 # Pinning:
 #
@@ -176,10 +177,13 @@ EOF
           };
 
           # The shell without Agda, for `make check-lean`: the options check,
-          # its cases and the plan's lint.
+          # the barrel check, their cases and the plan's lint.  The barrel
+          # check reads agda-algebras' sources in the store, which are not
+          # written to, so this shell copies nothing.
           lean = pkgs.mkShell {
             name = "agda-groups-lean";
             packages = mkBasePackages system pkgs;
+            ALGEBRAS = "${agda-algebras}";
             LANG = "C.UTF-8";
             LC_ALL = "C.UTF-8";
           };
