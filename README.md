@@ -64,11 +64,13 @@ are the following:
    `Groups.Subgroups.Examples.Indices`;
 +  homomorphisms: `Groups.Homomorphisms.Basic` (homomorphisms and
    isomorphisms from maps that preserve the product);
-+  groups on `Fin n`: `Groups.Tables.Basic` (groups given by tables,
-   re-tabulation, and the Agda Universal Algebra Library's table groups)
-   and `Groups.Tables.Cyclic` (ℤ/n), with that library's example groups
-   (V₄, ℤ/2, ℤ/3, ℤ/6, S₃ and A₅) as finite groups in
-   `Groups.Examples.Small` and the evaluations in `Groups.Tables.Examples`;
++  groups on `Fin n`: `Groups.Tables.Basic` (groups given by tables),
+   `Groups.Tables.Retabulation` (every finite group as one),
+   `Groups.Tables.TableGroup` (the Agda Universal Algebra Library's table
+   groups) and `Groups.Tables.Cyclic` (ℤ/n), with that library's example
+   groups (V₄, ℤ/2, ℤ/3, ℤ/6, S₃ and A₅) as finite groups, one module for
+   each under `Groups.Examples.Small`, and the evaluations in
+   `Groups.Tables.Examples`;
 +  permutation groups: `Groups.Permutations.Symmetric` (Sym(n), of order
    n!, with permutations stored as vectors of images and enumerated by a
    factorial numbering) and `Groups.Permutations.Cayley` (Cayley's
