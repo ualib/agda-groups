@@ -34,7 +34,8 @@ open import Relation.Nullary.Decidable  using  ( toWitness )
 open import Relation.Unary              using  ( _⊆_ )
 
 -- Imports from agda-groups ----------------------------------------------------
-open import Groups.Examples.Small       using  ( a5 ; a5-t ; a5-v₁ ; a5-v₂ )
+open import Groups.Examples.Small.Alternating5
+                                        using  ( a5 ; a5-t ; a5-v₁ ; a5-v₂ )
 open import Groups.Subgroups.Basic      using  ( module Subgroups )
 open import Groups.Subgroups.Cosets     using  ( module Cosets )
 open import Groups.Subgroups.Examples.Basic

@@ -13,8 +13,8 @@ library.
 
 It evaluates the cosets and indices of `Groups.Subgroups.Cosets` and the
 index in a subgroup of `Groups.Subgroups.Tower` on S₃
-(`Groups.Examples.Small`), and applies each of their theorems to a
-subgroup of S₃; `Groups.Subgroups.Examples.Indices` evaluates the
+(`Groups.Examples.Small.Symmetric3`), and applies each of their theorems
+to a subgroup of S₃; `Groups.Subgroups.Examples.Indices` evaluates the
 indices of four subgroups of A₅.  Each check is a named definition proved by
 `refl` (or by a theorem whose instance Agda reduces to numbers), so that
 `--profile=definitions` reports its time.  A membership or an inclusion
@@ -47,7 +47,8 @@ open import Relation.Unary               using  ( _∈_ ; _⊆_ )
 open import Classical.Structures.Group.Basic  using  ( module Group-Op )
 
 -- Imports from agda-groups ----------------------------------------------------
-open import Groups.Examples.Small       using  ( s3 )
+open import Groups.Examples.Small.Symmetric3
+                                        using  ( s3 )
 open import Groups.Finite.Group         using  ( FiniteGroup )
 open import Groups.Finite.Setoid        using  ( FiniteSetoid )
 open import Groups.Finite.Subset        using  ( DecSubset ; module Counting )

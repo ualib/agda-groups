@@ -42,14 +42,16 @@ open import Relation.Nullary.Decidable  using  ( does )
 open import Examples.Classical.Groups.AlternatingGroup5  using  ( a5-act ; _·_ )
 
 -- Imports from agda-groups ----------------------------------------------------
-open import Groups.Examples.Small       using  ( v4 ; s3 ; a5 ; a5-s ; a5-t
-                                               ; a5-v₁ ; a5-v₂ )
-open import Groups.Finite.Group         using  ( FiniteGroup )
-open import Groups.Finite.Subset        using  ( module Counting )
-open import Groups.Subgroups.Basic      using  ( module Subgroups )
-open import Groups.Subgroups.Generated  using  ( module Generated )
-open import Groups.Subgroups.Group      using  ( module AsGroup )
-open import Groups.Subgroups.Notions    using  ( module Notions )
+open import Groups.Examples.Small.Alternating5  using  ( a5 ; a5-s ; a5-t
+                                                       ; a5-v₁ ; a5-v₂ )
+open import Groups.Examples.Small.KleinFour     using  ( v4 )
+open import Groups.Examples.Small.Symmetric3    using  ( s3 )
+open import Groups.Finite.Group                 using  ( FiniteGroup )
+open import Groups.Finite.Subset                using  ( module Counting )
+open import Groups.Subgroups.Basic              using  ( module Subgroups )
+open import Groups.Subgroups.Generated          using  ( module Generated )
+open import Groups.Subgroups.Group              using  ( module AsGroup )
+open import Groups.Subgroups.Notions            using  ( module Notions )
 
 open FiniteGroup using ( order )
 ```

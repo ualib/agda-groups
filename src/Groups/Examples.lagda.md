@@ -19,7 +19,8 @@ library's evaluations use, as follows:
    from the Agda Universal Algebra Library's `Examples.Classical.Groups`,
    as finite groups with the identity enumeration; and A₅'s generators s
    and t, of orders 5 and 3, with two double transpositions that generate
-   a Klein four-group.
+   a Klein four-group.  It is a barrel over one module for each group,
+   under `Groups/Examples/Small/`.
 
 The evaluations are in each topic's own examples modules,
 `Groups.Finite.Examples`, `Groups.Tables.Examples` and those under

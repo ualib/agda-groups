@@ -39,11 +39,15 @@ open import Relation.Nullary.Decidable
 open import Examples.Classical.Groups.AlternatingGroup5  using  ( _·_ )
 
 -- Imports from agda-groups ----------------------------------------------------
-open import Groups.Permutations.Cayley     using  ( module Cayley ; cayley )
-open import Groups.Examples.Small          using  ( v4 ; s3 ; a5 ; a5-s ; a5-t )
-open import Groups.Subgroups.Basic         using  ( module Subgroups )
-open import Groups.Permutations.Symmetric  using  ( Perm ; images ; fromImages
-                                                  ; _∘ₚ_ ; Sym )
+open import Groups.Examples.Small.Alternating5  using  ( a5 ; a5-s ; a5-t )
+open import Groups.Examples.Small.KleinFour     using  ( v4 )
+open import Groups.Examples.Small.Symmetric3    using  ( s3 )
+open import Groups.Permutations.Cayley          using  ( module Cayley
+                                                       ; cayley )
+open import Groups.Permutations.Symmetric       using  ( Perm ; images
+                                                       ; fromImages ; _∘ₚ_
+                                                       ; Sym )
+open import Groups.Subgroups.Basic              using  ( module Subgroups )
 ```
 -->
 
