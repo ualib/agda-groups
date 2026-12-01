@@ -62,8 +62,14 @@ are the following:
    modules in `Groups.Subgroups.Examples.Basic`,
    `Groups.Subgroups.Examples.Cosets` and
    `Groups.Subgroups.Examples.Indices`;
-+  homomorphisms: `Groups.Homomorphisms.Basic` (homomorphisms and
-   isomorphisms from maps that preserve the product);
++  homomorphisms and quotients: `Groups.Homomorphisms.Basic`
+   (homomorphisms and isomorphisms from maps that preserve the product),
+   `Groups.Homomorphisms.Quotients` (the quotient group G/N, a finite
+   group of order |G : N|, its projection, and the correspondence
+   theorem) and `Groups.Homomorphisms.SecondIsomorphism` (the second
+   isomorphism theorem), with the evaluations in
+   `Groups.Homomorphisms.Examples.Quotients` and
+   `Groups.Homomorphisms.Examples.SecondIsomorphism`;
 +  groups on `Fin n`: `Groups.Tables.Basic` (groups given by tables),
    `Groups.Tables.Retabulation` (every finite group as one),
    `Groups.Tables.TableGroup` (the Agda Universal Algebra Library's table
