@@ -27,17 +27,17 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1795574425,
-        "narHash": "sha256-KdkzADcULxAIleOn1xNjq2uxyGvbFW36ympcIKrZ+Gc=",
+        "lastModified": 1796090091,
+        "narHash": "sha256-SFgKLLYpGUWvmnwxdPDQ5VLGH1JhGxm9r9y5avFhLVk=",
         "owner": "ualib",
         "repo": "agda-algebras",
-        "rev": "66c324f89de176c2d5b4d3513d76034e4ffff2dd",
+        "rev": "55e144173775a1a955cc6dd4a838c5aa91a38cca",
         "type": "github"
       },
       "original": {
         "owner": "ualib",
         "repo": "agda-algebras",
-        "rev": "66c324f89de176c2d5b4d3513d76034e4ffff2dd",
+        "rev": "55e144173775a1a955cc6dd4a838c5aa91a38cca",
         "type": "github"
       }
     },
