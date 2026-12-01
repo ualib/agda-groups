@@ -107,9 +107,10 @@ flakes enabled, needs nothing else:
     nix develop --command make check
 
 `make check` first runs the options check, `scripts/check-safety.sh`
-(below), then generates `src/EverythingGroups.agda`, which imports every
-module under `src/`, and type-checks it with a heap limit of 6 GiB
-(`+RTS -M6G -A128M`), and last checks the plan's structure (`make lint`).
+(below), and the barrel check, `scripts/check-barrels.sh`, then generates
+`src/EverythingGroups.agda`, which imports every module under `src/`, and
+type-checks it with a heap limit of 6 GiB (`+RTS -M6G -A128M`), and last
+checks the plan's structure (`make lint`).
 It exits 0 when every module checks.  There is no separate test step:
 type-checking is the test.
 
@@ -129,10 +130,12 @@ directory if you are a trusted user):
     extra-substituters = https://formalverification.cachix.org
     extra-trusted-public-keys = formalverification.cachix.org-1:KG/AJuuli2F4/bA56rUYC9V8ZE/Zw6iZjxJEf40cQOo=
 
-When a module first imports a module of the Agda Universal Algebra
-Library, the next `make check` also checks that module and the modules it
-imports, and keeps their interface files under `.deps/`, so later runs
-check this library alone.
+The Agda Universal Algebra Library comes from the same cache, as its
+package, which holds an interface file for each of its modules, so
+`make check` checks this library's modules alone: from an empty build,
+41 modules in 11 to 15 s on a workstation, where taking that library's
+sources and checking the 161 of its modules this library imports took 36
+to 40 s (2026-11-30).
 
 ### On GitHub
 
@@ -180,8 +183,8 @@ needs it is a decision to record first.
 `flake.lock` pins every input, as follows:
 
 +  the [Agda Universal Algebra Library][agda-algebras] at commit
-   [`66c324f8`][algebras-pin] of its master branch, pinned in `flake.nix`
-   itself as well;
+   [`55e14417`][algebras-pin] of its master branch, the first that
+   exports its package, pinned in `flake.nix` itself as well;
 +  Agda 2.9.0 and the [Agda standard library][agda-stdlib] 2.4.1, both
    taken from that library's flake, so the one pin moves the library, the
    compiler and the standard library together;
@@ -191,7 +194,9 @@ needs it is a decision to record first.
 `nix develop` writes a project-local Agda configuration (`.agda/`) and an
 `agda` wrapper that names the standard library, the Agda Universal Algebra
 Library and this library explicitly, so nothing in your own Agda
-configuration takes part.  The library does not depend on agda-lattices.
+configuration takes part.  The Agda Universal Algebra Library is its
+package in the Nix store, whose interface files Agda loads.  The library
+does not depend on agda-lattices.
 
 ## The plan and its commands
 
@@ -231,7 +236,7 @@ responsibility for every definition, statement and proof.
 
 [Agda]: https://wiki.portal.chalmers.se/agda/
 [agda-algebras]: https://github.com/ualib/agda-algebras
-[algebras-pin]: https://github.com/ualib/agda-algebras/tree/66c324f89de176c2d5b4d3513d76034e4ffff2dd
+[algebras-pin]: https://github.com/ualib/agda-algebras/tree/55e144173775a1a955cc6dd4a838c5aa91a38cca
 [Cachix]: https://www.cachix.org/
 [agda-lattices]: https://github.com/ualib/agda-lattices
 [agda-stdlib]: https://github.com/agda/agda-stdlib

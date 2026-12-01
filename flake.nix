@@ -7,17 +7,19 @@
 # and Agda Universal Algebra Library (agda-algebras) this library is checked
 # against, and the roadmap engine that keeps the plan.  `nix develop .#lean`
 # drops you in a shell without Agda, for the checks that need none
-# (`make check-lean`).  Both export ALGEBRAS, the root of the pinned
-# agda-algebras, whose sources the barrel check reads (`make barrels`).
+# (`make check-lean`).  Both export ALGEBRAS, a directory holding the pinned
+# agda-algebras' src/, which the barrel check reads (`make barrels`).
 #
 # Pinning:
 #
 #   +  agda-algebras, the library this one builds on, is a flake input,
-#      pinned in its URL at commit 66c324f8 of its master branch (the merge
-#      of its pull request 642, which moved it to the released Agda 2.9.0
-#      and standard library 2.4.1) and by flake.lock at that commit.  Since
-#      the URL names the commit, `nix flake update` cannot move it; to move
-#      it, edit the URL, run `nix flake lock`, and check.
+#      pinned in its URL at commit 55e14417 of its master branch (the merge
+#      of its pull request 646, which exports the library with its
+#      interface files, on the released Agda 2.9.0 and standard library
+#      2.4.1) and by flake.lock at that commit.  Since the URL names the
+#      commit, `nix flake update` cannot move it; to move it, edit the URL,
+#      run `nix flake lock`, check, and ask the cache for the new package
+#      (README, "From another flake").
 #   +  The Agda is the environment agda-algebras exports
 #      (`packages.<system>.default`): the released Agda 2.9.0, built from
 #      agda/agda at the tag v2.9.0 by Agda's own flake, with the released
@@ -33,13 +35,24 @@
 #
 # Library resolution:
 #
-#   +  Agda writes interface files beside a library's .agda-lib, and the Nix
-#      store is read-only, so the shell copies the pinned sources of
-#      agda-algebras to .deps/agda-algebras/ (once per pin, with the store
-#      path it came from in .deps/agda-algebras/.source) and registers that
-#      copy.  To use another copy (one whose interfaces are already built,
-#      say), enter the shell with AGDA_ALGEBRAS_DIR set to its root; the
-#      shell does not check that it matches the pin.
+#   +  agda-algebras resolves to its package,
+#      `packages.<system>.agda-algebras`: its sources, its library file and
+#      an interface file for every module, built by Nix and served by the
+#      cache `formalverification`.  The shell's libraries file names the
+#      package's agda-algebras.agda-lib in the store, so Agda loads those
+#      interfaces and checks none of its modules.  To use a checkout of
+#      agda-algebras instead (one under development, say), enter the shell
+#      with AGDA_ALGEBRAS_DIR set to its root; Agda then checks the modules
+#      this library imports and writes their interfaces into that checkout,
+#      and the shell does not check that it matches the pin.
+#   +  Agda loads an interface from the store only if the check passes no
+#      option that the interface's build did not, and the package's build
+#      passes none but RTS options.  On the command line, `--exact-split` or
+#      `-WnoUserWarning` makes Agda check the stored modules again and fail
+#      writing their interfaces into the read-only store (`Failed to write
+#      interface`, `permission denied`); RTS options, `--library` flags and
+#      `--profile=modules` are harmless (Agda 2.9.0, 2026-11-30).  Options
+#      belong in each module's OPTIONS pragma, where make safety holds them.
 #   +  The shell writes a project-local AGDA_DIR (.agda/), so nothing in the
 #      user's Agda configuration directory is consulted.  The standard
 #      library's .agda-lib is read from the Agda environment's own library
@@ -60,9 +73,9 @@
   description = "agda-groups: finite group theory in Agda, on the Agda Universal Algebra Library";
 
   inputs = {
-    # Commit 66c324f8 of agda-algebras' master: the merge of its pull request
-    # 642 (the released Agda 2.9.0 and standard library 2.4.1).
-    agda-algebras.url = "github:ualib/agda-algebras/66c324f89de176c2d5b4d3513d76034e4ffff2dd";
+    # Commit 55e14417 of agda-algebras' master: the merge of its pull request
+    # 646 (the library exported with its interface files).
+    agda-algebras.url = "github:ualib/agda-algebras/55e144173775a1a955cc6dd4a838c5aa91a38cca";
     nixpkgs.follows = "agda-algebras/nixpkgs";
     github-project.url = "github:williamdemeo/github-project";
   };
@@ -92,11 +105,12 @@
         github-project.packages.${system}.gh-project-engine
       ];
 
-      # Project-local AGDA_DIR, the copy of agda-algebras, and an agda
+      # Project-local AGDA_DIR, a libraries file naming agda-algebras'
+      # package (or the checkout AGDA_ALGEBRAS_DIR names), and an agda
       # wrapper that passes --library-file again after the Nix wrapper's own
-      # (Agda's last-flag-wins rule), with --no-default-libraries so a user's
-      # own defaults file cannot contribute.
-      mkAgdaShellSetup = agdaEnv: ''
+      # (Agda's last-flag-wins rule), with --no-default-libraries so a
+      # user's own defaults file cannot contribute.
+      mkAgdaShellSetup = agdaEnv: algebras: ''
         ROOT="$PWD"
         if command -v git >/dev/null 2>&1 && git rev-parse --show-toplevel >/dev/null 2>&1; then
           ROOT="$(git rev-parse --show-toplevel)"
@@ -108,15 +122,7 @@
         if [ -n "''${AGDA_ALGEBRAS_DIR:-}" ]; then
           ALGEBRAS="$AGDA_ALGEBRAS_DIR"
         else
-          ALGEBRAS="$ROOT/.deps/agda-algebras"
-          if [ "$(cat "$ALGEBRAS/.source" 2>/dev/null)" != "${agda-algebras}" ]; then
-            rm -rf "$ALGEBRAS"
-            mkdir -p "$ALGEBRAS"
-            cp "${agda-algebras}/agda-algebras.agda-lib" "$ALGEBRAS/"
-            cp -r "${agda-algebras}/src" "$ALGEBRAS/"
-            chmod -R u+w "$ALGEBRAS"
-            echo "${agda-algebras}" > "$ALGEBRAS/.source"
-          fi
+          ALGEBRAS="${algebras}"
         fi
         export ALGEBRAS
 
@@ -148,6 +154,7 @@ EOF
       devShells = forAllSystems ({ system, pkgs }:
         let
           agdaEnv = mkAgdaEnv system;
+          algebras = agda-algebras.packages.${system}.agda-algebras;
         in
         {
           default = pkgs.mkShell {
@@ -159,7 +166,7 @@ EOF
             LC_ALL = "C.UTF-8";
 
             shellHook = ''
-              ${mkAgdaShellSetup agdaEnv}
+              ${mkAgdaShellSetup agdaEnv algebras}
 
               echo ""
               echo "agda-groups dev shell"
@@ -178,8 +185,8 @@ EOF
 
           # The shell without Agda, for `make check-lean`: the options check,
           # the barrel check, their cases and the plan's lint.  The barrel
-          # check reads agda-algebras' sources in the store, which are not
-          # written to, so this shell copies nothing.
+          # check reads agda-algebras' sources, which the flake input's store
+          # path holds, so this shell fetches neither Agda nor the package.
           lean = pkgs.mkShell {
             name = "agda-groups-lean";
             packages = mkBasePackages system pkgs;
