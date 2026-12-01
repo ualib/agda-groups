@@ -7,7 +7,8 @@
 # `pass` (exit 0), or the failure it must report (exit 1, and a line naming
 # the file with that message), so that a case cannot pass by failing for
 # some other reason.  The last case runs the check on src/ and the pinned
-# agda-algebras, when ALGEBRAS names it (nix develop sets it).
+# agda-algebras, at $ALGEBRAS/src, and fails when ALGEBRAS is not set: both
+# nix develop shells set it, and `make barrels-test` runs in them.
 #
 # The cases are of what a barrel is (a module whose code, once comments and
 # pragmas are set aside, is module headers whose telescopes only bind,
@@ -47,7 +48,7 @@ common() {
 # with WANT, which is `pass` or the message the check must print for FILE.
 judge() {
   local name=$1 want=$2 dir=$3 file=$4 got ok=0
-  bash "$CHECK" "$dir/lib" "$dir/alg" > "$dir/out" 2>&1
+  bash "$CHECK" "${LIB:-$dir/lib}" "${ALG:-$dir/alg}" > "$dir/out" 2>&1
   got=$?
   if [ "$want" = pass ]; then
     [ "$got" -eq 0 ] && ok=1
@@ -110,6 +111,7 @@ expect import-in-comment    pass "${HEAD[@]}" "-- open import B" "{- open import
 expect import-in-nested     pass "${HEAD[@]}" "{- {- -} open import B -}" "z : Set₁" "z = Set"
 expect import-in-pragma     pass "${HEAD[@]}" "{-# FOREIGN GHC import B #-}" "z : Set₁" "z = Set"
 expect comment-in-pragma    "line 7: imports the barrel B; import the module that declares each name instead" "${HEAD[@]}" "{-# FOREIGN GHC {- #-}" "open import B using ( x )" "${DEF[@]}"
+expect import-in-string     pass "${HEAD[@]}" "open import Agda.Builtin.String using ( String )" "s : String" "s = \"open import B\""
 expect comment-in-string    "line 9: imports the barrel B; import the module that declares each name instead" "${HEAD[@]}" "open import Agda.Builtin.String using ( String )" "s : String" "s = \"{-\"" "open import B using ( x )"
 dir="$work/import-in-prose"; common "$dir"
 printf '%s\n' "# M" "" "${F}agda" "${HEAD[@]}" "${DEF[@]}" "$F" "" "Prose: open import B" "" "${F}haskell" "import B" "$F" > "$dir/lib/M.lagda.md"
@@ -161,6 +163,51 @@ judge aggregator-exempt pass "$dir" EverythingGroups.agda
 dir="$work/aggregator-elsewhere"; common "$dir"; mkdir -p "$dir/lib/Sub"
 printf '%s\n' "{-# OPTIONS --without-K --safe #-}" "module Sub.EverythingGroups where" "import B" "z : Set₁" "z = Set" > "$dir/lib/Sub/EverythingGroups.agda"
 judge aggregator-elsewhere "line 3: imports the barrel B; import the module that declares each name instead" "$dir" Sub/EverythingGroups.agda
+
+# A trailing slash on either directory changes nothing.
+dir="$work/lib-slash"; common "$dir"
+module "$dir/lib" M "${HEAD[@]}" "open import B using ( x )" "${DEF[@]}"
+LIB="$dir/lib/" judge lib-slash "$IMPORTS_B" "$dir" M.lagda.md
+dir="$work/algebras-slash"; common "$dir"
+module "$dir/lib" M "${HEAD[@]}" "open import Q using ( y )" "${DEF[@]}"
+ALG="$dir/alg//" judge algebras-slash "$IMPORTS_Q" "$dir" M.lagda.md
+
+# The summary counts in words.
+dir="$work/summary"; mkdir -p "$dir/alg"
+module "$dir/lib" N "$PRAGMA" "module N where" "x : Set₁" "x = Set"
+module "$dir/alg" P "$PRAGMA" "module P where" "y : Set₁" "y = Set"
+bash "$CHECK" "$dir/lib" "$dir/alg" > "$dir/out" 2>&1; got=$?
+if [ "$got" -eq 0 ] && grep -qxF "barrels: 1 module, 0 of them barrels; no other module imports a barrel" "$dir/out"; then
+  echo "ok    summary"
+else
+  echo "FAIL  summary: exit $got"; sed 's/^/      /' "$dir/out"; failures=$((failures + 1))
+fi
+if grep -qxF "barrels: 1 problem in 3 modules" "$work/own-barrel/out"; then
+  echo "ok    summary-of-failures"
+else
+  echo "FAIL  summary-of-failures"; sed 's/^/      /' "$work/own-barrel/out"; failures=$((failures + 1))
+fi
+
+# exit2 NAME MESSAGE LIB ALG: the check on LIB and ALG must exit 2 and print
+# a line containing MESSAGE.
+exit2() {
+  local name=$1 want=$2 got
+  bash "$CHECK" "$3" "$4" > "$work/$name.out" 2>&1; got=$?
+  if [ "$got" -eq 2 ] && grep -qF -- "$want" "$work/$name.out"; then
+    echo "ok    $name"
+  else
+    echo "FAIL  $name: exit $got, expected 2 with \"$want\""; sed 's/^/      /' "$work/$name.out"; failures=$((failures + 1))
+  fi
+}
+
+# A directory given one level too high names every module by its path, so
+# that no import would match: the headers say so.
+common "$work/algebras-too-high"
+exit2 algebras-too-high "barrels: $work/algebras-too-high/alg/P.lagda.md declares the module P, but its path under $work/algebras-too-high names alg.P" "$work/algebras-too-high/lib" "$work/algebras-too-high"
+common "$work/lib-too-high"
+exit2 lib-too-high "barrels: $work/lib-too-high/lib/B.lagda.md declares the module B, but its path under $work/lib-too-high names lib.B" "$work/lib-too-high" "$work/lib-too-high/alg"
+common "$work/empty-algebras"; mkdir -p "$work/empty-algebras/none"
+exit2 empty-algebras "barrels: no modules under $work/empty-algebras/none" "$work/empty-algebras/lib" "$work/empty-algebras/none"
 
 # What exits 2: no modules, and no agda-algebras sources.
 mkdir -p "$work/empty/lib" "$work/empty/alg"

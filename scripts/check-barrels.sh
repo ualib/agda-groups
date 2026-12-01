@@ -42,12 +42,21 @@
 # character literals whole.  A plain .agda module is code throughout.
 #
 # Each failure prints the file and the line of the import, and the check
-# exits 1; a clean run prints a one-line summary and exits 0; a directory
-# with no modules, or a missing ALGEBRAS_SRC, exits 2.
+# exits 1; a clean run prints a one-line summary and exits 0.  It exits 2,
+# checking nothing, when either directory holds no modules, or when a
+# module's header names another module than its path under the directory
+# does, so that a directory given one level too high cannot pass vacuously.
+# A trailing slash on either directory is ignored.
 # scripts/test-check-barrels.sh holds the cases.
+#
+# The lexer below is check-safety.sh's, emitting blanks where that one
+# emits pragma records: a change to how either reads a comment, a pragma
+# or a string belongs in both.
 set -u
-DIR=${1:-src}
-ALGEBRAS_SRC=${2:-}
+# strip DIR: DIR without trailing slashes.
+strip() { local d=$1; while [ "${#d}" -gt 1 ] && [ "${d%/}" != "$d" ]; do d=${d%/}; done; printf '%s' "$d"; }
+DIR=$(strip "${1:-src}")
+ALGEBRAS_SRC=$(strip "${2:-}")
 AGGREGATOR="$DIR/EverythingGroups.agda"
 
 [ -n "$ALGEBRAS_SRC" ] && [ -d "$ALGEBRAS_SRC" ] || {
@@ -58,7 +67,8 @@ AGGREGATOR="$DIR/EverythingGroups.agda"
 # scan ROOT TAG FILE...: one record per line for each module, as follows:
 #   S TAG NAME SHAPE FILE   its shape: barrel, header-only or module;
 #   I TAG NAME LINE TARGET  an import statement (import or open import);
-#   X TAG NAME LINE FILE    an `import` that begins no statement.
+#   X TAG NAME LINE FILE    an `import` that begins no statement;
+#   E TAG NAME HEADER FILE  a module whose header names HEADER, not NAME.
 scan() {
   local root=$1 tag=$2
   shift 2
@@ -72,7 +82,8 @@ scan() {
       if (!foreign()) return 1
       return (i == 1 || substr(s, i - 1, 1) ~ /[[:space:]]/) && (i + 3 > len || substr(s, i + 3, 1) ~ /[[:space:]]/)
     }
-    # The line with its comments and pragmas replaced by spaces.
+    # The line with its comments, pragmas and the contents of its string
+    # and character literals replaced by spaces.
     function lex(s,    i, len, c, c2, c3, step, out) {
       len = length(s); i = 1; out = ""
       while (i <= len) {
@@ -83,7 +94,7 @@ scan() {
           else if (c == "\\") { step = 2; if (i == len || substr(s, i + 1, 1) ~ /[[:space:]]/) ingap = 1 }
           else if (c == del) instr = 0
           if (strpragma) { ptext = ptext substr(s, i, step); out = out sprintf("%" step "s", "") }
-          else out = out substr(s, i, step)
+          else out = out (instr ? sprintf("%" step "s", "") : c)
           i += step; continue
         }
         if (depth > 0) {
@@ -211,8 +222,18 @@ scan() {
       state = ""; depth = 0; instr = 0; inpragma = 0; n = 0
       split("", code); split("", used)
     }
-    function finish(    i, j, k, m, col, text, residual, shape) {
+    function finish(    i, j, k, m, col, text, residual, shape, h) {
       others = 0; nimports = 0
+      # The first module header is the top-level one, which Agda requires
+      # to name the module as its path does.
+      for (i = 1; i <= n; i++) {
+        h = trim(code[i])
+        if (!word(h, "module")) continue
+        h = trim(substr(h, 7))
+        if (match(h, /^[^[:space:](){};]+/) && substr(h, 1, RLENGTH) != name && substr(h, 1, RLENGTH) != "_")
+          print "E", tag, name, substr(h, 1, RLENGTH), file
+        break
+      }
       for (i = 1; i <= n; i++) {
         if (!stmtstart(code[i])) continue
         text = code[i]; col = indent(code[i]); j = i
@@ -260,14 +281,21 @@ done < <(modules "$DIR")
 [ "${#ours[@]}" -gt 0 ] || { echo "barrels: no modules under $DIR" >&2; exit 2; }
 theirs=()
 while IFS= read -r m; do theirs+=("$m"); done < <(modules "$ALGEBRAS_SRC")
+[ "${#theirs[@]}" -gt 0 ] || { echo "barrels: no modules under $ALGEBRAS_SRC" >&2; exit 2; }
 
-records=$( { scan "$DIR" ours "${ours[@]}"; [ "${#theirs[@]}" -eq 0 ] || scan "$ALGEBRAS_SRC" algebras "${theirs[@]}"; } )
+records=$( { scan "$DIR" ours "${ours[@]}"; scan "$ALGEBRAS_SRC" algebras "${theirs[@]}"; } )
 
-printf '%s\n' "$records" | awk -v dir="$DIR" '
+printf '%s\n' "$records" | awk -v dir="$DIR" -v alg="$ALGEBRAS_SRC" '
+  function plural(k, w) { return k " " w (k == 1 ? "" : "s") }
+  $1 == "E" {
+    print "barrels: " $5 " declares the module " $4 ", but its path under " ($2 == "ours" ? dir : alg) " names " $3 "; is that the source directory?" > "/dev/stderr"
+    wrong++
+  }
   $1 == "S" { shape[$3] = $4; file[$3] = $5; if ($2 == "ours") { n++; if ($4 == "barrel") b++ } }
   $1 == "I" && $2 == "ours" { imp[++k] = $3 SUBSEP $4 SUBSEP $5 }
   $1 == "X" && $2 == "ours" { print $5 ": line " $4 ": an import this check does not read as a statement (begin a line with it)"; failures++ }
   END {
+    if (wrong) exit 2
     for (i = 1; i <= k; i++) {
       split(imp[i], f, SUBSEP)
       if (shape[f[1]] != "barrel" && shape[f[3]] == "barrel") {
@@ -275,6 +303,6 @@ printf '%s\n' "$records" | awk -v dir="$DIR" '
         failures++
       }
     }
-    if (failures) { print "barrels: " failures " problems in " n " modules"; exit 1 }
-    print "barrels: " n " modules, " b " of them barrels; no other module imports a barrel"
+    if (failures) { print "barrels: " plural(failures, "problem") " in " plural(n, "module"); exit 1 }
+    print "barrels: " plural(n, "module") ", " (b + 0) " of them barrels; no other module imports a barrel"
   }'
