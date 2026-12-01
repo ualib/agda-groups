@@ -249,9 +249,9 @@ needs it is a decision to record first.
 
 `flake.lock` pins every input, as follows:
 
-+  the [Agda Universal Algebra Library][agda-algebras] at commit
-   [`55e14417`][algebras-pin] of its master branch, the first that
-   exports its package, pinned in `flake.nix` itself as well;
++  the [Agda Universal Algebra Library][agda-algebras] at its release
+   [`v3.0.0`][algebras-pin], named by its tag in `flake.nix` itself as
+   well;
 +  Agda 2.9.0 and the [Agda standard library][agda-stdlib] 2.4.1, both
    taken from that library's flake, so the one pin moves the library, the
    compiler and the standard library together;
@@ -303,7 +303,7 @@ responsibility for every definition, statement and proof.
 
 [Agda]: https://wiki.portal.chalmers.se/agda/
 [agda-algebras]: https://github.com/ualib/agda-algebras
-[algebras-pin]: https://github.com/ualib/agda-algebras/tree/55e144173775a1a955cc6dd4a838c5aa91a38cca
+[algebras-pin]: https://github.com/ualib/agda-algebras/releases/tag/v3.0.0
 [Cachix]: https://www.cachix.org/
 [agda-lattices]: https://github.com/ualib/agda-lattices
 [agda-stdlib]: https://github.com/agda/agda-stdlib

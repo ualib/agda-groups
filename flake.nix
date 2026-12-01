@@ -16,13 +16,12 @@
 # Pinning:
 #
 #   +  agda-algebras, the library this one builds on, is a flake input,
-#      pinned in its URL at commit 55e14417 of its master branch (the merge
-#      of its pull request 646, which exports the library with its
-#      interface files, on the released Agda 2.9.0 and standard library
-#      2.4.1) and by flake.lock at that commit.  Since the URL names the
-#      commit, `nix flake update` cannot move it; to move it, edit the URL,
-#      run `nix flake lock`, check, and ask the cache for the new package
-#      (README, "From another flake").
+#      pinned in its URL at its release v3.0.0 (the library exported with
+#      its interface files, on the released Agda 2.9.0 and standard library
+#      2.4.1) and by flake.lock at the commit the tag names.  Since the URL
+#      names the tag, `nix flake update` cannot move it; to move it, edit
+#      the URL, run `nix flake lock`, check, and ask the cache for the new
+#      package (README, "From another flake").
 #   +  The Agda is the environment agda-algebras exports
 #      (`packages.<system>.default`): the released Agda 2.9.0, built from
 #      agda/agda at the tag v2.9.0 by Agda's own flake, with the released
@@ -89,9 +88,9 @@
   description = "agda-groups: finite group theory in Agda, on the Agda Universal Algebra Library";
 
   inputs = {
-    # Commit 55e14417 of agda-algebras' master: the merge of its pull request
-    # 646 (the library exported with its interface files).
-    agda-algebras.url = "github:ualib/agda-algebras/55e144173775a1a955cc6dd4a838c5aa91a38cca";
+    # agda-algebras' release v3.0.0 (2026-12-01), whose tag names the merge
+    # of its pull request 648; flake.lock records the commit.
+    agda-algebras.url = "github:ualib/agda-algebras/v3.0.0";
     nixpkgs.follows = "agda-algebras/nixpkgs";
     github-project.url = "github:williamdemeo/github-project";
   };
