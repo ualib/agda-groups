@@ -48,7 +48,7 @@ common() {
 # with WANT, which is `pass` or the message the check must print for FILE.
 judge() {
   local name=$1 want=$2 dir=$3 file=$4 got ok=0
-  bash "$CHECK" "${LIB:-$dir/lib}" "${ALG:-$dir/alg}" > "$dir/out" 2>&1
+  bash "$CHECK" "${LIB:-$dir/lib}" "${ALG:-$dir/alg}" < /dev/null > "$dir/out" 2>&1
   got=$?
   if [ "$want" = pass ]; then
     [ "$got" -eq 0 ] && ok=1
@@ -156,6 +156,11 @@ module "$dir/alg" Sub.R "$PRAGMA" "module Sub.R where" "open import P public"
 module "$dir/lib" M "$PRAGMA" "module M where" "open import Sub.R using ( y )" "${DEF[@]}"
 judge barrel-in-subdirectory "line 6: imports the barrel Sub.R; import the module that declares each name instead" "$dir" M.lagda.md
 
+# Agda names an anonymous top-level module, `module _ where`, by its path.
+dir="$work/anonymous-top"; common "$dir"
+printf '%s\n' "$PRAGMA" "open import N using ( x )" "module _ where" "z : Set₁" "z = x" > "$dir/lib/M.agda"
+judge anonymous-top pass "$dir" M.agda
+
 # The aggregator at the top is exempt, though it defines something here.
 dir="$work/aggregator-exempt"; common "$dir"
 printf '%s\n' "{-# OPTIONS --without-K --safe #-}" "module EverythingGroups where" "import B" "z : Set₁" "z = Set" > "$dir/lib/EverythingGroups.agda"
@@ -176,7 +181,7 @@ ALG="$dir/alg//" judge algebras-slash "$IMPORTS_Q" "$dir" M.lagda.md
 dir="$work/summary"; mkdir -p "$dir/alg"
 module "$dir/lib" N "$PRAGMA" "module N where" "x : Set₁" "x = Set"
 module "$dir/alg" P "$PRAGMA" "module P where" "y : Set₁" "y = Set"
-bash "$CHECK" "$dir/lib" "$dir/alg" > "$dir/out" 2>&1; got=$?
+bash "$CHECK" "$dir/lib" "$dir/alg" < /dev/null > "$dir/out" 2>&1; got=$?
 if [ "$got" -eq 0 ] && grep -qxF "barrels: 1 module, 0 of them barrels; no other module imports a barrel" "$dir/out"; then
   echo "ok    summary"
 else
@@ -192,7 +197,7 @@ fi
 # a line containing MESSAGE.
 exit2() {
   local name=$1 want=$2 got
-  bash "$CHECK" "$3" "$4" > "$work/$name.out" 2>&1; got=$?
+  bash "$CHECK" "$3" "$4" < /dev/null > "$work/$name.out" 2>&1; got=$?
   if [ "$got" -eq 2 ] && grep -qF -- "$want" "$work/$name.out"; then
     echo "ok    $name"
   else
@@ -211,15 +216,15 @@ exit2 empty-algebras "barrels: no modules under $work/empty-algebras/none" "$wor
 
 # What exits 2: no modules, and no agda-algebras sources.
 mkdir -p "$work/empty/lib" "$work/empty/alg"
-bash "$CHECK" "$work/empty/lib" "$work/empty/alg" > "$work/empty.out" 2>&1; got=$?
+bash "$CHECK" "$work/empty/lib" "$work/empty/alg" < /dev/null > "$work/empty.out" 2>&1; got=$?
 if [ "$got" -eq 2 ]; then echo "ok    empty"; else echo "FAIL  empty: exit $got, expected 2"; failures=$((failures + 1)); fi
 common "$work/no-algebras"
-bash "$CHECK" "$work/no-algebras/lib" "$work/no-algebras/missing" > "$work/no-algebras.out" 2>&1; got=$?
+bash "$CHECK" "$work/no-algebras/lib" "$work/no-algebras/missing" < /dev/null > "$work/no-algebras.out" 2>&1; got=$?
 if [ "$got" -eq 2 ]; then echo "ok    no-algebras"; else echo "FAIL  no-algebras: exit $got, expected 2"; failures=$((failures + 1)); fi
 
 # The library itself, against the pinned agda-algebras.
 if [ -n "${ALGEBRAS:-}" ]; then
-  if bash "$CHECK" src "$ALGEBRAS/src" > "$work/src.out" 2>&1; then
+  if bash "$CHECK" src "$ALGEBRAS/src" < /dev/null > "$work/src.out" 2>&1; then
     echo "ok    src"
   else
     echo "FAIL  src"; sed 's/^/      /' "$work/src.out"; failures=$((failures + 1))
