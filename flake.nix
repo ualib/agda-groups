@@ -10,6 +10,9 @@
 # (`make check-lean`).  Both export ALGEBRAS, a directory holding the pinned
 # agda-algebras' src/, which the barrel check reads (`make barrels`).
 #
+# `nix build .#agda-groups` builds this library with its interface files,
+# for a downstream library to load (see "This library's package", below).
+#
 # Pinning:
 #
 #   +  agda-algebras, the library this one builds on, is a flake input,
@@ -66,6 +69,19 @@
 #      last flag wins) and --no-default-libraries, so a user's own defaults
 #      file cannot contribute.
 #
+# This library's package:
+#
+#   +  `packages.<system>.agda-groups` holds the sources, agda-groups.agda-lib
+#      and an interface file for every module, built as agda-algebras builds
+#      its own, by the `mkDerivation` of the package set agda-algebras
+#      exports (`legacyPackages.<system>.agdaPackages`), on the standard
+#      library and agda-algebras' package.  CI pushes it to the cache on
+#      pushes to main.  `legacyPackages.<system>.agdaPackages` is that set
+#      with this package added, for the next library down.
+#   +  `checks.<system>.downstream` checks, in the sandbox, a scratch module
+#      that imports Groups.Finite.Group against the two packages, and
+#      passes only if that module is the only one Agda checks.
+#
 # This flake needs Nix 2.28 or later, as agda-algebras' does: the agda/agda
 # tree it locks holds empty directories that an older Nix drops when hashing.
 # =============================================================================
@@ -96,6 +112,11 @@
       # The Agda environment agda-algebras exports: Agda 2.9.0 with the
       # standard library 2.4.1 registered in its own library file.
       mkAgdaEnv = system: agda-algebras.packages.${system}.default;
+
+      # The package set agda-algebras builds from: the same Agda, the
+      # standard library, agda-algebras with its interface files, and the
+      # set's mkDerivation.
+      mkAgdaPackages = system: agda-algebras.legacyPackages.${system}.agdaPackages;
 
       # What both shells hold besides Agda: make, git, gh and the engine.
       mkBasePackages = system: pkgs: [
@@ -147,6 +168,83 @@ EOF
         chmod +x "$AGDA_DIR/bin/agda"
         export PATH="$AGDA_DIR/bin:$PATH"
       '';
+
+      # ---- This library, with its interface files -------------------------
+      # The package holds the sources, agda-groups.agda-lib and an interface
+      # file for every module, under _build/<Agda version>/agda/, where Agda
+      # looks for them; a downstream that registers the package's library
+      # file loads the interfaces and checks no module of this library.
+      #
+      # The source is src/'s modules and the library file alone, so a change
+      # to the documentation, the scripts or CI reuses the cached package.
+      # The generated aggregator is left out (a checkout built as a path:
+      # flake may hold it), and `--build-library` checks every module under
+      # the library file's `include:` instead.
+      #
+      # The build passes Agda no option at all, only the heap bounds of `make
+      # check`, which are RTS options and leave the interfaces as a check
+      # without them would write them: an interface built under an option
+      # that the importing check does not use is checked again, and a
+      # downstream cannot write into the store.  The install check fails the
+      # build if any module lacks its interface.
+      librarySrc = let fs = nixpkgs.lib.fileset; in fs.toSource {
+        root = ./.;
+        fileset = fs.unions [
+          ./agda-groups.agda-lib
+          (fs.fileFilter
+            (f: nixpkgs.lib.hasSuffix ".lagda.md" f.name
+                || (f.hasExt "agda" && f.name != "EverythingGroups.agda"))
+            ./src)
+        ];
+      };
+
+      mkAgdaGroups = ap: ap.mkDerivation {
+        pname = "agda-groups";
+        version = "0.1-dev";
+        src = librarySrc;
+        buildInputs = [ ap.standard-library ap.agda-algebras ];
+
+        buildPhase = ''
+          runHook preBuild
+          agda +RTS -M6G -A128M -RTS --build-library
+          runHook postBuild
+        '';
+
+        doInstallCheck = true;
+        installCheckPhase = ''
+          runHook preInstallCheck
+          cd "$out"
+          builds=( _build/*/agda )
+          if [ "''${#builds[@]}" -ne 1 ] || [ ! -d "''${builds[0]}" ]; then
+            echo "expected one interface directory, found: ''${builds[*]}"
+            exit 1
+          fi
+          modules=0
+          missing=0
+          while IFS= read -r f; do
+            m="''${f%.lagda.md}"
+            m="''${m%.agda}"
+            modules=$((modules + 1))
+            if [ ! -f "''${builds[0]}/$m.agdai" ]; then
+              echo "no interface for $f"
+              missing=$((missing + 1))
+            fi
+          done < <(find src \( -name '*.lagda.md' -o -name '*.agda' \) | LC_ALL=C sort)
+          if [ "$modules" -eq 0 ] || [ "$missing" -ne 0 ]; then
+            echo "$missing of $modules modules have no interface"
+            exit 1
+          fi
+          echo "every one of the $modules modules has its interface in ''${builds[0]}"
+          runHook postInstallCheck
+        '';
+
+        meta = {
+          description = "agda-groups, finite group theory in Agda, with its interface files";
+          homepage = "https://github.com/ualib/agda-groups";
+          license = nixpkgs.lib.licenses.asl20;
+          platforms = nixpkgs.lib.platforms.unix;
+        };
+      };
     in
     {
       formatter = forAllSystems ({ pkgs, ... }: pkgs.nixpkgs-fmt);
@@ -195,6 +293,76 @@ EOF
             LC_ALL = "C.UTF-8";
           };
         });
+
+      # This library with its interface files; CI pushes it to the cache
+      # `formalverification` on pushes to main.
+      packages = forAllSystems ({ system, ... }: {
+        agda-groups = mkAgdaGroups (mkAgdaPackages system);
+      });
+
+      # ---- A downstream check against the two packages --------------------
+      # A scratch library that depends on the standard library, agda-algebras
+      # and this one checks a module importing Groups.Finite.Group (which
+      # imports modules of all three), with a libraries file that names the
+      # three packages, as a downstream shell writes it.  The check passes
+      # only if Agda checks the scratch module alone: every interface it
+      # needs loads from the store, where a recheck could not write (the
+      # sandbox's store is read-only).
+      checks = forAllSystems ({ system, pkgs }:
+        let
+          agdaEnv = mkAgdaEnv system;
+          algebras = agda-algebras.packages.${system}.agda-algebras;
+          library = self.packages.${system}.agda-groups;
+        in
+        {
+          downstream = pkgs.runCommand "agda-groups-downstream-check"
+            (nixpkgs.lib.optionalAttrs (! pkgs.stdenv.hostPlatform.isDarwin) {
+              LC_ALL = "C.UTF-8";
+            })
+            ''
+              mkdir work
+              cd work
+              export AGDA_DIR="$PWD/.agda"
+              mkdir -p "$AGDA_DIR"
+              {
+                cat ${agdaEnv.libraryFile}
+                echo "${algebras}/agda-algebras.agda-lib"
+                echo "${library}/agda-groups.agda-lib"
+              } > "$AGDA_DIR/libraries"
+              : > "$AGDA_DIR/defaults"
+              printf '%s\n' 'name: downstream' \
+                'depend: standard-library-2.4 agda-algebras agda-groups' \
+                'include: .' > downstream.agda-lib
+              printf '%s\n' '{-# OPTIONS --without-K --exact-split --safe #-}' \
+                'module Downstream where' \
+                'open import Groups.Finite.Group' > Downstream.agda
+              status=0
+              ${agdaEnv}/bin/agda --no-default-libraries \
+                --library-file "$AGDA_DIR/libraries" Downstream.agda \
+                > log 2>&1 || status=$?
+              cat log
+              checked=$(grep -c 'Checking' log || true)
+              if [ "$status" -ne 0 ] || [ "$checked" -ne 1 ] \
+                  || ! grep -q '^Checking Downstream ' log; then
+                echo "expected Downstream alone to be checked, exit 0;" \
+                  "got exit $status and $checked Checking lines"
+                exit 1
+              fi
+              mkdir -p "$out"
+              cp log "$out/log"
+            '';
+        });
+
+      # ---- The Agda package set, for downstream libraries -----------------
+      # agda-algebras' set (the pinned Agda, the standard library,
+      # agda-algebras and mkDerivation) with this library added, so that a
+      # downstream library builds its own package on both and takes
+      # `agda.withPackages [ standard-library agda-algebras agda-groups ]`.
+      legacyPackages = forAllSystems ({ system, ... }: {
+        agdaPackages = mkAgdaPackages system // {
+          agda-groups = self.packages.${system}.agda-groups;
+        };
+      });
 
       # `nix run .#update -- docs/GITHUB_PROJECT.md`, pinned by this
       # project's own flake.lock.

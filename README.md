@@ -152,6 +152,69 @@ follows:
 
 Each workflow's header says how it is built and why.
 
+### From another flake
+
+The flake exports this library with its interface files, as
+`packages.<system>.agda-groups`: the sources, `agda-groups.agda-lib`
+and an interface file for every module, built by Nix (16 s on a
+workstation, 4.2 MiB, on 2026-11-30) and served by the cache
+`formalverification`.  A library that depends on this one takes the
+flake as an input, with nixpkgs and the Agda Universal Algebra Library
+following this flake's own:
+
+```nix
+inputs = {
+  agda-groups.url = "github:ualib/agda-groups/<commit>";
+  agda-algebras.follows = "agda-groups/agda-algebras";
+  nixpkgs.follows = "agda-groups/nixpkgs";
+};
+```
+
+Its own `.agda-lib` says
+`depend: standard-library-2.4 agda-algebras agda-groups`, and the
+libraries file its shell writes names the standard library and the two
+packages, with the Agda of `agda-algebras.packages.${system}.default`:
+
+```nix
+{
+  cat ${agda-algebras.packages.${system}.default.libraryFile}
+  echo "${agda-algebras.packages.${system}.agda-algebras}/agda-algebras.agda-lib"
+  echo "${agda-groups.packages.${system}.agda-groups}/agda-groups.agda-lib"
+  echo "$ROOT/<downstream>.agda-lib"
+} > "$AGDA_DIR/libraries"
+```
+
+Alternatively, `legacyPackages.<system>.agdaPackages` is the Agda
+Universal Algebra Library's package set with this library added: its
+`agda.withPackages` gives an Agda that has the three libraries, and its
+`mkDerivation`, with
+`buildInputs = [ ap.standard-library ap.agda-algebras ap.agda-groups ]`,
+builds a downstream library's own package on this one, as this flake
+builds its own on the Agda Universal Algebra Library's.
+
+Agda then checks no module of either library, on two conditions, as
+follows:
+
++  **The pins**.  The cache holds this library's package only for a
+   commit whose push to `main` CI built, as that commit's flake builds
+   it.  A downstream that makes its `agda-algebras` input follow this
+   flake's, as above, gets both packages from the cache.  One whose
+   flake pins agda-algebras itself gets them only while the two pins
+   agree; otherwise its Nix builds this library's package itself.
++  **No Agda option on the command line**.  An interface built under an
+   option that the importing check does not use is checked again, and
+   the store refuses the new interface: with `--exact-split` or
+   `-WnoUserWarning` on the command line, a check fails with
+   `Failed to write interface` and `permission denied`.  Give options in
+   each module's `OPTIONS` pragma or in the library file's `flags:`;
+   RTS options, `--library` flags and `--profile=modules` are harmless.
+
+The flake's check `checks.<system>.downstream`
+(`nix build .#checks.x86_64-linux.downstream -L`) checks a scratch
+module that imports `Groups.Finite.Group` this way, against the
+standard library and the two packages, and passes only if that module is
+the one Agda checks.
+
 ### What the options check holds
 
 Under `--safe` Agda refuses postulates, unsafe options and the pragmas
