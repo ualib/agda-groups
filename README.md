@@ -62,6 +62,11 @@ are the following:
    modules in `Groups.Subgroups.Examples.Basic`,
    `Groups.Subgroups.Examples.Cosets` and
    `Groups.Subgroups.Examples.Indices`;
++  products of subgroups: `Groups.Subgroups.Products` (the product
+   formula, the products that are subgroups, the orders of complements,
+   internal direct products, and translates of decidable subsets), with
+   its evaluations in `Groups.Subgroups.Examples.Products` and
+   `Groups.Subgroups.Examples.Permuting`;
 +  homomorphisms: `Groups.Homomorphisms.Basic` (homomorphisms and
    isomorphisms from maps that preserve the product);
 +  groups on `Fin n`: `Groups.Tables.Basic` (groups given by tables),
