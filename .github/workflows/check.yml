@@ -2,12 +2,13 @@
 #  check.yml: the full check of agda-groups
 #  ----------------------------------------------------------------------------
 #
-#  One job, `nix develop --command make check`, the command a reader runs
-#  locally: the options check, the barrel check, Agda on every module,
-#  then the plan's lint.  Then it builds this library's package, checks a
-#  downstream module against it, and on a push to main pushes the package
-#  to the Cachix cache `formalverification`.  It runs on every push to a
-#  pull request and to main.  The lean check, with no Agda, is lean.yml.
+#  Two jobs.  The first, on every push to a pull request and to main, runs
+#  `nix develop --command make check`, the command a reader runs locally:
+#  the options check, the barrel check, Agda on every module, then the
+#  plan's lint; then it builds this library's package and checks a
+#  downstream module against it.  The second, on a push to main alone and
+#  after the first passes, pushes the package to the Cachix cache
+#  `formalverification`.  The lean check, with no Agda, is lean.yml.
 #
 #  Design notes, as follows:
 #
@@ -21,16 +22,22 @@
 #      (`extra_nix_config` below).  A step before the shell fails in
 #      seconds if the cache lacks either, rather than building them into
 #      the job's time limit.
-#    + The push.  This library's package (`nix build .#agda-groups`) is
+#    + The package.  This library's package (`nix build .#agda-groups`) is
 #      built on every run, and a module importing Groups.Finite.Group is
 #      checked against it in the sandbox (`checks.x86_64-linux.downstream`).
-#      On a push to main, and on no other run, two last steps run: the
-#      Cachix action, given the token (the repository secret
-#      CACHIX_AUTH_TOKEN) with `skipPush`, so that its post step pushes
-#      nothing, and `cachix push` on the one store path that the build
-#      printed, whose closure is the package alone.  So nothing else of
-#      this repository reaches the cache, and a pull request's run, whose
-#      make targets the pull request controls, never holds the token.
+#    + The push, the job `push`.  It runs only on a push to main, after the
+#      check passes, and only it names the environment `cachix`, which
+#      holds the token CACHIX_AUTH_TOKEN and lets only main deploy.  A
+#      pull request from a branch of this repository runs the workflow as
+#      its branch has it, so a condition in this file is no boundary: a
+#      repository secret is readable by any workflow such a pull request
+#      adds.  An environment secret is not, since a job from any ref but
+#      main is refused the environment.  The job builds the package first,
+#      then sets up the Cachix action with the token and `skipPush`, so
+#      that its post step pushes nothing, then checks that the closure of
+#      the one store path the build printed is that path alone, and runs
+#      `cachix push` on it.  So nothing else of this repository reaches the
+#      cache, and no step that runs make holds the token.
 #    + `nix develop -i --keep HOME`: the runner's own git, gh and bash are
 #      off the PATH, so the job proves the shell holds every tool it uses.
 #    + The actions/cache entry holds _build/ (this library's interfaces)
@@ -101,21 +108,12 @@ jobs:
           df -h / || true
           grep -E '^(NAME|VERSION)=' /etc/os-release
 
-      # Two outputs: agda, whether the change needs Agda, and push, whether
-      # this run is a push to main, the one run that pushes the package.
-      - name: Decide whether the change needs Agda, and whether to push
+      - name: Decide whether the change needs Agda
         id: scope
         env:
           EVENT: ${{ github.event_name }}
-          REF: ${{ github.ref }}
         run: |
           set -euo pipefail
-          if [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ]; then
-            echo "push=true" >> "$GITHUB_OUTPUT"
-            echo "A push to main: the package is pushed if the check passes."
-          else
-            echo "push=false" >> "$GITHUB_OUTPUT"
-          fi
           if [ "$EVENT" != pull_request ]; then
             echo "agda=true" >> "$GITHUB_OUTPUT"
             echo "A $EVENT run always runs the full check."
@@ -180,7 +178,6 @@ jobs:
           nix develop -i --keep HOME --command make check
 
       - name: Build this library's package, and check a downstream module against it
-        id: package
         if: steps.scope.outputs.agda == 'true'
         run: |
           set -euxo pipefail
@@ -188,21 +185,48 @@ jobs:
           nix path-info -S -h "$out"
           nix path-info -r "$out"
           nix build --print-out-paths --no-link -L .#checks.x86_64-linux.downstream
+
+  push:
+    name: Push this library's package to the cache
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The token is a secret of this environment, whose deployment branches
+    # are main alone (see the header).
+    environment: cachix
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Nix, reading the formalverification cache
+        uses: cachix/install-nix-action@v32
+        with:
+          extra_nix_config: |
+            extra-substituters = https://formalverification.cachix.org
+            extra-trusted-public-keys = formalverification.cachix.org-1:KG/AJuuli2F4/bA56rUYC9V8ZE/Zw6iZjxJEf40cQOo=
+
+      # Before the token exists in the job.
+      - name: Build this library's package
+        id: package
+        run: |
+          set -euxo pipefail
+          out=$(nix build --print-out-paths --no-link -L .#agda-groups)
+          nix path-info -S -h "$out"
           echo "out=$out" >> "$GITHUB_OUTPUT"
 
-      # The token reaches the Cachix action only on a push to main, through
-      # its authToken input, never an env block; skipPush keeps its post
-      # step from pushing what the job built.
+      # The token reaches the Cachix action through its authToken input,
+      # never an env block; skipPush keeps its post step from pushing what
+      # the job built.
       - name: Set up Cachix, to push the package
-        if: steps.scope.outputs.push == 'true'
         uses: cachix/cachix-action@v17
         with:
           name: formalverification
-          authToken: ${{ steps.scope.outputs.push == 'true' && secrets.CACHIX_AUTH_TOKEN || '' }}
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           skipPush: true
 
-      - name: Push this library's package to the cache
-        if: steps.scope.outputs.push == 'true'
+      - name: Push the package, and nothing else
         env:
           OUT: ${{ steps.package.outputs.out }}
         run: |
