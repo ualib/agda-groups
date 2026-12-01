@@ -143,10 +143,13 @@ Two workflows run on every push to a pull request and to `main`, as
 follows:
 
 +  `check.yml` runs `nix develop --command make check`, reading the Agda
-   from the cache `formalverification` and pushing to no cache, and keeps
-   `_build/` and `.deps/` between runs, so that a run checks only what
-   changed.  A pull request whose files are all Markdown, other than
-   literate Agda and the plan, passes it without running Agda.
+   and the Agda Universal Algebra Library's package from the cache
+   `formalverification`, and keeps `_build/` between runs, so that a run
+   checks only what changed.  Then it builds this library's package and
+   checks a downstream module against it, and on a push to `main` pushes
+   that package, and nothing else, to the cache.  A pull request whose
+   files are all Markdown, other than literate Agda and the plan, passes
+   it without running Agda.
 +  `lean.yml` runs `nix develop .#lean --command make check-lean`, with no
    Agda, and reports in about a minute.
 
