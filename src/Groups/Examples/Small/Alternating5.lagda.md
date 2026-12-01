@@ -8,7 +8,8 @@ author: "the agda-groups development team"
 
 ### The alternating group A₅, as a finite group
 
-This is the `Groups.Examples.Small.Alternating5` module of the agda-groups library.
+This is the `Groups.Examples.Small.Alternating5` module of the agda-groups
+library.
 
 It makes the alternating group A₅ of the Agda Universal Algebra Library's
 `Examples.Classical.Groups.AlternatingGroup5` a finite group of this

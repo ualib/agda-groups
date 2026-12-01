@@ -8,7 +8,8 @@ author: "the agda-groups development team"
 
 ### The symmetric group S₃, as a finite group
 
-This is the `Groups.Examples.Small.Symmetric3` module of the agda-groups library.
+This is the `Groups.Examples.Small.Symmetric3` module of the agda-groups
+library.
 
 It makes the symmetric group S₃ of the Agda Universal Algebra Library's
 `Examples.Classical.Groups.SymmetricGroup3` a finite group of this

@@ -17,10 +17,10 @@ Library's example groups as finite groups (`Groups.Examples.Small`); S₃
 built by that library's `TableGroupBuilder` from its action on three
 points, with the rotations A₃ as a Boolean subgroup; the cyclic groups
 ℤ/n, against that library's tables of ℤ/3 and ℤ/6; and A₃ inside S₃,
-re-tabulated, which is ℤ/3 table for table.  Each check is a named definition proved by
-`refl`, so that Agda computes both sides while it checks the module and
-`--profile=definitions` reports the time of each; a decision is checked by
-its Boolean, `does`.
+re-tabulated, which is ℤ/3 table for table.  Each check is a named
+definition proved by `refl`, so that Agda computes both sides while it
+checks the module and `--profile=definitions` reports the time of each; a
+decision is checked by its Boolean, `does`.
 
 <!--
 ```agda
