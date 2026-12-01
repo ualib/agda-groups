@@ -10,16 +10,17 @@ author: "the agda-groups development team"
 
 This is the `Groups.Tables.Examples` module of the agda-groups library.
 
-It evaluates the constructions of `Groups.Tables.Basic` and
-`Groups.Tables.Cyclic`: the orders of the Agda Universal Algebra Library's
-example groups as finite groups (`Groups.Examples.Small`); S₃ built by
-that library's `TableGroupBuilder` from its action on three points, with
-the rotations A₃ as a Boolean subgroup; the cyclic groups ℤ/n, against
-that library's tables of ℤ/3 and ℤ/6; and A₃ inside S₃, re-tabulated,
-which is ℤ/3 table for table.  Each check is a named definition proved by
-`refl`, so that Agda computes both sides while it checks the module and
-`--profile=definitions` reports the time of each; a decision is checked by
-its Boolean, `does`.
+It evaluates the constructions of `Groups.Tables.Basic`,
+`Groups.Tables.TableGroup`, `Groups.Tables.Cyclic` and
+`Groups.Tables.Retabulation`: the orders of the Agda Universal Algebra
+Library's example groups as finite groups (`Groups.Examples.Small`); S₃
+built by that library's `TableGroupBuilder` from its action on three
+points, with the rotations A₃ as a Boolean subgroup; the cyclic groups
+ℤ/n, against that library's tables of ℤ/3 and ℤ/6; and A₃ inside S₃,
+re-tabulated, which is ℤ/3 table for table.  Each check is a named
+definition proved by `refl`, so that Agda computes both sides while it
+checks the module and `--profile=definitions` reports the time of each; a
+decision is checked by its Boolean, `does`.
 
 <!--
 ```agda
@@ -54,15 +55,21 @@ open import Overture.Operations.Properties               using  ( LeftIdentity?
                                                                 ; RightInverse? )
 
 -- Imports from agda-groups ----------------------------------------------------
-open import Groups.Tables.Cyclic        using  ( ℤ/_ ; _+ₘ_ ; -ₘ_ ; 1ₘ )
-open import Groups.Examples.Small       using  ( v4 ; z2 ; z3 ; z6 ; s3 ; a5 )
-open import Groups.Finite.Group         using  ( FiniteGroup )
-open import Groups.Subgroups.Basic      using  ( module Subgroups )
-open import Groups.Subgroups.Generated  using  ( module Generated )
-open import Groups.Subgroups.Group      using  ( module AsGroup )
-open import Groups.Subgroups.Notions    using  ( module Notions )
-open import Groups.Tables.Basic         using  ( FinGroup ; module Retabulation
-                                               ; module TableGroup )
+open import Groups.Examples.Small.Alternating5  using  ( a5 )
+open import Groups.Examples.Small.Cyclic2       using  ( z2 )
+open import Groups.Examples.Small.Cyclic3       using  ( z3 )
+open import Groups.Examples.Small.Cyclic6       using  ( z6 )
+open import Groups.Examples.Small.KleinFour     using  ( v4 )
+open import Groups.Examples.Small.Symmetric3    using  ( s3 )
+open import Groups.Finite.Group                 using  ( FiniteGroup )
+open import Groups.Subgroups.Basic              using  ( module Subgroups )
+open import Groups.Subgroups.Generated          using  ( module Generated )
+open import Groups.Subgroups.Group              using  ( module AsGroup )
+open import Groups.Subgroups.Notions            using  ( module Notions )
+open import Groups.Tables.Basic                 using  ( FinGroup )
+open import Groups.Tables.Cyclic                using  ( ℤ/_ ; _+ₘ_ ; -ₘ_ ; 1ₘ )
+open import Groups.Tables.Retabulation          using  ( module Retabulation )
+open import Groups.Tables.TableGroup            using  ( module TableGroup )
 
 open FiniteGroup using ( order )
 ```

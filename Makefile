@@ -7,13 +7,19 @@
 # that `agda` is the wrapper that knows the pinned standard library and
 # agda-algebras (see flake.nix), as follows:
 #
-#   make check         The options check (make safety), then Agda on the
-#                      aggregator with a heap limit, then the plan's lint.
-#   make check-lean    The options check, its cases (make safety-test) and
-#                      the plan's lint, with no Agda; `nix develop .#lean`
-#                      is the shell without Agda.
+#   make check         The options check (make safety) and the barrel
+#                      check (make barrels), then Agda on the aggregator
+#                      with a heap limit, then the plan's lint.
+#   make check-lean    The options check and the barrel check, their cases
+#                      (make safety-test, make barrels-test) and the plan's
+#                      lint, with no Agda; `nix develop .#lean` is the
+#                      shell without Agda.
 #   make safety        scripts/check-safety.sh on src/ and the library file.
 #   make safety-test   scripts/test-check-safety.sh, the check's cases.
+#   make barrels       scripts/check-barrels.sh on src/ and the sources of
+#                      the pinned agda-algebras, $(ALGEBRAS)/src, which
+#                      both shells set.
+#   make barrels-test  scripts/test-check-barrels.sh, the check's cases.
 #   make clean         Remove this library's interface files and the
 #                      aggregator (the copy of agda-algebras under .deps/
 #                      and its interface files stay).
@@ -42,6 +48,7 @@
 # Variables:
 #   AGDA           the agda to run      (default: the one on PATH)
 #   AGDA_OPTS      extra agda flags
+#   ALGEBRAS       the root of the pinned agda-algebras (set by both shells)
 #   PLAN           plan file            (default: docs/GITHUB_PROJECT.md)
 #   REPO           owner/name override  (default: the plan file's
 #                                        **Repository**: header)
@@ -57,6 +64,11 @@ PLAN   ?= docs/GITHUB_PROJECT.md
 SRCDIR := src
 AGDA   ?= agda
 AGDA_OPTS ?=
+# The root of the pinned agda-algebras: both shells export it, and the
+# recipe of `barrels` reads it from the environment, so that make prints
+# the command as written.
+ALGEBRAS ?=
+export ALGEBRAS
 # A heap limit of 6 GiB, as in agda-lattices: a check that needs more
 # fails rather than taking the machine.
 RTS_OPTS := +RTS -M6G -A128M -RTS
@@ -85,7 +97,8 @@ else
   ENGINE_MODE := missing
 endif
 
-.PHONY: help check check-lean safety safety-test clean $(AGGREGATOR) \
+.PHONY: help check check-lean safety safety-test barrels barrels-test \
+        clean $(AGGREGATOR) \
         populate-dry populate update update-check lint test init \
         guard-gh guard-engine engine-mode
 .DEFAULT_GOAL := help
@@ -107,17 +120,23 @@ help: ## Show this help
 
 # -- Checking the library ------------------------------------------------
 
-check: safety $(AGGREGATOR) ## Check the options, type-check every module, then lint the plan
+check: safety barrels $(AGGREGATOR) ## Check the options and the barrels, type-check every module, then lint the plan
 	$(AGDA) $(RTS_OPTS) $(AGDA_OPTS) $(AGGREGATOR)
 	@$(MAKE) --no-print-directory lint
 
-check-lean: safety safety-test lint ## The options check, its cases and the plan's lint, with no Agda
+check-lean: safety safety-test barrels barrels-test lint ## The options and barrel checks, their cases and the plan's lint, with no Agda
 
 safety: ## Every module has the one pragma, no postulate and no unsafe pragma
 	bash scripts/check-safety.sh $(SRCDIR) agda-groups.agda-lib
 
 safety-test: ## Run the cases of the options check
 	bash scripts/test-check-safety.sh
+
+barrels: ## No module but a barrel imports a barrel, of this library or agda-algebras
+	bash scripts/check-barrels.sh $(SRCDIR) "$$ALGEBRAS/src"
+
+barrels-test: ## Run the cases of the barrel check
+	bash scripts/test-check-barrels.sh
 
 # `--exact-split` is absent from the aggregator's pragma: it constrains
 # definitions, and the aggregator holds nothing but imports.  Each module

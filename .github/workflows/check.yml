@@ -3,7 +3,8 @@
 #  ----------------------------------------------------------------------------
 #
 #  One job, `nix develop --command make check`, the command a reader runs
-#  locally: the options check, Agda on every module, then the plan's lint.
+#  locally: the options check, the barrel check, Agda on every module,
+#  then the plan's lint.
 #  It runs on every push to a pull request and to main.  The lean check,
 #  with no Agda, is lean.yml.
 #
@@ -149,7 +150,7 @@ jobs:
           restore-keys: |
             agdai-${{ runner.os }}-${{ steps.toolchain.outputs.hash }}-
 
-      - name: Check the options, type-check the library and lint the plan
+      - name: Check the options and the barrels, type-check the library and lint the plan
         if: steps.scope.outputs.agda == 'true'
         run: |
           set -euxo pipefail

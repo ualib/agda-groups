@@ -53,6 +53,10 @@
 # scripts/test-check-safety.sh holds the cases.  It prints each failure and
 # exits 1, or prints a one-line summary and exits 0; a directory with no
 # modules exits 2.  Adapted from the check of ualib/agda-lattices.
+#
+# scripts/check-barrels.sh reads modules with a copy of this lexer, which
+# emits blanks where this one emits pragma records: a change to how either
+# reads a comment, a pragma or a string belongs in both.
 set -u
 DIR=${1:-src}
 LIB=${2:-agda-groups.agda-lib}

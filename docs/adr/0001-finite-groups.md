@@ -12,14 +12,15 @@ File: `agda-groups/docs/adr/0001-finite-groups.md`
 +  **Date**: 2026-11-26 (§§ 2 to 4, 6, 8 and 9 revised, and the record
    accepted, the same day); § 8 revised 2026-11-27 (a barrel module for
    each directory) and 2026-11-28 (M2-4's modules by subject, and no
-   barrel imported inside `src/`).
+   barrel imported inside `src/`), and 2026-11-30 (two modules split, and
+   the barrel rule checked, by M1-4, [#37]).
 +  **Tracking**: [#5] (M2-1, this record); [#6], [#7] and [#8] (M2-2 to
    M2-4, which implement it); [#10] (M3-2, the action on the conjugates of
    a subgroup, § 4); [#12] (M3-4, normalizers and generated subgroups,
    §§ 2 and 4); [#14] (M3-6, the enumeration of a quotient, § 6); [#19]
    (M4-5, the two forms of the number of Sylow subgroups, § 4); [#20]
    (M4-6, the worked examples, § 4); [#25] (M6-1, the statements module,
-   § 7).
+   § 7); [#37] (M1-4, two modules split and the barrel rule checked, § 8).
 +  **Ancestry**: the plan's "One notion of finite group" and "Two rules
    for the types of subgroups" ([`GITHUB_PROJECT.md`], "Scope and
    decisions", from the setup pull request [#1]); [#2] (M1-1, the
@@ -525,13 +526,18 @@ as follows:
 +  **M2-4** ([#8]), by subject, as Aschbacher's chapters group them:
    `Groups.Homomorphisms.Basic` (homomorphisms, monomorphisms and
    isomorphisms from maps that preserve the product), where M3-6's
-   quotient groups ([#14]) will go; `Groups.Tables.Basic` (`FinGroup`,
-   re-tabulation, and agda-algebras' table groups) and
-   `Groups.Tables.Cyclic` (ℤ/n); `Groups.Permutations.Symmetric` (Sym(n))
-   and `Groups.Permutations.Cayley` (Cayley's theorem), the subject of
+   quotient groups ([#14]) will go; `Groups.Tables.Basic` (`FinGroup`),
+   `Groups.Tables.Retabulation`, `Groups.Tables.TableGroup`
+   (agda-algebras' table groups) and `Groups.Tables.Cyclic` (ℤ/n);
+   `Groups.Permutations.Symmetric` (Sym(n)) and
+   `Groups.Permutations.Cayley` (Cayley's theorem), the subject of
    Aschbacher's Chapter 2, where M3-2's actions ([#10]) will go; and
-   agda-algebras' example groups as finite groups in
-   `Groups.Examples.Small`;
+   agda-algebras' example groups as finite groups, one module for each
+   under the barrel `Groups.Examples.Small`.  (M2-4 put re-tabulation and
+   the table groups in `Groups.Tables.Basic`, and the six groups in
+   `Groups.Examples.Small`; M1-4, [#37], gave each a module of its own, so
+   that a module that needs S₃ no longer checks A₅, nor one that needs
+   `FinGroup` the isomorphisms of re-tabulation);
 +  **The barrels** (2026-11-27): each directory `Groups/X/` has a
    *barrel* `Groups.X`, a module that declares nothing, lists the
    directory's modules and re-exports them, and `Groups` re-exports the
@@ -549,7 +555,11 @@ as follows:
    `Classical.Structures.Group`, `Overture`, `Setoid.Functions`).  A
    module imports each name from the module that declares it, and from
    agda-stdlib's `.Base` module where that holds it, as agda-stdlib's own
-   modules do.
+   modules do.  Since M1-4 ([#37]), `scripts/check-barrels.sh` checks it
+   (`make barrels`, in `make check` and `make check-lean`), with
+   agda-algebras' definition of a barrel: a module whose code, with its
+   comments and pragmas set aside, is module headers, imports and `open`
+   statements.
 
 **Evidence**.  The spike's modules are the first draft of each, by
 topic: `Spike.Finite` (at [`c86d93e`]) of `Groups.Finite.Group`;
@@ -639,7 +649,7 @@ adds this record removes the spike, in the commit after its revision.
 | 12 | Aschbacher is the main reference; Mines, Richman and Ruitenburg the vocabulary; GAP, Gonthier et al. and the MathComp book the design (§ 7) | Decided by William, 2026-11-26 | His comment on [#5]; Aschbacher on 64 lines of MathComp |
 | 13 | The modules of M2-2 to M2-4, nested by topic under `Groups`, with a barrel for each directory; M2-4's by subject (§ 8) | Accepted; chosen and revised 2026-11-26; barrels added by William 2026-11-27 ([#34]); M2-4's placed by subject by William 2026-11-28 ([#35]) | The spike's modules |
 | 14 | The spike is cited at its two commits and removed by the same pull request (§ 9) | Accepted; chosen 2026-11-26 | `spike/check.sh`: 17 modules in 1 minute 22 seconds, then 24 in 1 minute 50 seconds |
-| 15 | Inside `src/`, a module imports each name from the module that declares it, never through a barrel (§ 8) | Decided by William, 2026-11-28 ([#35]) | Loading 1.4 s through a module of agda-algebras' group theory, 1.75 s through its barrel; an edit behind a barrel re-checks the barrel's importers; agda-stdlib, agda-algebras and agda-lattices import their barrels from almost none of their own modules |
+| 15 | Inside `src/`, a module imports each name from the module that declares it, never through a barrel (§ 8) | Decided by William, 2026-11-28 ([#35]); checked by `make barrels` since [#37] | Loading 1.4 s through a module of agda-algebras' group theory, 1.75 s through its barrel; an edit behind a barrel re-checks the barrel's importers; agda-stdlib, agda-algebras and agda-lattices import their barrels from almost none of their own modules |
 
 ## References
 
@@ -692,6 +702,7 @@ adds this record removes the spike, in the commit after its revision.
 [#28]: https://github.com/ualib/agda-groups/pull/28
 [#34]: https://github.com/ualib/agda-groups/pull/34
 [#35]: https://github.com/ualib/agda-groups/pull/35
+[#37]: https://github.com/ualib/agda-groups/issues/37
 [`finite-groups.md`]: ../notes/finite-groups.md
 [`GITHUB_PROJECT.md`]: ../GITHUB_PROJECT.md
 [`c86d93e`]: https://github.com/ualib/agda-groups/tree/c86d93e2796e7568962b6eaa94b6efce1b31e15f/spike
