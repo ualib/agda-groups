@@ -25,6 +25,9 @@ from a map that preserves the product.  The modules are the following:
 +  `Groups.Homomorphisms.SecondIsomorphism`: the second isomorphism
    theorem, HN/N ≅ H/(H ∩ N), and |HN : N| = |H : H ∩ N|.
 
+Their examples are in `Groups.Homomorphisms.Examples`, a barrel over the
+modules under `Groups/Homomorphisms/Examples/`, which no barrel imports.
+
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
 
