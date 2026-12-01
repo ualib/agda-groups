@@ -21,13 +21,16 @@ from a map that preserves the product.  The modules are the following:
 +  `Groups.Homomorphisms.Quotients`: the quotient group G/N by a normal
    subgroup, on G's carrier under the congruence of N, a finite group of
    order |G : N|, with the projection onto it and its kernel; images and
-   preimages of subgroups; and the correspondence theorem.
+   preimages of subgroups; and the correspondence theorem;
++  `Groups.Homomorphisms.SecondIsomorphism`: the second isomorphism
+   theorem, HN/N ≅ H/(H ∩ N), and |HN : N| = |H : H ∩ N|.
 
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
 
 module Groups.Homomorphisms where
 
-open import Groups.Homomorphisms.Basic      public
-open import Groups.Homomorphisms.Quotients  public
+open import Groups.Homomorphisms.Basic              public
+open import Groups.Homomorphisms.Quotients          public
+open import Groups.Homomorphisms.SecondIsomorphism  public
 ```
