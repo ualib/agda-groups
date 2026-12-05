@@ -21,8 +21,8 @@
 #                      both shells set.
 #   make barrels-test  scripts/test-check-barrels.sh, the check's cases.
 #   make clean         Remove this library's interface files and the
-#                      aggregator (the copy of agda-algebras under .deps/
-#                      and its interface files stay).
+#                      aggregator (agda-algebras' are in its package, in
+#                      the Nix store).
 #
 # The aggregator, src/EverythingGroups.agda, imports every module under
 # src/.  It is generated and gitignored, so that one run of Agda checks the
@@ -48,7 +48,8 @@
 # Variables:
 #   AGDA           the agda to run      (default: the one on PATH)
 #   AGDA_OPTS      extra agda flags
-#   ALGEBRAS       the root of the pinned agda-algebras (set by both shells)
+#   ALGEBRAS       a directory holding the pinned agda-algebras' src/
+#                  (set by both shells)
 #   PLAN           plan file            (default: docs/GITHUB_PROJECT.md)
 #   REPO           owner/name override  (default: the plan file's
 #                                        **Repository**: header)
@@ -64,9 +65,9 @@ PLAN   ?= docs/GITHUB_PROJECT.md
 SRCDIR := src
 AGDA   ?= agda
 AGDA_OPTS ?=
-# The root of the pinned agda-algebras: both shells export it, and the
-# recipe of `barrels` reads it from the environment, so that make prints
-# the command as written.
+# A directory holding the pinned agda-algebras' src/: both shells export
+# it, and the recipe of `barrels` reads it from the environment, so that
+# make prints the command as written.
 ALGEBRAS ?=
 export ALGEBRAS
 # A heap limit of 6 GiB, as in agda-lattices: a check that needs more

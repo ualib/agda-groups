@@ -76,12 +76,21 @@ are the following:
    groups (V₄, ℤ/2, ℤ/3, ℤ/6, S₃ and A₅) as finite groups, one module for
    each under `Groups.Examples.Small`, and the evaluations in
    `Groups.Tables.Examples`;
-+  permutation groups: `Groups.Permutations.Symmetric` (Sym(n), of order
-   n!, with permutations stored as vectors of images and enumerated by a
-   factorial numbering) and `Groups.Permutations.Cayley` (Cayley's
-   theorem, by the left regular representation), with the evaluations in
-   `Groups.Permutations.Examples.Symmetric` and
-   `Groups.Permutations.Examples.Cayley`.
++  permutation groups and actions: `Groups.Permutations.Symmetric`
+   (Sym(n), of order n!, with permutations stored as vectors of images and
+   enumerated by a factorial numbering), `Groups.Permutations.Cayley`
+   (Cayley's theorem, by the left regular representation),
+   `Groups.Permutations.Actions` (actions of a finite group on a setoid,
+   on the right, as Aschbacher writes them, and the actions on points,
+   cosets, conjugates and subsets) and `Groups.Permutations.Orbits`
+   (stabilizers, fixed points and orbits, decided; the orbit-stabilizer
+   theorem; the orbit equation; transitive actions as coset actions; and
+   the stabilizer of a subset), with the evaluations in
+   `Groups.Permutations.Examples.Symmetric`,
+   `Groups.Permutations.Examples.Cayley`,
+   `Groups.Permutations.Examples.Actions`,
+   `Groups.Permutations.Examples.Orbits` and
+   `Groups.Permutations.Examples.Alternating`.
 
 No barrel imports an examples module, so a module that imports a barrel
 neither checks the evaluations nor takes their names; `make check` checks
@@ -112,9 +121,10 @@ flakes enabled, needs nothing else:
     nix develop --command make check
 
 `make check` first runs the options check, `scripts/check-safety.sh`
-(below), then generates `src/EverythingGroups.agda`, which imports every
-module under `src/`, and type-checks it with a heap limit of 6 GiB
-(`+RTS -M6G -A128M`), and last checks the plan's structure (`make lint`).
+(below), and the barrel check, `scripts/check-barrels.sh`, then generates
+`src/EverythingGroups.agda`, which imports every module under `src/`, and
+type-checks it with a heap limit of 6 GiB (`+RTS -M6G -A128M`), and last
+checks the plan's structure (`make lint`).
 It exits 0 when every module checks.  There is no separate test step:
 type-checking is the test.
 
@@ -134,10 +144,12 @@ directory if you are a trusted user):
     extra-substituters = https://formalverification.cachix.org
     extra-trusted-public-keys = formalverification.cachix.org-1:KG/AJuuli2F4/bA56rUYC9V8ZE/Zw6iZjxJEf40cQOo=
 
-When a module first imports a module of the Agda Universal Algebra
-Library, the next `make check` also checks that module and the modules it
-imports, and keeps their interface files under `.deps/`, so later runs
-check this library alone.
+The Agda Universal Algebra Library comes from the same cache, as its
+package, which holds an interface file for each of its modules, so
+`make check` checks this library's modules alone: from an empty build,
+41 modules in 11 to 15 s on a workstation, where taking that library's
+sources and checking the 161 of its modules this library imports took 36
+to 40 s (2026-11-30).
 
 ### On GitHub
 
@@ -145,14 +157,81 @@ Two workflows run on every push to a pull request and to `main`, as
 follows:
 
 +  `check.yml` runs `nix develop --command make check`, reading the Agda
-   from the cache `formalverification` and pushing to no cache, and keeps
-   `_build/` and `.deps/` between runs, so that a run checks only what
-   changed.  A pull request whose files are all Markdown, other than
+   and the Agda Universal Algebra Library's package from the cache
+   `formalverification`, and keeps `_build/` between runs, so that a run
+   checks only what changed.  Then it builds this library's package and
+   checks a downstream module against it.  On a push to `main`, a second
+   job pushes that package, and nothing else, to the cache; it alone uses
+   the environment `cachix`, which holds the token and which only `main`
+   may use.  A pull request whose files are all Markdown, other than
    literate Agda and the plan, passes it without running Agda.
 +  `lean.yml` runs `nix develop .#lean --command make check-lean`, with no
    Agda, and reports in about a minute.
 
 Each workflow's header says how it is built and why.
+
+### From another flake
+
+The flake exports this library with its interface files, as
+`packages.<system>.agda-groups`: the sources, `agda-groups.agda-lib`
+and an interface file for every module, built by Nix (16 s on a
+workstation, 4.2 MiB, on 2026-11-30) and served by the cache
+`formalverification`.  A library that depends on this one takes the
+flake as an input, with nixpkgs and the Agda Universal Algebra Library
+following this flake's own:
+
+```nix
+inputs = {
+  agda-groups.url = "github:ualib/agda-groups/<commit>";
+  agda-algebras.follows = "agda-groups/agda-algebras";
+  nixpkgs.follows = "agda-groups/nixpkgs";
+};
+```
+
+Its own `.agda-lib` says
+`depend: standard-library-2.4 agda-algebras agda-groups`, and the
+libraries file its shell writes names the standard library and the two
+packages, with the Agda of `agda-algebras.packages.${system}.default`:
+
+```nix
+{
+  cat ${agda-algebras.packages.${system}.default.libraryFile}
+  echo "${agda-algebras.packages.${system}.agda-algebras}/agda-algebras.agda-lib"
+  echo "${agda-groups.packages.${system}.agda-groups}/agda-groups.agda-lib"
+  echo "$ROOT/<downstream>.agda-lib"
+} > "$AGDA_DIR/libraries"
+```
+
+Alternatively, `legacyPackages.<system>.agdaPackages` is the Agda
+Universal Algebra Library's package set with this library added: its
+`agda.withPackages` gives an Agda that has the three libraries, and its
+`mkDerivation`, with
+`buildInputs = [ ap.standard-library ap.agda-algebras ap.agda-groups ]`,
+builds a downstream library's own package on this one, as this flake
+builds its own on the Agda Universal Algebra Library's.
+
+Agda then checks no module of either library, on two conditions, as
+follows:
+
++  **The pins**.  The cache holds this library's package only for a
+   commit whose push to `main` CI built, as that commit's flake builds
+   it.  A downstream that makes its `agda-algebras` input follow this
+   flake's, as above, gets both packages from the cache.  One whose
+   flake pins agda-algebras itself gets them only while the two pins
+   agree; otherwise its Nix builds this library's package itself.
++  **No Agda option on the command line**.  An interface built under an
+   option that the importing check does not use is checked again, and
+   the store refuses the new interface: with `--exact-split` or
+   `-WnoUserWarning` on the command line, a check fails with
+   `Failed to write interface` and `permission denied`.  Give options in
+   each module's `OPTIONS` pragma or in the library file's `flags:`;
+   RTS options, `--library` flags and `--profile=modules` are harmless.
+
+The flake's check `checks.<system>.downstream`
+(`nix build .#checks.x86_64-linux.downstream -L`) checks a scratch
+module that imports `Groups.Finite.Group` this way, against the
+standard library and the two packages, and passes only if that module is
+the one Agda checks.
 
 ### What the options check holds
 
@@ -184,9 +263,9 @@ needs it is a decision to record first.
 
 `flake.lock` pins every input, as follows:
 
-+  the [Agda Universal Algebra Library][agda-algebras] at commit
-   [`66c324f8`][algebras-pin] of its master branch, pinned in `flake.nix`
-   itself as well;
++  the [Agda Universal Algebra Library][agda-algebras] at its release
+   [`v3.0.0`][algebras-pin], named by its tag in `flake.nix` itself as
+   well;
 +  Agda 2.9.0 and the [Agda standard library][agda-stdlib] 2.4.1, both
    taken from that library's flake, so the one pin moves the library, the
    compiler and the standard library together;
@@ -196,7 +275,9 @@ needs it is a decision to record first.
 `nix develop` writes a project-local Agda configuration (`.agda/`) and an
 `agda` wrapper that names the standard library, the Agda Universal Algebra
 Library and this library explicitly, so nothing in your own Agda
-configuration takes part.  The library does not depend on agda-lattices.
+configuration takes part.  The Agda Universal Algebra Library is its
+package in the Nix store, whose interface files Agda loads.  The library
+does not depend on agda-lattices.
 
 ## The plan and its commands
 
@@ -236,7 +317,7 @@ responsibility for every definition, statement and proof.
 
 [Agda]: https://wiki.portal.chalmers.se/agda/
 [agda-algebras]: https://github.com/ualib/agda-algebras
-[algebras-pin]: https://github.com/ualib/agda-algebras/tree/66c324f89de176c2d5b4d3513d76034e4ffff2dd
+[algebras-pin]: https://github.com/ualib/agda-algebras/releases/tag/v3.0.0
 [Cachix]: https://www.cachix.org/
 [agda-lattices]: https://github.com/ualib/agda-lattices
 [agda-stdlib]: https://github.com/agda/agda-stdlib

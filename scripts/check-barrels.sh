@@ -11,9 +11,9 @@
 #   bash scripts/check-barrels.sh [src [ALGEBRAS_SRC]]
 #
 # ALGEBRAS_SRC is the source directory of the pinned Agda Universal Algebra
-# Library: `make barrels` passes $(ALGEBRAS)/src, which is the copy under
-# .deps/ in the default shell and the flake input's store path in the lean
-# one.  The check needs no Agda.
+# Library: `make barrels` passes $(ALGEBRAS)/src, which is agda-algebras'
+# package (or the checkout AGDA_ALGEBRAS_DIR names) in the default shell and
+# the flake input's store path in the lean one.  The check needs no Agda.
 #
 # A barrel is what that library's style guide ("Barrels and slow modules")
 # and its gate (scripts/python/barrels.py) call one: a module that defines
