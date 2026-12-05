@@ -19,7 +19,8 @@ re-exports the modules of its directory, as follows:
    sums and partitions, and finite groups with their orders;
 +  `Groups.Subgroups`: the subgroups of a finite group, decided and
    counted, the subgroups given by generators, a subgroup as a finite
-   group, and the notions about subgroups that later modules state;
+   group, the notions about subgroups that later modules state, cosets
+   and the index, and products of subgroups;
 +  `Groups.Homomorphisms`: homomorphisms, monomorphisms and isomorphisms
    of groups, from maps that preserve the product;
 +  `Groups.Tables`: groups on `Fin n`, every finite group re-tabulated as

@@ -12,7 +12,7 @@ This is the `Groups.Subgroups.Examples` module of the agda-groups library.
 
 It is a barrel module: it declares nothing of its own and re-exports the
 examples modules under `Groups/Subgroups/Examples/`, which evaluate the
-modules of `Groups.Subgroups`.  They are three modules, each under three
+modules of `Groups.Subgroups`.  They are five modules, each under three
 seconds, rather than one, as follows:
 
 +  `Groups.Subgroups.Examples.Basic`: the orders of V₄, S₃ and A₅ and of
@@ -24,7 +24,14 @@ seconds, rather than one, as follows:
    subgroups of S₃, in each form, with every theorem of
    `Groups.Subgroups.Cosets` and `Groups.Subgroups.Tower` applied;
 +  `Groups.Subgroups.Examples.Indices`: the indices of the four subgroups
-   of A₅, in each form, and the tower law in A₄.
+   of A₅, in each form, and the tower law in A₄;
++  `Groups.Subgroups.Examples.Products`: products of subgroups of S₃,
+   with every theorem of `Groups.Subgroups.Products` applied, among them
+   to two sets ⟨s⟩⟨rs⟩ and ⟨rs⟩⟨s⟩ that are not subgroups and to the
+   complements to A₃; V₄ and ℤ/6 as internal direct products; and
+   translates of a decidable subset of S₃;
++  `Groups.Subgroups.Examples.Permuting`: two subgroups of A₅, neither
+   normal, one normalized by the other, whose product is A₄.
 
 Like the examples modules it re-exports, it is imported by no barrel.
 
@@ -33,7 +40,9 @@ Like the examples modules it re-exports, it is imported by no barrel.
 
 module Groups.Subgroups.Examples where
 
-open import Groups.Subgroups.Examples.Basic    public
-open import Groups.Subgroups.Examples.Cosets   public
-open import Groups.Subgroups.Examples.Indices  public
+open import Groups.Subgroups.Examples.Basic      public
+open import Groups.Subgroups.Examples.Cosets     public
+open import Groups.Subgroups.Examples.Indices    public
+open import Groups.Subgroups.Examples.Products   public
+open import Groups.Subgroups.Examples.Permuting  public
 ```

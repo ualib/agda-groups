@@ -29,7 +29,8 @@ and the whole group, of order |G|; intersections; conjugates and
 normalizers; the decider remembered as a table (`memo`); and the
 subgroups that the Agda Universal Algebra Library defines, decided over
 a finite group: the centralizer of a decidable subset, the normal
-closure of an element, and the set HK of products of two subgroups.
+closure of an element, and the set YZ of products of two decidable
+subsets, with the set HK of products of two subgroups its case.
 
 Where a notion has a textbook definition and a computed one, both are
 given, the textbook's first, with the theorem that they agree (ADR 0001,
@@ -480,37 +481,47 @@ run it.
   normalClosure-least y N nrm = ⟪⟫-least y (set N , isSubgroup N , nrm)
 ```
 
-The set HK of the products h k, h in H and k in K, is that library's
-complex product `set H ∙ᶜ set K`.  It is a decidable subset: x is in HK
-exactly when some h in H has h⁻¹ x in K, which a search of the
-enumeration decides.  It is a subgroup only when H and K permute, so it
+The set YZ of the products y z, y in Y and z in Z, of two decidable
+subsets of the group is that library's complex product `set Y ∙ᶜ set Z`.
+It is a decidable subset: x is in YZ exactly when some y in Y has y⁻¹ x
+in Z, which a search of the enumeration decides.  The set HK of the
+products h k of two subgroups is its case for their subsets.  HK is a
+subgroup only when H and K permute (`Groups.Subgroups.Products`), so it
 is given as a subset.
 
 ```agda
-  infixl 7 _∙ᵈ_
+  infixl 7 _∙ˢ_ _∙ᵈ_
 
-  -- The set HK of products, as a decidable subset.
-  _∙ᵈ_ : DecSubgroup 𝒢 ℓ → DecSubgroup 𝒢 ℓ′ → DecSubset setoid (α ⊔ ρ ⊔ ℓ ⊔ ℓ′)
-  H ∙ᵈ K = record
-    { set       = set H ∙ᶜ set K
-    ; respects  = ∙ᶜ-respects (set H) (set K)
+  -- The set YZ of products of two decidable subsets, decided.
+  _∙ˢ_ : DecSubset setoid ℓ → DecSubset setoid ℓ′
+    → DecSubset setoid (α ⊔ ρ ⊔ ℓ ⊔ ℓ′)
+  Y ∙ˢ Z = record
+    { set       = Y.set ∙ᶜ Z.set
+    ; respects  = ∙ᶜ-respects Y.set Z.set
     ; decide    = λ x → map′  (to x)
                               (from x)
-                              (any? (resp x) (λ h → (h ∈? H) ×? (h ⁻¹ ∙ x ∈? K)))
+                              (any? (resp x) λ y →
+                                 Y.decide y ×? Z.decide (y ⁻¹ ∙ x))
     }
     where
-    module H = IsSubgroup (isSubgroup H)
-    module K = IsSubgroup (isSubgroup K)
-    to : ∀ x → ∃[ h ] (h ∈ set H × h ⁻¹ ∙ x ∈ set K) → x ∈ (set H ∙ᶜ set K)
-    to x (h , h∈H , k∈K) = h , h ⁻¹ ∙ x , h∈H , k∈K , ≈sym (\\-leftDividesˡ h x)
+    module Y = DecSubset Y
+    module Z = DecSubset Z
+    to : ∀ x → ∃[ y ] (y ∈ Y.set × y ⁻¹ ∙ x ∈ Z.set) → x ∈ (Y.set ∙ᶜ Z.set)
+    to x (y , y∈Y , z∈Z) =
+      y , y ⁻¹ ∙ x , y∈Y , z∈Z , ≈sym (\\-leftDividesˡ y x)
 
-    from : ∀ x → x ∈ (set H ∙ᶜ set K) → ∃[ h ] (h ∈ set H × h ⁻¹ ∙ x ∈ set K)
-    from x (h , k , h∈H , k∈K , x≈hk) =
-      h ,
-      h∈H ,
-      K.respects (≈sym (≈trans (∙-cong ≈refl x≈hk) (\\-leftDividesʳ h k))) k∈K
+    from : ∀ x → x ∈ (Y.set ∙ᶜ Z.set) → ∃[ y ] (y ∈ Y.set × y ⁻¹ ∙ x ∈ Z.set)
+    from x (y , z , y∈Y , z∈Z , x≈yz) =
+      y ,
+      y∈Y ,
+      Z.respects (≈sym (≈trans (∙-cong ≈refl x≈yz) (\\-leftDividesʳ y z))) z∈Z
 
-    resp : ∀ x → (λ h → h ∈ set H × h ⁻¹ ∙ x ∈ set K) Respects _≈_
-    resp x h≈h′ (h∈H , k∈K) =
-      H.respects h≈h′ h∈H , K.respects (∙-cong (⁻¹-cong h≈h′) ≈refl) k∈K
+    resp : ∀ x → (λ y → y ∈ Y.set × y ⁻¹ ∙ x ∈ Z.set) Respects _≈_
+    resp x y≈y′ (y∈Y , z∈Z) =
+      Y.respects y≈y′ y∈Y , Z.respects (∙-cong (⁻¹-cong y≈y′) ≈refl) z∈Z
+
+  -- The set HK of products of two subgroups.
+  _∙ᵈ_ : DecSubgroup 𝒢 ℓ → DecSubgroup 𝒢 ℓ′
+    → DecSubset setoid (α ⊔ ρ ⊔ ℓ ⊔ ℓ′)
+  H ∙ᵈ K = subset H ∙ˢ subset K
 ```
