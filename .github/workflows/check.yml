@@ -2,36 +2,55 @@
 #  check.yml: the full check of agda-groups
 #  ----------------------------------------------------------------------------
 #
-#  One job, `nix develop --command make check`, the command a reader runs
-#  locally: the options check, the barrel check, Agda on every module,
-#  then the plan's lint.
-#  It runs on every push to a pull request and to main.  The lean check,
-#  with no Agda, is lean.yml.
+#  Two jobs.  The first, on every push to a pull request and to main, runs
+#  `nix develop --command make check`, the command a reader runs locally:
+#  the options check, the barrel check, Agda on every module, then the
+#  plan's lint; then it builds this library's package and checks a
+#  downstream module against it.  The second, on a push to main alone and
+#  after the first passes, pushes the package to the Cachix cache
+#  `formalverification`.  The lean check, with no Agda, is lean.yml.
 #
 #  Design notes, as follows:
 #
 #    + The Agda is the environment agda-algebras' flake exports (Agda 2.9.0
 #      with the standard library 2.4.1), which takes about an hour to build
-#      from source.  The public Cachix cache `formalverification`, which
-#      agda-algebras' own CI fills, holds it.  This job reads that cache as
-#      a plain Nix substituter (`extra_nix_config` below) and installs no
-#      Cachix tool and no token, so nothing can be pushed to any cache.
-#      A step before the shell fails in seconds if the cache lacks the
-#      pinned Agda, rather than building it into the job's time limit.
+#      from source, and agda-algebras is its package, the library with an
+#      interface file for every module, so that the check loads them and
+#      checks none of its modules.  The public Cachix cache
+#      `formalverification`, which agda-algebras' own CI fills, holds both.
+#      This job reads that cache as a plain Nix substituter
+#      (`extra_nix_config` below).  A step before the shell fails in
+#      seconds if the cache lacks either, rather than building them into
+#      the job's time limit.
+#    + The package.  This library's package (`nix build .#agda-groups`) is
+#      built on every run, and a module importing Groups.Finite.Group is
+#      checked against it in the sandbox (`checks.x86_64-linux.downstream`).
+#    + The push, the job `push`.  It runs only on a push to main, after the
+#      check passes, and only it names the environment `cachix`, which
+#      holds the token CACHIX_AUTH_TOKEN and lets only main deploy.  A
+#      pull request from a branch of this repository runs the workflow as
+#      its branch has it, so a condition in this file is no boundary: a
+#      repository secret is readable by any workflow such a pull request
+#      adds.  An environment secret is not, since a job from any ref but
+#      main is refused the environment.  The job builds the package first,
+#      then sets up the Cachix action with the token and `skipPush`, so
+#      that its post step pushes nothing, then checks that the closure of
+#      the one store path the build printed is that path alone, and runs
+#      `cachix push` on it.  So nothing else of this repository reaches the
+#      cache, and no step that runs make holds the token.
 #    + `nix develop -i --keep HOME`: the runner's own git, gh and bash are
 #      off the PATH, so the job proves the shell holds every tool it uses.
 #    + The actions/cache entry holds _build/ (this library's interfaces)
-#      and .deps/ (the shell's copy of the pinned agda-algebras, with its
-#      interfaces and the .source stamp the shell compares against the
-#      pin).  The key has two parts, as follows:
+#      alone; agda-algebras' interfaces are in its package.  The key has
+#      two parts, as follows:
 #        - the toolchain: a hash of two store paths, the Agda environment
 #          the shell runs (Agda and the standard library, with every input
-#          they are built from, transitive ones included) and the
-#          agda-algebras sources the shell copies to .deps/.  Store paths,
-#          not lock nodes: a change anywhere in their closure (an update
-#          of agda-algebras/nixpkgs or agda-algebras/agda alone, which
-#          leaves the agda-algebras node of flake.lock as it was, or an
-#          edit of flake.nix) moves them, and a change outside it (the
+#          they are built from, transitive ones included) and agda-algebras'
+#          package, whose interfaces this library's are built against.
+#          Store paths, not lock nodes: a change anywhere in their closure
+#          (an update of agda-algebras/nixpkgs or agda-algebras/agda alone,
+#          which leaves the agda-algebras node of flake.lock as it was, or
+#          an edit of flake.nix) moves them, and a change outside it (the
 #          plan engine's pin) does not, so it keeps the entry.
 #        - the sources (the library file and src/).  The restore key drops
 #          this part, so a run after a change to src/ restores the last
@@ -120,7 +139,7 @@ jobs:
             extra-substituters = https://formalverification.cachix.org
             extra-trusted-public-keys = formalverification.cachix.org-1:KG/AJuuli2F4/bA56rUYC9V8ZE/Zw6iZjxJEf40cQOo=
 
-      - name: The pinned Agda is in the cache, and the toolchain's key
+      - name: The pinned Agda and agda-algebras' package are cached; the key
         id: toolchain
         if: steps.scope.outputs.agda == 'true'
         run: |
@@ -128,24 +147,26 @@ jobs:
           flake="(builtins.getFlake \"git+file://$PWD?shallow=1\")"
           agda=$(nix eval --raw --impure --expr \
             "$flake.inputs.agda-algebras.packages.x86_64-linux.default.outPath")
-          algebras=$(nix eval --raw --impure --expr "$flake.inputs.agda-algebras.outPath")
-          echo "Agda environment: $agda"
-          echo "agda-algebras:    $algebras"
-          if nix path-info --store https://formalverification.cachix.org "$agda"; then
-            echo "The pinned Agda is in the cache."
-          else
-            echo "::error::$agda is not in the formalverification cache"
-            exit 1
-          fi
+          algebras=$(nix eval --raw --impure --expr \
+            "$flake.inputs.agda-algebras.packages.x86_64-linux.agda-algebras.outPath")
+          echo "Agda environment:        $agda"
+          echo "agda-algebras' package:  $algebras"
+          for p in "$agda" "$algebras"; do
+            if nix path-info --store https://formalverification.cachix.org "$p"; then
+              echo "$p is in the cache."
+            else
+              echo "::error::$p is not in the formalverification cache"
+              exit 1
+            fi
+          done
           echo "hash=$(printf '%s %s' "$agda" "$algebras" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache the interface files and the agda-algebras copy
+      - name: Cache this library's interface files
         if: steps.scope.outputs.agda == 'true'
         uses: actions/cache@v6
         with:
           path: |
             _build/
-            .deps/
           key: agdai-${{ runner.os }}-${{ steps.toolchain.outputs.hash }}-${{ hashFiles('agda-groups.agda-lib', 'src/**/*.lagda.md', 'src/**/*.agda') }}
           restore-keys: |
             agdai-${{ runner.os }}-${{ steps.toolchain.outputs.hash }}-
@@ -155,3 +176,62 @@ jobs:
         run: |
           set -euxo pipefail
           nix develop -i --keep HOME --command make check
+
+      - name: Build this library's package, and check a downstream module against it
+        if: steps.scope.outputs.agda == 'true'
+        run: |
+          set -euxo pipefail
+          out=$(nix build --print-out-paths --no-link -L .#agda-groups)
+          nix path-info -S -h "$out"
+          nix path-info -r "$out"
+          nix build --print-out-paths --no-link -L .#checks.x86_64-linux.downstream
+
+  push:
+    name: Push this library's package to the cache
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The token is a secret of this environment, whose deployment branches
+    # are main alone (see the header).
+    environment: cachix
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Nix, reading the formalverification cache
+        uses: cachix/install-nix-action@v32
+        with:
+          extra_nix_config: |
+            extra-substituters = https://formalverification.cachix.org
+            extra-trusted-public-keys = formalverification.cachix.org-1:KG/AJuuli2F4/bA56rUYC9V8ZE/Zw6iZjxJEf40cQOo=
+
+      # Before the token exists in the job.
+      - name: Build this library's package
+        id: package
+        run: |
+          set -euxo pipefail
+          out=$(nix build --print-out-paths --no-link -L .#agda-groups)
+          nix path-info -S -h "$out"
+          echo "out=$out" >> "$GITHUB_OUTPUT"
+
+      # The token reaches the Cachix action through its authToken input,
+      # never an env block; skipPush keeps its post step from pushing what
+      # the job built.
+      - name: Set up Cachix, to push the package
+        uses: cachix/cachix-action@v17
+        with:
+          name: formalverification
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          skipPush: true
+
+      - name: Push the package, and nothing else
+        env:
+          OUT: ${{ steps.package.outputs.out }}
+        run: |
+          set -euxo pipefail
+          test -n "$OUT"
+          # cachix pushes a path's closure: refuse unless it is the package.
+          test "$(nix path-info -r "$OUT")" = "$OUT"
+          cachix push formalverification "$OUT"
