@@ -53,8 +53,14 @@ of permutations given by generators,
 `Groups.Permutations.Examples.Cayley` the left regular representations
 of V₄, S₃ and A₅, `Groups.Permutations.Examples.Actions` and
 `Groups.Permutations.Examples.Orbits` actions of S₃ and their orbits and
-stabilizers, and `Groups.Permutations.Examples.Alternating` A₅ on the
-cosets of A₄.  No barrel imports them, so a module that imports this one
+stabilizers, `Groups.Permutations.Examples.Alternating` A₅ on the
+cosets of A₄, `Groups.Permutations.Examples.Pairs` and
+`Groups.Permutations.Examples.Primitivity` S₄ on four points, its pairs
+and primitivity, `Groups.Permutations.Examples.Blocks` the blocks of the
+square's symmetries, and `Groups.Permutations.Examples.Homogeneity`,
+`Groups.Permutations.Examples.Matching` and
+`Groups.Permutations.Examples.Bipartition` the criterion for
+2-homogeneity and its cases.  No barrel imports them, so a module that imports this one
 neither checks the examples nor takes their names.
 
 ```agda
