@@ -60,8 +60,8 @@ and primitivity, `Groups.Permutations.Examples.Blocks` the blocks of the
 square's symmetries, and `Groups.Permutations.Examples.Homogeneity`,
 `Groups.Permutations.Examples.Matching` and
 `Groups.Permutations.Examples.Bipartition` the criterion for
-2-homogeneity and its cases.  No barrel imports them, so a module that imports this one
-neither checks the examples nor takes their names.
+2-homogeneity and its cases.  No barrel imports them, so a module that
+imports this one neither checks the examples nor takes their names.
 
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
