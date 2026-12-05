@@ -122,6 +122,11 @@ for it.
    Theory of Finite Groups: An Introduction*, Universitext, Springer, 2004.
 +  **Rotman**: J. J. Rotman, *An Introduction to the Theory of Groups*, 4th
    ed., Graduate Texts in Mathematics 148, Springer, 1995.
++  **Cameron**: P. J. Cameron, *Permutation Groups*, London Mathematical
+   Society Student Texts 45, Cambridge University Press, 1999.  Added for
+   M5-5 (primitive groups, blocks and 2-homogeneity), whose numbers were
+   read from the book on 2026-12-04; it leads that issue's citations,
+   with Aschbacher's numbers beside them.
 
 ---
 

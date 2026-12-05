@@ -13,8 +13,8 @@ library.
 
 It is a barrel module: it declares nothing of its own and re-exports the
 examples modules under `Groups/Permutations/Examples/`, which evaluate
-the modules of `Groups.Permutations`.  They are five modules, each under
-three seconds, rather than one, as follows:
+the modules of `Groups.Permutations`.  They are eleven modules, each
+under three seconds, rather than one, as follows:
 
 +  `Groups.Permutations.Examples.Symmetric`: the orders of Sym(3), Sym(4)
    and Sym(5), the factorial numbering, and groups of permutations given
@@ -31,7 +31,25 @@ three seconds, rather than one, as follows:
    of a subset of S₃, with each theorem of `Groups.Permutations.Orbits`
    applied;
 +  `Groups.Permutations.Examples.Alternating`: A₅ on the five cosets of
-   A₄, by the orbit-stabilizer theorem.
+   A₄, by the orbit-stabilizer theorem;
++  `Groups.Permutations.Examples.Pairs`: the ordered and unordered pairs
+   of points of S₄ on four points, the actions on them, its
+   2-transitivity and the stabilizer of a pair;
++  `Groups.Permutations.Examples.Primitivity`: S₄ on four points is
+   primitive and its point stabilizer maximal (Cameron's Theorem
+   1.7(a) and (c)), the Klein four-group is transitive (1.7(b)), and S₄
+   = G₀ ⟨(0 1 2 3)⟩ (Aschbacher (5.20));
++  `Groups.Permutations.Examples.Blocks`: the diagonals of a square as a
+   block system of the dihedral group D₄, through the stabilizer of a
+   diagonal (Aschbacher (5.18)), so that D₄ is imprimitive;
++  `Groups.Permutations.Examples.Homogeneity`: the criterion for
+   2-homogeneity of `Groups.Permutations.Homogeneity` applied to S₄
+   with the stabilizer of {0, 1};
++  `Groups.Permutations.Examples.Matching` and
+   `Groups.Permutations.Examples.Bipartition`: its first two cases on
+   D₄, with the stabilizer of a diagonal (a perfect matching) and of a
+   side (the square, a complete bipartite graph), each giving the
+   diagonals as a congruence.
 
 Like the examples modules it re-exports, it is imported by no barrel.
 
@@ -45,4 +63,10 @@ open import Groups.Permutations.Examples.Cayley       public
 open import Groups.Permutations.Examples.Actions      public
 open import Groups.Permutations.Examples.Orbits       public
 open import Groups.Permutations.Examples.Alternating  public
+open import Groups.Permutations.Examples.Pairs        public
+open import Groups.Permutations.Examples.Primitivity  public
+open import Groups.Permutations.Examples.Blocks       public
+open import Groups.Permutations.Examples.Homogeneity  public
+open import Groups.Permutations.Examples.Matching     public
+open import Groups.Permutations.Examples.Bipartition  public
 ```

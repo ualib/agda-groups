@@ -88,15 +88,27 @@ are the following:
    (Cayley's theorem, by the left regular representation),
    `Groups.Permutations.Actions` (actions of a finite group on a setoid,
    on the right, as Aschbacher writes them, and the actions on points,
-   cosets, conjugates and subsets) and `Groups.Permutations.Orbits`
+   cosets, conjugates and subsets), `Groups.Permutations.Orbits`
    (stabilizers, fixed points and orbits, decided; the orbit-stabilizer
    theorem; the orbit equation; transitive actions as coset actions; and
-   the stabilizer of a subset), with the evaluations in
+   the stabilizer of a subset), `Groups.Permutations.Pairs` (the ordered
+   and unordered pairs of points, 2-transitivity and 2-homogeneity,
+   decided, and the stabilizer of a pair),
+   `Groups.Permutations.Primitivity` (congruences and blocks,
+   primitivity, Cameron's Theorem 1.7, and Aschbacher (5.18) to (5.20))
+   and `Groups.Permutations.Homogeneity` (a criterion for a primitive
+   group to be 2-homogeneous), with the evaluations in
    `Groups.Permutations.Examples.Symmetric`,
    `Groups.Permutations.Examples.Cayley`,
    `Groups.Permutations.Examples.Actions`,
-   `Groups.Permutations.Examples.Orbits` and
-   `Groups.Permutations.Examples.Alternating`.
+   `Groups.Permutations.Examples.Orbits`,
+   `Groups.Permutations.Examples.Alternating`,
+   `Groups.Permutations.Examples.Pairs`,
+   `Groups.Permutations.Examples.Primitivity`,
+   `Groups.Permutations.Examples.Blocks`,
+   `Groups.Permutations.Examples.Homogeneity`,
+   `Groups.Permutations.Examples.Matching` and
+   `Groups.Permutations.Examples.Bipartition`.
 
 No barrel imports an examples module, so a module that imports a barrel
 neither checks the evaluations nor takes their names; `make check` checks
