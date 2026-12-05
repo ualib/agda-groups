@@ -41,7 +41,11 @@ Groups*, Chapter 1).  The modules are the following:
    primitive; a normal subgroup of a primitive group fixes every point
    or is transitive; a transitive group is primitive exactly when a
    point stabilizer is maximal), the correspondence of Aschbacher
-   (5.18), and Aschbacher (5.20).
+   (5.18), and Aschbacher (5.20);
++  `Groups.Permutations.Homogeneity`: a criterion for 2-homogeneity: a
+   primitive group on at least 3 points, with a subgroup that maps a
+   pair {a, b} to itself and is transitive on the other points, is
+   2-homogeneous.
 
 The modules under `Groups/Permutations/Examples/` evaluate these:
 `Groups.Permutations.Examples.Symmetric` the symmetric groups and groups
@@ -64,4 +68,5 @@ open import Groups.Permutations.Actions      public
 open import Groups.Permutations.Orbits       public
 open import Groups.Permutations.Pairs        public
 open import Groups.Permutations.Primitivity  public
+open import Groups.Permutations.Homogeneity  public
 ```
