@@ -11,9 +11,10 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations` module of the agda-groups library.
 
 It is a barrel module: it declares nothing of its own and re-exports the
-modules under `Groups/Permutations/`, which hold the symmetric groups and
-the representation of a group by permutations (Aschbacher, Chapter 2).
-The modules are the following:
+modules under `Groups/Permutations/`, which hold the symmetric groups,
+the representation of a group by permutations (Aschbacher, Chapter 2),
+and the blocks and primitivity of actions (Cameron, *Permutation
+Groups*, Chapter 1).  The modules are the following:
 
 +  `Groups.Permutations.Symmetric`: the symmetric group Sym(n) on
    `Fin n`, of order n!, with permutations stored as vectors of images
@@ -34,7 +35,13 @@ The modules are the following:
 +  `Groups.Permutations.Pairs`: the ordered and the unordered pairs of
    distinct points, as finite setoids with the actions on them;
    2-transitivity and 2-homogeneity, each decided; and the setwise
-   stabilizer of a pair.
+   stabilizer of a pair;
++  `Groups.Permutations.Primitivity`: congruences and blocks of an
+   action, primitivity, Cameron's Theorem 1.7 (a 2-transitive group is
+   primitive; a normal subgroup of a primitive group fixes every point
+   or is transitive; a transitive group is primitive exactly when a
+   point stabilizer is maximal), the correspondence of Aschbacher
+   (5.18), and Aschbacher (5.20).
 
 The modules under `Groups/Permutations/Examples/` evaluate these:
 `Groups.Permutations.Examples.Symmetric` the symmetric groups and groups
@@ -51,9 +58,10 @@ neither checks the examples nor takes their names.
 
 module Groups.Permutations where
 
-open import Groups.Permutations.Symmetric  public
-open import Groups.Permutations.Cayley     public
-open import Groups.Permutations.Actions    public
-open import Groups.Permutations.Orbits     public
-open import Groups.Permutations.Pairs      public
+open import Groups.Permutations.Symmetric    public
+open import Groups.Permutations.Cayley       public
+open import Groups.Permutations.Actions      public
+open import Groups.Permutations.Orbits       public
+open import Groups.Permutations.Pairs        public
+open import Groups.Permutations.Primitivity  public
 ```
