@@ -30,7 +30,11 @@ The modules are the following:
 +  `Groups.Permutations.Orbits`: stabilizers, fixed points and orbits,
    each decided; transitive and regular actions; the orbit-stabilizer
    theorem and the orbit equation; transitive actions as coset actions;
-   and the stabilizer of a subset of the group.
+   and the stabilizer of a subset of the group;
++  `Groups.Permutations.Pairs`: the ordered and the unordered pairs of
+   distinct points, as finite setoids with the actions on them;
+   2-transitivity and 2-homogeneity, each decided; and the setwise
+   stabilizer of a pair.
 
 The modules under `Groups/Permutations/Examples/` evaluate these:
 `Groups.Permutations.Examples.Symmetric` the symmetric groups and groups
@@ -51,4 +55,5 @@ open import Groups.Permutations.Symmetric  public
 open import Groups.Permutations.Cayley     public
 open import Groups.Permutations.Actions    public
 open import Groups.Permutations.Orbits     public
+open import Groups.Permutations.Pairs      public
 ```
