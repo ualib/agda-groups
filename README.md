@@ -71,12 +71,21 @@ are the following:
    groups (V₄, ℤ/2, ℤ/3, ℤ/6, S₃ and A₅) as finite groups, one module for
    each under `Groups.Examples.Small`, and the evaluations in
    `Groups.Tables.Examples`;
-+  permutation groups: `Groups.Permutations.Symmetric` (Sym(n), of order
-   n!, with permutations stored as vectors of images and enumerated by a
-   factorial numbering) and `Groups.Permutations.Cayley` (Cayley's
-   theorem, by the left regular representation), with the evaluations in
-   `Groups.Permutations.Examples.Symmetric` and
-   `Groups.Permutations.Examples.Cayley`.
++  permutation groups and actions: `Groups.Permutations.Symmetric`
+   (Sym(n), of order n!, with permutations stored as vectors of images and
+   enumerated by a factorial numbering), `Groups.Permutations.Cayley`
+   (Cayley's theorem, by the left regular representation),
+   `Groups.Permutations.Actions` (actions of a finite group on a setoid,
+   on the right, as Aschbacher writes them, and the actions on points,
+   cosets, conjugates and subsets) and `Groups.Permutations.Orbits`
+   (stabilizers, fixed points and orbits, decided; the orbit-stabilizer
+   theorem; the orbit equation; transitive actions as coset actions; and
+   the stabilizer of a subset), with the evaluations in
+   `Groups.Permutations.Examples.Symmetric`,
+   `Groups.Permutations.Examples.Cayley`,
+   `Groups.Permutations.Examples.Actions`,
+   `Groups.Permutations.Examples.Orbits` and
+   `Groups.Permutations.Examples.Alternating`.
 
 No barrel imports an examples module, so a module that imports a barrel
 neither checks the evaluations nor takes their names; `make check` checks

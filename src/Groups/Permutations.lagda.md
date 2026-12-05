@@ -20,14 +20,27 @@ The modules are the following:
    and enumerated by a factorial numbering;
 +  `Groups.Permutations.Cayley`: Cayley's theorem, that every finite
    group G is isomorphic to a subgroup of Sym(|G|), by the left regular
-   representation.
+   representation;
++  `Groups.Permutations.Actions`: actions of a finite group on a setoid,
+   on the right, as Aschbacher writes them (§ 5), with equivalence of
+   actions, the passage to and from the Agda Universal Algebra Library's
+   right actions, the action of a subgroup, and the actions on points,
+   on the group itself, on cosets, on the conjugates of a subgroup and on
+   decidable subsets;
++  `Groups.Permutations.Orbits`: stabilizers, fixed points and orbits,
+   each decided; transitive and regular actions; the orbit-stabilizer
+   theorem and the orbit equation; transitive actions as coset actions;
+   and the stabilizer of a subset of the group.
 
 The modules under `Groups/Permutations/Examples/` evaluate these:
 `Groups.Permutations.Examples.Symmetric` the symmetric groups and groups
-of permutations given by generators, and
+of permutations given by generators,
 `Groups.Permutations.Examples.Cayley` the left regular representations
-of V₄, S₃ and A₅.  No barrel imports them, so a module that imports this
-one neither checks the examples nor takes their names.
+of V₄, S₃ and A₅, `Groups.Permutations.Examples.Actions` and
+`Groups.Permutations.Examples.Orbits` actions of S₃ and their orbits and
+stabilizers, and `Groups.Permutations.Examples.Alternating` A₅ on the
+cosets of A₄.  No barrel imports them, so a module that imports this one
+neither checks the examples nor takes their names.
 
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
@@ -36,4 +49,6 @@ module Groups.Permutations where
 
 open import Groups.Permutations.Symmetric  public
 open import Groups.Permutations.Cayley     public
+open import Groups.Permutations.Actions    public
+open import Groups.Permutations.Orbits     public
 ```
