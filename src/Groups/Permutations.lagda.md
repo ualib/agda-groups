@@ -11,9 +11,10 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations` module of the agda-groups library.
 
 It is a barrel module: it declares nothing of its own and re-exports the
-modules under `Groups/Permutations/`, which hold the symmetric groups and
-the representation of a group by permutations (Aschbacher, Chapter 2).
-The modules are the following:
+modules under `Groups/Permutations/`, which hold the symmetric groups,
+the representation of a group by permutations (Aschbacher, Chapter 2),
+and the blocks and primitivity of actions (Cameron, *Permutation
+Groups*, Chapter 1).  The modules are the following:
 
 +  `Groups.Permutations.Symmetric`: the symmetric group Sym(n) on
    `Fin n`, of order n!, with permutations stored as vectors of images
@@ -30,7 +31,21 @@ The modules are the following:
 +  `Groups.Permutations.Orbits`: stabilizers, fixed points and orbits,
    each decided; transitive and regular actions; the orbit-stabilizer
    theorem and the orbit equation; transitive actions as coset actions;
-   and the stabilizer of a subset of the group.
+   and the stabilizer of a subset of the group;
++  `Groups.Permutations.Pairs`: the ordered and the unordered pairs of
+   distinct points, as finite setoids with the actions on them;
+   2-transitivity and 2-homogeneity, each decided; and the setwise
+   stabilizer of a pair;
++  `Groups.Permutations.Primitivity`: congruences and blocks of an
+   action, primitivity, Cameron's Theorem 1.7 (a 2-transitive group is
+   primitive; a normal subgroup of a primitive group fixes every point
+   or is transitive; a transitive group is primitive exactly when a
+   point stabilizer is maximal), the correspondence of Aschbacher
+   (5.18), and Aschbacher (5.20);
++  `Groups.Permutations.Homogeneity`: a criterion for 2-homogeneity: a
+   primitive group on at least 3 points, with a subgroup that maps a
+   pair {a, b} to itself and is transitive on the other points, is
+   2-homogeneous.
 
 The modules under `Groups/Permutations/Examples/` evaluate these:
 `Groups.Permutations.Examples.Symmetric` the symmetric groups and groups
@@ -38,17 +53,26 @@ of permutations given by generators,
 `Groups.Permutations.Examples.Cayley` the left regular representations
 of V₄, S₃ and A₅, `Groups.Permutations.Examples.Actions` and
 `Groups.Permutations.Examples.Orbits` actions of S₃ and their orbits and
-stabilizers, and `Groups.Permutations.Examples.Alternating` A₅ on the
-cosets of A₄.  No barrel imports them, so a module that imports this one
-neither checks the examples nor takes their names.
+stabilizers, `Groups.Permutations.Examples.Alternating` A₅ on the
+cosets of A₄, `Groups.Permutations.Examples.Pairs` and
+`Groups.Permutations.Examples.Primitivity` S₄ on four points, its pairs
+and primitivity, `Groups.Permutations.Examples.Blocks` the blocks of the
+square's symmetries, and `Groups.Permutations.Examples.Homogeneity`,
+`Groups.Permutations.Examples.Matching` and
+`Groups.Permutations.Examples.Bipartition` the criterion for
+2-homogeneity and its cases.  No barrel imports them, so a module that
+imports this one neither checks the examples nor takes their names.
 
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
 
 module Groups.Permutations where
 
-open import Groups.Permutations.Symmetric  public
-open import Groups.Permutations.Cayley     public
-open import Groups.Permutations.Actions    public
-open import Groups.Permutations.Orbits     public
+open import Groups.Permutations.Symmetric    public
+open import Groups.Permutations.Cayley       public
+open import Groups.Permutations.Actions      public
+open import Groups.Permutations.Orbits       public
+open import Groups.Permutations.Pairs        public
+open import Groups.Permutations.Primitivity  public
+open import Groups.Permutations.Homogeneity  public
 ```

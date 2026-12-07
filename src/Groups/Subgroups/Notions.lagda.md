@@ -12,10 +12,10 @@ This is the `Groups.Subgroups.Notions` module of the agda-groups library.
 
 It states the notions that later modules use, each decided over a finite
 group: normal subgroups; abelian groups and subgroups; powers xⁿ and
-elementary abelian p-groups; the subgroups between two subgroups;
-complements; and minimal normal subgroups, with the theorem that every
-nontrivial normal subgroup of a finite group contains a minimal normal
-one.
+elementary abelian p-groups; the subgroups between two subgroups, and
+maximal subgroups; complements; and minimal normal subgroups, with the
+theorem that every nontrivial normal subgroup of a finite group contains
+a minimal normal one.
 
 #### Two forms of a statement about every subgroup
 
@@ -61,7 +61,7 @@ open import Data.Product.Base            using  ( _,_ ; proj₁ ; proj₂ ; _×_
                                                 ; ∃-syntax ; Σ-syntax )
 open import Data.Sum.Base                using  ( _⊎_ ; inj₁ ; inj₂ )
 open import Function.Base                using  ( _∘_ )
-open import Level                        using  ( Level ; _⊔_ )
+open import Level                        using  ( Level ; _⊔_ ; 0ℓ )
                                          renaming ( suc to lsuc )
 open import Relation.Binary.Bundles      using  ( Setoid )
 open import Relation.Binary.Definitions  using  ( _Respects_ )
@@ -114,7 +114,8 @@ module Notions (𝔾 : FiniteGroup α ρ) where
   open Group-Op 𝒢     using ( _∙_ ; ε ; ∙-cong )
   open Conjugate 𝒢    using ( conj-syntax ; conj-cong ; conj-congᵍ )
   open Complements 𝒢  using ( Factors )
-  open Subgroups 𝔾    using ( set ; isSubgroup ; _∈?_ ; _⊆?_ ; ⊈⇒∃ ; trivial ; _∩ᵈ_ ; _∙ᵈ_ ; preimage )
+  open Subgroups 𝔾    using  ( set ; isSubgroup ; _∈?_ ; _⊆?_ ; ⊈⇒∃ ; trivial
+                             ; whole ; _∩ᵈ_ ; _∙ᵈ_ ; preimage )
   open Generated 𝔾    using ( InGen ; gens∈ ; gen⊆ ; inGen-isSubgroup ; InGen-∷ ; InGen-∷-cong
                             ; Generators ; gens ; Adjoined ; adjoin ; ⟨_⟩ )
   open Mult (Std.Group.monoid ⟨ 𝒢 ⟩ᵍᵖ) using ( ×-congʳ ; ×-homo-+ ; ×-assocˡ ) renaming ( _×_ to _×ⁿ_ )
@@ -281,6 +282,21 @@ inclusion has a witness.
   ʷ⇒OnlyEnds H K w L H⊆L L⊆K with L ⊆? H
   ... | yes L⊆H  = inj₁ (L⊆H , H⊆L)
   ... | no L⊈H   = inj₂ (L⊆K , w (set L) (isSubgroup L) H⊆L L⊆K (⊈⇒∃ L H L⊈H))
+```
+
+A **maximal subgroup** of G is a proper subgroup H with no subgroup
+strictly between H and G: it misses some element, and every decidable
+subgroup between H and G is H or G (`OnlyEnds`, with G the whole group).
+The Agda Universal Algebra Library's `IsMaximalSubgroup` states the
+disjunction about every subgroup that is a predicate, which no concrete
+group can supply under `--safe`, as that module says; this is the form
+over decidable subgroups that it describes and leaves out.
+
+```agda
+  -- H is maximal: proper, and every decidable subgroup between H and G is H
+  -- or G.
+  Maximal : (ℓ′ : Level) → DecSubgroup 𝒢 ℓ₁ → Type (α ⊔ ρ ⊔ lsuc ℓ′ ⊔ ℓ₁)
+  Maximal ℓ′ H = (∃[ g ] g ∉ set H) × OnlyEnds ℓ′ H (whole 0ℓ)
 ```
 
 The **generator condition**, for H = ⟨B⟩ and a decidable K: every
