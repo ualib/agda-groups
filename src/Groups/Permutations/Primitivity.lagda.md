@@ -188,6 +188,13 @@ between equal points and is G-invariant, x ∼ y giving x · g ∼ y · g.
 Since it holds between equal points, it respects X's equality, so its
 classes are the classes of `Groups.Finite.Sum`'s `Partition`.
 
+The relation is decidable, as the library's subgroups are.  In classical
+logic every relation on a finite set is decidable, so these are the
+books' congruences.  Without the decider, no group acting on two
+distinct points could be proved primitive: for any proposition P, the
+relation "x ≈ y or P" is a congruence, and it is trivial exactly when P
+or ¬ P holds.
+
 ```agda
   record Congruence (ℓ′ : Level) : Type (α ⊔ ξ ⊔ ℓ ⊔ lsuc ℓ′) where
     infix 4 _∼_ _∼?_
