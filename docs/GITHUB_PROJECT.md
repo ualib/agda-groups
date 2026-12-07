@@ -429,7 +429,7 @@ The repository holds its plan, its README and the roadmap engine.  This issue ma
 
 ---
 
-### Issue M1-2: CI, with the full check on every pull request and on main, and a lean check (#3)
+### Issue M1-2: CI, with the full check on every pull request and on main, and a lean check (#3, closed)
 
 **Labels**: `milestone-1-toolchain`
 
@@ -459,7 +459,7 @@ Two workflows replace the template's `ci.yml`, as follows (William's decision of
 
 ---
 
-### Issue M1-3: The conventions file, CITATION.cff and agda-mcp (#4)
+### Issue M1-3: The conventions file, CITATION.cff and agda-mcp (#4, closed)
 
 **Labels**: `documentation`, `milestone-1-toolchain`
 
@@ -477,7 +477,7 @@ What a contributor reads before writing a module, and what a citation of the lib
 
 +  [ ] `CONTRIBUTING.md`, with the two rules for the types of subgroups
 +  [ ] `CITATION.cff`, validated
-+  [ ] agda-mcp registered
++  [x] agda-mcp registered
 
 ## Acceptance criteria
 
@@ -485,13 +485,85 @@ What a contributor reads before writing a module, and what a citation of the lib
 
 [sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
 
+---
+
+### Issue M1-4: One module per small group, a lighter Groups.Tables.Basic, and the barrel rule (#37, closed)
+
+**Labels**: `enhancement`, `milestone-1-toolchain`
+
+## Description
+
+agda-algebras is to have every module import each name from the module that defines it, never from a barrel, and to keep its barrels for organization and documentation ([agda-algebras#643]).  This library already does so: none of its 32 modules imports a barrel, its own or agda-algebras'.  But two of its modules define together things that their importers rarely need together, which costs the importers in the same way, and the rule is not yet checked here.  The changes are as follows:
+
++  **`Groups.Examples.Small`** defines V₄, ℤ₂, ℤ₃, ℤ₆, S₃ and A₅ from agda-algebras' examples, so a module that needs S₃ checks A₅ and its tables too, which agda-algebras marks heavy (`check-cost: heavy`).  Importing it checks 166 modules in an empty build today, and would still check 92 once agda-algebras' imports are precise, against 33 for agda-algebras' S₃ example alone.  In a downstream development that used only S₃, it accounted for 47 modules and 12.7 s of 33.9 s of module time, and a module of S₃'s own would save about 8.3 s of it, before agda-algebras' change and after.  The proposal: `Groups.Examples.Small` becomes a barrel over one module per group, keeping its prose and its place, and each importer imports the module of the group it uses.
++  **`Groups.Tables.Basic`** builds a group from its table (`FinGroup`, `onFin`, `fromEqs`), and also holds the module `Retabulation` (a finite group's table on `Fin |G|`, with its isomorphism onto G) and the module `TableGroup` (a table group from a faithful action, on agda-algebras' builder).  Only those two need agda-algebras' isomorphisms and table builder and this library's homomorphisms, among others: 6 modules and 1.3 s in that development, which used only the table construction.  The proposal: they move to modules of their own.
++  **The barrel rule in this library's checks**, stated as agda-algebras' gate states it, so that the library stays as it is.  The check needs no Agda, so it can run in the lean tier.
+
+Once the interface files are prebuilt (M1-5), a downstream check loads these modules instead of checking them.  So the two splits matter most to whoever checks from source: this library's own sessions, a downstream pointed at a checkout, an agda-mcp load.  They are small changes, and they apply the same rule.
+
+The figures were measured on 2026-11-30 at `70789b8` (agda-algebras at `66c324f8`): CPU seconds of `--profile=modules` runs of empty builds on one laptop, from the fastest of four runs (the others took 1.8 to 1.9 times as long throughout, with the same shares), with which modules each module uses read from `agda --html`.
+
+**Dependencies**: none in this plan.
+
+## Tasks
+
++  [ ] `Groups.Examples.Small` a barrel over one module per group, its prose kept, and its importers moved to the modules they use.
++  [ ] `Retabulation` and `TableGroup` moved out of `Groups.Tables.Basic`, and their importers moved.
++  [ ] The barrel rule in the checks, with cases, in the lean tier.
++  [ ] The costs measured before and after.
+
+## Acceptance criteria
+
++  [ ] `make check` passes from an empty build.
++  [ ] A module that imports S₃'s module checks no A₅ module, and one that imports `Groups.Tables.Basic` no longer reaches `Retabulation` or `TableGroup`.
++  [ ] The barrel check fails on a module that imports a barrel.
+
+[agda-algebras#643]: https://github.com/ualib/agda-algebras/issues/643
+
+---
+
+### Issue M1-5: Take agda-algebras prebuilt, and export this library with its interface files (#38, closed)
+
+**Labels**: `enhancement`, `milestone-1-toolchain`
+
+## Description
+
+A fresh checkout of this library checks 161 agda-algebras modules before its own 33: 40.6 of the 56.4 s of `make check` (at `70789b8`, on 2026-11-30; two runs agreed).  agda-algebras is to export its library with its interface files, built in Nix and served from the Cachix cache `formalverification` ([agda-algebras#644]).  Then the dev shell can register that package in place of the `.deps/` copy of its sources, and a fresh checkout checks only this library's modules.  The same holds one level down, so this library exports its own package, built on agda-algebras', and CI pushes it to the same cache.
+
+**William's decision of 2026-11-30**: the libraries' interface files are built in Nix and served from the Cachix cache.  For this repository, that changes [#3]'s "push nothing" for this one package.  CI pushes it on pushes to `main` only, with a Cachix token of this repository's own, which William adds as a repository secret; no session handles the token.
+
+The points to settle are those of [agda-algebras#644], as follows:
+
++  **The dev shell** takes agda-algebras' package (the pin moved to a commit whose CI pushed it) and keeps `AGDA_ALGEBRAS_DIR` for a local checkout.  `check.yml` asks the cache for the package as it asks for the Agda, failing fast on a miss, and its `actions/cache` entry then keeps `_build/` alone.
++  **The package**: every module has its interface in it, built with no Agda option that a downstream check would not use, from a source filter of `src/` and the library file.
++  **CI**: the package built on every run, pushed on `main` only, and nothing else of this repository pushed.
++  **Pins downstream**: a downstream gets the cached package only if its derivation is the one CI built.  A downstream whose flake makes this flake's `agda-algebras` follow its own gets it only while the two pins agree, and the README says so.
+
+**Dependencies**: none in this plan; it starts once [agda-algebras#644] has merged.
+
+## Tasks
+
++  [ ] The dev shell on agda-algebras' package, with `check.yml`'s cache check and cache entry.
++  [ ] This library's package, and a test that a downstream module loads it and writes nothing.
++  [ ] CI: the package built, and pushed on `main` once William has added the token.
++  [ ] The README: how a downstream flake uses the package, with its build time and size recorded here.
+
+## Acceptance criteria
+
++  [ ] A fresh checkout's `make check` checks no agda-algebras module.
++  [ ] After a push to `main`, this library's package is in `formalverification`, and nothing else of this repository is.
++  [ ] A scratch downstream module that imports `Groups.Finite.Group` checks against both packages with no library module checked.
+
+[#3]: https://github.com/ualib/agda-groups/issues/3
+[agda-algebras#644]: https://github.com/ualib/agda-algebras/issues/644
+
 <!-- END GENERATED: milestone-1 -->
 
 ## Milestone 2: Finite groups and counting
 
 <!-- BEGIN GENERATED: milestone-2 -->
 
-### Issue M2-1: ADR 0001: the representation of a finite group and of its subgroups (#5)
+### Issue M2-1: ADR 0001: the representation of a finite group and of its subgroups (#5, closed)
 
 **Labels**: `milestone-2-finite-groups`, `design`
 
@@ -542,7 +614,7 @@ The ADR decides at least the following: the type of finite groups and its relati
 
 ---
 
-### Issue M2-2: Finite setoids and counting (#6)
+### Issue M2-2: Finite setoids and counting (#6, closed)
 
 **Labels**: `milestone-2-finite-groups`, `formalization`
 
@@ -572,7 +644,7 @@ agda-stdlib has the cases on `Fin` (`pigeonhole`, `*↔×`, `+↔⊎`, the sums 
 
 ---
 
-### Issue M2-3: Finite groups, their subgroups and their orders (#7)
+### Issue M2-3: Finite groups, their subgroups and their orders (#7, closed)
 
 **Labels**: `milestone-2-finite-groups`, `formalization`
 
@@ -604,7 +676,7 @@ On the representation of ADR 0001 and the counting of M2-2, the following:
 
 ---
 
-### Issue M2-4: Table groups, the symmetric groups and Cayley's theorem (#8)
+### Issue M2-4: Table groups, the symmetric groups and Cayley's theorem (#8, closed)
 
 **Labels**: `milestone-2-finite-groups`, `formalization`
 
@@ -634,13 +706,49 @@ The books are those of the plan's [sources].
 
 [sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
 
+---
+
+### Issue M2-5: Direct products and powers of finite groups (#41)
+
+**Labels**: `milestone-2-finite-groups`, `formalization`
+
+## Description
+
+The external direct product of finite groups, and the power of a finite group, as finite groups of this library (`FiniteGroup`), with their orders.  agda-algebras has the groups: the product G × K (`GroupProduct`, in `Classical.Structures.Group.Product`), and the product of a family (`⨅ᵍ`) and the power G^I (`GroupPower`, with `_^ᵍ_` for I = `Fin n`), in `Classical.Structures.Group.Power`.  None of them carries an enumeration, so none is a finite group here yet, and nothing can count in a group of tuples: an elementary abelian p-group as a power of ℤ/p, or the group of families of elements of G indexed by a finite set.  This issue adds the enumerations, as follows:
+
++  **The product** G × K: agda-algebras' group with the enumeration of the product of the two finite setoids (`Groups.Finite.Sum`, by `Fin (m * n)`), so that |G × K| = |G| |K| by definition.
++  **The power** G^k: the families x : `Fin k` → G, with the pointwise operations and the pointwise equality, that is, agda-algebras' `GroupPower (Fin k) 𝒢`, with an enumeration by `Fin (|G| ^ k)` built from the product (G^(k+1) is G × G^k), so that |G^k| = |G|^k.  A power indexed by any finite set comes from this one through the set's enumeration.
++  **The product of a family** Gᵢ, i ∈ `Fin k`, of finite groups, of order the product of the |Gᵢ|, of which the power is the constant case, if it costs no more than the power alone; otherwise the power first, and the family in a later issue.
++  **Coordinates**: the projections and the inclusion of each factor, as homomorphisms (agda-algebras' `proj-hom` for the power); the image of each factor as a decidable subgroup; and a product or power of abelian groups is abelian (`IsAbelian` of `Groups.Subgroups.Notions`).  With [#11], G × K is then the internal direct product of the images of its factors.
++  **The enumeration is data** (ADR 0001, § 1): the index map of a product or a power is computed from those of the factors, never through agda-algebras' deduplication, so that a power of a small group can be computed in.
+
+Each definition is cited by Aschbacher's number first, and by the other books of the plan's [sources], each number read from the book.
+
+**Dependencies**: M2-2, M2-3.
+
+## Tasks
+
++  [ ] The product G × K as a finite group, of order |G| |K|
++  [ ] The power G^k as a finite group, of order |G|^k, and the product of a family if it comes at no extra cost
++  [ ] The projections, the inclusions, the factors as subgroups, and abelian factors giving an abelian product
++  [ ] Examples: (ℤ/2)², (ℤ/3)² and ℤ/2 × S₃, with their orders and whether each is abelian decided by evaluation
+
+## Acceptance criteria
+
++  [ ] The modules check under the flags with no postulate
++  [ ] The examples computed by evaluation, each with the time it takes, and the time of a lookup of the index map in (ℤ/3)²
+
+[#11]: https://github.com/ualib/agda-groups/issues/11
+
+[sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
+
 <!-- END GENERATED: milestone-2 -->
 
 ## Milestone 3: Cosets and actions
 
 <!-- BEGIN GENERATED: milestone-3 -->
 
-### Issue M3-1: Cosets, the index and Lagrange's theorem (#9)
+### Issue M3-1: Cosets, the index and Lagrange's theorem (#9, closed)
 
 **Labels**: `milestone-3-cosets-actions`, `formalization`
 
@@ -672,7 +780,7 @@ The books are those of the plan's [sources].
 
 ---
 
-### Issue M3-2: Group actions, orbits and stabilizers (#10)
+### Issue M3-2: Group actions, orbits and stabilizers (#10, closed)
 
 **Labels**: `milestone-3-cosets-actions`, `formalization`
 
@@ -705,7 +813,7 @@ The books are those of the plan's [sources].
 
 ---
 
-### Issue M3-3: Products of subgroups and internal direct products (#11)
+### Issue M3-3: Products of subgroups and internal direct products (#11, closed)
 
 **Labels**: `milestone-3-cosets-actions`, `formalization`
 
@@ -800,7 +908,7 @@ The books are those of the plan's [sources].
 
 ---
 
-### Issue M3-6: Quotient groups and the correspondence theorem (#14)
+### Issue M3-6: Quotient groups and the correspondence theorem (#14, closed)
 
 **Labels**: `milestone-3-cosets-actions`, `formalization`
 
@@ -1124,6 +1232,51 @@ The books are those of the plan's [sources].
 ## Acceptance criteria
 
 +  [ ] The bijection proved for every finite group under the flags with no postulate
+
+[sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
+
+---
+
+### Issue M5-5: Primitive groups, blocks and 2-homogeneity (#46)
+
+**Labels**: `milestone-5-further`, `formalization`
+
+## Description
+
+Blocks and primitivity for actions of a finite group on a finite setoid, the action on 2-element subsets, and one lemma about primitive groups that rests on the definitions alone.  For a finite group G acting transitively on a finite setoid X, the following:
+
++  **Blocks and congruences** (Cameron, *Permutation Groups*, 1999, § 1.9; Aschbacher, § 5, p. 18, has them as G-invariant partitions and systems of imprimitivity): a congruence is a G-invariant equivalence relation on X; a block is a subset B of X with gB = B or gB ∩ B = ∅ for every g in G; every congruence class is a block, and every nonempty block is a congruence class.  G is primitive if its only congruences are equality and the universal relation.  Over the library's finite setoids a congruence is a decidable G-invariant equivalence relation.
++  **Primitivity and point stabilizers** (Cameron, Theorem 1.7(c); Aschbacher (5.19)): a transitive group is primitive if and only if the stabilizer of a point is a maximal subgroup, through the correspondence between the blocks that hold a point y and the subgroups between Gᵧ and G (Aschbacher (5.18)).  Also Cameron's Theorem 1.7(a), that a 2-transitive group is primitive, and his 1.7(b), that a nontrivial normal subgroup of a primitive group is transitive, if it comes cheaply.
++  **Transitive subgroups** (Aschbacher (5.20)), optional, since it needs M3-3's products of subgroups: for G transitive on X, a point x and a subgroup H, H is transitive on X if and only if G = GₓH.
++  **The action on 2-element subsets**: G acts on the unordered pairs of distinct points of X, and the setwise stabilizer of a pair is a decidable subgroup.  G is 2-homogeneous when this action is transitive (Cameron, § 5.2, says 2-set-transitive).
++  **The lemma**: let G act primitively on X, with at least 3 points, and let a and b be distinct points of X.  If some subgroup H of G maps {a, b} to itself and is transitive on X ∖ {a, b}, then G is 2-homogeneous.
+
+## The lemma's proof (on paper, from the definitions)
+
+Let Γ be the graph on X whose edges are the images under G of the pair {a, b}.  G acts on Γ, transitively on its vertices and on its edges, so every vertex has the same degree d.  Since H maps {a, b} to itself, preserves Γ and is transitive on X ∖ {a, b}, every point of X ∖ {a, b} has the same number t of neighbors in {a, b}.  The three cases are as follows:
+
+1.  t = 0: a and b have no neighbor but each other, so d = 1 and Γ is a perfect matching.  The relation "x = y, or x and y are adjacent" is a G-invariant equivalence relation with classes of two points, neither equality nor universal since X has at least 3 points; so G is not primitive.
+2.  t = 1: no point is adjacent to both a and b, so the edge {a, b} lies in no triangle, and since G is transitive on the edges, no edge does.  So the neighborhoods N(a) and N(b) are disjoint and hold no edge, and they cover X, since b is in N(a), a is in N(b), and every other point is adjacent to exactly one of a and b.  Each has d points, so X has 2d points and d ≥ 2.  A point of N(b) has its d neighbors in N(a), which has d points, so Γ is the complete bipartite graph with parts N(a) and N(b).  The relation "x = y, or x and y are not adjacent" is then a G-invariant equivalence relation with classes N(a) and N(b), neither equality nor universal; so G is not primitive.
+3.  t = 2: a is adjacent to every other point, so d is one less than the number of points, Γ is complete, every pair is an image of {a, b}, and G is 2-homogeneous.
+
+So in a primitive G only t = 2 can occur.  The relations of cases 1 and 2 give the congruences explicitly, which suits congruences that are decided rather than merely asserted.  The session checks this proof before formalizing it.
+
+The books are those of the plan's [sources], with Cameron's *Permutation Groups* (London Mathematical Society Student Texts 45, 1999) added for this issue; Aschbacher's numbers were read from the book on 2026-12-04 (p. 18), Cameron's from his text the same day.
+
+**Dependencies**: M3-2.
+
+## Tasks
+
++  [ ] Congruences, blocks and primitivity for a transitive action on a finite setoid
++  [ ] Cameron's Theorem 1.7(a) and (c) (with Aschbacher (5.18)), and 1.7(b) or why not
++  [ ] Aschbacher (5.20), or why not
++  [ ] The action on 2-element subsets, its stabilizers, and 2-homogeneity
++  [ ] The lemma, with each of its three cases a named lemma
++  [ ] Examples: S₄ on 4 points is primitive and 2-homogeneous; the dihedral group of order 8 on the vertices of a square is not primitive, and the stabilizer of a diagonal and the stabilizer of a side are each transitive on the other two vertices, giving cases 1 and 2 (Γ the two diagonals, and the square itself)
+
+## Acceptance criteria
+
++  [ ] The lemma proved for every finite group and every finite action under the flags with no postulate
 
 [sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
 
