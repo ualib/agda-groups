@@ -12,7 +12,7 @@ This is the `Groups.Subgroups.Examples` module of the agda-groups library.
 
 It is a barrel module: it declares nothing of its own and re-exports the
 examples modules under `Groups/Subgroups/Examples/`, which evaluate the
-modules of `Groups.Subgroups`.  They are five modules, each under three
+modules of `Groups.Subgroups`.  They are eight modules, each under three
 seconds, rather than one, as follows:
 
 +  `Groups.Subgroups.Examples.Basic`: the orders of V₄, S₃ and A₅ and of
@@ -31,7 +31,18 @@ seconds, rather than one, as follows:
    complements to A₃; V₄ and ℤ/6 as internal direct products; and
    translates of a decidable subset of S₃;
 +  `Groups.Subgroups.Examples.Permuting`: two subgroups of A₅, neither
-   normal, one normalized by the other, whose product is A₄.
+   normal, one normalized by the other, whose product is A₄;
++  `Groups.Subgroups.Examples.Normalizers`: the center of S₃ and of V₄,
+   the centralizers of the elements of S₃, and the normalizers decided
+   by one inclusion, with every theorem of
+   `Groups.Subgroups.Normalizers` applied;
++  `Groups.Subgroups.Examples.Closure`: subgroups of S₃ and A₅ generated
+   by lists and by a decidable subset, decided by their closures beside
+   the certified decider, with every theorem of
+   `Groups.Subgroups.Closure` applied;
++  `Groups.Subgroups.Examples.Cyclic`: the orders of the elements of S₃
+   and of three elements of A₅, with every theorem of
+   `Groups.Subgroups.Cyclic` applied.
 
 Like the examples modules it re-exports, it is imported by no barrel.
 
@@ -40,9 +51,12 @@ Like the examples modules it re-exports, it is imported by no barrel.
 
 module Groups.Subgroups.Examples where
 
-open import Groups.Subgroups.Examples.Basic      public
-open import Groups.Subgroups.Examples.Cosets     public
-open import Groups.Subgroups.Examples.Indices    public
-open import Groups.Subgroups.Examples.Products   public
-open import Groups.Subgroups.Examples.Permuting  public
+open import Groups.Subgroups.Examples.Basic        public
+open import Groups.Subgroups.Examples.Cosets       public
+open import Groups.Subgroups.Examples.Indices      public
+open import Groups.Subgroups.Examples.Products     public
+open import Groups.Subgroups.Examples.Permuting    public
+open import Groups.Subgroups.Examples.Normalizers  public
+open import Groups.Subgroups.Examples.Closure      public
+open import Groups.Subgroups.Examples.Cyclic       public
 ```
