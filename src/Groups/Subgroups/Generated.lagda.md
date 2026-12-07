@@ -46,8 +46,8 @@ From the universal property, inclusion, the normalizer and the equality
 of two conjugates are decided by testing the generators alone: |A|
 questions where a sweep of the enumeration asks |G|.  The decider of ⟨A⟩
 for every finite group, which closes A under the letters in at most |G|
-steps and needs no certificate, is M3-4's; a certificate serves a
-concrete group.
+steps and needs no certificate, is `Groups.Subgroups.Closure`'s; a
+certificate serves a concrete group.
 
 <!--
 ```agda
