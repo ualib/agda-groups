@@ -37,7 +37,7 @@ open import Relation.Binary.Bundles      using  ( Setoid )
 open import Relation.Binary.PropositionalEquality
                                          using  ( _≡_ ; refl )
 open import Relation.Nullary.Decidable   using  ( does ; from-yes )
-open import Relation.Unary               using  ( _∈_ ; _⊆_ )
+open import Relation.Unary               using  ( _∈_ ; _⊆_ ; _≐_ )
 
 -- Imports from agda-algebras --------------------------------------------------
 open import Classical.Structures.Group.Basic
@@ -118,8 +118,8 @@ module S₃-normalizers where
   C-singleton-r = refl
 
   -- C(r) is the centralizer of {r}.
-  C[r]-≐ : set (centralizerᵉ 1F) ⊆ set (centralizer (singleton 1F))
-  C[r]-≐ = centralizerᵉ-≐ 1F .proj₁
+  C[r]-≐ : set (centralizerᵉ 1F) ≐ set (centralizer (singleton 1F))
+  C[r]-≐ = centralizerᵉ-≐ 1F
 
   -- r⁻¹ ⟨s⟩ r and r ⟨s⟩ r⁻¹ have the order of ⟨s⟩, 2.
   conjugate-orders : 2 ≡ 2

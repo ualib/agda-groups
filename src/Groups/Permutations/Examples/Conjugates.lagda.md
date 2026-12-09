@@ -26,10 +26,9 @@ module Groups.Permutations.Examples.Conjugates where
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Fin.Patterns            using  ( 0F ; 1F ; 2F ; 3F ; 4F ; 5F )
 open import Data.List.Base               using  ( [] ; _∷_ )
-open import Data.Product.Base            using  ( proj₁ ; proj₂ )
 open import Relation.Binary.PropositionalEquality
                                          using  ( _≡_ ; refl )
-open import Relation.Unary               using  ( _⊆_ )
+open import Relation.Unary               using  ( _≐_ )
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Examples.Small.Symmetric3
@@ -113,14 +112,14 @@ module S₃-conjugacy where
   conjugates-A₃ = ∣Hᴳ∣≡index ⟨ 𝔸₃ ⟩
 
   -- The stabilizer of s under conjugation is C(s).
-  stabilizer-s : set (stabilizer 3F) ⊆ set (centralizerᵉ 3F)
-  stabilizer-s {g} = stabilizer≐centralizerᵉ 3F .proj₁ {g}
+  stabilizer-s : set (stabilizer 3F) ≐ set (centralizerᵉ 3F)
+  stabilizer-s = stabilizer≐centralizerᵉ 3F
 
   -- The fixed points of conjugation are e alone ...
   fixed : ∣ fixedPoints ∣ ≡ 1
   fixed = refl
 
   -- ... the center.
-  center-fixed : set center ⊆ DecSubset.set fixedPoints
-  center-fixed {x} = center≐fixedPoints .proj₁ {x}
+  center-fixed : set center ≐ DecSubset.set fixedPoints
+  center-fixed = center≐fixedPoints
 ```
