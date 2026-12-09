@@ -70,7 +70,7 @@ open import Data.Product.Base            using  ( _,_ ; proj₁ ; proj₂ ; _×_
                                                 ; ∃-syntax )
 open import Data.Vec.Base                using  ( lookup )
 open import Data.Vec.Properties          using  ( lookup∘tabulate )
-open import Function.Base                using  ( id )
+open import Function.Base                using  ( id ; _∘_ )
 open import Function.Bundles             using  ( Inverse ; _⇔_ ; mk⇔ )
 open import Level                        using  ( Level ; _⊔_ )
                                          renaming ( suc to lsuc )
@@ -111,7 +111,7 @@ open import Setoid.Relations.Quotients
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Finite.Group             using  ( FiniteGroup )
 open import Groups.Finite.Setoid            using  ( FiniteSetoid )
-open import Groups.Finite.Subset            using  ( DecSubset )
+open import Groups.Finite.Subset            using  ( DecSubset ; subsetoid )
 open import Groups.Finite.Sum               using  ( module Partition )
 open import Groups.Permutations.Symmetric   using  ( Sym ; preimages )
                                             renaming ( ⁻¹-cong to ⁻¹ₚ-cong )
@@ -340,6 +340,26 @@ module _ {𝔾 : FiniteGroup α ρ} {X : Setoid ξ ℓ} (A : Action 𝔾 X) wher
        → respects Y (≈sym (≈trans (·-cong z≈yg ≈ᴳrefl) (·-⁻¹ y g))) y∈Y)
 ```
 
+#### The action on an invariant subset
+
+A decidable subset Y of X is *invariant* when y · g lies in Y for every
+y in Y and every g; then G acts on Y, the setoid of Y's members, as it
+acts on X (Aschbacher, proof of (5.17): "G acting on Y and Z").  This is
+G acting by conjugation on a normal subgroup, the action of Isaacs 1.19
+and Kurzweil and Stellmacher 3.1.11.
+
+```agda
+  -- The action on an invariant subset Y.
+  onInvariant : (Y : DecSubset X p)
+    → (∀ {y} g → y ∈ set Y → y · g ∈ set Y) → Action 𝔾 (subsetoid Y)
+  onInvariant Y inv = record
+    { _·_     = λ (y , m) g → y · g , inv g m
+    ; ·-cong  = ·-cong
+    ; ·-ε     = ·-ε ∘ proj₁
+    ; ·-∙     = ·-∙ ∘ proj₁
+    }
+```
+
 Everything below is about one finite group 𝔾, the parameter of the
 module `Actions`.
 
@@ -357,12 +377,13 @@ module Actions (𝔾 : FiniteGroup α ρ) where
   open Group-Op 𝒢     using  ( _∙_ ; ε ; _⁻¹ ; ∙-cong ; ⁻¹-cong ; assoc-law
                              ; idˡ-law ; idʳ-law )
   open Conjugate 𝒢    using  ( conj-syntax ; conj-cong ; conj-congᵍ
-                             ; conj-action-∙ ; conj-action-ε ; conj-conj⁻¹ )
+                             ; conj-action-∙ ; conj-action-ε ; conj-conj⁻¹
+                             ; IsNormal )
   open GroupProperties ⟨ 𝒢 ⟩ᵍᵖ  using  ( ε⁻¹≈ε ; ⁻¹-involutive ; ⁻¹-anti-homo-∙
                                        ; \\-leftDividesˡ ; //-rightDividesˡ
                                        ; //-rightDividesʳ )
-  open Subgroups 𝔾    using  ( set ; isSubgroup ; _∈?_ ; preimage ; Normalizes
-                             ; normalizes? ; normalizer )
+  open Subgroups 𝔾    using  ( set ; isSubgroup ; _∈?_ ; subset ; preimage
+                             ; Normalizes ; normalizes? ; normalizer )
   open Cosets 𝔾       using  ( rightCosetSetoid ; gH↦Hg⁻¹ )
   open AsGroup 𝔾      using  ( asFiniteGroup )
   open GroupCongruences 𝒢  using  ( module SubgroupRel )
@@ -420,6 +441,18 @@ right one.
     ; ·-∙     = λ x g h → ≈trans  (conj-congᵍ x (⁻¹-anti-homo-∙ g h))
                                   (conj-action-∙ (h ⁻¹) (g ⁻¹) x)
     }
+```
+
+A normal subgroup N is invariant under conjugation: g⁻¹ x g lies in N
+for x in N.  So G acts on N's members by conjugation (Isaacs, proof of
+1.19; Kurzweil and Stellmacher, proof of 3.1.11), the action on an
+invariant subset.
+
+```agda
+  -- G acting by conjugation on a normal subgroup N.
+  conjugationOn : (N : DecSubgroup 𝒢 ℓ₀) → IsNormal (set N)
+    → Action 𝔾 (subsetoid (subset N))
+  conjugationOn N N◁G = onInvariant conjugation (subset N) (λ g → N◁G (g ⁻¹))
 ```
 
 #### G acting on cosets
