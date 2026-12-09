@@ -49,7 +49,7 @@ open import Relation.Binary.PropositionalEquality
                                          using  ( _≡_ ; refl )
 open import Relation.Binary.Structures   using  ( IsEquivalence )
 open import Relation.Nullary.Decidable   using  ( does ; toWitness
-                                                ; toWitnessFalse )
+                                                ; toWitnessFalse ; from-yes )
 open import Relation.Nullary.Negation    using  ( ¬_ )
 open import Relation.Unary               using  ( _∈_ ; _⊆_ )
 
@@ -67,6 +67,7 @@ open import Groups.Examples.Small.Symmetric3
 open import Groups.Finite.Group        using  ( FiniteGroup )
 open import Groups.Finite.Setoid       using  ( FiniteSetoid ; Finᶠ )
 open import Groups.Finite.Subset       using  ( DecSubset ; module Counting )
+open import Groups.Finite.Sum          using  ( sumOn )
 open import Groups.Permutations.Actions
                                        using  ( Equivalent ; natural
                                               ; module Actions )
@@ -359,13 +360,15 @@ the three conjugacy classes, {e}, {r, r²} and {s, rs, r²s}, with first
 members e, r and s and sizes 1, 2 and 3; the stabilizers of e, r and s
 (their centralizers) have orders 6, 3 and 2, and indices 1, 2 and 3,
 which sum to 6, the orbit equation (the class equation of S₃); the one
-fixed point is e (the center of S₃ is trivial).
+fixed point is e (the center of S₃ is trivial), so the one orbit of a
+single point is the first, and the orbits of one point number 1.
 
 ```agda
 module S₃-by-conjugation where
   open Actions s3    using  ( conjugation )
   open Orbits conjugation (FiniteGroup.finite s3)
-    using  ( orbit ; orbits ; stabilizer ; fixedPoints ; orbit-equation )
+    using  ( orbit ; orbits ; stabilizer ; fixedPoints ; orbit-equation
+           ; FixedOrbit ; fixedOrbit? ; #fixedOrbits≡∣Fix∣ )
   open Subgroups s3  using  ( ∣_∣ )
   open Cosets s3     using  ( index )
   open Counting (FiniteGroup.finite s3)  using  () renaming ( ∣_∣ to ∣_∣ˢ )
@@ -391,6 +394,19 @@ module S₃-by-conjugation where
   -- One fixed point, the identity.
   center : ∣ fixedPoints ∣ˢ ≡ 1
   center = refl
+
+  -- The class of e is an orbit of one point, and the others are not ...
+  fixed-orbits :  tabulate (λ c → does (fixedOrbit? c))
+                  ≡ true ∷ false ∷ false ∷ []
+  fixed-orbits = refl
+
+  -- ... so the first orbit is fixed ...
+  e-orbit : FixedOrbit 0F
+  e-orbit = from-yes (fixedOrbit? 0F)
+
+  -- ... and the orbits of one point number |Fix(G)| = 1.
+  #fixed : sumOn fixedOrbit? (λ _ → 1) ≡ 1
+  #fixed = #fixedOrbits≡∣Fix∣
 ```
 
 #### S₃ on the conjugates of ⟨s⟩

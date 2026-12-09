@@ -40,8 +40,9 @@ The repository holds its plan, its toolchain, ADR 0001 (how a finite
 group and its subgroups are represented) and its first modules.  The
 module `Groups` re-exports them all, through a barrel module for each
 directory under `src/Groups/` (`Groups.Finite`, `Groups.Subgroups`,
-`Groups.Homomorphisms`, `Groups.Tables`, `Groups.Permutations` and
-`Groups.Examples`), which lists its modules and re-exports them.  They
+`Groups.Homomorphisms`, `Groups.Tables`, `Groups.Permutations`,
+`Groups.Sylow` and `Groups.Examples`), which lists its modules and
+re-exports them.  They
 are the following:
 
 +  the counting of finite setoids that later modules use:
@@ -99,10 +100,11 @@ are the following:
    (Cayley's theorem, by the left regular representation),
    `Groups.Permutations.Actions` (actions of a finite group on a setoid,
    on the right, as Aschbacher writes them, and the actions on points,
-   cosets, conjugates and subsets), `Groups.Permutations.Orbits`
-   (stabilizers, fixed points and orbits, decided; the orbit-stabilizer
-   theorem; the orbit equation; transitive actions as coset actions; and
-   the stabilizer of a subset), `Groups.Permutations.Conjugates` (the
+   cosets, conjugates, subsets and invariant subsets),
+   `Groups.Permutations.Orbits` (stabilizers, fixed points and orbits,
+   decided; the orbit-stabilizer theorem; the orbit equation, with the
+   orbits of one point counted as the fixed points; transitive actions as
+   coset actions; and the stabilizer of a subset), `Groups.Permutations.Conjugates` (the
    numbers of conjugates of an element and of a subgroup as the indices
    of its centralizer and its normalizer, and the center as the fixed
    points of conjugation), `Groups.Permutations.ClassEquation`
@@ -126,7 +128,15 @@ are the following:
    `Groups.Permutations.Examples.Blocks`,
    `Groups.Permutations.Examples.Homogeneity`,
    `Groups.Permutations.Examples.Matching` and
-   `Groups.Permutations.Examples.Bipartition`.
+   `Groups.Permutations.Examples.Bipartition`;
++  p-groups: `Groups.Sylow.PrimePowers` (the divisors of a power of a
+   prime, and powers of a prime decided) and `Groups.Sylow.PGroups`
+   (p-groups and p-subgroups, decided; subgroups and quotients of
+   p-groups; the orbits of a p-group; |X| ≡ |Fix(P)| (mod p) for a
+   p-group P acting on a finite setoid X, and its forms for a p-group and
+   a p-subgroup; and a nontrivial normal subgroup of a p-group meets its
+   center), with the evaluations in `Groups.Sylow.Examples.PrimePowers`
+   and `Groups.Sylow.Examples.PGroups`.
 
 No barrel imports an examples module, so a module that imports a barrel
 neither checks the evaluations nor takes their names; `make check` checks

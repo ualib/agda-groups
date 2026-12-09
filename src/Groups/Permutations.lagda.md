@@ -26,12 +26,14 @@ Groups*, Chapter 1).  The modules are the following:
    on the right, as Aschbacher writes them (§ 5), with equivalence of
    actions, the passage to and from the Agda Universal Algebra Library's
    right actions, the action of a subgroup, and the actions on points,
-   on the group itself, on cosets, on the conjugates of a subgroup and on
-   decidable subsets;
+   on the group itself, on cosets, on the conjugates of a subgroup, on
+   decidable subsets and on an invariant subset, such as a normal
+   subgroup acted on by conjugation;
 +  `Groups.Permutations.Orbits`: stabilizers, fixed points and orbits,
    each decided; transitive and regular actions; the orbit-stabilizer
-   theorem and the orbit equation; transitive actions as coset actions;
-   and the stabilizer of a subset of the group;
+   theorem and the orbit equation, with the orbits of one point counted
+   as the fixed points; transitive actions as coset actions; and the
+   stabilizer of a subset of the group;
 +  `Groups.Permutations.Conjugates`: the number of conjugates of an
    element, |G : C_G(x)|, and of a subgroup, |G : N_G(H)|, by the
    orbit-stabilizer theorem, and the center as the fixed points of

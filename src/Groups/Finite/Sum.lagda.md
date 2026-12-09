@@ -21,7 +21,8 @@ and the size of the setoid is the sum of the sizes of its classes, or k
 times the number of classes when each has k elements.  It ends with sums
 modulo p: a sum whose terms outside a decidable set of indices are each
 divisible by p is congruent modulo p to the sum of the terms in the set,
-the step of the count of fixed points.
+the step of the count of fixed points; and two decidable sets of indices
+with the same members give the same sums.
 
 The sums are agda-stdlib's sums over `Fin n`, from
 `Algebra.Properties.CommutativeMonoid.Sum` on the natural numbers under
@@ -96,7 +97,7 @@ open import Groups.Finite.Setoid  using  ( FiniteSetoid ; Finᶠ ; transport )
 open import Groups.Finite.Subset  using  ( DecSubset ; set ; respects ; decide
                                          ; subsetoid ; module Counting )
 
-private variable a b ℓ ℓ′ d : Level
+private variable a b ℓ ℓ′ d d′ : Level
 
 open FiniteSetoid using  ( size ; enum ; enum-sur ; enum-inj ; idx ; enum-idx
                          ; idx-cong ; idx-enum ; idx-inj )
@@ -560,4 +561,26 @@ module _ {n} {D : Pred (Fin n) d} (D? : U.Decidable D) where
                           p∣sumOn∁
       from : p ∣ sumOn D? f → p ∣ sum f
       from h = subst (p ∣_) (sym (sum≡sumOn+sumOn∁ f)) (∣m∣n⇒∣m+n h p∣sumOn∁)
+```
+
+Two decidable sets of indices with the same members give the same sums,
+since their deciders agree at every index.  So a sum split by one
+decider of a set is split by any other decider of it: the central
+classes of the class equation, decided by the center's decider, are the
+orbits of one point of conjugation, decided by the fixed points'.
+
+```agda
+-- Sums over two decidable sets with the same members agree.
+sumOn-≐ : ∀ {n} {D : Pred (Fin n) d} {E : Pred (Fin n) d′}
+  (D? : U.Decidable D) (E? : U.Decidable E) → D U.≐ E
+  → (f : Fin n → ℕ) → sumOn D? f ≡ sumOn E? f
+sumOn-≐ D? E? (D⊆E , E⊆D) f = sum-cong-≗ guard
+  where
+  guard : ∀ i
+    → (if does (D? i) then f i else 0) ≡ (if does (E? i) then f i else 0)
+  guard i with D? i | E? i
+  ... | yes _  | yes _  = refl
+  ... | no  _  | no  _  = refl
+  ... | yes d  | no ¬e  = ⊥-elim (¬e (D⊆E d))
+  ... | no ¬d  | yes e  = ⊥-elim (¬d (E⊆D e))
 ```

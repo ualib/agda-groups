@@ -17,8 +17,9 @@ action at σ = (0 1 2); S₃ (`Groups.Examples.Small.Symmetric3`, e, r, r²,
 s, rs, r²s on 0 to 5) on itself by right multiplication and by
 conjugation, on the right and the left cosets of ⟨s⟩, read as an Agda
 Universal Algebra Library right action on the positions of the cosets,
-on the conjugates of ⟨s⟩, and on its decidable subsets; and the subgroup
-⟨(0 1)⟩ of Sym(3) on the points, by restriction.  Each check is a named
+on the conjugates of ⟨s⟩, on its decidable subsets, and by conjugation
+on its normal subgroup A₃; and the subgroup ⟨(0 1)⟩ of Sym(3) on the
+points, by restriction.  Each check is a named
 definition proved by `refl` (or by a theorem whose instance Agda reduces
 to an equation of points), so that `--profile=definitions` reports its
 time; a membership that a theorem needs is supplied by its decider,
@@ -46,12 +47,14 @@ open import Relation.Binary.Bundles      using  ( Setoid )
 open import Relation.Binary.PropositionalEquality
                                          using  ( _≡_ ; refl )
 open import Relation.Binary.Structures   using  ( IsEquivalence )
-open import Relation.Nullary.Decidable   using  ( does ; toWitness )
+open import Relation.Nullary.Decidable   using  ( does ; toWitness ; from-yes )
 open import Relation.Unary               using  ( _∈_ ; _⊆_ )
 
 -- Imports from agda-algebras --------------------------------------------------
 open import Classical.Structures.Group.Basic
                                        using  ( module Group-Op )
+open import Classical.Structures.Group.Conjugation
+                                       using  ( module Conjugate )
 open import Classical.Structures.Group.IndexAction
                                        using  ( RightAction )
 
@@ -66,13 +69,15 @@ open import Groups.Permutations.Actions
                                               ; fromRightAction ; toRightAction
                                               ; toRightAction-≃ ; natural
                                               ; subsetSetoid ; onSubsets
-                                              ; onSubsets-≐ ; module Actions )
+                                              ; onSubsets-≐ ; onInvariant
+                                              ; module Actions )
 open import Groups.Permutations.Symmetric
                                        using  ( Perm ; images ; Sym )
 open import Groups.Subgroups.Basic     using  ( module Subgroups )
 open import Groups.Subgroups.Cosets    using  ( module Cosets )
 open import Groups.Subgroups.Generated using  ( module Generated )
 open import Groups.Subgroups.Group     using  ( module AsGroup )
+open import Groups.Subgroups.Notions   using  ( module Notions )
 
 open FiniteSetoid using ( enum )
 ```
@@ -334,4 +339,46 @@ module S₃-on-subsets where
   -- ... namely s.
   h≡s : proj₁ r²s∈⟨s⟩r ≡ 3F
   h≡s = refl
+```
+
+#### S₃ on A₃ by conjugation
+
+A₃ = ⟨r⟩ = {e, r, r²} is normal in S₃, which its generator decides, so
+S₃ acts on A₃'s members by conjugation (`conjugationOn`), the action
+on an invariant subset (`onInvariant`): s sends r to s⁻¹ r s = r², and r
+fixes r.
+
+```agda
+module S₃-on-A₃ where
+  open Generated s3  using  ( Generators ; mkGenerators ; ⟨_⟩ )
+  open Notions s3    using  ( normalGen? )
+  open Subgroups s3  using  ( set ; subset ; _∈?_ )
+  open Actions s3    using  ( conjugation ; conjugationOn )
+  open Group-Op (FiniteGroup.group s3)  using  ( _⁻¹ )
+  open Conjugate (FiniteGroup.group s3)  using  ( IsNormal )
+
+  -- A₃ = ⟨r⟩.
+  𝔸₃ : Generators
+  𝔸₃ = mkGenerators (1F ∷ []) _
+
+  -- A₃ is normal, by its generator.
+  A₃◁S₃ : IsNormal (set ⟨ 𝔸₃ ⟩)
+  A₃◁S₃ = from-yes (normalGen? 𝔸₃)
+
+  -- r, as a member of A₃.
+  r∈A₃ : 1F ∈ set ⟨ 𝔸₃ ⟩
+  r∈A₃ = from-yes (1F ∈? ⟨ 𝔸₃ ⟩)
+
+  -- s sends r to r², and r fixes r.
+  on-A₃ :  proj₁ (Action._·_ (conjugationOn ⟨ 𝔸₃ ⟩ A₃◁S₃) (1F , r∈A₃) 3F)
+           ∷ proj₁ (Action._·_ (conjugationOn ⟨ 𝔸₃ ⟩ A₃◁S₃) (1F , r∈A₃) 1F)
+           ∷ [] ≡ 2F ∷ 1F ∷ []
+  on-A₃ = refl
+
+  -- The same action, from conjugation and the invariance of A₃.
+  invariant :  proj₁ (Action._·_  (onInvariant  conjugation (subset ⟨ 𝔸₃ ⟩)
+                                                (λ g → A₃◁S₃ (g ⁻¹)))
+                                  (1F , r∈A₃) 3F)
+               ≡ 2F
+  invariant = refl
 ```

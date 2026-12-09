@@ -33,7 +33,7 @@ open import Data.Empty                   using  ( ⊥-elim )
 open import Data.Fin.Base                using  ( Fin ; toℕ ; _↑ˡ_ )
 open import Data.Fin.Patterns            using  ( 0F ; 1F ; 2F ; 3F ; 4F ; 5F )
 open import Data.Nat.Base                using  ( ℕ ; _%_ ; _<_ ; _≤_ ; _+_
-                                                ; _*_ ; _^_ ; _∸_ )
+                                                ; _*_ ; _^_ ; _∸_ ; s≤s )
 open import Data.Nat.Divisibility        using  ( _∣_ ; divides )
 open import Data.Nat.Properties          using  ( n<1+n ; _<?_ ; ≤-refl )
                                          renaming ( _≟_ to _≟ℕ_ )
@@ -93,7 +93,7 @@ open import Groups.Finite.Sum     using  ( _⊎ᶠ_ ; _×ᶠ_ ; ∷-inverse ; _^
                                          ; sumOn ; enumerable⇒finite ; ∣-sum
                                          ; sumOn-1 ; sumOn-cong ; sum≡sumOn+sumOn∁
                                          ; sum≡sumOn+q*p ; sum%p≡sumOn%p
-                                         ; p∣sumOn∁ ; p∣sum⇔p∣sumOn )
+                                         ; p∣sumOn∁ ; p∣sum⇔p∣sumOn ; sumOn-≐ )
 
 open FiniteSetoid using ( size ; enum ; idx )
 ```
@@ -647,8 +647,9 @@ p∣sum⇔p∣sumOn-f₆ = refl
 
 The remaining lemmas of `Groups.Finite.Sum`, applied: the bijection
 behind the functions from `Fin (suc k)`, the sums behind the sizes, the
-least index of a class and its congruence, the number of classes, and
-the two steps of the sums modulo p.
+least index of a class and its congruence, the number of classes, the
+two steps of the sums modulo p, and the sums over two deciders of one
+set of indices.
 
 ```agda
 -- A function from Fin 2 is its head and its tail.
@@ -704,4 +705,27 @@ sumOn-1-One = sumOn-1 One?
 -- 3 divides the terms other than the ones, 18, with quotient 6.
 p∣sumOn∁-f₆ : _∣_.quotient (p∣sumOn∁ One? f₆ 3∣f₆) ≡ 6
 p∣sumOn∁-f₆ = refl
+
+-- The ones are the terms below 2 ...
+one⇒small : ∀ {i} → One i → f₆ i < 2
+one⇒small {0F} _ = n<1+n 1
+one⇒small {1F} ()
+one⇒small {2F} _ = n<1+n 1
+one⇒small {3F} ()
+one⇒small {4F} ()
+one⇒small {5F} _ = n<1+n 1
+
+-- ... and the terms below 2 are the ones ...
+small⇒one : ∀ {i} → f₆ i < 2 → One i
+small⇒one {0F} _  = refl
+small⇒one {1F} (s≤s (s≤s ()))
+small⇒one {2F} _  = refl
+small⇒one {3F} (s≤s (s≤s ()))
+small⇒one {4F} (s≤s (s≤s ()))
+small⇒one {5F} _  = refl
+
+-- ... so the ones, and the terms below 2 decided by comparison, give one sum.
+sumOn-≐-f₆ : sumOn One? f₆ ≡ sumOn (λ i → f₆ i <? 2) f₆
+sumOn-≐-f₆ = sumOn-≐  One? (λ i → f₆ i <? 2)
+                      ((λ {i} → one⇒small {i}) , (λ {i} → small⇒one {i})) f₆
 ```

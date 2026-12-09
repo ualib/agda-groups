@@ -68,7 +68,7 @@ module Groups.Permutations.Orbits where
 open import Agda.Primitive using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Fin.Base                using  ( zero )
+open import Data.Fin.Base                using  ( Fin ; zero )
 open import Data.Nat.Base                using  ( _*_ ; _≤_ ; >-nonZero )
 open import Data.Nat.Divisibility        using  ( _∣_ ; divides ; ∣⇒≤ )
 open import Data.Nat.Properties          using  ( ≤-antisym ; *-comm )
@@ -92,7 +92,9 @@ open import Algebra.Properties.CommutativeMonoid.Sum
 import Algebra.Properties.Group as GroupProperties
 import Data.Nat.Properties
 import Relation.Binary.Construct.On as On
+import Relation.Binary.PropositionalEquality as ≡
 import Relation.Binary.Reasoning.Setoid as ≈-Reasoning
+import Relation.Unary as U
 
 -- Imports from agda-algebras --------------------------------------------------
 open import Classical.Bundles.Group  using  ( ⟨_⟩ᵍᵖ )
@@ -115,7 +117,8 @@ open import Groups.Finite.Setoid          using  ( FiniteSetoid ; Finᶠ
                                                  ; injective⇒≤ ; inverse⇒≡ )
 open import Groups.Finite.Subset          using  ( DecSubset ; subsetoid
                                                  ; module Counting )
-open import Groups.Finite.Sum             using  ( module Partition )
+open import Groups.Finite.Sum             using  ( module Partition ; sumOn
+                                                 ; sumOn-1 )
 open import Groups.Permutations.Actions   using  ( Action ; Equivalent
                                                  ; toRightAction ; onSubsets
                                                  ; module Actions )
@@ -306,7 +309,8 @@ module OrbitsBy
   open Actions 𝔾      using ( cosetAction )
   open Action A       using ( _·_ ; ·-cong ; ·-ε ; ·-∙ ; ·-⁻¹ )
   open Setoid X       using ( Carrier ; _≈_ )
-                      renaming ( refl to ≈refl ; sym to ≈sym ; trans to ≈trans )
+                      renaming  ( refl to ≈refl ; sym to ≈sym ; trans to ≈trans
+                                ; reflexive to ≈reflexive )
   open FiniteSetoid F using ( all? )
   open Counting F     using ( ∣_∣ ; ∈⇒0<∣P∣ ) renaming ( finite to finiteˢ )
   open ≈-Reasoning X  using ( begin_ ; step-≈-⟩ ; step-≈-⟨ ; _∎ )
@@ -515,6 +519,98 @@ it is G, by `Groups.Subgroups.Cosets`' `index≡1⇒∈H`.
 
     from : ∣ orbit x ∣ ≡ 1 → ∀ g → x · g ≈ x
     from e = index≡1⇒∈H (stabilizer x) (trans (sym (orbit-stabilizer x)) e)
+```
+
+So the orbits of one point number |Fix(G)|.  With the orbits counted by
+their first members, the c-th orbit is a fixed point when its first
+member is one, decided by the fixed points' decider.  The first member
+of the orbit of a fixed point x is x itself, since that orbit holds only
+x; so c ↦ the c-th first member is a bijection of the orbits whose first
+member is fixed with the fixed points, whose inverse sends x to the
+position of its orbit.  Counted by `Groups.Finite.Sum`'s `sumOn`, the
+orbits of one point number |Fix(G)|: in a sum over the orbits, the terms
+of the fixed points are split off by `sumOn fixedOrbit?`.
+
+```agda
+  -- The c-th orbit is a fixed point: its first member is fixed.
+  FixedOrbit : Fin (size orbits) → Type (α ⊔ ℓ)
+  FixedOrbit c = enum orbits c ∈ DecSubset.set fixedPoints
+
+  -- It is decided by the fixed points' decider.
+  fixedOrbit? : U.Decidable FixedOrbit
+  fixedOrbit? c = DecSubset.decide fixedPoints (enum orbits c)
+
+  private
+    -- The fixed orbits, a decidable subset of the positions of the orbits.
+    fixedOrbits : DecSubset (≡.setoid (Fin (size orbits))) (α ⊔ ℓ)
+    fixedOrbits = record  { set       = FixedOrbit
+                          ; respects  = λ { refl f → f }
+                          ; decide    = fixedOrbit? }
+
+    -- The first member of the orbit of a fixed point x is x.
+    first≈ : ∀ {x} → x ∈ DecSubset.set fixedPoints
+      → enum orbits (idx orbits x) ≈ x
+    first≈ {x} f = ≈trans (≈sym (s .proj₂)) (f (s .proj₁))
+      where
+      s : SameOrbit x (enum orbits (idx orbits x))
+      s = Setoid.sym orbitSetoid (enum-idx orbits x)
+
+    -- The fixed orbits, as the carrier of their subsetoid.
+    Orbitᶠ : Type (α ⊔ ℓ)
+    Orbitᶠ = Σ (Fin (size orbits)) FixedOrbit
+
+    -- The fixed points, as the carrier of their subsetoid.
+    Pointᶠ : Type (α ⊔ ξ ⊔ ℓ)
+    Pointᶠ = Σ Carrier (DecSubset.set fixedPoints)
+
+    -- A fixed orbit to its first member ...
+    toᶠ : Orbitᶠ → Pointᶠ
+    toᶠ (c , f) = enum orbits c , f
+
+    -- ... and a fixed point to its orbit.
+    fromᶠ : Pointᶠ → Orbitᶠ
+    fromᶠ (x , f) =
+      idx orbits x , DecSubset.respects fixedPoints (≈sym (first≈ {x} f)) f
+
+    -- The first member respects the orbits' equality ...
+    to-congᶠ : {u v : Orbitᶠ} → proj₁ u ≡ proj₁ v
+      → enum orbits (proj₁ u) ≈ enum orbits (proj₁ v)
+    to-congᶠ e = ≈reflexive (cong (enum orbits) e)
+
+    -- ... the orbit respects the points' equality ...
+    from-congᶠ : {u v : Pointᶠ} → proj₁ u ≈ proj₁ v
+      → idx orbits (proj₁ u) ≡ idx orbits (proj₁ v)
+    from-congᶠ e = idx-cong orbits (≈⇒sameOrbit e)
+
+    -- ... the first member of the orbit of a fixed point x is x ...
+    inverseˡᶠ : {u : Pointᶠ} {v : Orbitᶠ} → proj₁ v ≡ idx orbits (proj₁ u)
+      → enum orbits (proj₁ v) ≈ proj₁ u
+    inverseˡᶠ {u} e = ≈trans  (≈reflexive (cong (enum orbits) e))
+                              (first≈ {proj₁ u} (proj₂ u))
+
+    -- ... and the orbit of the first member of an orbit is that orbit.
+    inverseʳᶠ : {v : Orbitᶠ} {u : Pointᶠ} → proj₁ u ≈ enum orbits (proj₁ v)
+      → idx orbits (proj₁ u) ≡ proj₁ v
+    inverseʳᶠ {v} e = trans  (idx-cong orbits (≈⇒sameOrbit e))
+                             (idx-enum orbits (proj₁ v))
+
+    -- c ↦ its first member, a bijection of the fixed orbits with Fix(G).
+    fixed↔Fix : Inverse (subsetoid fixedOrbits) (subsetoid fixedPoints)
+    fixed↔Fix = record
+      { to         = toᶠ
+      ; from       = fromᶠ
+      ; to-cong    = λ {u} {v} → to-congᶠ {u} {v}
+      ; from-cong  = λ {u} {v} → from-congᶠ {u} {v}
+      ; inverse    =  (λ {u} {v} → inverseˡᶠ {u} {v}) ,
+                      (λ {v} {u} → inverseʳᶠ {v} {u})
+      }
+
+  -- The orbits of one point number |Fix(G)|.
+  #fixedOrbits≡∣Fix∣ : sumOn fixedOrbit? (λ _ → 1) ≡ ∣ fixedPoints ∣
+  #fixedOrbits≡∣Fix∣ =
+    trans  (sumOn-1 fixedOrbit?)
+           (inverse⇒≡  (Counting.finite (Finᶠ (size orbits)) fixedOrbits)
+                       (finiteˢ fixedPoints) fixed↔Fix)
 ```
 
 #### Transitive actions are coset actions
