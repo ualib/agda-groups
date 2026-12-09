@@ -270,9 +270,9 @@ the worked examples are computed by Agda.
 
 #### Dependencies among the issues
 
-M4-1 needs the actions and the center (M3-2, M3-4); M4-2 needs the cyclic
-groups (M2-4); M4-3 needs the quotient groups (M3-6); and M4-5 needs the
-product formula (M3-3).
+M4-1 needs the actions, the center and the quotient groups (M3-2, M3-4,
+M3-6); M4-2 needs the cyclic groups (M2-4); M4-3 needs the quotient groups
+(M3-6); and M4-5 needs the product formula (M3-3).
 
 ```mermaid
 graph LR
@@ -960,9 +960,9 @@ For a prime p, the following:
 +  **The fixed points of a p-group action** (Aschbacher (5.14); Kurzweil and Stellmacher 3.1.7): if a p-group P acts on a finite setoid X, then |X| ≡ |X^P| (mod p), where X^P is the set of fixed points.  Every orbit outside X^P has a power of p greater than 1 as its size (the orbit-stabilizer theorem, M3-2), so the orbit equation reduces modulo p to the fixed points (M2-2).
 +  **A nontrivial p-group has a nontrivial center** (Gorenstein 1.2.11(i); Isaacs 1.19; Aschbacher (5.16); Kurzweil and Stellmacher 3.1.11; Rotman 4.4): P acting on itself by conjugation fixes exactly Z(P), so |Z(P)| ≡ |P| ≡ 0 (mod p); stated with a witness, an element of Z(P) other than 1.
 
-The books are those of the plan's [sources].
+The books are those of the plan's [sources].  M3-6 was added to the dependencies on 2026-12-08, since the clause on quotients uses it; the issue was first written with M3-2 and M3-4 alone.
 
-**Dependencies**: M3-2, M3-4.
+**Dependencies**: M3-2, M3-4, M3-6.
 
 ## Tasks
 
