@@ -59,17 +59,15 @@ open import Data.Fin.Base                using  ( Fin )
 open import Data.Nat.Base                using  ( ℕ ; _+_ ; _<_ )
 open import Data.Nat.Divisibility        using  ( _∣_ )
 open import Data.Nat.Properties          using  ( ≤∧≢⇒< ; <-irrefl )
-open import Data.Product.Base            using  ( Σ ; _,_ ; proj₁ ; proj₂
+open import Data.Product.Base            using  ( _,_ ; proj₁ ; proj₂
                                                 ; ∃-syntax )
 open import Function.Base                using  ( _∘_ )
-open import Function.Bundles             using  ( Inverse ; _⇔_ ; mk⇔
-                                                ; Equivalence )
+open import Function.Bundles             using  ( _⇔_ ; mk⇔ ; Equivalence )
 open import Level                        using  ( Level ; _⊔_ )
 open import Relation.Binary.Bundles      using  ( Setoid )
 open import Relation.Binary.Definitions  using  ( Decidable )
 open import Relation.Binary.PropositionalEquality
-                                         using  ( _≡_ ; refl ; sym ; trans
-                                                ; cong )
+                                         using  ( _≡_ ; sym ; trans ; cong )
 open import Relation.Nullary.Decidable   using  ( ¬? )
 open import Relation.Unary               using  ( Pred ; _∈_ ; _∉_ )
 
@@ -92,12 +90,11 @@ open import Classical.Structures.Group.Conjugation
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Finite.Group             using  ( FiniteGroup )
-open import Groups.Finite.Setoid            using  ( FiniteSetoid ; Finᶠ
-                                                   ; inverse⇒≡ )
-open import Groups.Finite.Subset            using  ( DecSubset ; subsetoid
+open import Groups.Finite.Setoid            using  ( FiniteSetoid )
+open import Groups.Finite.Subset            using  ( DecSubset
                                                    ; module Counting )
-open import Groups.Finite.Sum               using  ( sumOn ; sumOn-1
-                                                   ; sumOn-cong
+open import Groups.Finite.Sum               using  ( sumOn ; sumOn-cong
+                                                   ; sumOn-≐
                                                    ; sum≡sumOn+sumOn∁ )
 open import Groups.Permutations.Actions     using  ( module Actions )
 open import Groups.Permutations.Conjugates  using  ( module Conjugates )
@@ -108,7 +105,7 @@ open import Groups.Subgroups.Normalizers    using  ( module Normalizers )
 
 private variable α ρ : Level
 
-open FiniteSetoid using ( size ; enum ; idx ; enum-idx ; idx-cong ; idx-enum )
+open FiniteSetoid using ( size ; enum )
 ```
 -->
 
@@ -125,8 +122,7 @@ module ClassEquation (𝔾 : FiniteGroup α ρ) where
 
   open FiniteGroup 𝔾    using  ( Carrier ; setoid ; finite ; order )
   open Setoid setoid    using  ( _≈_ )
-                        renaming  ( refl to ≈refl ; sym to ≈sym
-                                  ; trans to ≈trans ; reflexive to ≈reflexive )
+                        renaming ( refl to ≈refl ; trans to ≈trans )
   open Group-Op 𝒢       using  ( _⁻¹ )
   open GroupProperties ⟨ 𝒢 ⟩ᵍᵖ  using  ( ⁻¹-involutive )
   open Conjugate 𝒢      using  ( conj-syntax ; conj-congᵍ )
@@ -137,11 +133,11 @@ module ClassEquation (𝔾 : FiniteGroup α ρ) where
   open Orbits conjugation finite
                         using  ( SameOrbit ; sameOrbit? ; ≈⇒sameOrbit
                                ; orbitSetoid ; orbit ; orbits ; fixed⇔∣orbit∣≡1
-                               ; size≡∑∣orbit∣ ; ∣orbit∣∣∣G∣ )
-  open Setoid orbitSetoid  using () renaming ( sym to ∼sym )
+                               ; size≡∑∣orbit∣ ; ∣orbit∣∣∣G∣ ; fixedPoints
+                               ; FixedOrbit ; fixedOrbit? ; #fixedOrbits≡∣Fix∣ )
   open Conjugates 𝔾     using  ( ∣xᴳ∣≡index ; center≐fixedPoints )
-  open Counting finite  using  ( ∈⇒0<∣P∣ )
-                        renaming ( ∣_∣ to ∣_∣ˢ ; finite to finiteˢ )
+  open Counting finite  using  ( ∈⇒0<∣P∣ ; P≐Q⇒∣P∣≡∣Q∣ )
+                        renaming ( ∣_∣ to ∣_∣ˢ )
   open Equivalence      using  ( to ; from )
 ```
 -->
@@ -230,91 +226,35 @@ the classes, decided by Z(G)'s decider.
   centralClass? c = enum conjugacyClasses c ∈? center
 ```
 
-The central classes are as many as the central elements: a central x is
-the first member of its class, since the class holds x alone; so the
-class of x, at the position `idx x`, is central, and c ↦ the first member
-of the c-th class is a bijection of the central classes with Z(G), with
-x ↦ `idx x` as its inverse.  Each of its laws is a lemma of its own, typed
-on the carriers: the same proofs written in the record's fields took Agda
-four seconds to check.
+The central classes are the orbits of one point of conjugation: the
+c-th class is central when its first member lies in Z(G), and it is an
+orbit of one point when its first member is fixed, which is the same by
+`center≐fixedPoints`.  So they number |Z(G)|: the orbits of one point of
+any action number its fixed points (`Groups.Permutations.Orbits`'
+`#fixedOrbits≡∣Fix∣`), the two deciders give the same sum
+(`Groups.Finite.Sum`'s `sumOn-≐`), and Z(G) and the fixed points have the
+same size.
 
 ```agda
-  private
-    -- The central classes, a decidable subset of the positions of the classes.
-    centralClasses : DecSubset (≡.setoid (Fin (size conjugacyClasses))) (α ⊔ ρ)
-    centralClasses = record  { set       = CentralClass
-                             ; respects  = λ { refl z → z }
-                             ; decide    = centralClass? }
-
-    -- The first member of the class of a central x is x.
-    first≈ : ∀ {x} → x ∈ set center
-      → enum conjugacyClasses (idx conjugacyClasses x) ≈ x
-    first≈ {x} z = ≈trans  (≈sym (proj₂ s))
-                           (center≐fixedPoints .proj₁ {x} z (proj₁ s))
-      where
-      s : SameOrbit x (enum conjugacyClasses (idx conjugacyClasses x))
-      s = ∼sym (enum-idx conjugacyClasses x)
-
-    -- The central classes, as the carrier of their subsetoid.
-    Classᶻ : Type (α ⊔ ρ)
-    Classᶻ = Σ (Fin (size conjugacyClasses)) CentralClass
-
-    -- The central elements, as the carrier of Z(G)'s subsetoid.
-    Elemᶻ : Type (α ⊔ ρ)
-    Elemᶻ = Σ Carrier (set center)
-
-    -- A central class to its first member ...
-    toᶻ : Classᶻ → Elemᶻ
-    toᶻ (c , z) = enum conjugacyClasses c , z
-
-    -- ... and a central element to its class.
-    fromᶻ : Elemᶻ → Classᶻ
-    fromᶻ (x , z) =
-      idx conjugacyClasses x ,
-      DecSubset.respects (subset center) (≈sym (first≈ {x} z)) z
-
-    -- The first member respects the classes' equality ...
-    to-congᶻ : {u v : Classᶻ} → proj₁ u ≡ proj₁ v
-      → enum conjugacyClasses (proj₁ u) ≈ enum conjugacyClasses (proj₁ v)
-    to-congᶻ e = ≈reflexive (cong (enum conjugacyClasses) e)
-
-    -- ... the class respects the elements' equality ...
-    from-congᶻ : {u v : Elemᶻ} → proj₁ u ≈ proj₁ v
-      → idx conjugacyClasses (proj₁ u) ≡ idx conjugacyClasses (proj₁ v)
-    from-congᶻ e = idx-cong conjugacyClasses (≈⇒sameOrbit e)
-
-    -- ... the first member of the class of x is x ...
-    inverseˡᶻ : {u : Elemᶻ} {v : Classᶻ}
-      → proj₁ v ≡ idx conjugacyClasses (proj₁ u)
-      → enum conjugacyClasses (proj₁ v) ≈ proj₁ u
-    inverseˡᶻ {u} e = ≈trans  (≈reflexive (cong (enum conjugacyClasses) e))
-                              (first≈ {proj₁ u} (proj₂ u))
-
-    -- ... and the class of the first member of a class is that class.
-    inverseʳᶻ : {v : Classᶻ} {u : Elemᶻ}
-      → proj₁ u ≈ enum conjugacyClasses (proj₁ v)
-      → idx conjugacyClasses (proj₁ u) ≡ proj₁ v
-    inverseʳᶻ {v} e = trans  (idx-cong conjugacyClasses (≈⇒sameOrbit e))
-                             (idx-enum conjugacyClasses (proj₁ v))
-
-    -- c ↦ its first member, a bijection of the central classes with Z(G).
-    central↔Z : Inverse (subsetoid centralClasses) (subsetoid (subset center))
-    central↔Z = record
-      { to         = toᶻ
-      ; from       = fromᶻ
-      ; to-cong    = λ {u} {v} → to-congᶻ {u} {v}
-      ; from-cong  = λ {u} {v} → from-congᶻ {u} {v}
-      ; inverse    =  (λ {u} {v} → inverseˡᶻ {u} {v}) ,
-                      (λ {v} {u} → inverseʳᶻ {v} {u})
-      }
-
   -- The central classes number |Z(G)|.
   #central≡∣Z∣ : sumOn centralClass? (λ _ → 1) ≡ ∣ center ∣
-  #central≡∣Z∣ =
-    trans  (sumOn-1 centralClass?)
-           (inverse⇒≡  (Counting.finite (Finᶠ (size conjugacyClasses))
-                                        centralClasses)
-                       (finiteˢ (subset center)) central↔Z)
+  #central≡∣Z∣ = begin
+    sumOn centralClass? (λ _ → 1)
+      ≡⟨ sumOn-≐ centralClass? fixedOrbit? same (λ _ → 1) ⟩
+    sumOn fixedOrbit? (λ _ → 1)    ≡⟨ #fixedOrbits≡∣Fix∣ ⟩
+    ∣ fixedPoints ∣ˢ
+      ≡⟨ P≐Q⇒∣P∣≡∣Q∣ fixedPoints (subset center) Fix≐Z ⟩
+    ∣ center ∣                     ∎
+    where
+    open ≡.≡-Reasoning using ( begin_ ; step-≡-⟩ ; _∎ )
+
+    same : CentralClass U.≐ FixedOrbit
+    same =  (λ {c} → center≐fixedPoints .proj₁ {enum conjugacyClasses c})
+         ,  (λ {c} → center≐fixedPoints .proj₂ {enum conjugacyClasses c})
+
+    Fix≐Z : DecSubset.set fixedPoints U.≐ set center
+    Fix≐Z =  (λ {x} → center≐fixedPoints .proj₂ {x})
+          ,  (λ {x} → center≐fixedPoints .proj₁ {x})
 ```
 
 #### The class equation
