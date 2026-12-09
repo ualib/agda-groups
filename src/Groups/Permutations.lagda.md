@@ -36,6 +36,10 @@ Groups*, Chapter 1).  The modules are the following:
    element, |G : C_G(x)|, and of a subgroup, |G : N_G(H)|, by the
    orbit-stabilizer theorem, and the center as the fixed points of
    conjugation;
++  `Groups.Permutations.ClassEquation`: the conjugacy classes, as the
+   orbits of conjugation, of |G : C_G(x)| elements, one exactly when x is
+   central; and the class equation, |G| = |Z(G)| + Σᵢ |G : C_G(xᵢ)|, the
+   sum over the first members of the classes of more than one element;
 +  `Groups.Permutations.Pairs`: the ordered and the unordered pairs of
    distinct points, as finite setoids with the actions on them;
    2-transitivity and 2-homogeneity, each decided; and the setwise
@@ -59,7 +63,9 @@ of V₄, S₃ and A₅, `Groups.Permutations.Examples.Actions` and
 `Groups.Permutations.Examples.Orbits` actions of S₃ and their orbits and
 stabilizers, `Groups.Permutations.Examples.Alternating` A₅ on the
 cosets of A₄, `Groups.Permutations.Examples.Conjugates` the conjugates of
-the elements and subgroups of S₃, `Groups.Permutations.Examples.Pairs` and
+the elements and subgroups of S₃,
+`Groups.Permutations.Examples.ClassEquation` the class equations of S₃
+and V₄, `Groups.Permutations.Examples.Pairs` and
 `Groups.Permutations.Examples.Primitivity` S₄ on four points, its pairs
 and primitivity, `Groups.Permutations.Examples.Blocks` the blocks of the
 square's symmetries, and `Groups.Permutations.Examples.Homogeneity`,
@@ -73,12 +79,13 @@ imports this one neither checks the examples nor takes their names.
 
 module Groups.Permutations where
 
-open import Groups.Permutations.Symmetric    public
-open import Groups.Permutations.Cayley       public
-open import Groups.Permutations.Actions      public
-open import Groups.Permutations.Orbits       public
-open import Groups.Permutations.Conjugates   public
-open import Groups.Permutations.Pairs        public
-open import Groups.Permutations.Primitivity  public
-open import Groups.Permutations.Homogeneity  public
+open import Groups.Permutations.Symmetric      public
+open import Groups.Permutations.Cayley         public
+open import Groups.Permutations.Actions        public
+open import Groups.Permutations.Orbits         public
+open import Groups.Permutations.Conjugates     public
+open import Groups.Permutations.ClassEquation  public
+open import Groups.Permutations.Pairs          public
+open import Groups.Permutations.Primitivity    public
+open import Groups.Permutations.Homogeneity    public
 ```

@@ -105,7 +105,9 @@ are the following:
    the stabilizer of a subset), `Groups.Permutations.Conjugates` (the
    numbers of conjugates of an element and of a subgroup as the indices
    of its centralizer and its normalizer, and the center as the fixed
-   points of conjugation), `Groups.Permutations.Pairs` (the ordered
+   points of conjugation), `Groups.Permutations.ClassEquation`
+   (conjugacy classes, their sizes, and the class equation),
+   `Groups.Permutations.Pairs` (the ordered
    and unordered pairs of points, 2-transitivity and 2-homogeneity,
    decided, and the stabilizer of a pair),
    `Groups.Permutations.Primitivity` (congruences and blocks,
@@ -118,6 +120,7 @@ are the following:
    `Groups.Permutations.Examples.Orbits`,
    `Groups.Permutations.Examples.Alternating`,
    `Groups.Permutations.Examples.Conjugates`,
+   `Groups.Permutations.Examples.ClassEquation`,
    `Groups.Permutations.Examples.Pairs`,
    `Groups.Permutations.Examples.Primitivity`,
    `Groups.Permutations.Examples.Blocks`,

@@ -13,7 +13,7 @@ library.
 
 It is a barrel module: it declares nothing of its own and re-exports the
 examples modules under `Groups/Permutations/Examples/`, which evaluate
-the modules of `Groups.Permutations`.  They are twelve modules, each
+the modules of `Groups.Permutations`.  They are thirteen modules, each
 under three seconds, rather than one, as follows:
 
 +  `Groups.Permutations.Examples.Symmetric`: the orders of Sym(3), Sym(4)
@@ -37,6 +37,10 @@ under three seconds, rather than one, as follows:
    their centralizers and normalizers, and the center of S₃ as the fixed
    points of conjugation, with each theorem of
    `Groups.Permutations.Conjugates` applied;
++  `Groups.Permutations.Examples.ClassEquation`: the conjugacy classes
+   of S₃ and V₄, their sizes, and their class equations, 6 = 1 + 2 + 3
+   and 4 = 4 + 0, with each theorem of `Groups.Permutations.ClassEquation`
+   applied;
 +  `Groups.Permutations.Examples.Pairs`: the ordered and unordered pairs
    of points of S₄ on four points, the actions on them, its
    2-transitivity and the stabilizer of a pair;
@@ -63,16 +67,17 @@ Like the examples modules it re-exports, it is imported by no barrel.
 
 module Groups.Permutations.Examples where
 
-open import Groups.Permutations.Examples.Symmetric    public
-open import Groups.Permutations.Examples.Cayley       public
-open import Groups.Permutations.Examples.Actions      public
-open import Groups.Permutations.Examples.Orbits       public
-open import Groups.Permutations.Examples.Alternating  public
-open import Groups.Permutations.Examples.Conjugates   public
-open import Groups.Permutations.Examples.Pairs        public
-open import Groups.Permutations.Examples.Primitivity  public
-open import Groups.Permutations.Examples.Blocks       public
-open import Groups.Permutations.Examples.Homogeneity  public
-open import Groups.Permutations.Examples.Matching     public
-open import Groups.Permutations.Examples.Bipartition  public
+open import Groups.Permutations.Examples.Symmetric      public
+open import Groups.Permutations.Examples.Cayley         public
+open import Groups.Permutations.Examples.Actions        public
+open import Groups.Permutations.Examples.Orbits         public
+open import Groups.Permutations.Examples.Alternating    public
+open import Groups.Permutations.Examples.Conjugates     public
+open import Groups.Permutations.Examples.ClassEquation  public
+open import Groups.Permutations.Examples.Pairs          public
+open import Groups.Permutations.Examples.Primitivity    public
+open import Groups.Permutations.Examples.Blocks         public
+open import Groups.Permutations.Examples.Homogeneity    public
+open import Groups.Permutations.Examples.Matching       public
+open import Groups.Permutations.Examples.Bipartition    public
 ```
