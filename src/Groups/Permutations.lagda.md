@@ -32,6 +32,10 @@ Groups*, Chapter 1).  The modules are the following:
    each decided; transitive and regular actions; the orbit-stabilizer
    theorem and the orbit equation; transitive actions as coset actions;
    and the stabilizer of a subset of the group;
++  `Groups.Permutations.Conjugates`: the number of conjugates of an
+   element, |G : C_G(x)|, and of a subgroup, |G : N_G(H)|, by the
+   orbit-stabilizer theorem, and the center as the fixed points of
+   conjugation;
 +  `Groups.Permutations.Pairs`: the ordered and the unordered pairs of
    distinct points, as finite setoids with the actions on them;
    2-transitivity and 2-homogeneity, each decided; and the setwise
@@ -54,7 +58,8 @@ of permutations given by generators,
 of V₄, S₃ and A₅, `Groups.Permutations.Examples.Actions` and
 `Groups.Permutations.Examples.Orbits` actions of S₃ and their orbits and
 stabilizers, `Groups.Permutations.Examples.Alternating` A₅ on the
-cosets of A₄, `Groups.Permutations.Examples.Pairs` and
+cosets of A₄, `Groups.Permutations.Examples.Conjugates` the conjugates of
+the elements and subgroups of S₃, `Groups.Permutations.Examples.Pairs` and
 `Groups.Permutations.Examples.Primitivity` S₄ on four points, its pairs
 and primitivity, `Groups.Permutations.Examples.Blocks` the blocks of the
 square's symmetries, and `Groups.Permutations.Examples.Homogeneity`,
@@ -72,6 +77,7 @@ open import Groups.Permutations.Symmetric    public
 open import Groups.Permutations.Cayley       public
 open import Groups.Permutations.Actions      public
 open import Groups.Permutations.Orbits       public
+open import Groups.Permutations.Conjugates   public
 open import Groups.Permutations.Pairs        public
 open import Groups.Permutations.Primitivity  public
 open import Groups.Permutations.Homogeneity  public

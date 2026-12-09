@@ -141,7 +141,8 @@ module Quotients
   open Subgroups 𝔾              using  ( set ; isSubgroup ; _∈?_ ; ∣_∣
                                        ; H≐K⇒∣H∣≡∣K∣ )
   open Cosets 𝔾                 using  ( cosets ; index ; rightCosets ; indexʳ
-                                       ; index≡indexʳ ; lagrange ; lagrangeʳ )
+                                       ; index≡indexʳ ; lagrange ; lagrangeʳ
+                                       ; ≐⇒index≡ )
   open GroupCongruences 𝒢       using  ( NormalSubgroup ; congruenceOf
                                        ; normalOf∘congruenceOf
                                        ; module NormalCon )
@@ -472,17 +473,9 @@ theorem in G, in G/N and for N then gives |π⁻¹(M)| = |M| |N|: |G : π⁻¹(M
 
 For a subgroup L that holds N, L = π⁻¹(π(L)), so |L| = |L/N| |N| and
 |G/N : L/N| = |G : L|.  Subgroups with the same elements have the same
-index, since their coset spaces are the classes of equivalent relations.
+index (`Groups.Subgroups.Cosets`' `≐⇒index≡`).
 
 ```agda
-  private
-    -- Subgroups with the same elements have the same index.
-    ≐⇒index≡ : (H : DecSubgroup 𝒢 ℓ′) (K : DecSubgroup 𝒢 ℓ″)
-      → set H ≐ set K → index H ≡ index K
-    ≐⇒index≡ H K (H⊆K , K⊆H) = inverse⇒≡ (cosets H) (cosets K)
-      record  { to = id ; from = id ; to-cong = H⊆K ; from-cong = K⊆H
-              ; inverse = H⊆K , K⊆H }
-
   -- |L| = |L/N| |N| for L that holds N ...
   ∣L∣≡∣π[L]∣*∣N∣ : (L : DecSubgroup 𝒢 ℓ′) → set N ⊆ set L
     → ∣ L ∣ ≡ ∣ π[ L ] ∣ᴺ * ∣ N ∣

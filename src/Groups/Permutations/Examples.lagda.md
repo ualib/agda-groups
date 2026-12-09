@@ -13,7 +13,7 @@ library.
 
 It is a barrel module: it declares nothing of its own and re-exports the
 examples modules under `Groups/Permutations/Examples/`, which evaluate
-the modules of `Groups.Permutations`.  They are eleven modules, each
+the modules of `Groups.Permutations`.  They are twelve modules, each
 under three seconds, rather than one, as follows:
 
 +  `Groups.Permutations.Examples.Symmetric`: the orders of Sym(3), Sym(4)
@@ -32,6 +32,11 @@ under three seconds, rather than one, as follows:
    applied;
 +  `Groups.Permutations.Examples.Alternating`: A₅ on the five cosets of
    A₄, by the orbit-stabilizer theorem;
++  `Groups.Permutations.Examples.Conjugates`: the numbers of conjugates
+   of the elements and of two subgroups of S₃, against the indices of
+   their centralizers and normalizers, and the center of S₃ as the fixed
+   points of conjugation, with each theorem of
+   `Groups.Permutations.Conjugates` applied;
 +  `Groups.Permutations.Examples.Pairs`: the ordered and unordered pairs
    of points of S₄ on four points, the actions on them, its
    2-transitivity and the stabilizer of a pair;
@@ -63,6 +68,7 @@ open import Groups.Permutations.Examples.Cayley       public
 open import Groups.Permutations.Examples.Actions      public
 open import Groups.Permutations.Examples.Orbits       public
 open import Groups.Permutations.Examples.Alternating  public
+open import Groups.Permutations.Examples.Conjugates   public
 open import Groups.Permutations.Examples.Pairs        public
 open import Groups.Permutations.Examples.Primitivity  public
 open import Groups.Permutations.Examples.Blocks       public

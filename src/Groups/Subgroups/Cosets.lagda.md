@@ -46,7 +46,8 @@ one left coset when x⁻¹ y ∈ H.  This module gives both, as follows:
    each of size |H|, and again to the right cosets, Aschbacher's form.
    So the index |G|/|H| is the number of cosets.
 +  **Indices force inclusions**: a subgroup of index 1 is G, and a
-   subgroup K of H with |G : K| = |G : H| contains H.  (The form with
+   subgroup K of H with |G : K| = |G : H| contains H; and subgroups with
+   the same elements have the same index.  (The form with
    orders, that K ⊆ H and |K| = |H| give H ⊆ K, is
    `Groups.Subgroups.Basic`'s `H⊆K∧∣H∣≡∣K∣⇒H≐K`.)
 
@@ -66,6 +67,7 @@ open import Data.Nat.Properties          using  ( *-comm ; *-identityˡ
                                                 ; *-cancelˡ-≡ )
 open import Data.Product.Base            using  ( _,_ ; proj₁ ; proj₂ ; _×_
                                                 ; ∃-syntax )
+open import Function.Base                using  ( id )
 open import Function.Bundles             using  ( Inverse )
 open import Level                        using  ( Level ; _⊔_ )
 open import Relation.Binary.Bundles      using  ( Setoid )
@@ -410,9 +412,18 @@ A subgroup of index 1 has the order of G, so it is G.
 A subgroup K of H with the index of H has the order of H, by Lagrange's
 theorem in G, cancelling the index, which is positive since the coset
 space holds the coset of 1; so K contains H, by the form with orders.
+Conversely, subgroups with the same elements have the same index, since
+their coset spaces are the classes of equivalent relations, and the
+identity is a bijection of the two.
 
 ```agda
   module _ (K : DecSubgroup 𝒢 ℓ) (H : DecSubgroup 𝒢 ℓ′) where
+
+    -- Subgroups with the same elements have the same index.
+    ≐⇒index≡ : set K ≐ set H → index K ≡ index H
+    ≐⇒index≡ (K⊆H , H⊆K) = inverse⇒≡ (cosets K) (cosets H)
+      record  { to = id ; from = id ; to-cong = K⊆H ; from-cong = H⊆K
+              ; inverse = K⊆H , H⊆K }
 
     -- A subgroup K of H with |G : K| = |G : H| contains H.
     K⊆H∧index≡⇒H⊆K : set K ⊆ set H → index K ≡ index H → set H ⊆ set K
