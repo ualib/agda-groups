@@ -28,10 +28,12 @@ following:
 +  `Groups.Tables.Units`: the group of units U(ℤ/p) for a prime p, the
    nonzero residues modulo p under multiplication, of order p − 1.
 
-`Groups.Tables.Examples` evaluates these constructions on the Agda
-Universal Algebra Library's example groups, on S₃ built from its action
-on three points, and on ℤ/3 and ℤ/6.  No barrel imports it, so a module
-that imports this one neither checks the examples nor takes their names.
+`Groups.Tables.Examples` evaluates the first four on the Agda Universal
+Algebra Library's example groups, on S₃ built from its action on three
+points, and on ℤ/3 and ℤ/6; `Groups.Arithmetic.Examples.Fermat`
+evaluates U(ℤ/7) beside Fermat's little theorem, which is proved in it.
+No barrel imports either, so a module that imports this one neither
+checks the examples nor takes their names.
 
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
