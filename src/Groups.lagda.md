@@ -31,8 +31,9 @@ re-exports the modules of its directory, as follows:
 +  `Groups.Sylow`: the divisors of a power of a prime, p-groups and
    p-subgroups, the count of the fixed points of a p-group acting on a
    finite setoid modulo p, and the center of a p-group;
-+  `Groups.Arithmetic`: the order of a modulo m, and Fermat's little
-   theorem;
++  `Groups.Arithmetic`: the order of a modulo m, Fermat's little theorem,
+   primitive prime divisors of aⁿ − 1 and their properties, and
+   Zsigmondy's theorem for the exponents 1, 2, 3, 4 and 6;
 +  `Groups.Examples`: the small groups V₄, ℤ/2, ℤ/3, ℤ/6, S₃ and A₅ as
    finite groups.
 
