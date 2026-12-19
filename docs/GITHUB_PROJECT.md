@@ -127,6 +127,12 @@ for it.
    M5-5 (primitive groups, blocks and 2-homogeneity), whose numbers were
    read from the book on 2026-12-04; it leads that issue's citations,
    with Aschbacher's numbers beside them.
++  **Dixon**: J. D. Dixon, *Problems in Group Theory*, Blaisdell, 1967.
+   Each chapter opens with the results it assumes, numbered 1.T.1, 1.T.2,
+   and so on, and its problems are numbered 1.1, 1.2, and so on.  Added
+   for M5-6 (factorizations of a finite group), whose numbers were read
+   from the book on 2026-12-19; it leads that issue's citations where it
+   states a result, with Aschbacher's numbers beside them.
 
 ---
 
