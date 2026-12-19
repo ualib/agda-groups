@@ -127,6 +127,16 @@ for it.
    M5-5 (primitive groups, blocks and 2-homogeneity), whose numbers were
    read from the book on 2026-12-04; it leads that issue's citations,
    with Aschbacher's numbers beside them.
++  **Kleidman and Liebeck**: P. Kleidman and M. Liebeck, *The Subgroup
+   Structure of the Finite Classical Groups*, London Mathematical Society
+   Lecture Note Series 129, Cambridge University Press, 1990.  Added for
+   M5-7 (primitive prime divisors and Zsigmondy's theorem), whose numbers
+   were read from the book on 2026-12-18; it leads that issue's
+   citations.
++  **Huppert and Blackburn**: B. Huppert and N. Blackburn, *Finite Groups
+   II*, Grundlehren der mathematischen Wissenschaften 242, Springer, 1982.
+   A result is cited by chapter, section and number, as IX.8.3.  Added for
+   M5-7, whose numbers were read from the book on 2026-12-18.
 
 ---
 
