@@ -18,9 +18,9 @@ stabilizer G₀ ≅ S₃ of the point 0 and the cyclic groups C₄ =
 ⟨(0 1 2 3)⟩ and C₃ = ⟨(0 1 2)⟩.
 
 A statement about a concrete subgroup A acting on the cosets of B is
-cheapest through the names of `Transitivity`: `OnCosets A B` and the
-theorems.  A type that names `asFiniteGroup A`, `rightCosetSetoid B` or
-an index through copies of `Groups.Subgroups.Group` and
+cheapest through the names of `Transitivity`: `SubgroupOnCosets A B` and
+the theorems.  A type that names `asFiniteGroup A`, `rightCosetSetoid B`
+or an index through copies of `Groups.Subgroups.Group` and
 `Groups.Subgroups.Cosets` that this module opens itself, beside the
 copies inside `Transitivity`, makes Agda compare the two by evaluating
 both: the type of `onCosets C₄ G₀` restated that way had not checked
@@ -76,7 +76,7 @@ module S₄-transitivity where
   open Group-Op (FiniteGroup.group (Sym 4))
                                using  ( ε )
   open Factorizations (Sym 4)  using  ( Factors ; Factors-sym ; factors? )
-  open Transitivity (Sym 4)    using  ( onCosets ; module OnCosets
+  open Transitivity (Sym 4)    using  ( onCosets ; module SubgroupOnCosets
                                       ; transitive⇔factors
                                       ; transitive⇔factorsʳ ; stabilizer≐A∩B
                                       ; index≤index ; factors⇔index≡index )
@@ -118,16 +118,17 @@ under C₃ misses one of the four cosets.
   C₄-on-cosets = onCosets ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩
 
   -- G₀ is transitive on the right cosets of C₄ ...
-  G₀-transitive : OnCosets.Transitive ⟨ 𝔾₀ ⟩ ⟨ ℂ₄ ⟩
+  G₀-transitive : SubgroupOnCosets.Transitive ⟨ 𝔾₀ ⟩ ⟨ ℂ₄ ⟩
   G₀-transitive = Equivalence.from (transitive⇔factors ⟨ 𝔾₀ ⟩ ⟨ ℂ₄ ⟩) G₀C₄
 
   -- ... and C₄ on the right cosets of G₀ ...
-  C₄-transitive : OnCosets.Transitive ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩
+  C₄-transitive : SubgroupOnCosets.Transitive ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩
   C₄-transitive = Equivalence.from (transitive⇔factorsʳ ⟨ 𝔾₀ ⟩ ⟨ ℂ₄ ⟩) G₀C₄
 
   -- ... with C₄ ∩ G₀ the stabilizer in C₄ of the coset G₀ ...
   C₄-stabilizer :
-    Subgroups.set (asFiniteGroup ⟨ ℂ₄ ⟩) (OnCosets.stabilizer ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩ ε)
+    Subgroups.set (asFiniteGroup ⟨ ℂ₄ ⟩)
+                  (SubgroupOnCosets.stabilizer ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩ ε)
     ≐ Subgroups.set (asFiniteGroup ⟨ ℂ₄ ⟩) (restrict ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩)
   C₄-stabilizer = stabilizer≐A∩B ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩
 

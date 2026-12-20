@@ -27,9 +27,10 @@ about a finite group G = AB, the product of two subgroups A and B
    B by right multiplication; it is transitive exactly when G = AB, and
    so is B on the cosets of A; the stabilizer in A of the coset B is
    A ∩ B; and |A : A ∩ B| ≤ |G : B|, with equality exactly when G = AB;
-+  `Groups.Factorization.Frattini`: the Frattini argument in Aschbacher's
-   general form, G = N_G(X) H exactly when every conjugate of X is a
-   conjugate by an element of H.
++  `Groups.Factorization.Frattini`: the Frattini argument after
+   Aschbacher (6.3), for subgroups X and H, with none of his hypotheses
+   on H: G = N_G(X) H exactly when every conjugate of X is a conjugate
+   by an element of H.
 
 The modules under `Groups/Factorization/Examples/` evaluate these on S₄:
 `Groups.Factorization.Examples.Basic` five factorizations of S₄ by two

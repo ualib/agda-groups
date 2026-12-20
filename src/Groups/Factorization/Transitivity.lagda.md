@@ -17,13 +17,14 @@ A of G's action on the cosets of B (Aschbacher (5.4);
 `Groups.Permutations.Actions`' `cosetAction`).  Factorizations are
 exactly the transitive actions of this kind, as follows:
 
-+  **The transitivity criterion** (Isaacs 8.5; Aschbacher (5.20)): A is
-   transitive on the right cosets of B exactly when G = AB, and so is B
-   on the right cosets of A.  It is Aschbacher's (5.20), which
++  **The transitivity criterion** (Isaacs 8.5, in its proof; Aschbacher
+   (5.20)): A is transitive on the right cosets of B exactly when G = AB,
+   and so is B on the right cosets of A.  Isaacs and Aschbacher state it
+   for G transitive on any set; it is Aschbacher's (5.20), which
    `Groups.Permutations.Primitivity` proves, applied to G acting on the
    cosets of B, where the stabilizer of the coset B is B.
-+  **The stabilizer** (Isaacs 8.5): the stabilizer in A of the coset B
-   is A ∩ B, as a subgroup of A (`Groups.Subgroups.Group`'s
++  **The stabilizer** (Isaacs 8.5, in its proof): the stabilizer in A of
+   the coset B is A ∩ B, as a subgroup of A (`Groups.Subgroups.Group`'s
    `restrict A B`).
 +  **The index** (Dixon 1.T.2): |A : A ∩ B| ≤ |G : B|, with equality
    exactly when G = AB.  The orbit of the coset B under A has
@@ -48,10 +49,7 @@ open import Relation.Binary.PropositionalEquality
                                          using  ( _≡_ ; sym ; trans )
 open import Relation.Unary               using  ( _∈_ ; _≐_ )
 
-import Algebra.Properties.Group as GroupProperties
-
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Bundles.Group  using  ( ⟨_⟩ᵍᵖ )
 open import Classical.Structures.Group.Basic
                                      using  ( Group ; module Group-Op )
 open import Classical.Structures.Group.Complements
@@ -59,16 +57,15 @@ open import Classical.Structures.Group.Complements
 open import Classical.Structures.Group.Complexes
                                      using  ( module Complex )
 open import Classical.Structures.Group.Subgroups
-                                     using  ( IsSubgroup ; DecSubgroup )
+                                     using  ( DecSubgroup )
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Finite.Group             using  ( FiniteGroup )
 open import Groups.Finite.Subset            using  ( DecSubset
                                                    ; module Counting )
 open import Groups.Permutations.Actions     using  ( Action ; module Actions )
-open import Groups.Permutations.Orbits      using  ( module OrbitsBy )
-                                            renaming  ( module OnCosets
-                                                        to OnCosetsᴳ )
+open import Groups.Permutations.Orbits      using  ( module OrbitsBy
+                                                   ; module OnCosets )
 open import Groups.Permutations.Primitivity
                                             using  ( module Primitivity )
 open import Groups.Subgroups.Basic          using  ( module Subgroups )
@@ -90,10 +87,7 @@ module Transitivity (𝔾 : FiniteGroup α ρ) where
     𝒢 : Group α ρ
     𝒢 = FiniteGroup.group 𝔾
 
-  open FiniteGroup 𝔾   using ( setoid )
-  open Setoid setoid   using ( _≈_ ) renaming ( sym to ≈sym ; trans to ≈trans )
-  open Group-Op 𝒢      using ( _∙_ ; ε ; _⁻¹ ; ∙-cong ; idˡ-law ; idʳ-law )
-  open GroupProperties ⟨ 𝒢 ⟩ᵍᵖ  using  ( ε⁻¹≈ε )
+  open Group-Op 𝒢      using ( ε )
   open Complements 𝒢   using ( Factors ; Factors-sym )
   open Complex 𝒢       using ( ∙ᶜ-mono )
   open Subgroups 𝔾     using ( set ; isSubgroup )
@@ -102,23 +96,20 @@ module Transitivity (𝔾 : FiniteGroup α ρ) where
   open Actions 𝔾       using ( cosetAction ; sameRightCoset? )
                        renaming ( restrict to restrictᵃ )
   open AsGroup 𝔾       using ( asFiniteGroup ; restrict )
-  open OnCosetsᴳ 𝔾     using ( cosetAction-transitive ; stabilizer-coset )
+  open OnCosets 𝔾      using ( cosetAction-transitive ; stabilizer-coset )
 
   private variable ℓ ℓ′ : Level
-
-  private
-    -- (ε g) ε⁻¹ ≈ g.
-    ε-sandwich : ∀ g → (ε ∙ g) ∙ ε ⁻¹ ≈ g
-    ε-sandwich g = ≈trans (∙-cong (idˡ-law g) ε⁻¹≈ε) (idʳ-law g)
 ```
 -->
 
 #### A acting on the cosets of B
 
 `onCosets A B` is A acting on the right cosets of B by right
-multiplication.  `OnCosets A B` holds its orbits and stabilizers, from
-`Groups.Permutations.Orbits`' `OrbitsBy`, with the right coset space
-enumerated by first members and compared by B's decider.  For a concrete
+multiplication.  `SubgroupOnCosets A B` holds its orbits and
+stabilizers, from `Groups.Permutations.Orbits`' `OrbitsBy`, with the
+right coset space enumerated by first members and compared by B's
+decider.  (`Groups.Permutations.Orbits`' `OnCosets` is G itself on the
+cosets of a subgroup.)  For a concrete
 group, use them through these names: a type that restates `onCosets A B`
 with `asFiniteGroup A` and `rightCosetSetoid B` from copies of
 `Groups.Subgroups.Group` and `Groups.Subgroups.Cosets` opened elsewhere
@@ -132,8 +123,8 @@ finished after five minutes (`Groups.Factorization.Examples.Transitivity`).
   onCosets A B = restrictᵃ A (cosetAction B)
 
   -- Its orbits and stabilizers.
-  module OnCosets  {ℓ₁ ℓ₂ : Level}
-                   (A : DecSubgroup 𝒢 ℓ₁) (B : DecSubgroup 𝒢 ℓ₂) =
+  module SubgroupOnCosets  {ℓ₁ ℓ₂ : Level}
+                           (A : DecSubgroup 𝒢 ℓ₁) (B : DecSubgroup 𝒢 ℓ₂) =
     OrbitsBy (onCosets A B) (rightCosets B) (sameRightCoset? B)
 ```
 
@@ -148,16 +139,17 @@ Universal Algebra Library's `Factors-sym`).
 
 An element a of A fixes the coset B exactly when B a = B, that is, when
 a lies in B; so the stabilizer of the coset B in A is A ∩ B, as a
-subgroup of A.  By the orbit-stabilizer theorem
-(`Groups.Permutations.Orbits`' `orbit-stabilizer`, Aschbacher (5.11)),
-the orbit of the coset B under A has |A : A ∩ B| members, among the
-|G : B| right cosets of B; they are all of them exactly when A is
-transitive, that is, when G = AB.
+subgroup of A: it is `stabilizer-coset`, read on the members of A.  By
+the orbit-stabilizer theorem (`Groups.Permutations.Orbits`'
+`orbit-stabilizer`, Aschbacher (5.11)), the orbit of the coset B under
+A has |A : A ∩ B| members, among the |G : B| right cosets of B; they
+are all of them exactly when A is transitive, that is, when G = AB.
 
 ```agda
   module _ (A : DecSubgroup 𝒢 ℓ) (B : DecSubgroup 𝒢 ℓ′) where
-    open OnCosets A B  using  ( Transitive ; stabilizer ; orbit ; orbitSetoid
-                              ; orbit-stabilizer ; transitive⇒size≡index )
+    open SubgroupOnCosets A B
+      using  ( Transitive ; stabilizer ; orbit ; orbitSetoid
+             ; orbit-stabilizer ; transitive⇒size≡index )
     open Subgroups (asFiniteGroup A)  using () renaming ( set to setᴬ )
     open Cosets (asFiniteGroup A)     using ( ≐⇒index≡ )
                                       renaming ( index to indexᴬ )
@@ -168,16 +160,14 @@ transitive, that is, when G = AB.
     open Setoid orbitSetoid           using ()
                                       renaming ( sym to ∼sym ; trans to ∼trans )
     private
-      module B = IsSubgroup (isSubgroup B)
-
       -- Aschbacher (5.20) for A on the cosets of B.
       A-transitive⇔ : Transitive ⇔ Factors (set (OrbitsBy.stabilizer
                         (cosetAction B) (rightCosets B) (sameRightCoset? B) ε))
                         (set A)
       A-transitive⇔ = transitive⇔G≐GₓH (cosetAction-transitive B) ε A
 
-    -- Isaacs 8.5, Aschbacher (5.20): A is transitive on the right cosets of
-    -- B exactly when G = AB.
+    -- Isaacs 8.5, in its proof, and Aschbacher (5.20): A is transitive on
+    -- the right cosets of B exactly when G = AB.
     transitive⇔factors : Transitive ⇔ Factors (set A) (set B)
     transitive⇔factors = mk⇔
       (λ tr → Factors-sym (isSubgroup B) (isSubgroup A)
@@ -188,10 +178,10 @@ transitive, that is, when G = AB.
                                 (Factors-sym  (isSubgroup A) (isSubgroup B)
                                               fac x)))
 
-    -- Isaacs 8.5: the stabilizer in A of the coset B is A ∩ B.
+    -- Isaacs 8.5, in its proof: the stabilizer in A of the coset B is A ∩ B.
     stabilizer≐A∩B : setᴬ (stabilizer ε) ≐ setᴬ (restrict A B)
-    stabilizer≐A∩B =  (λ {(a , _)} m → B.respects (ε-sandwich a) m)
-                   ,  (λ {(a , _)} m → B.respects (≈sym (ε-sandwich a)) m)
+    stabilizer≐A∩B =  (λ {(a , _)} → proj₁ (stabilizer-coset B) {a})
+                   ,  (λ {(a , _)} → proj₂ (stabilizer-coset B) {a})
 
     private
       -- The orbit of the coset B under A has |A : A ∩ B| members.
@@ -229,9 +219,10 @@ The criterion with the two subgroups exchanged: B is transitive on the
 right cosets of A exactly when G = BA, which holds exactly when G = AB.
 
 ```agda
-  -- Isaacs 8.5: B is transitive on the right cosets of A exactly when G = AB.
+  -- Isaacs 8.5, in its proof: B is transitive on the right cosets of A
+  -- exactly when G = AB.
   transitive⇔factorsʳ : (A : DecSubgroup 𝒢 ℓ) (B : DecSubgroup 𝒢 ℓ′)
-    → OnCosets.Transitive B A ⇔ Factors (set A) (set B)
+    → SubgroupOnCosets.Transitive B A ⇔ Factors (set A) (set B)
   transitive⇔factorsʳ A B = mk⇔
     (λ tr → Factors-sym (isSubgroup B) (isSubgroup A)
               (Equivalence.to (transitive⇔factors B A) tr))

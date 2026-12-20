@@ -23,10 +23,10 @@ that need no action, as follows:
    equality exactly when G = AB.  It follows from the product formula
    of `Groups.Subgroups.Products` (Aschbacher (1.7)(3)), |AB| |A ∩ B| =
    |A| |B|, since AB is a subset of G.
-+  **Conjugates of the factors** (Dixon 9.7): if G = AB, then G = A^g B^h
-   for all g and h in G, where A^g = g⁻¹ A g is Aschbacher's conjugate;
-   and A^g ∩ B^h is a conjugate of A ∩ B.  Both come from one element k
-   with A^g = A^k and B^h = B^k.
++  **Conjugates of the factors**: if G = AB, then G = A^g B^h for all g
+   and h in G (Dixon 9.7), where A^g = g⁻¹ A g is Aschbacher's
+   conjugate; and A^g ∩ B^h is a conjugate of A ∩ B.  Both come from one
+   element k with A^g = A^k and B^h = B^k.
 +  **No factorization by two conjugates** (Kurzweil and Stellmacher,
    Exercise 1.1.5; Dixon 9.8): if G = A A^g, then G = A; so a proper
    subgroup is never conjugate to a subgroup that it factorizes G with.
@@ -79,8 +79,11 @@ open import Classical.Structures.Group.Subgroups
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Finite.Group         using  ( FiniteGroup )
 open import Groups.Finite.Subset        using  ( DecSubset ; module Counting )
+open import Groups.Permutations.Actions using  ( module Actions )
 open import Groups.Subgroups.Basic      using  ( module Subgroups )
 open import Groups.Subgroups.Cosets     using  ( module Cosets )
+open import Groups.Subgroups.Normalizers
+                                        using  ( module Normalizers )
 open import Groups.Subgroups.Products   using  ( module Products )
 
 private variable α ρ : Level
@@ -106,11 +109,13 @@ module Factorizations (𝔾 : FiniteGroup α ρ) where
                                        ; //-rightDividesʳ )
   open SetoidReasoning setoid   using  ( begin_ ; step-≈-⟩ ; step-≈-⟨ ; _∎ )
   open Complex 𝒢                using  ( ∙ᶜ-mono )
-  open Conjugate 𝒢              using  ( conj-syntax ; conj-cong ; conj-congᵍ
-                                       ; conj-∙-hom ; conj-action-∙
+  open Conjugate 𝒢              using  ( conj-syntax ; conj-cong ; conj-∙-hom
                                        ; conj-conj⁻¹ ; conj⁻¹-conj )
   open Subgroups 𝔾              using  ( set ; isSubgroup ; ∣_∣ ; _∩ᵈ_ ; _∙ᵈ_
-                                       ; preimage )
+                                       ; preimage ; normalizer )
+  open Actions 𝔾                using  ( SameConjugate ; ≈⇒sameConjugate
+                                       ; normalizes⇒sameConjugate )
+  open Normalizers 𝔾            using  ( H⊆N[H] )
   open Cosets 𝔾                 using  ( 0<∣H∣ )
   open Products 𝔾               using  ( product-formula ; ∣NK∣≡∣G∣ )
   open Counting finite          using  ( ∣P∣≤n ; ∣P∣≡n⇒∈P )
@@ -179,49 +184,39 @@ a subset of G with |G| elements holds every element
 
 Write x ^ g for g x g⁻¹, the Agda Universal Algebra Library's
 conjugation, so that Aschbacher's A^g = g⁻¹ A g, `preimage g A`, is the
-set of the x with x ^ g in A.  Three facts about these conjugates come
-first, as private lemmas of the proofs: elements that are equal give the
-same conjugate (the fact that `Groups.Permutations.Actions` states as
-`≈⇒sameConjugate`, which this module does not import); A^(a g) = A^g for
-a in A, since x ^ (a g) = (x ^ g) ^ a and conjugation by a maps A onto
-A; and A^g lies in A for g in A.
+set of the x with x ^ g in A.  `Groups.Permutations.Actions`'
+`SameConjugate A g h` says A^g = A^h; its `≈⇒sameConjugate` gives it
+for g ≈ h, and its `normalizes⇒sameConjugate` for g h⁻¹ in N_G(A).  Two
+facts follow, as private lemmas of the proofs: A^(a g) = A^g for a in
+A, since (a g) g⁻¹ = a lies in A, which lies in N_G(A)
+(`Groups.Subgroups.Normalizers`' `H⊆N[H]`); and A^g lies in A for g in
+A, since conjugation by g⁻¹ maps A into A.
 
 ```agda
   private
     module _ (A : DecSubgroup 𝒢 ℓ) where
       private
         module A = IsSubgroup (isSubgroup A)
-
-        -- Conjugation by a member of A maps A into A.
-        conj∈ : ∀ {b y} → b ∈ set A → y ∈ set A → y ^ b ∈ set A
-        conj∈ b∈A y∈A = A.∙-closed (A.∙-closed b∈A y∈A) (A.⁻¹-closed b∈A)
-
-      -- g ≈ h gives A^g = A^h.
-      preimage-cong : ∀ {g h} → g ≈ h
-        → set (preimage g A) ≐ set (preimage h A)
-      preimage-cong g≈h =  (λ {x} m → A.respects (conj-congᵍ x g≈h) m)
-                        ,  (λ {x} m → A.respects (conj-congᵍ x (≈sym g≈h)) m)
+        module N = IsSubgroup (isSubgroup (normalizer A))
 
       -- For a in A, A^(a g) = A^g.
-      preimage-absorb : ∀ {a} g → a ∈ set A
-        → set (preimage (a ∙ g) A) ≐ set (preimage g A)
-      preimage-absorb {a} g a∈A =
-        (λ {x} m → A.respects (conj⁻¹-conj a (x ^ g))
-                     (conj∈ (A.⁻¹-closed a∈A)
-                            (A.respects (conj-action-∙ a g x) m))) ,
-        (λ {x} m → A.respects (≈sym (conj-action-∙ a g x)) (conj∈ a∈A m))
+      preimage-absorb : ∀ {a} g → a ∈ set A → SameConjugate A (a ∙ g) g
+      preimage-absorb {a} g a∈A = normalizes⇒sameConjugate A (a ∙ g) g
+        (N.respects (≈sym (//-rightDividesʳ g a)) (H⊆N[H] A a∈A))
 
       -- For g in A, A^g lies in A.
       preimage⊆ : ∀ {g} → g ∈ set A → set (preimage g A) ⊆ set A
       preimage⊆ {g} g∈A {x} m =
-        A.respects (conj⁻¹-conj g x) (conj∈ (A.⁻¹-closed g∈A) m)
+        A.respects (conj⁻¹-conj g x) (proj₂ (H⊆N[H] A g∈A m))
 ```
 
 If G = AB, then g h⁻¹ = a b for some a in A and b in B, and k = a⁻¹ g is
 b h; so A^g = A^k and B^h = B^k.  Conjugation by k carries the
 factorization G = AB to G = A^k B^k, since x ^ k = a′ b′ gives x =
 a′ ^ k⁻¹ b′ ^ k⁻¹; so G = A^g B^h (Dixon 9.7).  And A^g ∩ B^h = A^k ∩
-B^k, which is (A ∩ B)^k by definition.
+B^k, which is (A ∩ B)^k by definition.  Both proofs take k apart with a
+`let`: a `with` on `common-conjugate g h` cost 0.6 to 1.1 s in each of
+them, where the `let` costs under 20 ms (measured 2026-12-20).
 
 ```agda
   module _  (A : DecSubgroup 𝒢 ℓ) (B : DecSubgroup 𝒢 ℓ′)
@@ -229,13 +224,12 @@ B^k, which is (A ∩ B)^k by definition.
 
     -- If G = AB, one element k gives A^g = A^k and B^h = B^k.
     common-conjugate : (g h : Carrier)
-      → ∃[ k ] (  set (preimage g A) ≐ set (preimage k A)
-               ×  set (preimage h B) ≐ set (preimage k B) )
+      → ∃[ k ] (SameConjugate A g k × SameConjugate B h k)
     common-conjugate g h with fac (g ∙ h ⁻¹)
     ... | a , b , a∈A , b∈B , gh⁻¹≈ab =
       a ⁻¹ ∙ g ,
       ≐-sym (preimage-absorb A g (IsSubgroup.⁻¹-closed (isSubgroup A) a∈A)) ,
-      ≐-sym (≐-trans (preimage-cong B k≈bh) (preimage-absorb B h b∈B))
+      ≐-sym (≐-trans (≈⇒sameConjugate B k≈bh) (preimage-absorb B h b∈B))
       where
       -- a⁻¹ g = b h.
       k≈bh : a ⁻¹ ∙ g ≈ b ∙ h
@@ -249,8 +243,8 @@ B^k, which is (A ∩ B)^k by definition.
     -- Dixon 9.7: if G = AB, then G = A^g B^h.
     factors-conjugates : (g h : Carrier)
       → Factors (set (preimage g A)) (set (preimage h B))
-    factors-conjugates g h x with common-conjugate g h
-    ... | k , Aᵍ≐Aᵏ , Bʰ≐Bᵏ =
+    factors-conjugates g h x =
+      let (k , Aᵍ≐Aᵏ , Bʰ≐Bᵏ) = common-conjugate g h in
       ∙ᶜ-mono (proj₂ Aᵍ≐Aᵏ) (proj₂ Bʰ≐Bᵏ) (factors-preimage k x)
       where
       module A = IsSubgroup (isSubgroup A)
@@ -275,8 +269,8 @@ B^k, which is (A ∩ B)^k by definition.
     meet-conjugate : (g h : Carrier)
       → ∃[ k ] (  set (preimage g A ∩ᵈ preimage h B)
                ≐  set (preimage k (A ∩ᵈ B)) )
-    meet-conjugate g h with common-conjugate g h
-    ... | k , Aᵍ≐Aᵏ , Bʰ≐Bᵏ =
+    meet-conjugate g h =
+      let (k , Aᵍ≐Aᵏ , Bʰ≐Bᵏ) = common-conjugate g h in
       k ,
       (λ (p , q) → proj₁ Aᵍ≐Aᵏ p , proj₁ Bʰ≐Bᵏ q) ,
       (λ (p , q) → proj₂ Aᵍ≐Aᵏ p , proj₂ Bʰ≐Bᵏ q)

@@ -11,15 +11,20 @@ author: "the agda-groups development team"
 This is the `Groups.Factorization.Frattini` module of the agda-groups
 library.
 
-The Frattini argument, in the general form of Aschbacher (6.3): for
-subgroups X and H of a finite group G, G = N_G(X) H exactly when every
-conjugate X^g of X by an element of G is a conjugate X^h by an element h
-of H.  Here X^g = g⁻¹ X g is Aschbacher's conjugate,
-`Groups.Subgroups.Basic`'s `preimage g X`.  Aschbacher states it for H
-normal and X inside H, and in the order G = H N_G(X); neither hypothesis
-is needed for the factorization, and `Factors-sym` gives the other order.
-The proof is `Groups.Permutations.Actions`' `sameConjugate⇔`: X^g = X^h
-exactly when g h⁻¹ normalizes X, that is, when g lies in N_G(X) h.
+The Frattini argument, after Aschbacher (6.3): for subgroups X and H of
+a finite group G, G = N_G(X) H exactly when every conjugate X^g of X by
+an element of G is a conjugate X^h by an element h of H.  Here X^g =
+g⁻¹ X g is Aschbacher's conjugate, `Groups.Subgroups.Basic`'s
+`preimage g X`, and X^g = X^h is `Groups.Permutations.Actions`'
+`SameConjugate X g h`.  Aschbacher takes H normal and X any subset of H,
+and writes G = H N_G(X).  Here H is any subgroup, since neither of his
+hypotheses on H is needed for the factorization, and `Factors-sym` gives
+the other order; but X is a subgroup, since `preimage` and `normalizer`
+take one.  His second sentence, that H then has |G : H N_G(X)| orbits of
+equal length on the conjugates of X, is not stated here.  The proof is
+the two directions of `Groups.Permutations.Actions`' `sameConjugate⇔`:
+X^g = X^h exactly when g h⁻¹ normalizes X, that is, when g lies in
+N_G(X) h.
 
 Its best-known case, G = N_G(P) N for N normal and P a Sylow p-subgroup
 of N (Aschbacher (6.2); Gorenstein 1.3.7; Isaacs 1.13; Kurzweil and
@@ -37,7 +42,7 @@ open import Data.Product.Base            using  ( _,_ ; _×_ ; ∃-syntax )
 open import Function.Bundles             using  ( _⇔_ ; mk⇔ )
 open import Level                        using  ( Level )
 open import Relation.Binary.Bundles      using  ( Setoid )
-open import Relation.Unary               using  ( _∈_ ; _≐_ )
+open import Relation.Unary               using  ( _∈_ )
 
 import Algebra.Properties.Group as GroupProperties
 
@@ -77,8 +82,8 @@ module Frattini (𝔾 : FiniteGroup α ρ) where
   open Group-Op 𝒢      using ( _∙_ ; _⁻¹ ; ∙-cong )
   open GroupProperties ⟨ 𝒢 ⟩ᵍᵖ  using ( //-rightDividesˡ ; //-rightDividesʳ )
   open Complements 𝒢   using ( Factors )
-  open Subgroups 𝔾     using ( set ; isSubgroup ; preimage ; normalizer )
-  open Actions 𝔾       using  ( normalizes⇒sameConjugate
+  open Subgroups 𝔾     using ( set ; isSubgroup ; normalizer )
+  open Actions 𝔾       using  ( SameConjugate ; normalizes⇒sameConjugate
                               ; sameConjugate⇒normalizes )
 
   private variable ℓ ℓ′ : Level
@@ -98,13 +103,13 @@ N_G(X), and g = (g h⁻¹) h.
     -- every conjugate of X is a conjugate by an element of H.
     frattini-argument :
       Factors (set (normalizer X)) (set H)
-        ⇔ (∀ g → ∃[ h ] (h ∈ set H × set (preimage g X) ≐ set (preimage h X)))
+        ⇔ (∀ g → ∃[ h ] (h ∈ set H × SameConjugate X g h))
     frattini-argument = mk⇔ to from
       where
       -- Every conjugate of X by an element of G is one by an element of H.
       Conjugates : _
       Conjugates =
-        ∀ g → ∃[ h ] (h ∈ set H × set (preimage g X) ≐ set (preimage h X))
+        ∀ g → ∃[ h ] (h ∈ set H × SameConjugate X g h)
 
       -- g = n h gives g h⁻¹ = n.
       gh⁻¹≈n : ∀ {g n h} → g ≈ n ∙ h → g ∙ h ⁻¹ ≈ n

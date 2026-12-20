@@ -139,13 +139,15 @@ lists its modules and re-exports them.  They are the following:
    and `Groups.Sylow.Examples.PGroups`;
 +  factorizations of a finite group G = AB by two subgroups:
    `Groups.Factorization.Basic` (G = AB decided; the order criterion;
-   the conjugates of the factors, and no factorization by a subgroup and
-   its conjugate; the overgroups of a factor, and the Dedekind identity),
-   `Groups.Factorization.Transitivity` (one factor transitive on the
-   cosets of the other, the stabilizer A ∩ B, and |A : A ∩ B| ≤ |G : B|
-   with equality exactly when G = AB) and `Groups.Factorization.Frattini`
-   (the Frattini argument, in Aschbacher's general form), with the
-   evaluations on S₄ in `Groups.Factorization.Examples.Basic`,
+   the conjugates of the factors, and no factorization by a proper
+   subgroup and its conjugate; the overgroups of a factor, and the
+   Dedekind identity), `Groups.Factorization.Transitivity` (one factor
+   transitive on the cosets of the other, the stabilizer A ∩ B, and
+   |A : A ∩ B| ≤ |G : B| with equality exactly when G = AB) and
+   `Groups.Factorization.Frattini` (the Frattini argument for subgroups
+   X and H, G = N_G(X) H, after Aschbacher (6.3) without his hypotheses
+   on H), with the evaluations on S₄ in
+   `Groups.Factorization.Examples.Basic`,
    `Groups.Factorization.Examples.Conjugates`,
    `Groups.Factorization.Examples.Transitivity` and
    `Groups.Factorization.Examples.Frattini`.
