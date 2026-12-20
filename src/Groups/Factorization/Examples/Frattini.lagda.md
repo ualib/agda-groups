@@ -37,8 +37,9 @@ open import Data.Vec.Base                using  ()
 open import Function.Bundles             using  ( Equivalence )
 open import Relation.Binary.PropositionalEquality
                                          using  ( _≡_ ; refl )
-open import Relation.Nullary.Decidable   using  ( does ; from-yes )
-open import Relation.Unary               using  ( _∈_ ; _≐_ )
+open import Relation.Nullary.Decidable   using  ( does ; from-yes ; from-no )
+open import Relation.Nullary.Negation    using  ( ¬_ )
+open import Relation.Unary               using  ( _∈_ ; _⊆_ ; _≐_ )
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Factorization.Basic     using  ( module Factorizations )
@@ -49,17 +50,17 @@ open import Groups.Subgroups.Generated     using  ( module Generated )
 ```
 -->
 
-The normalizer of C₃ in S₄ is the symmetric group on the points 0, 1
-and 2, of order 6, and S₄ = N(C₃) A₄; so every conjugate of C₃ in S₄ is
-a conjugate by an element of A₄ (Aschbacher (6.3)).  The normalizer of
-C₄ is the dihedral group of order 8, which holds V, so N(C₄) V is not S₄,
-and some conjugate of C₄ is no conjugate by an element of V.
+The normalizer of C₃ in S₄ has order 6, and S₄ = N(C₃) A₄; so every
+conjugate of C₃ in S₄ is a conjugate by an element of A₄ (Aschbacher
+(6.3)).  The normalizer of C₄ has order 8 and holds V, so N(C₄) V is
+N(C₄), not S₄; so, by the converse, some conjugate of C₄ is no conjugate
+by an element of V.
 
 ```agda
 module S₄-frattini where
   open Generated (Sym 4)       using  ( Generators ; mkGenerators ; ⟨_⟩
                                       ; normalizerGen )
-  open Subgroups (Sym 4)       using  ( set ; ∣_∣ ; preimage )
+  open Subgroups (Sym 4)       using  ( set ; ∣_∣ ; preimage ; _⊆?_ )
   open Factorizations (Sym 4)  using  ( Factors ; factors? )
   open Frattini (Sym 4)        using  ( frattini-argument )
 
@@ -92,7 +93,19 @@ module S₄-frattini where
                  ×  set (preimage g ⟨ ℂ₃ ⟩) ≐ set (preimage h ⟨ ℂ₃ ⟩) )
   C₃-conjugates = Equivalence.to (frattini-argument ⟨ ℂ₃ ⟩ ⟨ 𝔸₄ ⟩) N[C₃]A₄
 
-  -- ... while S₄ ≠ N(C₄) V.
+  -- ... while V lies in N(C₄) ...
+  V⊆N[C₄] : set ⟨ 𝕍 ⟩ ⊆ set (normalizerGen ℂ₄)
+  V⊆N[C₄] {x} = from-yes (⟨ 𝕍 ⟩ ⊆? normalizerGen ℂ₄) {x}
+
+  -- ... so S₄ ≠ N(C₄) V ...
   N[C₄]V : does (factors? (normalizerGen ℂ₄) ⟨ 𝕍 ⟩) ≡ false
   N[C₄]V = refl
+
+  -- ... and some conjugate of C₄ is no conjugate by an element of V.
+  C₄-not-by-V :
+    ¬ (∀ g → ∃[ h ] (  h ∈ set ⟨ 𝕍 ⟩
+                    ×  set (preimage g ⟨ ℂ₄ ⟩) ≐ set (preimage h ⟨ ℂ₄ ⟩) ))
+  C₄-not-by-V c =
+    from-no  (factors? (normalizerGen ℂ₄) ⟨ 𝕍 ⟩)
+             (Equivalence.from (frattini-argument ⟨ ℂ₄ ⟩ ⟨ 𝕍 ⟩) c)
 ```

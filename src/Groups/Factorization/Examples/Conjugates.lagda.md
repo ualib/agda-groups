@@ -34,6 +34,7 @@ open import Data.Product.Base            using  ( _,_ ; _×_ ; ∃-syntax )
 open import Data.Vec.Base                using  ()
                                          renaming  ( [] to []ᵛ
                                                    ; _∷_ to infixr 5 _∷ᵛ_ )
+open import Function.Bundles             using  ( Equivalence )
 open import Relation.Binary.PropositionalEquality
                                          using  ( _≡_ ; refl )
 open import Relation.Nullary.Decidable   using  ( does ; from-yes ; from-no )
@@ -57,7 +58,8 @@ module S₄-conjugates where
   open Subgroups (Sym 4)       using  ( set ; ∣_∣ ; _∩ᵈ_ ; _∙ᵈ_ ; preimage
                                       ; _⊆?_ ; _∈?_ )
   open Factorizations (Sym 4)  using  ( Factors ; factors?
-                                      ; ∣A∣*∣B∣≤∣G∣*∣A∩B∣ ; common-conjugate
+                                      ; ∣A∣*∣B∣≤∣G∣*∣A∩B∣ ; factors⇔orders
+                                      ; common-conjugate
                                       ; factors-conjugates ; meet-conjugate
                                       ; factors-conjugate⇒whole
                                       ; factors⇒¬conjugate
@@ -129,9 +131,11 @@ G₀ ∩ D₄, so it has order 2.
 
 G₁ = G₀^(0 1), the stabilizer of the point 1, is a conjugate of G₀, and
 (0 1) lies outside G₀, so S₄ ≠ G₀ G₁ (Kurzweil and Stellmacher, Exercise
-1.1.5).  The decider agrees, and so do the orders: |G₀| |G₁| = 36 is
-less than 24 |G₀ ∩ G₁| = 48 (Dixon 9.T.1).  Since S₄ = G₀ D₄ and G₀ is
-proper, D₄ is no conjugate of G₀ (Dixon 9.8).
+1.1.5).  The decider agrees, and so does the order criterion (Dixon
+9.T.1): |G₀| |G₁| = 36 is not 24 |G₀ ∩ G₁| = 48.  The inequality
+36 ≤ 48 is its other half, which holds for every pair of subgroups.
+Since S₄ = G₀ D₄ and G₀ is proper, D₄ is no conjugate of G₀ (Dixon
+9.8).
 
 ```agda
   -- (0 1) lies outside G₀ ...
@@ -146,8 +150,16 @@ proper, D₄ is no conjugate of G₀ (Dixon 9.8).
   G₀G₁-decided : does (factors? ⟨ 𝔾₀ ⟩ (preimage t₀₁ ⟨ 𝔾₀ ⟩)) ≡ false
   G₀G₁-decided = refl
 
-  -- ... and the orders: |G₀| |G₁| ≤ |S₄| |G₀ ∩ G₁|, which Agda evaluates
-  -- to 36 ≤ 48.
+  -- ... and so do the orders: |G₀| |G₁| = 36 is not |S₄| |G₀ ∩ G₁| = 48 ...
+  G₀G₁-by-orders : ¬ Factors (set ⟨ 𝔾₀ ⟩) (set (preimage t₀₁ ⟨ 𝔾₀ ⟩))
+  G₀G₁-by-orders fac =
+    36≢48 (Equivalence.to (factors⇔orders ⟨ 𝔾₀ ⟩ (preimage t₀₁ ⟨ 𝔾₀ ⟩)) fac)
+    where
+    36≢48 : ¬ (36 ≡ 48)
+    36≢48 ()
+
+  -- ... while |G₀| |G₁| ≤ |S₄| |G₀ ∩ G₁|, true of every pair, which Agda
+  -- evaluates to 36 ≤ 48.
   G₀G₁-≤ : 36 ≤ 48
   G₀G₁-≤ = ∣A∣*∣B∣≤∣G∣*∣A∩B∣ ⟨ 𝔾₀ ⟩ (preimage t₀₁ ⟨ 𝔾₀ ⟩)
 

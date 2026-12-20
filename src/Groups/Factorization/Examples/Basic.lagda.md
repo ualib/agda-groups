@@ -92,9 +92,12 @@ module S₄-factorizations where
 #### Five factorizations, and the order criterion
 
 S₄ = G₀ C₄ = G₀ V = G₀ D₄ = A₄ T = C₃ D₄, each decided by `factors?`.
-The order criterion (Dixon 9.T.1) then gives |A| |B| = 24 |A ∩ B| for
-each pair; for G₀ and D₄ it is 6 · 8 = 24 · 2.  The meets of the five
-pairs have orders 1, 1, 2, 1 and 1.
+The order criterion (Dixon 9.T.1), applied to S₄ = G₀ D₄, gives
+|G₀| |D₄| = 24 |G₀ ∩ D₄|, that is, 6 · 8 = 24 · 2.  The meets of the
+five pairs have orders 1, 1, 2, 1 and 1, so the orders above give
+|A| |B| = 24 |A ∩ B| for the other four pairs too.  Conversely, the
+orders alone give a factorization: 6 · 4 = 24 · 1 gives S₄ = G₀ C₄ again,
+without the decider.
 
 ```agda
   -- S₄ = G₀ C₄ ...
@@ -126,4 +129,8 @@ pairs have orders 1, 1, 2, 1 and 1.
            ∷ ∣ ⟨ 𝔸₄ ⟩ ∩ᵈ ⟨ 𝕋 ⟩ ∣ ∷ ∣ ⟨ ℂ₃ ⟩ ∩ᵈ ⟨ 𝔻₄ ⟩ ∣ ∷ []
            ≡ 1 ∷ 1 ∷ 2 ∷ 1 ∷ 1 ∷ []
   meets = refl
+
+  -- Conversely, |G₀| |C₄| = |S₄| |G₀ ∩ C₄|, computed, gives S₄ = G₀ C₄.
+  G₀C₄-by-orders : Factors (set ⟨ 𝔾₀ ⟩) (set ⟨ ℂ₄ ⟩)
+  G₀C₄-by-orders = Equivalence.from (factors⇔orders ⟨ 𝔾₀ ⟩ ⟨ ℂ₄ ⟩) refl
 ```

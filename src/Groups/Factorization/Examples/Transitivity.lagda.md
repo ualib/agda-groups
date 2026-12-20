@@ -21,11 +21,14 @@ A statement about a concrete subgroup A acting on the cosets of B is
 cheapest through the names of `Transitivity`: `SubgroupOnCosets A B` and
 the theorems.  A type that names `asFiniteGroup A`, `rightCosetSetoid B`
 or an index through copies of `Groups.Subgroups.Group` and
-`Groups.Subgroups.Cosets` that this module opens itself, beside the
+`Groups.Subgroups.Cosets` opened in the examples module, beside the
 copies inside `Transitivity`, makes Agda compare the two by evaluating
-both: the type of `onCosets C₄ G₀` restated that way had not checked
-after five minutes, so `C₄-on-cosets` leaves its type to Agda, and each
-index in a stated type below costs its evaluation, 70 to 170 ms.
+both.  The type of `onCosets C₄ G₀` restated that way had not checked
+after five minutes, so `C₄-on-cosets` leaves its type to Agda.  An index
+is stated here as the number Agda evaluates it to: `index≡`, with the
+two indices in its type (`Cosets.index (asFiniteGroup C₄) (restrict C₄
+G₀) ≡ index G₀`), took 0.31 s, and as `4 ≡ 4` it takes 0.15 s, as each
+definition below that evaluates two indices does (measured 2026-12-20).
 
 <!--
 ```agda
@@ -45,6 +48,7 @@ open import Function.Bundles             using  ( Equivalence )
 open import Relation.Binary.PropositionalEquality
                                          using  ( _≡_ ; refl )
 open import Relation.Nullary.Decidable   using  ( does ; from-yes )
+open import Relation.Nullary.Negation    using  ( ¬_ )
 open import Relation.Unary               using  ( _≐_ )
 
 -- Imports from agda-algebras --------------------------------------------------
@@ -59,7 +63,6 @@ open import Groups.Permutations.Actions        using  ( Action )
 open import Groups.Permutations.Symmetric      using  ( Perm ; fromImages
                                                       ; Sym )
 open import Groups.Subgroups.Basic             using  ( module Subgroups )
-open import Groups.Subgroups.Cosets            using  ( module Cosets )
 open import Groups.Subgroups.Generated         using  ( module Generated )
 open import Groups.Subgroups.Group             using  ( module AsGroup )
 ```
@@ -71,7 +74,6 @@ open import Groups.Subgroups.Group             using  ( module AsGroup )
 module S₄-transitivity where
   open Generated (Sym 4)       using  ( Generators ; mkGenerators ; ⟨_⟩ )
   open Subgroups (Sym 4)       using  ( set ; isSubgroup )
-  open Cosets (Sym 4)          using  ( index )
   open AsGroup (Sym 4)         using  ( asFiniteGroup ; restrict )
   open Group-Op (FiniteGroup.group (Sym 4))
                                using  ( ε )
@@ -106,11 +108,15 @@ module S₄-transitivity where
 #### Transitive subgroups, the stabilizer and the index
 
 Since S₄ = G₀ C₄, G₀ is transitive on the six right cosets of C₄, and C₄
-on the four right cosets of G₀ (Isaacs 8.5; Aschbacher (5.20)); the
-stabilizer in C₄ of the coset G₀ is C₄ ∩ G₀.  So |C₄ : C₄ ∩ G₀| =
-|S₄ : G₀| (Dixon 1.T.2), with C₄ ∩ G₀ trivial.  C₃ G₀ is not S₄, and
-|C₃ : C₃ ∩ G₀| = 3 is less than |S₄ : G₀| = 4: the orbit of the coset G₀
-under C₃ misses one of the four cosets.
+on the four right cosets of G₀ (Isaacs 8.5, in its proof; Aschbacher
+(5.20)); the stabilizer in C₄ of the coset G₀ is C₄ ∩ G₀.  So
+|C₄ : C₄ ∩ G₀| = |S₄ : G₀| (Dixon 1.T.2); conversely, the two indices,
+computed, give S₄ = C₄ G₀ without the decider.  For C₃ they differ:
+|C₃ : C₃ ∩ G₀| = 3 is not |S₄ : G₀| = 4, so S₄ ≠ C₃ G₀ (Dixon 1.T.2),
+as the decider says; so C₃ is not transitive on the four right cosets
+of G₀, and G₀ is not transitive on the eight right cosets of C₃.  The
+inequality 3 ≤ 4 is the other half of Dixon 1.T.2, which holds for every
+pair of subgroups.
 
 ```agda
   -- C₄ acting on the right cosets of G₀.
@@ -132,13 +138,35 @@ under C₃ misses one of the four cosets.
     ≐ Subgroups.set (asFiniteGroup ⟨ ℂ₄ ⟩) (restrict ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩)
   C₄-stabilizer = stabilizer≐A∩B ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩
 
-  -- ... so |C₄ : C₄ ∩ G₀| = |S₄ : G₀|.
-  index≡ :  Cosets.index (asFiniteGroup ⟨ ℂ₄ ⟩) (restrict ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩)
-            ≡ index ⟨ 𝔾₀ ⟩
+  -- ... so |C₄ : C₄ ∩ G₀| = |S₄ : G₀|, which Agda evaluates to 4 ≡ 4.
+  index≡ : 4 ≡ 4
   index≡ = Equivalence.to (factors⇔index≡index ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩)
              (Factors-sym (isSubgroup ⟨ 𝔾₀ ⟩) (isSubgroup ⟨ ℂ₄ ⟩) G₀C₄)
 
-  -- |C₃ : C₃ ∩ G₀| ≤ |S₄ : G₀|, which Agda evaluates to 3 ≤ 4.
+  -- Conversely, the indices, computed, give S₄ = C₄ G₀.
+  C₄G₀-by-index : Factors (set ⟨ ℂ₄ ⟩) (set ⟨ 𝔾₀ ⟩)
+  C₄G₀-by-index = Equivalence.from (factors⇔index≡index ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩) refl
+
+  -- |C₃ : C₃ ∩ G₀| = 3 is not |S₄ : G₀| = 4, so S₄ ≠ C₃ G₀ ...
+  C₃G₀-by-index : ¬ Factors (set ⟨ ℂ₃ ⟩) (set ⟨ 𝔾₀ ⟩)
+  C₃G₀-by-index fac =
+    3≢4 (Equivalence.to (factors⇔index≡index ⟨ ℂ₃ ⟩ ⟨ 𝔾₀ ⟩) fac)
+    where
+    3≢4 : ¬ (3 ≡ 4)
+    3≢4 ()
+
+  -- ... so C₃ is not transitive on the right cosets of G₀ ...
+  C₃-not-transitive : ¬ SubgroupOnCosets.Transitive ⟨ ℂ₃ ⟩ ⟨ 𝔾₀ ⟩
+  C₃-not-transitive tr =
+    C₃G₀-by-index (Equivalence.to (transitive⇔factors ⟨ ℂ₃ ⟩ ⟨ 𝔾₀ ⟩) tr)
+
+  -- ... nor G₀ on the right cosets of C₃ ...
+  G₀-not-transitive : ¬ SubgroupOnCosets.Transitive ⟨ 𝔾₀ ⟩ ⟨ ℂ₃ ⟩
+  G₀-not-transitive tr =
+    C₃G₀-by-index (Equivalence.to (transitive⇔factorsʳ ⟨ ℂ₃ ⟩ ⟨ 𝔾₀ ⟩) tr)
+
+  -- ... while |C₃ : C₃ ∩ G₀| ≤ |S₄ : G₀|, true of every pair, which Agda
+  -- evaluates to 3 ≤ 4.
   C₃G₀-index : 3 ≤ 4
   C₃G₀-index = index≤index ⟨ ℂ₃ ⟩ ⟨ 𝔾₀ ⟩
 ```
