@@ -79,7 +79,8 @@ open import Relation.Binary.PropositionalEquality
                                                 ; cong ; cong₂
                                                 ; module ≡-Reasoning )
                                          renaming ( setoid to ≡-setoid )
-open import Relation.Nullary.Decidable   using  ( yes ; no )
+open import Relation.Nullary.Decidable.Core
+                                         using  ( yes ; no ; recompute )
 
 import Relation.Binary.Construct.On as On
 
@@ -140,19 +141,41 @@ images are: the vector of the inverse is then equal too (`⁻¹-cong`
 below), so nothing is lost, and the equality is decided by comparing n
 points.
 
+The two proofs that the vectors compose to the identity are
+**irrelevant** fields (a dot before the name): Agda checks them where a
+permutation is built and never compares them, so two permutations with
+the same vectors are one term, whatever their proofs.  Without the dots,
+Agda compares two spellings of one product of permutations field by
+field, the proofs included, and a product's proofs mention each factor
+again (`_∘ₚ_` below); a lemma about groups then takes seconds to apply
+in Sym(n) or in a subgroup of it taken as a group.  An irrelevant
+field has no projection under `--safe`, so the two proofs
+are given back as functions of the same names and types, recomputed
+from the decided equality of vectors (agda-stdlib's `recompute`), and
+the record's module is opened for its two vectors alone.
+
 ```agda
 -- A permutation of Fin n, by its images and the images of its inverse.
 record Perm (n : ℕ) : Type where
   constructor perm
   field
-    images            : Vec (Fin n) n
-    preimages         : Vec (Fin n) n
-    images-preimages  : images ⨁ preimages ≡ ι
-    preimages-images  : preimages ⨁ images ≡ ι
+    images             : Vec (Fin n) n
+    preimages          : Vec (Fin n) n
+    .images-preimages  : images ⨁ preimages ≡ ι
+    .preimages-images  : preimages ⨁ images ≡ ι
 
-open Perm public
+open Perm public using ( images ; preimages )
 
 module _ {n : ℕ} where
+
+  -- The images and the preimages compose to ι, recomputed from the
+  -- decided equality of vectors ...
+  images-preimages : (σ : Perm n) → images σ ⨁ preimages σ ≡ ι
+  images-preimages (perm s s′ p _) = recompute (≡-dec _≟ᶠ_ (s ⨁ s′) ι) p
+
+  -- ... and so do the preimages and the images.
+  preimages-images : (σ : Perm n) → preimages σ ⨁ images σ ≡ ι
+  preimages-images (perm s s′ _ q) = recompute (≡-dec _≟ᶠ_ (s′ ⨁ s) ι) q
 
   -- The image of a point.
   _⟨$⟩_ : Perm n → Fin n → Fin n
@@ -172,7 +195,9 @@ module _ {n : ℕ} where
 ```
 
 The product applies its right factor first, the identity is `ι`, and the
-inverse exchanges the two vectors.
+inverse exchanges the two vectors.  The product and the inverse match on
+the constructor, so that their proofs are built from the factors'
+irrelevant fields.
 
 ```agda
   infixl 7 _∘ₚ_
@@ -180,13 +205,9 @@ inverse exchanges the two vectors.
 
   -- The product στ: first τ, then σ.
   _∘ₚ_ : Perm n → Perm n → Perm n
-  σ ∘ₚ τ = perm (images σ ⨁ images τ) (preimages τ ⨁ preimages σ)
-    (trans  (⨁-cancel  (images τ) (preimages τ) (images σ) (preimages σ)
-                       (images-preimages τ))
-            (images-preimages σ))
-    (trans  (⨁-cancel  (preimages σ) (images σ) (preimages τ) (images τ)
-                       (preimages-images σ))
-            (preimages-images τ))
+  perm s s′ p q ∘ₚ perm t t′ p′ q′ = perm (s ⨁ t) (t′ ⨁ s′)
+    (trans (⨁-cancel t t′ s s′ p′) p)
+    (trans (⨁-cancel s′ s t′ t q) q′)
 
   -- The identity permutation.
   idₚ : Perm n
@@ -194,8 +215,7 @@ inverse exchanges the two vectors.
 
   -- The inverse permutation.
   _⁻¹ : Perm n → Perm n
-  σ ⁻¹ = perm  (preimages σ) (images σ)
-               (preimages-images σ) (images-preimages σ)
+  perm s s′ p q ⁻¹ = perm s′ s q p
 
   -- Equal permutations have equal inverses.
   ⁻¹-cong : (σ τ : Perm n) → σ ≈ τ → σ ⁻¹ ≈ τ ⁻¹
@@ -305,7 +325,7 @@ evaluation.
   -- refl for a concrete vector.
   fromImages : (v : Vec (Fin n) n) → v ⨁ tabulate (preimage v) ≡ ι
     → tabulate (preimage v) ⨁ v ≡ ι → Perm n
-  fromImages v = perm v (tabulate (preimage v))
+  fromImages v p q = perm v (tabulate (preimage v)) p q
 ```
 
 #### The factorial numbering
