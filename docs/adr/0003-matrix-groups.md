@@ -6,7 +6,7 @@ File: `agda-groups/docs/adr/0003-matrix-groups.md`
 
 +  **Status**: Accepted (William, 2026-12-19).  He chose the option of each
    decision area in the session of [#53]; the record writes his choices
-   down.
+   down.  § 6 was revised on 2026-12-20, after the review of [#62].
 +  **Date**: 2026-12-19.
 +  **Tracking**: [#53] (M5-8, the general linear groups over a prime
    field); [#54] (M5-9, ADR 0002, groups given by generators, which meets
@@ -260,24 +260,51 @@ their own, and that this can wait; he made the repositories the same day.
 
 ## 6.  Spelling a statement at a concrete group
 
-(See also [agda-algebras#654] and [#59].)
+(See also [agda-algebras#654], [#59] and [#62].)
 
-**Decision**.  A statement that instantiates a theorem at a concrete
-group spells the group as the theorem's type does: the same copy of each
-opened name and the same numerals.
+**Decision**.  A counting theorem's type names only what a statement of
+it at a concrete group can write, and the theorem is stated over n with
+an instance of `NonZero n` where the books ask n ≥ 1, as follows:
 
-**Evidence**.  |Z(GL₂(3))| = 2 as an instance of `∣center∣ 1` took
-under 10 ms with the type left to Agda (`_ ≡ 2`), 4.6 s with the group
-written through another copy of `GL` (`S₃′.GL`), 7.9 s with the original
-name in full (`GeneralLinear.GL 𝔽₃ 2`), and under 10 ms with
-`SLTheory.GL 𝔽₃ (suc 1)`, the theorem's own spelling; with the numeral 2
-in place of `suc 1`, 5.4 s.  In each slow case Agda compared the two
-sides by counting the center.  Agda keeps a copy made by a module
-application wherever it checks a type ([agda-algebras#654]).
++  **The original names**: GL_n(F) is `GL 𝔽 n`, through the module
+   `GeneralLinear` opened without its parameter.  An open without
+   arguments brings the original name into scope, where `open
+   GeneralLinear 𝔽` makes a *copy*, a new definition that Agda unfolds to
+   the original; the nonzero vectors, their action, the points and q are
+   likewise `GLTheory`'s, `GLActions`' and `FinField`'s names applied to
+   𝔽, and no module re-exports a copy.
++  **`NonZero n`, not `suc n`**: as agda-stdlib states such lemmas, so
+   that `GL 𝔽 2`, with the numeral, is the spelling.
++  **For the user**: write the theorem's names, not copies such as
+   `module L = GeneralLinear 𝔽` gives, and the theorem's expressions, not
+   their values (`FinField.q 𝔽 ^ 3 ∸ 1`, not 7).
 
-**Status**.  Followed in `Groups.Linear.Examples.Orders`, and in the
-orbit-stabilizer counts of `Groups.Linear.GL`, which go through one lemma
-over an arbitrary transitive action (`transitive⇒order`).
+**Evidence**.  At `b06b7d1` the types named copies: those of the private
+opens of `GLActions`, and `SLTheory`'s, which re-exported `GeneralLinear
+𝔽`.  The review of [#62] measured `order≡∣orbit∣*∣stabilizer∣` at
+GL₃(2), restated through the names a module can write, at 3,970 ms, and
+`index-SL` at GL₂(3) at 1,219 ms; this record's first measurements gave
+4.6 to 7.9 s for |Z(GL₂(3))| = 2 in every spelling but the theorem's own
+copy, `SLTheory.GL 𝔽₃ (suc 1)`.  After the change, on 2026-12-20 (one
+core, load 1.5, `--profile=definitions`), every counting theorem of
+`Groups.Linear.GL` and `Groups.Linear.SL` restated at GL₃(2) or GL₂(3)
+in the original names took under 10 ms (the count of the points, 23 ms);
+through copies made by `module L₂ = GeneralLinear 𝔽₂` and its kind, the
+orbit count at GL₃(2) took 3,146 ms, the center at GL₂(3) 1,889 ms and
+the index 987 ms; with the value 7 for q³ − 1, the orbit count took
+3,179 ms.  In each slow case Agda compared the two sides by counting.
+Agda keeps a copy wherever it checks a type and compares a copy with its
+original by reduction ([agda-algebras#654]).
+
+**Status**.  Adopted on 2026-12-20, after the review of [#62], in
+`Groups.Linear.GL` (`order-GL`, `∣invertible∣`, `onVectors-transitive`,
+`e₀`, `order≡∣orbit∣*∣stabilizer∣`, `onPoints-transitive`,
+`order≡#points*∣stabilizer∣`) and `Groups.Linear.SL` (`detᴴ`,
+`det-onto`, `index-SL`, `order-SL`, `SLGroup`, `∣scalars∣`, `∣center∣`),
+with `transitive⇒order` at the top level of `Groups.Permutations.Orbits`;
+`Groups.Linear.Examples.Orders` states |Z(GL₂(3))| = 2 and |GL₂(3) :
+SL₂(3)| = 2 so.  The modules this library had before, whose types name
+their opens' copies (`Cosets`, `OrbitsBy`), are [#59]'s to measure.
 
 ---
 
@@ -290,19 +317,21 @@ over an arbitrary transitive action (`transitive⇒order`).
 | 3 | An element of GL_n(F) is a matrix with its inverse, the laws irrelevant; GL_n(F) is enumerated by ordered bases, the textbook's subset beside it (§ 3) | Adopted 2026-12-19 (William) | One index in 2.5 s filtered, 1.4 ms by bases; [#58]'s probes: 4 GB exhausted against 2.9 s |
 | 4 | The determinant: the expansion along the first row, Hungerford's characterization, multiplicativity by uniqueness (§ 4) | Adopted 2026-12-19 (William) | The module checks in 1.1 s |
 | 5 | `Fields`, `LinearAlgebra` and `Groups.Linear`; Rotman leads, Hungerford for the field and the determinant (§ 5) | Adopted 2026-12-19 (William) | Rotman numbers every result for every n |
-| 6 | A statement at a concrete group spells the theorem's names and numerals (§ 6) | Followed 2026-12-19 | Under 10 ms against 4.6 to 7.9 s |
+| 6 | A counting theorem's type names the originals, over n with `NonZero n`; a statement at a concrete group writes those names and the theorem's expressions (§ 6) | Adopted 2026-12-20 (the review of [#62]) | Under 10 ms, against 1.0 to 3.2 s through copies or values |
 
 ## References
 
-+  **Issues**: [#53] (M5-8); [#54] (M5-9, ADR 0002); [#58] (M2-6); [#59]
-   (M1-6); [agda-algebras#654].
++  **Issues and pull requests**: [#53] (M5-8); [#54] (M5-9, ADR 0002);
+   [#58] (M2-6); [#59] (M1-6); [#62] (the pull request of [#53]);
+   [agda-algebras#654].
 +  **Docs**: the note [`matrix-groups.md`]; ADR 0001
    [`0001-finite-groups.md`].
 +  **Code**: `Fields.Basic`, `Fields.PrimeField`, `LinearAlgebra.Basic`,
    `LinearAlgebra.Matrices`, `LinearAlgebra.Span`, `LinearAlgebra.Bases`,
    `LinearAlgebra.Determinant`, `Groups.Linear.Basic`, `Groups.Linear.GL`,
    `Groups.Linear.SL`, `Groups.Linear.Examples.Orders`,
-   `Groups.Linear.Examples.Isomorphism`.
+   `Groups.Linear.Examples.Isomorphism`, `LinearAlgebra.Examples`;
+   `transitive⇒order` in `Groups.Permutations.Orbits`.
 +  **Books**: J. J. Rotman, *An Introduction to the Theory of Groups*, 4th
    ed., Graduate Texts in Mathematics 148, Springer, 1995; T. W.
    Hungerford, *Algebra*, Graduate Texts in Mathematics 73, Springer,
@@ -317,6 +346,7 @@ over an arbitrary transitive action (`transitive⇒order`).
 [#54]: https://github.com/ualib/agda-groups/issues/54
 [#58]: https://github.com/ualib/agda-groups/issues/58
 [#59]: https://github.com/ualib/agda-groups/issues/59
+[#62]: https://github.com/ualib/agda-groups/pull/62
 [agda-algebras#654]: https://github.com/ualib/agda-algebras/issues/654
 [`matrix-groups.md`]: ../notes/matrix-groups.md
 [`0001-finite-groups.md`]: 0001-finite-groups.md

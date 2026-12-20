@@ -56,7 +56,8 @@ open import Agda.Primitive using () renaming ( Set to Type )
 open import Data.Empty                  using  ( ⊥ )
 open import Data.Fin.Base               using  ( Fin ; zero ; suc ; toℕ )
 open import Data.Fin.Properties         using  () renaming ( _≟_ to _≟ᶠ_ )
-open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _∸_ ; _^_ )
+open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _∸_ ; _^_
+                                               ; NonZero )
 open import Data.Product.Base           using  ( _,_ ; proj₁ ; proj₂
                                                ; ∃-syntax )
 open import Data.Vec.Base               using  ( Vec ; lookup ; tabulate )
@@ -96,7 +97,8 @@ open import Groups.Finite.Sum             using  ( ∣P∣≡∑ ; ∑-unique
                                                  ; module Partition )
 open import Groups.Linear.Basic           using  ( module GeneralLinear )
 open import Groups.Permutations.Actions   using  ( Action )
-open import Groups.Permutations.Orbits    using  ( module OrbitsBy )
+open import Groups.Permutations.Orbits    using  ( module OrbitsBy
+                                                ; transitive⇒order )
 open import Groups.Subgroups.Basic        using  ( module Subgroups )
 open import Groups.Subgroups.Cosets       using  ( module Cosets )
 open import LinearAlgebra.Basic           using  ( module Vectors )
@@ -106,6 +108,7 @@ open import LinearAlgebra.Matrices        using  ( module Matrices )
 
 open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; step-≡-⟨ ; step-≡-∣ ; _∎ )
 open FiniteSetoid using ( size ; enum )
+open GeneralLinear using ( GL )
 ```
 -->
 
@@ -135,7 +138,7 @@ module GLTheory (𝔽 : FinField) where
                                 ; nonzero-entry ; _≟ᴹ_ ; detᶠ-I≔ )
   open GeneralLinear 𝔽   using  ( GLElement ; glElement ; matrix ; inverse
                                 ; matrix·inverse ; inverse·matrix
-                                ; glSetoid ; _∙_ ; _⁻¹ ; glFinite ; GL
+                                ; glSetoid ; _∙_ ; _⁻¹ ; glFinite
                                 ; toFrame ; fromFrame )
 ```
 
@@ -144,7 +147,8 @@ module GLTheory (𝔽 : FinField) where
 ```agda
   -- The order of GL_n(F) (Rotman, Theorem 8.5).
   order-GL : ∀ n
-    → FiniteGroup.order (GL n) ≡ ∏ n (λ i → q ^ n ∸ q ^ toℕ i)
+    → FiniteGroup.order (GL 𝔽 n)
+      ≡ ∏ n (λ i → FinField.q 𝔽 ^ n ∸ FinField.q 𝔽 ^ toℕ i)
   order-GL n = trans (∣frames∣ n n) (#frames≡∏ n n)
 
   -- The invertible matrices and GL_n(F) are in bijection ...
@@ -160,7 +164,8 @@ module GLTheory (𝔽 : FinField) where
 
   -- ... so they number |GL_n(F)|.
   ∣invertible∣ : ∀ n
-    → Counting.∣_∣ (matrices n) (invertible n) ≡ FiniteGroup.order (GL n)
+    → Counting.∣_∣ (Matrices.matrices 𝔽 n) (Determinant.invertible 𝔽 n)
+      ≡ FiniteGroup.order (GL 𝔽 n)
   ∣invertible∣ n =
     inverse⇒≡  (Counting.finite (matrices n) (invertible n))
                (glFinite n)
@@ -172,7 +177,7 @@ module GLTheory (𝔽 : FinField) where
 ```agda
   module _ {n : ℕ} where
     -- GL_n(F) acts on the ordered bases, row by row.
-    onBases : Action (GL n) (frameSetoid n n)
+    onBases : Action (GL 𝔽 n) (frameSetoid n n)
     onBases = record
       { _·_     = λ b g → toFrame (fromFrame b ∙ g)
       ; ·-cong  = cong₂ _·_
@@ -267,7 +272,7 @@ module GLTheory (𝔽 : FinField) where
       0ᵛ                               ∎)
 
     -- GL_n(F) acts on the nonzero vectors, v · g = v g.
-    onVectors : Action (GL n) vectorSetoid
+    onVectors : Action (GL 𝔽 n) vectorSetoid
     onVectors = record
       { _·_     = λ (v , v≢0) g → v *ᵥ matrix g , *ᵥ-≢0 v g v≢0
       ; ·-cong  = cong₂ _*ᵥ_
@@ -355,83 +360,67 @@ its rows 0 and r leaves determinant ± vᵣ and v as row 0.
       v                              ∎
 ```
 
-So GL_n(F) carries every nonzero vector to every other: u = e₀ g_u and v =
-e₀ g_v give u (g_u⁻¹ g_v) = v.  The orders of the stabilizers are the
-orbit-stabilizer theorem's, through one lemma over an arbitrary transitive
-action, so that its type is stated with the names of the modules that
-prove it (a type restated at a concrete group with this module's copies of
-those names makes Agda unfold both; the M3-4 notes and agda-algebras
-issue 654).
+So GL_n(F), n ≥ 1, carries every nonzero vector to every other: u = e₀
+g_u and v = e₀ g_v give u (g_u⁻¹ g_v) = v.  The orders of the
+stabilizers are the orbit-stabilizer theorem's, through
+`Groups.Permutations.Orbits`' `transitive⇒order`.
+
+These theorems, and those of `Groups.Linear.SL`, are stated over n with
+an instance of `NonZero n`, as agda-stdlib states such lemmas, and their
+types name GL_n(F), the nonzero vectors, their action and their points
+by the names that declare them, `GL 𝔽 n` (the module `GeneralLinear`
+opened without its parameter, so that `GL` is the original, not a copy)
+and `GLTheory`'s and this module's names.  So a statement of one at a
+concrete field and size, with `GeneralLinear.GL 𝔽 2` or `GL 𝔽 2`, has
+the theorem's type, and costs nothing; spelled through a copy, as
+`module L = GeneralLinear 𝔽` and `L.GL 2` make, Agda compares the two by
+counting (ADR 0003, § 6; agda-algebras issue 654).
 
 ```agda
--- For a transitive action, |G| = |X| |G_x| (the orbit-stabilizer theorem
--- and Lagrange's theorem).
-transitive⇒order : ∀ {α ρ ξ ℓ} {𝔾 : FiniteGroup α ρ} {X : Setoid ξ ℓ}
-  (A : Action 𝔾 X) (F : FiniteSetoid X) (_≟_ : Decidable (Setoid._≈_ X))
-  → OrbitsBy.Transitive A F _≟_ → ∀ x
-  → FiniteGroup.order 𝔾
-    ≡ size F Nat.* Subgroups.∣_∣ 𝔾 (OrbitsBy.stabilizer A F _≟_ x)
-transitive⇒order {𝔾 = 𝔾} A F _≟_ tr x =
-  trans  (Cosets.lagrange 𝔾 (OrbitsBy.stabilizer A F _≟_ x))
-         (cong (Nat._* Subgroups.∣_∣ 𝔾 (OrbitsBy.stabilizer A F _≟_ x))
-               (sym (OrbitsBy.transitive⇒size≡index A F _≟_ tr x)))
-
 module GLActions (𝔽 : FinField) where
-  open FinField 𝔽        using  ( q )
   open Vectors 𝔽         using  ( Vector ; e )
   open Matrices 𝔽        using  ( _*ᵥ_ ; _·_ ; I ; *ᵥ-· ; *ᵥ-I )
-  open GeneralLinear 𝔽   using  ( GLElement ; matrix ; inverse
-                                ; matrix·inverse ; _∙_ ; ε ; _⁻¹ ; GL )
-  open GLTheory 𝔽        using  ( firstRow ; vectorSetoid ; nonzeroFinite
-                                ; ∣nonzero∣ ; _≟ⁿᶻ_ ; *ᵥ-≢0 ; onVectors )
+  open GeneralLinear 𝔽   using  ( matrix ; inverse ; _∙_ ; ε ; _⁻¹ )
+  open GLTheory 𝔽        using  ( firstRow ; ∣nonzero∣ ; *ᵥ-≢0 )
+  open GLTheory          using  ( vectorSetoid ; nonzeroFinite ; _≟ⁿᶻ_
+                                ; onVectors )
 
-  module _ (n : ℕ) where
-    private
-      -- If e₀ G = u, then u G⁻¹ = e₀.
-      back : ∀ (u : Vector (suc n)) (g : GLElement (suc n))
-        → e zero *ᵥ matrix g ≡ u
-        → u *ᵥ inverse g ≡ e zero
-      back u g e₀g≡u = begin
-        u *ᵥ inverse g                    ≡⟨ cong (_*ᵥ inverse g) e₀g≡u ⟨
-        (e zero *ᵥ matrix g) *ᵥ inverse g
-          ≡⟨ *ᵥ-· (e zero) (matrix g) (inverse g) ⟩
-        e zero *ᵥ (matrix g · inverse g)
-          ≡⟨ cong (e zero *ᵥ_) (matrix·inverse g) ⟩
-        e zero *ᵥ I                       ≡⟨ *ᵥ-I (e zero) ⟩
-        e zero                            ∎
+  -- The first standard vector, nonzero.
+  e₀ : ∀ n .⦃ _ : NonZero n ⦄ → Setoid.Carrier (vectorSetoid 𝔽 n)
+  e₀ (suc n) =
+    e zero , λ e₀≡0 → FinField.1≢0 𝔽 (cong (λ v → lookup v zero) e₀≡0)
 
-    -- GL_n(F) is transitive on the nonzero vectors (Dixon and Mortimer,
-    -- § 2.8; Rotman, Theorem 9.28).
-    onVectors-transitive :
-      OrbitsBy.Transitive (onVectors (suc n)) (nonzeroFinite (suc n))
-                          (_≟ⁿᶻ_ (suc n))
-    onVectors-transitive (u , u≢0) (v , v≢0) = gu ⁻¹ ∙ gv , (begin
-      u *ᵥ (inverse gu · matrix gv)      ≡⟨ *ᵥ-· u (inverse gu) (matrix gv) ⟨
-      (u *ᵥ inverse gu) *ᵥ matrix gv
-        ≡⟨ cong (_*ᵥ matrix gv) (back u gu (proj₂ (firstRow u u≢0))) ⟩
-      e zero *ᵥ matrix gv                ≡⟨ proj₂ (firstRow v v≢0) ⟩
-      v                                  ∎)
-      where
-      gu = proj₁ (firstRow u u≢0)
-      gv = proj₁ (firstRow v v≢0)
+  -- GL_n(F) is transitive on the nonzero vectors (Dixon and Mortimer,
+  -- § 2.8; Rotman, Theorem 9.28).
+  onVectors-transitive : ∀ n .⦃ _ : NonZero n ⦄
+    → OrbitsBy.Transitive (onVectors 𝔽 n) (nonzeroFinite 𝔽 n) (_≟ⁿᶻ_ 𝔽 n)
+  onVectors-transitive (suc n) (u , u≢0) (v , v≢0) = gu ⁻¹ ∙ gv , (begin
+    u *ᵥ (inverse gu · matrix gv)      ≡⟨ *ᵥ-· u (inverse gu) (matrix gv) ⟨
+    (u *ᵥ inverse gu) *ᵥ matrix gv
+      ≡⟨ cong (_*ᵥ matrix gv)
+              (Action.·-move (onVectors 𝔽 (suc n))
+                             {x = e₀ (suc n)} {y = u , u≢0} gu
+                             (proj₂ (firstRow u u≢0))) ⟨
+    e zero *ᵥ matrix gv                ≡⟨ proj₂ (firstRow v v≢0) ⟩
+    v                                  ∎)
+    where
+    gu = proj₁ (firstRow u u≢0)
+    gv = proj₁ (firstRow v v≢0)
 
-    -- The first standard vector, nonzero.
-    e₀ : Setoid.Carrier (vectorSetoid (suc n))
-    e₀ = e zero , λ e₀≡0 → FinField.1≢0 𝔽 (cong (λ v → lookup v zero) e₀≡0)
-
-    -- So |GL_n(F)| = (qⁿ − 1) |G_{e₀}|.
-    order≡∣orbit∣*∣stabilizer∣ : FiniteGroup.order (GL (suc n))
-      ≡ (q ^ suc n ∸ 1) Nat.* Subgroups.∣_∣ (GL (suc n))
-          (OrbitsBy.stabilizer (onVectors (suc n)) (nonzeroFinite (suc n))
-                               (_≟ⁿᶻ_ (suc n)) e₀)
-    order≡∣orbit∣*∣stabilizer∣ =
-      trans (transitive⇒order (onVectors (suc n)) (nonzeroFinite (suc n))
-                              (_≟ⁿᶻ_ (suc n)) onVectors-transitive e₀)
-            (cong (Nat._* ∣S∣) (∣nonzero∣ (suc n)))
-      where
-      ∣S∣ = Subgroups.∣_∣ (GL (suc n))
-              (OrbitsBy.stabilizer (onVectors (suc n)) (nonzeroFinite (suc n))
-                                   (_≟ⁿᶻ_ (suc n)) e₀)
+  -- So |GL_n(F)| = (qⁿ − 1) |G_{e₀}|.
+  order≡∣orbit∣*∣stabilizer∣ : ∀ n .⦃ _ : NonZero n ⦄
+    → FiniteGroup.order (GL 𝔽 n)
+      ≡ (FinField.q 𝔽 ^ n ∸ 1) Nat.* Subgroups.∣_∣ (GL 𝔽 n)
+          (OrbitsBy.stabilizer (onVectors 𝔽 n) (nonzeroFinite 𝔽 n)
+                               (_≟ⁿᶻ_ 𝔽 n) (e₀ n))
+  order≡∣orbit∣*∣stabilizer∣ n =
+    trans (transitive⇒order (onVectors 𝔽 n) (nonzeroFinite 𝔽 n) (_≟ⁿᶻ_ 𝔽 n)
+                            (onVectors-transitive n) (e₀ n))
+          (cong (Nat._* ∣S∣) (∣nonzero∣ n))
+    where
+    ∣S∣ = Subgroups.∣_∣ (GL 𝔽 n)
+            (OrbitsBy.stabilizer (onVectors 𝔽 n) (nonzeroFinite 𝔽 n)
+                                 (_≟ⁿᶻ_ 𝔽 n) (e₀ n))
 ```
 
 #### The action on the points
@@ -445,7 +434,7 @@ transitively.
 
 ```agda
   module _ (n : ℕ) where
-    open FinField 𝔽 using ( _*_ ; 0# ; 1# ; ⁻¹-inverseˡ ; ⁻¹-inverseʳ
+    open FinField 𝔽 using ( q ; _*_ ; 0# ; 1# ; ⁻¹-inverseˡ ; ⁻¹-inverseʳ
                           ; *-identityʳ ; *-assoc ; Unit ; unitSetoid
                           ; units ; ∣units∣ )
                     renaming ( _⁻¹ to _⁻¹ᶠ )
@@ -456,7 +445,7 @@ transitively.
     private
       -- The nonzero vectors of Fⁿ.
       V : Type
-      V = Setoid.Carrier (vectorSetoid n)
+      V = Setoid.Carrier (vectorSetoid 𝔽 n)
 
       -- The multiplier of a nonzero multiple is nonzero ...
       scalar≢0 : ∀ {u v : Vector n} c → v ≢ 0ᵛ → v ≡ c ·ᵛ u → c ≢ 0#
@@ -517,11 +506,11 @@ transitively.
     samePoint? (u , _) (v , _) = Finₚ.any? (λ c → v ≟ᵛ c ·ᵛ u)
 
     -- ... and coarser than equality.
-    ≈⇒samePoint : ∀ u v → Setoid._≈_ (vectorSetoid n) u v → SamePoint u v
+    ≈⇒samePoint : ∀ u v → Setoid._≈_ (vectorSetoid 𝔽 n) u v → SamePoint u v
     ≈⇒samePoint (u , _) _ e = 1# , trans (sym e) (sym (·ᵛ-identity u))
 
     private
-      module P = Partition (nonzeroFinite n) samePoint-equivalence samePoint?
+      module P = Partition (nonzeroFinite 𝔽 n) samePoint-equivalence samePoint?
                            (λ {u} {v} → ≈⇒samePoint u v)
 
     -- The points: the nonzero vectors up to nonzero scalars.
@@ -547,19 +536,19 @@ transitively.
         }
 
       -- Each point holds q − 1 nonzero vectors.
-      class-size : ∀ u → Counting.∣_∣ (nonzeroFinite n) (P.class u) ≡ q ∸ 1
+      class-size : ∀ u → Counting.∣_∣ (nonzeroFinite 𝔽 n) (P.class u) ≡ q ∸ 1
       class-size u =
         trans  (sym (inverse⇒≡ (FiniteGroup.finite units)
-                               (Counting.finite (nonzeroFinite n) (P.class u))
+                               (Counting.finite (nonzeroFinite 𝔽 n) (P.class u))
                                (multiples u)))
                ∣units∣
 
     -- There are (qⁿ − 1)/(q − 1) points (Isaacs, Lemma 8.29).
-    #points : size points Nat.* (q ∸ 1) ≡ q ^ n ∸ 1
+    #points : size points Nat.* (FinField.q 𝔽 ∸ 1) ≡ FinField.q 𝔽 ^ n ∸ 1
     #points = trans (sym (P.size≡#classes*k points class-size)) (∣nonzero∣ n)
 
     -- GL_n(F) acts on the points.
-    onPoints : Action (GL n) pointSetoid
+    onPoints : Action (GL 𝔽 n) pointSetoid
     onPoints = record
       { _·_     = λ (v , v≢0) g → v *ᵥ matrix g , *ᵥ-≢0 n v g v≢0
       ; ·-cong  = λ { {u , _} {v , _} {g} {h} (c , e) g≡h → c , (begin
@@ -575,22 +564,20 @@ transitively.
                        (sym (*ᵥ-· v (matrix g) (matrix h)))
       }
 
-  module _ (n : ℕ) where
-    -- GL_n(F) is transitive on the points ...
-    onPoints-transitive :
-      OrbitsBy.Transitive (onPoints (suc n)) (points (suc n))
-                          (samePoint? (suc n))
-    onPoints-transitive u v = g , ≈⇒samePoint (suc n)
-      (proj₁ u *ᵥ matrix g , *ᵥ-≢0 (suc n) (proj₁ u) g (proj₂ u)) v
-      (proj₂ (onVectors-transitive n u v))
-      where g = proj₁ (onVectors-transitive n u v)
+  -- GL_n(F) is transitive on the points ...
+  onPoints-transitive : ∀ n .⦃ _ : NonZero n ⦄
+    → OrbitsBy.Transitive (onPoints n) (points n) (samePoint? n)
+  onPoints-transitive n@(suc _) u v = g , ≈⇒samePoint n
+    (proj₁ u *ᵥ matrix g , *ᵥ-≢0 n (proj₁ u) g (proj₂ u)) v
+    (proj₂ (onVectors-transitive n u v))
+    where g = proj₁ (onVectors-transitive n u v)
 
-    -- ... so |GL_n(F)| = |points| |G_x| for every point x.
-    order≡#points*∣stabilizer∣ : ∀ x → FiniteGroup.order (GL (suc n))
-      ≡ size (points (suc n)) Nat.* Subgroups.∣_∣ (GL (suc n))
-          (OrbitsBy.stabilizer (onPoints (suc n)) (points (suc n))
-                               (samePoint? (suc n)) x)
-    order≡#points*∣stabilizer∣ =
-      transitive⇒order (onPoints (suc n)) (points (suc n)) (samePoint? (suc n))
-                       onPoints-transitive
+  -- ... so |GL_n(F)| = |points| |G_x| for every point x.
+  order≡#points*∣stabilizer∣ : ∀ n .⦃ _ : NonZero n ⦄ x
+    → FiniteGroup.order (GL 𝔽 n)
+      ≡ size (points n) Nat.* Subgroups.∣_∣ (GL 𝔽 n)
+          (OrbitsBy.stabilizer (onPoints n) (points n) (samePoint? n) x)
+  order≡#points*∣stabilizer∣ n =
+    transitive⇒order (onPoints n) (points n) (samePoint? n)
+                     (onPoints-transitive n)
 ```

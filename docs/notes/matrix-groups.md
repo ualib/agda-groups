@@ -242,11 +242,15 @@ its measurement in ADR 0003, as follows:
    irrelevant fields, recomputed from the decided equality of matrices,
    they check in 2.9 s (ADR 0003, § 3).
 +  **A statement at a concrete group**.  Spelled with another copy of a
-   name than the theorem's type uses, or with another numeral, a
-   statement makes Agda evaluate both sides to compare them: |Z(GL₂(3))|
-   = 2 took 4.6 to 7.9 s so, and under 10 ms spelled as the theorem
-   spells it (ADR 0003, § 6).  For the same reason the orders of the
-   stabilizers go through one lemma over an arbitrary transitive action.
+   name than the theorem's type uses, or with a value for one of its
+   expressions, a statement makes Agda evaluate both sides to compare
+   them: |Z(GL₂(3))| = 2 took 4.6 to 7.9 s so.  The first types named
+   copies that no other module could write, those of the modules'
+   private opens and of `SLTheory`'s public re-export of `GeneralLinear
+   𝔽`; the review of pull request 62 found that, and the counting
+   theorems now name the originals, over n with `NonZero n`, so that a
+   statement in those names takes under 10 ms, and one through a copy
+   made by `module L = GeneralLinear 𝔽` takes 1 to 3 s (ADR 0003, § 6).
 +  **Reduction at an unknown index**.  A type that mentions the
    enumeration of a concrete group at an index not yet known reduces the
    enumeration as far as it can: one congruence in the isomorphism GL₂(2)

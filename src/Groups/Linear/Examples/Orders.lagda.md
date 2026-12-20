@@ -21,9 +21,11 @@ S₃ is `Groups.Linear.Examples.Isomorphism`'s):
    matrices over ℤ/3 of size 2 and among the 512 over ℤ/2 of size 3,
    decided by the determinant, number 48 and 168.
 +  **SL₂(3) and the center of GL₂(3)**: |SL₂(3)| = 24, as a subgroup and
-   as a finite group of its own, and the center has
-   two elements, the scalar matrices I and 2I (an instance of the theorem
-   |Z(GL_n(q))| = q − 1, `Groups.Linear.SL`'s `∣center∣`).
+   as a finite group of its own, by evaluation; and, as instances of
+   `Groups.Linear.SL`'s theorems, written in the names their types use
+   (ADR 0003, § 6), the index |GL₂(3) : SL₂(3)| = 2 (`index-SL`) and the
+   two elements of the center, the scalar matrices I and 2I
+   (|Z(GL_n(q))| = q − 1, `∣center∣`).
 +  **The points of F₂³**: seven, the points of the Fano plane.
 
 <!--
@@ -36,7 +38,6 @@ module Groups.Linear.Examples.Orders where
 open import Data.Nat.Base                      using  ( ℕ )
 open import Data.Nat.Primality                 using  ( prime? )
 import Data.Nat.Base
-import Data.Nat.Base as ℕ
 import Data.Fin.Base
 open import Relation.Binary.PropositionalEquality
                                                using  ( _≡_ ; refl )
@@ -52,12 +53,14 @@ open import Groups.Linear.Basic                using  ( module GeneralLinear )
 open import Groups.Linear.GL                   using  ( module GLActions )
 open import Groups.Linear.SL                   using  ( module SLTheory )
 open import Groups.Subgroups.Basic             using  ( module Subgroups )
+open import Groups.Subgroups.Cosets            using  ( module Cosets )
 open import Groups.Subgroups.Normalizers       using  ( module Normalizers )
 open import LinearAlgebra.Bases                using  ( ∏ )
 open import LinearAlgebra.Determinant          using  ( module Determinant )
 open import LinearAlgebra.Matrices             using  ( module Matrices )
 
 open FiniteSetoid using ( size )
+open GeneralLinear using ( GL )
 ```
 -->
 
@@ -120,12 +123,15 @@ formula[3,2] = refl
 ∣SLGroup₂[3]∣ = refl
 
 -- The center of GL₂(3) has two elements, by the theorem |Z(GL_n(q))| = q − 1.
--- The statement names the group as the theorem's type does, `SLTheory.GL`
--- at `suc 1`: with another copy of `GL`, or with the numeral 2, Agda would
--- compare the two by counting the center (5 s).
-∣Z[GL₂[3]]∣ : Subgroups.∣_∣ (SLTheory.GL 𝔽₃ (ℕ.suc 1))
-                (Normalizers.center (SLTheory.GL 𝔽₃ (ℕ.suc 1))) ≡ 2
-∣Z[GL₂[3]]∣ = SLTheory.∣center∣ 𝔽₃ 1
+-- The statement names the group as the theorem's type does, `GL 𝔽₃ 2`:
+-- through a copy such as `L₃.GL 2`, Agda would compare the two by counting
+-- the center.
+∣Z[GL₂[3]]∣ : Subgroups.∣_∣ (GL 𝔽₃ 2) (Normalizers.center (GL 𝔽₃ 2)) ≡ 2
+∣Z[GL₂[3]]∣ = SLTheory.∣center∣ 𝔽₃ 2
+
+-- SL₂(3) has index 2 in GL₂(3), by the theorem |GL_n(q) : SL_n(q)| = q − 1.
+index[SL₂[3]] : Cosets.index (GL 𝔽₃ 2) (SLTheory.SL 𝔽₃ 2) ≡ 2
+index[SL₂[3]] = SLTheory.index-SL 𝔽₃ 2
 
 -- F₂³ has seven points.
 #points[3,2] : size (A₂.points 3) ≡ 7

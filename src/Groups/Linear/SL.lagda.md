@@ -12,18 +12,21 @@ This is the `Groups.Linear.SL` module of the agda-groups library.
 
 It holds the following:
 
-+  **The determinant as a homomorphism** of GL_n(F) onto the
-   multiplicative group F^× (Isaacs, § 7A, p. 204: "the determinant map
-   … is a homomorphism from GL(n, F) onto the multiplicative group F^×";
-   Rose, 2.17).  The determinant of an invertible matrix is not 0
-   (`LinearAlgebra.Determinant`'s `invertible⇔det≢0`), it is
-   multiplicative (`det-·`), and it is onto, since the matrix I with its
-   first entry replaced by u has determinant u.
++  **The determinant as a homomorphism** of GL_n(F) into the
+   multiplicative group F^×, onto it for n ≥ 1 (Isaacs, § 7A, p. 204:
+   "the determinant map … is a homomorphism from GL(n, F) onto the
+   multiplicative group F^×"; Rose, 2.17).  The determinant of an
+   invertible matrix is not 0 (`LinearAlgebra.Determinant`'s
+   `invertible⇔det≢0`), it is multiplicative (`det-·`), and for n ≥ 1 it
+   is onto, since the matrix I with its first entry replaced by u has
+   determinant u: `det-onto`, in the Agda Universal Algebra Library's
+   `IsSurjective`.
 +  **SL_n(F)**, its kernel, the elements of determinant 1 (Rotman, p.
-   220; Rose, 3.28: "SLₙ(F) = Ker det"), a normal subgroup of index q − 1
-   (Isaacs, p. 204; Rotman, Lemma 8.6: |SL(m, q)| = |GL(m, q)|/(q − 1)).
-   Two elements lie in one coset of SL_n(F) exactly when they have the
-   same determinant, so the cosets are in bijection with F^×.  Taken as a
+   220; Rose, 3.28: "SLₙ(F) = Ker det"), a normal subgroup, of index q − 1
+   for n ≥ 1 (Isaacs, p. 204; Rotman, Lemma 8.6: |SL(m, q)| = |GL(m,
+   q)|/(q − 1)).  Two elements lie in one coset of SL_n(F) exactly when
+   they have the same determinant, so for n ≥ 1 the cosets are in
+   bijection with F^×.  Taken as a
    finite group of its own (`Groups.Subgroups.Group`), it is `SLGroup n`.
 +  **The center** of GL_n(F), the nonzero scalar matrices (Aschbacher,
    (13.4)(2): "Z(GL(V)) is the group of scalar maps"; Rotman, Theorem
@@ -45,7 +48,8 @@ open import Agda.Primitive using () renaming ( Set to Type )
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Fin.Base               using  ( Fin ; zero ; suc )
 open import Data.Fin.Properties         using  () renaming ( _≟_ to _≟ᶠ_ )
-open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _∸_ )
+open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _∸_
+                                               ; NonZero )
 open import Data.Product.Base           using  ( _,_ ; proj₁ ; proj₂
                                                ; ∃-syntax )
 open import Data.Vec.Base               using  ( [] ; lookup )
@@ -60,11 +64,12 @@ open import Relation.Unary              using  ( _≐_ ; _∈_ )
 
 import Data.Fin.Properties as Finₚ
 import Data.Nat.Base as Nat
-import Data.Nat.Properties as Natₚ
 
 -- Imports from agda-algebras --------------------------------------------------
 open import Classical.Structures.Group.Subgroups  using  ( DecSubgroup
                                                          ; mkIsSubgroup )
+open import Setoid.Functions.Inverses             using  ( Image_∋_ )
+open import Setoid.Functions.Surjective           using  ( IsSurjective )
 open import Setoid.Homomorphisms.Basic            using  ( hom )
 
 -- Imports from agda-groups ----------------------------------------------------
@@ -74,7 +79,8 @@ open import Groups.Finite.Setoid         using  ( inverse⇒≡ )
 open import Groups.Finite.Subset         using  ( subsetoid ; module Counting )
 open import Groups.Homomorphisms.Basic   using  ( module Homomorphisms )
 open import Groups.Linear.Basic          using  ( module GeneralLinear )
-open import Groups.Linear.GL             using  ( module GLTheory )
+open import Groups.Linear.GL             using  ( module GLTheory
+                                                ; module GLActions )
 open import Groups.Subgroups.Basic       using  ( module Subgroups )
 open import Groups.Subgroups.Cosets      using  ( module Cosets )
 open import Groups.Subgroups.Group       using  ( module AsGroup )
@@ -85,26 +91,17 @@ open import LinearAlgebra.Determinant    using  ( module Determinant )
 open import LinearAlgebra.Matrices       using  ( module Matrices )
 
 open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; step-≡-⟨ ; step-≡-∣ ; _∎ )
+open GeneralLinear using ( GL )
 ```
 -->
 
-#### Two generic counts
-
-Lagrange's theorem in the form this module uses, over an arbitrary finite
-group, so that its type is stated with the names of the modules that prove
-it.
-
-```agda
--- |G| = |H| |G : H|.
-order≡∣H∣*index :
-  ∀ {α ρ ℓ} (𝔾 : FiniteGroup α ρ) (H : DecSubgroup (FiniteGroup.group 𝔾) ℓ)
-  → FiniteGroup.order 𝔾 ≡ Subgroups.∣_∣ 𝔾 H Nat.* Cosets.index 𝔾 H
-order≡∣H∣*index 𝔾 H = trans  (Cosets.lagrange 𝔾 H)
-                             (Natₚ.*-comm (Cosets.index 𝔾 H) _)
-```
-
 Everything below is over one field 𝔽, the parameter of the module
-`SLTheory`.
+`SLTheory`.  As in `Groups.Linear.GL`, the counting theorems are stated
+over n with an instance of `NonZero n`, and their types name GL_n(F) as
+`GL 𝔽 n`, through the module `GeneralLinear` opened without its
+parameter, so that a statement of one at a concrete field and size, with
+`GeneralLinear.GL 𝔽 2` or `GL 𝔽 2`, has the theorem's type (ADR 0003,
+§ 6).
 
 ```agda
 module SLTheory (𝔽 : FinField) where
@@ -124,7 +121,9 @@ module SLTheory (𝔽 : FinField) where
                                 ; invertible⇔det≢0 ; Invertible ; _[_]≔_
                                 ; detᶠ-I≔ ; _≟ᴹ_ ; transvectionᴹ
                                 ; det-transvectionᴹ ; transvectionᴹ-commutes )
-  open GeneralLinear 𝔽 public
+  open GeneralLinear 𝔽   using  ( GLElement ; glElement ; matrix ; inverse
+                                ; matrix·inverse ; inverse·matrix ; glSetoid
+                                ; glGroup ; _∙_ ; ε ; _⁻¹ )
   open GLTheory 𝔽        using  ( *ᵥ-≢0 )
 ```
 
@@ -185,12 +184,12 @@ module SLTheory (𝔽 : FinField) where
     det-∙ g h = det-· (matrix g) (matrix h)
 
     -- ... so it is a homomorphism of GL_n(F) into F^× (Isaacs, p. 204).
-    detᴴ : hom (FiniteGroup.algebra (GL n)) (FiniteGroup.algebra units)
+    detᴴ : hom (FiniteGroup.algebra (GL 𝔽 n)) (FiniteGroup.algebra units)
     detᴴ = Homomorphisms.groupHom (glGroup n) unitGroup detFunc det-∙
 ```
 
-The matrix I with its first entry replaced by u ≠ 0 has determinant u, so
-the determinant is onto F^×.
+For n ≥ 1, the matrix I with its first entry replaced by u ≠ 0 has
+determinant u, so the determinant is onto F^×.
 
 ```agda
   module _ {n : ℕ} where
@@ -221,8 +220,8 @@ the determinant is onto F^×.
     det-diag (u , _) = detD u
 
   -- ... so the determinant is onto F^× (Isaacs, p. 204; Rose, 2.17).
-  det-onto : (n : ℕ) (u : Unit) → ∃[ g ] (det (matrix {suc n} g) ≡ proj₁ u)
-  det-onto n u = diag {n} u , det-diag {n} u
+  det-onto : ∀ n .⦃ _ : NonZero n ⦄ → IsSurjective (proj₁ (detᴴ n))
+  det-onto (suc n) {u} = Image_∋_.eq (diag {n} u) (sym (det-diag {n} u))
 ```
 
 #### SL_n(F)
@@ -254,7 +253,8 @@ the determinant is onto F^×.
                                (det-inverse g))
 
   -- It is normal ...
-  SL-normal : (n : ℕ) → Notions.IsNormal (GL n) (Subgroups.set (GL n) (SL n))
+  SL-normal : (n : ℕ)
+    → Notions.IsNormal (GL 𝔽 n) (Subgroups.set (GL 𝔽 n) (SL n))
   SL-normal n g {x} x∈SL = begin
     det ((matrix g · matrix x) · inverse g)
       ≡⟨ det-· (matrix g · matrix x) (inverse g) ⟩
@@ -267,13 +267,14 @@ the determinant is onto F^×.
     det (matrix g) * det (inverse g)                 ≡⟨ det-inverse g ⟩
     1#                                               ∎
 
-  -- ... of index q − 1: its cosets are the fibres of the determinant
-  -- (Isaacs, p. 204; Rotman, Lemma 8.6).
-  index-SL : (n : ℕ) → Cosets.index (GL (suc n)) (SL (suc n)) ≡ q ∸ 1
-  index-SL n =
+  -- ... of index q − 1 for n ≥ 1: its cosets are the fibers of the
+  -- determinant (Isaacs, p. 204; Rotman, Lemma 8.6).
+  index-SL : ∀ n .⦃ _ : NonZero n ⦄
+    → Cosets.index (GL 𝔽 n) (SL n) ≡ FinField.q 𝔽 ∸ 1
+  index-SL (suc n) =
     trans
       (inverse⇒≡
-        (Cosets.cosets (GL (suc n)) (SL (suc n)))
+        (Cosets.cosets (GL 𝔽 (suc n)) (SL (suc n)))
         (FiniteGroup.finite units)
         (record
           { to         = detᵘ
@@ -291,20 +292,20 @@ the determinant is onto F^×.
       ∣units∣
 
   -- So |GL_n(F)| = |SL_n(F)| (q − 1) (Rotman, Lemma 8.6).
-  order-SL : (n : ℕ) → FiniteGroup.order (GL (suc n))
-    ≡ Subgroups.∣_∣ (GL (suc n)) (SL (suc n)) Nat.* (q ∸ 1)
-  order-SL n = trans  (order≡∣H∣*index (GL (suc n)) (SL (suc n)))
-                      (cong  (Subgroups.∣_∣ (GL (suc n)) (SL (suc n)) Nat.*_)
+  order-SL : ∀ n .⦃ _ : NonZero n ⦄ → FiniteGroup.order (GL 𝔽 n)
+    ≡ Subgroups.∣_∣ (GL 𝔽 n) (SL n) Nat.* (FinField.q 𝔽 ∸ 1)
+  order-SL n = trans  (Cosets.order≡∣H∣*index (GL 𝔽 n) (SL n))
+                      (cong  (Subgroups.∣_∣ (GL 𝔽 n) (SL n) Nat.*_)
                              (index-SL n))
 
   -- SL_n(F) as a finite group of its own ...
   SLGroup : (n : ℕ) → FiniteGroup 0ℓ 0ℓ
-  SLGroup n = AsGroup.asFiniteGroup (GL n) (SL n)
+  SLGroup n = AsGroup.asFiniteGroup (GL 𝔽 n) (SL n)
 
   -- ... whose order is the size of the subgroup.
   ∣SLGroup∣ : (n : ℕ)
-    → FiniteGroup.order (SLGroup n) ≡ Subgroups.∣_∣ (GL n) (SL n)
-  ∣SLGroup∣ n = AsGroup.∣asFiniteGroup∣≡∣H∣ (GL n) (SL n)
+    → FiniteGroup.order (SLGroup n) ≡ Subgroups.∣_∣ (GL 𝔽 n) (SL n)
+  ∣SLGroup∣ n = AsGroup.∣asFiniteGroup∣≡∣H∣ (GL 𝔽 n) (SL n)
 ```
 
 The scalar matrices of GL_n(F), c I with c ≠ 0, form a subgroup: the
@@ -315,16 +316,13 @@ and the inverse of c I is c⁻¹ I.
   private
     -- The scalar of an element of GL_n(F), n ≥ 1, is nonzero.
     scalar≢0 : ∀ {n} (g : GLElement (suc n)) c → matrix g ≡ scalar c → c ≢ 0#
-    scalar≢0 {n} g c e c≡0 = *ᵥ-≢0 (suc n) (Vectors.e 𝔽 zero) g e₀≢0 (begin
+    scalar≢0 {n} g c e c≡0 = *ᵥ-≢0 (suc n) (Vectors.e 𝔽 zero) g
+                                    (proj₂ (GLActions.e₀ 𝔽 (suc n))) (begin
       Vectors.e 𝔽 zero *ᵥ matrix g    ≡⟨ e-*ᵥ zero (matrix g) ⟩
       lookup (matrix g) zero          ≡⟨ cong (λ M → lookup M zero) e ⟩
       c ·ᵛ Vectors.e 𝔽 zero           ≡⟨ cong (_·ᵛ Vectors.e 𝔽 zero) c≡0 ⟩
       0# ·ᵛ Vectors.e 𝔽 zero          ≡⟨ ·ᵛ-zeroˡ _ ⟩
       0ᵛ                              ∎)
-      where
-      -- e₀ is not 0ᵛ.
-      e₀≢0 : Vectors.e 𝔽 zero ≢ 0ᵛ
-      e₀≢0 e₀≡0 = 1≢0 (cong (λ v → lookup v zero) e₀≡0)
 
     -- The inverse of an element c I is c⁻¹ I.
     inverse-scalar : ∀ {n} (g : GLElement n) c → matrix g ≡ scalar c
@@ -446,35 +444,38 @@ entry (k, k); on it, z_kk = z_00 from the transvection k 0 at (k, 0).
   -- The center of GL_n(F) is its scalar matrices (Aschbacher (13.4)(2);
   -- Rotman, Theorem 8.9(i)) ...
   center≐scalars : (n : ℕ)
-    → Subgroups.set (GL n) (Normalizers.center (GL n))
-      ≐ Subgroups.set (GL n) (scalars n)
+    → Subgroups.set (GL 𝔽 n) (Normalizers.center (GL 𝔽 n))
+      ≐ Subgroups.set (GL 𝔽 n) (scalars n)
   center≐scalars n = (λ {z} → to n {z}) , (λ {z} → from {z})
     where
-    to : ∀ n {z} → z ∈ Subgroups.set (GL n) (Normalizers.center (GL n))
-      → z ∈ Subgroups.set (GL n) (scalars n)
+    to : ∀ n {z} → z ∈ Subgroups.set (GL 𝔽 n) (Normalizers.center (GL 𝔽 n))
+      → z ∈ Subgroups.set (GL 𝔽 n) (scalars n)
     to zero     {z} _    = 0# , scalar₀ 0# (matrix z)
     to (suc n)  {z} z∈Z  =
       entries (matrix z) zero zero ,
       central⇒scalar  z
-                      (Equivalence.to (Normalizers.∈center⇔ (GL (suc n)) z) z∈Z)
+                      (Equivalence.to (Normalizers.∈center⇔ (GL 𝔽 (suc n)) z)
+                                      z∈Z)
 
-    from : ∀ {z} → z ∈ Subgroups.set (GL n) (scalars n)
-      → z ∈ Subgroups.set (GL n) (Normalizers.center (GL n))
+    from : ∀ {z} → z ∈ Subgroups.set (GL 𝔽 n) (scalars n)
+      → z ∈ Subgroups.set (GL 𝔽 n) (Normalizers.center (GL 𝔽 n))
     from {z} (c , p) =
-      Equivalence.from (Normalizers.∈center⇔ (GL n) z) (λ x → begin
+      Equivalence.from (Normalizers.∈center⇔ (GL 𝔽 n) z) (λ x → begin
         matrix z · matrix x     ≡⟨ cong (_· matrix x) p ⟩
         scalar c · matrix x     ≡⟨ scalar-comm c (matrix x) ⟩
         matrix x · scalar c     ≡⟨ cong (matrix x ·_) p ⟨
         matrix x · matrix z     ∎)
 
   -- ... of order q − 1.
-  ∣scalars∣ : (n : ℕ) → Subgroups.∣_∣ (GL (suc n)) (scalars (suc n)) ≡ q ∸ 1
-  ∣scalars∣ n =
+  ∣scalars∣ : ∀ n .⦃ _ : NonZero n ⦄
+    → Subgroups.∣_∣ (GL 𝔽 n) (scalars n) ≡ FinField.q 𝔽 ∸ 1
+  ∣scalars∣ (suc n) =
     trans
       (sym (inverse⇒≡
              (FiniteGroup.finite units)
-             (Counting.finite (FiniteGroup.finite (GL (suc n)))
-                              (Subgroups.subset (GL (suc n)) (scalars (suc n))))
+             (Counting.finite
+               (FiniteGroup.finite (GL 𝔽 (suc n)))
+               (Subgroups.subset (GL 𝔽 (suc n)) (scalars (suc n))))
              units↔scalars))
       ∣units∣
     where
@@ -487,7 +488,7 @@ entry (k, k); on it, z_kk = z_00 from the transvection k 0 at (k, 0).
               (trans (cong scalar (⁻¹-inverseˡ c c≢0)) scalar-1))
 
     units↔scalars : Function.Bundles.Inverse unitSetoid
-      (subsetoid (Subgroups.subset (GL (suc n)) (scalars (suc n))))
+      (subsetoid (Subgroups.subset (GL 𝔽 (suc n)) (scalars (suc n))))
     units↔scalars = record
       { to         = λ (c , c≢0) → scalarElement c c≢0 , c , refl
       ; from       = λ (g , c , e) → c , scalar≢0 g c e
@@ -504,11 +505,11 @@ So the center of GL_n(F), n ≥ 1, has q − 1 elements.
 
 ```agda
   -- |Z(GL_n(F))| = q − 1.
-  ∣center∣ : (n : ℕ)
-    → Subgroups.∣_∣ (GL (suc n)) (Normalizers.center (GL (suc n))) ≡ q ∸ 1
-  ∣center∣ n = trans  (Subgroups.H≐K⇒∣H∣≡∣K∣ (GL (suc n))
-                                             (Normalizers.center (GL (suc n)))
-                                             (scalars (suc n))
-                                             (center≐scalars (suc n)))
+  ∣center∣ : ∀ n .⦃ _ : NonZero n ⦄
+    → Subgroups.∣_∣ (GL 𝔽 n) (Normalizers.center (GL 𝔽 n)) ≡ FinField.q 𝔽 ∸ 1
+  ∣center∣ n = trans  (Subgroups.H≐K⇒∣H∣≡∣K∣ (GL 𝔽 n)
+                                             (Normalizers.center (GL 𝔽 n))
+                                             (scalars n)
+                                             (center≐scalars n))
                       (∣scalars∣ n)
 ```
