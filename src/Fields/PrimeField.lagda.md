@@ -39,17 +39,21 @@ open import Data.Empty                  using  ( ⊥-elim )
 open import Data.Fin.Base               using  ( Fin ; toℕ )
 open import Data.Fin.Properties         using  ( toℕ-injective ; toℕ<n ; any? )
                                         renaming ( _≟_ to _≟ᶠ_ )
-open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _+_ ; _*_ ; _%_
-                                               ; NonZero ; nonTrivial⇒n>1 ; s≤s
-                                               ; _<_ )
+open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _+_ ; _*_
+                                               ; _%_ ; NonZero ; nonTrivial⇒n>1
+                                               ; s≤s ; _<_ )
 open import Data.Nat.Divisibility       using  ( _∣_ ; ∣⇒≤ ; m%n≡0⇒n∣m )
-open import Data.Nat.DivMod             using  ( _mod_ ; %-distribˡ-* ; m%n%n≡m%n
-                                               ; m<n⇒m%n≡m ; %-distribˡ-+ )
+open import Data.Nat.DivMod             using  ( _mod_ ; %-distribˡ-*
+                                               ; m%n%n≡m%n ; m<n⇒m%n≡m
+                                               ; %-distribˡ-+ )
 open import Data.Nat.Primality          using  ( Prime ; euclidsLemma
-                                               ; prime⇒nonZero ; prime⇒nonTrivial )
+                                               ; prime⇒nonZero
+                                               ; prime⇒nonTrivial )
 open import Data.Nat.Properties         using  ( *-assoc ; *-comm ; *-identityˡ
-                                               ; *-distribˡ-+ ; <⇒≱ ; <-≤-trans )
-open import Data.Product.Base           using  ( _,_ ; proj₁ ; proj₂ ; ∃-syntax )
+                                               ; *-distribˡ-+ ; <⇒≱
+                                               ; <-≤-trans )
+open import Data.Product.Base           using  ( _,_ ; proj₁ ; proj₂
+                                               ; ∃-syntax )
 open import Data.Sum.Base               using  ( inj₁ ; inj₂ )
 open import Relation.Binary.PropositionalEquality
                                         using  ( _≡_ ; _≢_ ; refl ; sym ; trans
@@ -61,9 +65,9 @@ open import Relation.Nullary.Negation   using  ( contradiction )
 -- Imports from agda-groups ----------------------------------------------------
 open import Fields.Basic          using  ( FinField )
 open import Groups.Finite.Setoid  using  ( injective⇒onto-Fin )
-open import Groups.Tables.Cyclic  using  ( _+ₘ_ ; -ₘ_ ; 0ₘ ; 1ₘ ; toℕ-mod ; mod-≡
-                                         ; toℕ-% ; toℕ-0ₘ ; +ₘ-assoc ; +ₘ-comm
-                                         ; +ₘ-identityˡ ; +ₘ-identityʳ
+open import Groups.Tables.Cyclic  using  ( _+ₘ_ ; -ₘ_ ; 0ₘ ; 1ₘ ; toℕ-mod
+                                         ; mod-≡ ; toℕ-% ; toℕ-0ₘ ; +ₘ-assoc
+                                         ; +ₘ-comm ; +ₘ-identityˡ ; +ₘ-identityʳ
                                          ; +ₘ-inverseˡ ; +ₘ-inverseʳ )
 
 open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; step-≡-⟨ ; step-≡-∣ ; _∎ )
@@ -89,7 +93,8 @@ module _ {n : ℕ} .{{_ : NonZero n}} where
   %-*ˡ : ∀ x y → (x % n * y) % n ≡ (x * y) % n
   %-*ˡ x y = begin
     (x % n * y) % n                ≡⟨ %-distribˡ-* (x % n) y n ⟩
-    ((x % n) % n * (y % n)) % n    ≡⟨ cong (λ z → (z * (y % n)) % n) (m%n%n≡m%n x n) ⟩
+    ((x % n) % n * (y % n)) % n
+      ≡⟨ cong (λ z → (z * (y % n)) % n) (m%n%n≡m%n x n) ⟩
     (x % n * (y % n)) % n          ≡⟨ %-distribˡ-* x y n ⟨
     (x * y) % n                    ∎
 
@@ -105,7 +110,8 @@ module _ {n : ℕ} .{{_ : NonZero n}} where
     ((a′ * b′) % n * c′) % n  ≡⟨ %-*ˡ (a′ * b′) c′ ⟩
     (a′ * b′ * c′) % n        ≡⟨ cong (_% n) (*-assoc a′ b′ c′) ⟩
     (a′ * (b′ * c′)) % n      ≡⟨ %-*ʳ a′ (b′ * c′) ⟨
-    (a′ * ((b′ * c′) % n)) % n  ≡⟨ cong (λ z → (a′ * z) % n) (toℕ-mod (b′ * c′)) ⟨
+    (a′ * ((b′ * c′) % n)) % n
+      ≡⟨ cong (λ z → (a′ * z) % n) (toℕ-mod (b′ * c′)) ⟨
     (a′ * toℕ (b *ₘ c)) % n   ∎)
     where
     a′ = toℕ a
@@ -119,7 +125,8 @@ module _ {n : ℕ} .{{_ : NonZero n}} where
   -- ... and distributes over addition.
   *ₘ-distribˡ : ∀ a b c → a *ₘ (b +ₘ c) ≡ a *ₘ b +ₘ a *ₘ c
   *ₘ-distribˡ a b c = mod-≡ (begin
-    (a′ * toℕ (b +ₘ c)) % n             ≡⟨ cong (λ z → (a′ * z) % n) (toℕ-mod (b′ + c′)) ⟩
+    (a′ * toℕ (b +ₘ c)) % n
+      ≡⟨ cong (λ z → (a′ * z) % n) (toℕ-mod (b′ + c′)) ⟩
     (a′ * ((b′ + c′) % n)) % n          ≡⟨ %-*ʳ a′ (b′ + c′) ⟩
     (a′ * (b′ + c′)) % n                ≡⟨ cong (_% n) (*-distribˡ-+ a′ b′ c′) ⟩
     (a′ * b′ + a′ * c′) % n             ≡⟨ %-distribˡ-+ (a′ * b′) (a′ * c′) n ⟩

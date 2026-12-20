@@ -41,29 +41,34 @@ open import Agda.Primitive using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Bool.Base               using  ( if_then_else_ )
-open import Data.Fin.Base                using  ( Fin ; zero ; suc ; toℕ ; fromℕ< )
-open import Data.Fin.Properties          using  ( toℕ-fromℕ< ; toℕ<n ; toℕ-injective )
+open import Data.Fin.Base                using  ( Fin ; zero ; suc ; toℕ
+                                                ; fromℕ< )
+open import Data.Fin.Properties          using  ( toℕ-fromℕ< ; toℕ<n
+                                                ; toℕ-injective )
                                          renaming ( _≟_ to _≟ᶠ_ )
-open import Data.Nat.Base                using  ( ℕ ; zero ; suc ; _^_
-                                                ; _/_ ; _%_ ; _<_ ; _≤_ ; NonZero
+open import Data.Nat.Base                using  ( ℕ ; zero ; suc ; _^_ ; _/_
+                                                ; _%_ ; _<_ ; _≤_ ; NonZero
                                                 ; >-nonZero ; s≤s ; z≤n )
 open import Data.Nat.Divisibility        using  ( divides-refl )
-open import Data.Nat.DivMod              using  ( m%n<n ; [m+kn]%n≡m%n ; m<n⇒m%n≡m
-                                                ; m≡m%n+[m/n]*n ; +-distrib-/-∣ʳ
-                                                ; m<n⇒m/n≡0 ; m*n/n≡m ; m/n*n≤m )
+open import Data.Nat.DivMod              using  ( m%n<n ; [m+kn]%n≡m%n
+                                                ; m<n⇒m%n≡m ; m≡m%n+[m/n]*n
+                                                ; +-distrib-/-∣ʳ ; m<n⇒m/n≡0
+                                                ; m*n/n≡m ; m/n*n≤m )
 open import Data.Nat.Properties          using  ( +-monoˡ-< ; *-monoˡ-≤ ; *-comm
                                                 ; m^n>0 ; <-≤-trans ; ≤-<-trans
                                                 ; ≤-reflexive ; *-cancelʳ-< )
 open import Data.Product.Base            using  ( _,_ ; proj₁ ; proj₂ )
 open import Data.Vec.Base                using  ( Vec ; [] ; _∷_ ; lookup ; map
-                                                ; replicate ; zipWith ; tabulate )
+                                                ; replicate ; zipWith
+                                                ; tabulate )
 open import Data.Vec.Properties          using  ( ≡-dec )
 open import Function.Base                using  ( _∘_ )
 open import Function.Bundles             using  ( Inverse )
 open import Relation.Binary.Definitions  using  ( Decidable )
 open import Relation.Binary.PropositionalEquality
-                                         using  ( _≡_ ; refl ; sym ; trans ; cong
-                                                ; cong₂ ; module ≡-Reasoning )
+                                         using  ( _≡_ ; refl ; sym ; trans
+                                                ; cong ; cong₂
+                                                ; module ≡-Reasoning )
                                          renaming ( setoid to ≡-setoid )
 open import Relation.Nullary.Decidable   using  ( does )
 
@@ -87,7 +92,8 @@ number of the vector its digits make, and the digits of a vector's number
 are its entries' indices.  This needs m ≥ 1, agda-stdlib's `NonZero`.
 
 ```agda
-module _ {A : Type} (F : FiniteSetoid (≡-setoid A)) .{{_ : NonZero (size F)}} where
+module _ {A : Type} (F : FiniteSetoid (≡-setoid A))
+         .{{_ : NonZero (size F)}} where
   open Nat using ( _+_ ; _*_ )
 
   private
@@ -135,7 +141,8 @@ module _ {A : Type} (F : FiniteSetoid (≡-setoid A)) .{{_ : NonZero (size F)}} 
     quot : (i + w * m) / m ≡ w
     quot = begin
       (i + w * m) / m        ≡⟨ +-distrib-/-∣ʳ i (divides-refl w) ⟩
-      i / m + w * m / m      ≡⟨ cong₂ _+_ (m<n⇒m/n≡0 (toℕ<n (idx F a))) (m*n/n≡m w m) ⟩
+      i / m + w * m / m
+        ≡⟨ cong₂ _+_ (m<n⇒m/n≡0 (toℕ<n (idx F a))) (m*n/n≡m w m) ⟩
       w                      ∎
 
     head : enum F (fromℕ< (m%n<n (i + w * m) m)) ≡ a
@@ -241,7 +248,8 @@ The laws of a vector space, each by induction on the vectors.
   -- Addition is associative ...
   +ᵛ-assoc : ∀ {n} (u v w : Vector n) → (u +ᵛ v) +ᵛ w ≡ u +ᵛ (v +ᵛ w)
   +ᵛ-assoc []        []        []        = refl
-  +ᵛ-assoc (a ∷ u)  (b ∷ v)  (c ∷ w)  = cong₂ _∷_ (+-assoc a b c) (+ᵛ-assoc u v w)
+  +ᵛ-assoc (a ∷ u)  (b ∷ v)  (c ∷ w)  =
+    cong₂ _∷_ (+-assoc a b c) (+ᵛ-assoc u v w)
 
   -- ... commutative ...
   +ᵛ-comm : ∀ {n} (u v : Vector n) → u +ᵛ v ≡ v +ᵛ u
@@ -267,7 +275,8 @@ The laws of a vector space, each by induction on the vectors.
   -- A multiple distributes over a sum of vectors ...
   ·ᵛ-distribˡ : ∀ {n} c (u v : Vector n) → c ·ᵛ (u +ᵛ v) ≡ c ·ᵛ u +ᵛ c ·ᵛ v
   ·ᵛ-distribˡ c []        []        = refl
-  ·ᵛ-distribˡ c (a ∷ u)  (b ∷ v)  = cong₂ _∷_ (distribˡ c a b) (·ᵛ-distribˡ c u v)
+  ·ᵛ-distribˡ c (a ∷ u)  (b ∷ v)  =
+    cong₂ _∷_ (distribˡ c a b) (·ᵛ-distribˡ c u v)
 
   -- ... and over a sum of scalars ...
   ·ᵛ-distribʳ : ∀ {n} c d (v : Vector n) → (c + d) ·ᵛ v ≡ c ·ᵛ v +ᵛ d ·ᵛ v
@@ -394,14 +403,18 @@ The combination with coefficients eᵢ is vᵢ: the other coefficients are 0.
   combination-e : ∀ {k n} (i : Fin k) (vs : Vec (Vector n) k)
     → combination (e i) vs ≡ lookup vs i
   combination-e zero     (v ∷ vs)  = begin
-    1# ·ᵛ v +ᵛ combination (tabulate (λ j → if does (zero ≟ᶠ suc j) then 1# else 0#)) vs
+    1# ·ᵛ v +ᵛ combination
+        (tabulate (λ j → if does (zero ≟ᶠ suc j) then 1# else 0#))
+        vs
       ≡⟨ cong₂ _+ᵛ_ (·ᵛ-identity v)
                     (trans  (cong (λ c → combination c vs) (tabulate-const 0#))
                             (combination-0ᵛ vs)) ⟩
     v +ᵛ 0ᵛ  ≡⟨ +ᵛ-identityʳ v ⟩
     v        ∎
   combination-e (suc i)  (v ∷ vs)  = begin
-    0# ·ᵛ v +ᵛ combination (tabulate (λ j → if does (suc i ≟ᶠ suc j) then 1# else 0#)) vs
+    0# ·ᵛ v +ᵛ combination
+        (tabulate (λ j → if does (suc i ≟ᶠ suc j) then 1# else 0#))
+        vs
       ≡⟨ cong₂ _+ᵛ_ (·ᵛ-zeroˡ v) (combination-e i vs) ⟩
     0ᵛ +ᵛ lookup vs i  ≡⟨ +ᵛ-identityˡ (lookup vs i) ⟩
     lookup vs i        ∎

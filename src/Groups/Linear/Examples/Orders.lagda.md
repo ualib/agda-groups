@@ -43,11 +43,13 @@ import Data.Nat.Base as ℕ
 import Data.Fin.Base
 import Groups.Permutations.Symmetric
 open import Data.Product.Base           using  ( _,_ ; proj₁ ; proj₂ )
-open import Data.Vec.Base               using  ( Vec ; [] ; _∷_ ; lookup ; tabulate )
+open import Data.Vec.Base               using  ( Vec ; [] ; _∷_ ; lookup
+                                               ; tabulate )
 open import Data.Vec.Properties         using  ( lookup∘tabulate )
 open import Function.Bundles            using  ( Func )
 open import Relation.Binary.PropositionalEquality
-                                        using  ( _≡_ ; refl ; sym ; trans ; cong )
+                                        using  ( _≡_ ; refl ; sym ; trans
+                                               ; cong )
 open import Relation.Nullary.Decidable  using  ( Dec ; yes ; no ; from-yes )
 
 -- Imports from agda-algebras --------------------------------------------------
@@ -61,10 +63,12 @@ open import Groups.Finite.Setoid           using  ( FiniteSetoid )
 open import Groups.Finite.Subset           using  ( module Counting )
 open import Groups.Homomorphisms.Basic     using  ( module Isomorphisms )
 open import Groups.Linear.Basic            using  ( module GeneralLinear )
-open import Groups.Linear.GL               using  ( module GLTheory ; module GLActions )
+open import Groups.Linear.GL               using  ( module GLTheory
+                                                  ; module GLActions )
 open import Groups.Linear.SL               using  ( module SLTheory )
 open import Groups.Permutations.Actions    using  ( Action )
-open import Groups.Permutations.Symmetric  using  ( Sym ; Perm ; rank ; unrank ; _∘ₚ_ )
+open import Groups.Permutations.Symmetric  using  ( Sym ; Perm ; rank ; unrank
+                                                  ; _∘ₚ_ )
                                            renaming ( _≟_ to _≟ₚ_ )
 open import Groups.Subgroups.Basic         using  ( module Subgroups )
 open import Groups.Subgroups.Normalizers   using  ( module Normalizers )
@@ -107,14 +111,18 @@ private
 ∣GL₃[2]∣ = refl
 
 -- The order formula's product for GL₃(2): (8 − 1)(8 − 2)(8 − 4) = 168.
-formula[3,2] : ∏ 3 (λ i → 2 Data.Nat.Base.^ 3 Data.Nat.Base.∸ 2 Data.Nat.Base.^ Data.Fin.Base.toℕ i) ≡ 168
+formula[3,2] :
+  ∏ 3 (λ i → 2 Data.Nat.Base.^ 3
+             Data.Nat.Base.∸ 2 Data.Nat.Base.^ Data.Fin.Base.toℕ i) ≡ 168
 formula[3,2] = refl
 
 -- The textbook's counts: the invertible matrices, decided by the determinant.
-#invertible[2,3] : Counting.∣_∣ (Matrices.matrices 𝔽₃ 2) (Determinant.invertible 𝔽₃ 2) ≡ 48
+#invertible[2,3] :
+  Counting.∣_∣ (Matrices.matrices 𝔽₃ 2) (Determinant.invertible 𝔽₃ 2) ≡ 48
 #invertible[2,3] = refl
 
-#invertible[3,2] : Counting.∣_∣ (Matrices.matrices 𝔽₂ 3) (Determinant.invertible 𝔽₂ 3) ≡ 168
+#invertible[3,2] :
+  Counting.∣_∣ (Matrices.matrices 𝔽₂ 3) (Determinant.invertible 𝔽₂ 3) ≡ 168
 #invertible[3,2] = refl
 ```
 

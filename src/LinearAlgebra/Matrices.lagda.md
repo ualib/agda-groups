@@ -47,14 +47,15 @@ open import Agda.Primitive using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Algebra.Bundles              using  () renaming
-                                                ( CommutativeRing to CommutativeRingˢ )
+                                         ( CommutativeRing to CommutativeRingˢ )
 open import Data.Bool.Base               using  ( if_then_else_ )
 open import Data.Fin.Base                using  ( Fin ; zero ; suc )
 open import Data.Fin.Properties          using  () renaming ( _≟_ to _≟ᶠ_ )
 open import Data.Nat.Base                using  ( ℕ ; zero ; suc ; _^_ )
 open import Data.Vec.Base                using  ( Vec ; [] ; _∷_ ; lookup ; map
                                                 ; tabulate ; replicate )
-open import Data.Vec.Properties          using  ( lookup∘tabulate ; tabulate∘lookup
+open import Data.Vec.Properties          using  ( lookup∘tabulate
+                                                ; tabulate∘lookup
                                                 ; tabulate-cong ; tabulate-∘
                                                 ; lookup-map ; lookup-zipWith
                                                 ; lookup-replicate ; map-∘
@@ -65,8 +66,9 @@ open import Function.Bundles             using  ( Inverse )
 open import Level                        using  ( 0ℓ )
 open import Relation.Binary.Bundles      using  ( Setoid )
 open import Relation.Binary.PropositionalEquality
-                                         using  ( _≡_ ; refl ; sym ; trans ; cong
-                                                ; cong₂ ; module ≡-Reasoning )
+                                         using  ( _≡_ ; refl ; sym ; trans
+                                                ; cong ; cong₂
+                                                ; module ≡-Reasoning )
                                          renaming ( setoid to ≡-setoid )
 open import Relation.Nullary.Decidable   using  ( does )
 
@@ -92,7 +94,8 @@ module Matrices (𝔽 : FinField) where
   open FinField 𝔽
   open Vectors 𝔽
 
-  open import Algebra.Properties.Semiring.Sum (CommutativeRingˢ.semiring commutativeRingˢ)
+  open import Algebra.Properties.Semiring.Sum
+      (CommutativeRingˢ.semiring commutativeRingˢ)
     public using ( sum ; sum-syntax ; sum-cong-≗ )
 ```
 
@@ -157,14 +160,16 @@ module Matrices (𝔽 : FinField) where
   entries A i j = lookup (lookup A i) j
 
   -- The entries of a function's matrix are the function's values ...
-  entries-toMatrix : ∀ {n} (A : Matrixᶠ n) i j → entries (toMatrix A) i j ≡ A i j
+  entries-toMatrix : ∀ {n} (A : Matrixᶠ n) i j
+    → entries (toMatrix A) i j ≡ A i j
   entries-toMatrix A i j =
     trans (cong (λ r → lookup r j) (lookup∘tabulate _ i)) (lookup∘tabulate _ j)
 
   -- ... and the matrix of a matrix's entries is the matrix.
   toMatrix-entries : ∀ {n} (A : Matrix n) → toMatrix (entries A) ≡ A
   toMatrix-entries A =
-    trans (tabulate-cong (λ i → tabulate∘lookup (lookup A i))) (tabulate∘lookup A)
+    trans  (tabulate-cong (λ i → tabulate∘lookup (lookup A i)))
+           (tabulate∘lookup A)
 
   -- Functions equal entry by entry have the same matrix.
   toMatrix-cong : ∀ {n} {A B : Matrixᶠ n} → (∀ i j → A i j ≡ B i j)
@@ -188,8 +193,10 @@ entry of A B is ∑ₖ a_ik b_kj.
 
 ```agda
   -- An entry of a combination ...
-  lookup-combination : ∀ {k n} (c : Vector k) (vs : Vec (Vector n) k) (j : Fin n)
-    → lookup (combination c vs) j ≡ ∑[ i < k ] (lookup c i * lookup (lookup vs i) j)
+  lookup-combination :
+    ∀ {k n} (c : Vector k) (vs : Vec (Vector n) k) (j : Fin n)
+    → lookup (combination c vs) j
+      ≡ ∑[ i < k ] (lookup c i * lookup (lookup vs i) j)
   lookup-combination []        []        j = lookup-replicate j 0#
   lookup-combination (a ∷ c)  (v ∷ vs)  j = begin
     lookup (a ·ᵛ v +ᵛ combination c vs) j
@@ -209,7 +216,8 @@ entry of A B is ∑ₖ a_ik b_kj.
     (entries A ·ᶠ entries B) i j  ∎
 
   -- ... and the bridge carries the product ...
-  toMatrix-· : ∀ {n} (A B : Matrixᶠ n) → toMatrix (A ·ᶠ B) ≡ toMatrix A · toMatrix B
+  toMatrix-· : ∀ {n} (A B : Matrixᶠ n)
+    → toMatrix (A ·ᶠ B) ≡ toMatrix A · toMatrix B
   toMatrix-· A B = begin
     toMatrix (A ·ᶠ B)
       ≡⟨ toMatrix-cong (λ i j → sum-cong-≗ (λ k →
@@ -287,12 +295,14 @@ rows of the smaller identity, and a combination of such rows begins with
   *ᵥ-I []       = refl
   *ᵥ-I (a ∷ v)  = begin
     a ·ᵛ e zero +ᵛ combination v (tabulate (e ∘ suc))
-      ≡⟨ cong (λ rows → a ·ᵛ e zero +ᵛ combination v rows) (tabulate-∘ (0# ∷_) e) ⟩
+      ≡⟨ cong  (λ rows → a ·ᵛ e zero +ᵛ combination v rows)
+               (tabulate-∘ (0# ∷_) e) ⟩
     a ·ᵛ e zero +ᵛ combination v (map (0# ∷_) I)
       ≡⟨ cong (a ·ᵛ e zero +ᵛ_) (combination-0∷ v I) ⟩
     (a * 1# + 0#) ∷ (a ·ᵛ tabulate (λ j → 0#) +ᵛ v *ᵥ I)
       ≡⟨ cong₂ _∷_ (trans (+-identityʳ (a * 1#)) (*-identityʳ a))
-                   (cong₂ _+ᵛ_ (trans (cong (a ·ᵛ_) (tabulate-const 0#)) (·ᵛ-zeroʳ a))
+                   (cong₂ _+ᵛ_ (trans  (cong (a ·ᵛ_) (tabulate-const 0#))
+                                       (·ᵛ-zeroʳ a))
                                (*ᵥ-I v)) ⟩
     a ∷ (0ᵛ +ᵛ v)  ≡⟨ cong (a ∷_) (+ᵛ-identityˡ v) ⟩
     a ∷ v          ∎

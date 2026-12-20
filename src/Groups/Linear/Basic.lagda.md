@@ -57,7 +57,8 @@ open import Relation.Nullary.Decidable  using  ( recompute )
 import Relation.Binary.Construct.On as On
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Structures.Group.Basic  using  ( Group ; setoidEqsToGroup )
+open import Classical.Structures.Group.Basic  using  ( Group
+                                                     ; setoidEqsToGroup )
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Fields.Basic                using  ( FinField )
@@ -77,7 +78,8 @@ Everything below is over one field 𝔽, the parameter of the module
 
 ```agda
 module GeneralLinear (𝔽 : FinField) where
-  open Matrices 𝔽     using  ( Matrix ; _·_ ; I ; ·-assoc ; ·-identityˡ ; ·-identityʳ )
+  open Matrices 𝔽     using  ( Matrix ; _·_ ; I ; ·-assoc ; ·-identityˡ
+                             ; ·-identityʳ )
   open Determinant 𝔽  using  ( _≟ᴹ_ ; rightInverse⇒independent ; leftInverse
                              ; leftInverse-· ; rightInverse⇒leftInverse )
   open Bases 𝔽        using  ( Frame ; frameSetoid ; frames )
@@ -144,16 +146,22 @@ g exchanges its two matrices.
 
     -- ... and its inverse.
     _⁻¹ : GLElement n → GLElement n
-    g ⁻¹ = glElement (inverse g) (matrix g) (inverse·matrix g) (matrix·inverse g)
+    g ⁻¹ = glElement  (inverse g) (matrix g)
+                      (inverse·matrix g)
+                      (matrix·inverse g)
 
     -- Equal matrices have equal inverses.
     inverse-cong : ∀ {g h} → matrix g ≡ matrix h → inverse g ≡ inverse h
     inverse-cong {g} {h} e = begin
       inverse g                            ≡⟨ ·-identityʳ (inverse g) ⟨
-      inverse g · I                        ≡⟨ cong (inverse g ·_) (matrix·inverse h) ⟨
-      inverse g · (matrix h · inverse h)   ≡⟨ ·-assoc (inverse g) (matrix h) (inverse h) ⟨
-      (inverse g · matrix h) · inverse h   ≡⟨ cong (λ A → (inverse g · A) · inverse h) e ⟨
-      (inverse g · matrix g) · inverse h   ≡⟨ cong (_· inverse h) (inverse·matrix g) ⟩
+      inverse g · I
+        ≡⟨ cong (inverse g ·_) (matrix·inverse h) ⟨
+      inverse g · (matrix h · inverse h)
+        ≡⟨ ·-assoc (inverse g) (matrix h) (inverse h) ⟨
+      (inverse g · matrix h) · inverse h
+        ≡⟨ cong (λ A → (inverse g · A) · inverse h) e ⟨
+      (inverse g · matrix g) · inverse h
+        ≡⟨ cong (_· inverse h) (inverse·matrix g) ⟩
       I · inverse h                        ≡⟨ ·-identityˡ (inverse h) ⟩
       inverse h                            ∎
 ```
@@ -182,7 +190,9 @@ g exchanges its two matrices.
     -- ... and the matrix of an ordered basis is invertible.
     fromFrame : Frame n n → GLElement n
     fromFrame (A , ind) =
-      glElement A (leftInverse A) (rightInverse⇒leftInverse (leftInverse A) A (leftInverse-· A ind))
+      glElement A (leftInverse A)
+                (rightInverse⇒leftInverse  (leftInverse A) A
+                                           (leftInverse-· A ind))
                 (leftInverse-· A ind)
 
     -- The ordered bases and GL_n(F) are in bijection.

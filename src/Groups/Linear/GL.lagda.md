@@ -69,7 +69,8 @@ open import Relation.Binary.Bundles     using  ( Setoid )
 open import Relation.Binary.Definitions using  ( Decidable )
 open import Relation.Binary.PropositionalEquality
                                         using  ( _≡_ ; _≢_ ; refl ; sym ; trans
-                                               ; cong ; cong₂ ; module ≡-Reasoning )
+                                               ; cong ; cong₂
+                                               ; module ≡-Reasoning )
                                         renaming ( setoid to ≡-setoid )
 open import Relation.Nullary.Decidable  using  ( Dec ; yes ; no ; ¬? )
 open import Relation.Unary              using  ( _∈_ )
@@ -83,15 +84,18 @@ import Relation.Binary.Construct.On as On
 -- Imports from agda-algebras --------------------------------------------------
 open import Classical.Structures.Group.Subgroups  using  ( DecSubgroup )
 open import Overture.Relations                    using  ()
-                                                  renaming ( Equivalence to EquivalenceRel )
+                                                  renaming ( Equivalence
+                                                             to EquivalenceRel )
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Fields.Basic                  using  ( FinField )
 open import Groups.Finite.Group           using  ( FiniteGroup )
-open import Groups.Finite.Setoid          using  ( FiniteSetoid ; size-unique ; inverse⇒≡ )
+open import Groups.Finite.Setoid          using  ( FiniteSetoid ; size-unique
+                                                 ; inverse⇒≡ )
 open import Groups.Finite.Subset          using  ( DecSubset ; ∁ ; subsetoid
                                                  ; module Counting )
-open import Groups.Finite.Sum             using  ( ∣P∣≡∑ ; ∑-unique ; module Partition )
+open import Groups.Finite.Sum             using  ( ∣P∣≡∑ ; ∑-unique
+                                                 ; module Partition )
 open import Groups.Linear.Basic           using  ( module GeneralLinear )
 open import Groups.Permutations.Actions   using  ( Action )
 open import Groups.Permutations.Orbits    using  ( module OrbitsBy )
@@ -114,19 +118,23 @@ Everything below is over one field 𝔽, the parameter of the module
 ```agda
 module GLTheory (𝔽 : FinField) where
   open FinField 𝔽        using  ( q ; _*_ ; -_ ; 0# ; 1# ; zeroˡ ; *-identityˡ
-                                ; ⁻¹-inverseˡ ; -‿involutive ; +≡0⇒≡- ; +-identityˡ
-                                ; *-assoc ; Unit ; unitSetoid ; units ; ∣units∣
-                                ; cancel-≢0 ; *-comm )
+                                ; ⁻¹-inverseˡ ; -‿involutive ; +≡0⇒≡-
+                                ; +-identityˡ ; *-assoc ; Unit ; unitSetoid
+                                ; units ; ∣units∣ ; cancel-≢0 ; *-comm )
                          renaming ( _⁻¹ to _⁻¹ᶠ )
-  open Vectors 𝔽         using  ( Vector ; 0ᵛ ; _≟ᵛ_ ; _·ᵛ_ ; vectors ; e ; ·ᵛ-identity
-                                ; ·ᵛ-assoc ; ·ᵛ-zeroˡ ; ·ᵛ-zeroʳ ; combination-· )
-  open Matrices 𝔽        using  ( Matrix ; matrices ; _·_ ; _*ᵥ_ ; I ; *ᵥ-· ; *ᵥ-I
-                                ; e-*ᵥ ; ·-assoc ; ·-identityˡ ; ·-identityʳ ; toMatrix
+  open Vectors 𝔽         using  ( Vector ; 0ᵛ ; _≟ᵛ_ ; _·ᵛ_ ; vectors ; e
+                                ; ·ᵛ-identity ; ·ᵛ-assoc ; ·ᵛ-zeroˡ ; ·ᵛ-zeroʳ
+                                ; combination-· )
+  open Matrices 𝔽        using  ( Matrix ; matrices ; _·_ ; _*ᵥ_ ; I ; *ᵥ-·
+                                ; *ᵥ-I ; e-*ᵥ ; ·-assoc ; ·-identityˡ
+                                ; ·-identityʳ ; toMatrix
                                 ; entries-toMatrix ; Iᶠ )
-  open Bases 𝔽           using  ( Frame ; frameSetoid ; frames ; ∣frames∣ ; #frames≡∏ )
-  open Determinant 𝔽     using  ( det ; detᶠ ; detᶠ-cong ; invertible ; Invertible
-                                ; invertible⇔det≢0 ; _[_]≔_ ; swapRows ; ≔-at ; ≔-other
-                                ; ≔-≔ ; ≔-self ; ≔-cong ; detᶠ-combination ; detᶠ-I
+  open Bases 𝔽           using  ( Frame ; frameSetoid ; frames ; ∣frames∣
+                                ; #frames≡∏ )
+  open Determinant 𝔽     using  ( det ; detᶠ ; detᶠ-cong ; invertible
+                                ; Invertible ; invertible⇔det≢0 ; _[_]≔_
+                                ; swapRows ; ≔-at ; ≔-other ; ≔-≔ ; ≔-self
+                                ; ≔-cong ; detᶠ-combination ; detᶠ-I
                                 ; isAlternatingMultilinear ; module Forms ; ∑-δʳ
                                 ; nonzero-entry ; _≟ᴹ_ ; detᶠ-I≔ )
   open GeneralLinear 𝔽
@@ -136,23 +144,28 @@ module GLTheory (𝔽 : FinField) where
 
 ```agda
   -- The order of GL_n(F) (Rotman, Theorem 8.5).
-  order-GL : ∀ n → FiniteGroup.order (GL n) ≡ ∏ n (λ i → q ^ n ∸ q ^ toℕ i)
+  order-GL : ∀ n
+    → FiniteGroup.order (GL n) ≡ ∏ n (λ i → q ^ n ∸ q ^ toℕ i)
   order-GL n = trans (∣frames∣ n n) (#frames≡∏ n n)
 
   -- The invertible matrices and GL_n(F) are in bijection ...
   invertible↔GL : ∀ n → Inverse (subsetoid (invertible n)) (glSetoid {n})
   invertible↔GL n = record
     { to         = λ (A , B , AB , BA) → glElement A B AB BA
-    ; from       = λ g → matrix g , inverse g , matrix·inverse g , inverse·matrix g
+    ; from       = λ g → matrix g , inverse g , matrix·inverse g ,
+                         inverse·matrix g
     ; to-cong    = λ e → e
     ; from-cong  = λ e → e
     ; inverse    = (λ e → e) , (λ e → e)
     }
 
   -- ... so they number |GL_n(F)|.
-  ∣invertible∣ : ∀ n → Counting.∣_∣ (matrices n) (invertible n) ≡ FiniteGroup.order (GL n)
+  ∣invertible∣ : ∀ n
+    → Counting.∣_∣ (matrices n) (invertible n) ≡ FiniteGroup.order (GL n)
   ∣invertible∣ n =
-    inverse⇒≡ (Counting.finite (matrices n) (invertible n)) (glFinite n) (invertible↔GL n)
+    inverse⇒≡  (Counting.finite (matrices n) (invertible n))
+               (glFinite n)
+               (invertible↔GL n)
 ```
 
 #### The regular action on ordered bases
@@ -192,12 +205,17 @@ module GLTheory (𝔽 : FinField) where
 
       free : ∀ b {g} → proj₁ b · matrix g ≡ proj₁ b → matrix g ≡ I
       free b {g} bg≡b = begin
-        matrix g                                        ≡⟨ ·-identityˡ (matrix g) ⟨
-        I · matrix g                                    ≡⟨ cong (_· matrix g) (B⁻¹B b) ⟨
-        (inverse (fromFrame b) · proj₁ b) · matrix g    ≡⟨ ·-assoc _ (proj₁ b) (matrix g) ⟩
-        inverse (fromFrame b) · (proj₁ b · matrix g)    ≡⟨ cong (inverse (fromFrame b) ·_) bg≡b ⟩
-        inverse (fromFrame b) · proj₁ b                 ≡⟨ B⁻¹B b ⟩
-        I                                               ∎
+        matrix g
+          ≡⟨ ·-identityˡ (matrix g) ⟨
+        I · matrix g
+          ≡⟨ cong (_· matrix g) (B⁻¹B b) ⟨
+        (inverse (fromFrame b) · proj₁ b) · matrix g
+          ≡⟨ ·-assoc _ (proj₁ b) (matrix g) ⟩
+        inverse (fromFrame b) · (proj₁ b · matrix g)
+          ≡⟨ cong (inverse (fromFrame b) ·_) bg≡b ⟩
+        inverse (fromFrame b) · proj₁ b
+          ≡⟨ B⁻¹B b ⟩
+        I  ∎
 ```
 
 #### The action on the nonzero vectors
@@ -206,7 +224,11 @@ module GLTheory (𝔽 : FinField) where
   module _ (n : ℕ) where
     -- The subset {0ᵛ} of Fⁿ ...
     zeroᵛ : DecSubset (≡-setoid (Vector n)) 0ℓ
-    zeroᵛ = record { set = _≡ 0ᵛ ; respects = λ { refl e → e } ; decide = _≟ᵛ 0ᵛ }
+    zeroᵛ = record
+      { set       = _≡ 0ᵛ
+      ; respects  = λ { refl e → e }
+      ; decide    = _≟ᵛ 0ᵛ
+      }
 
     -- ... and its complement, the nonzero vectors.
     nonzeroᵛ : DecSubset (≡-setoid (Vector n)) 0ℓ
@@ -222,8 +244,12 @@ module GLTheory (𝔽 : FinField) where
 
     -- ... of qⁿ − 1 vectors.
     ∣nonzero∣ : size nonzeroFinite ≡ q ^ n ∸ 1
-    ∣nonzero∣ = trans (∣∁P∣≡n∸∣P∣ zeroᵛ) (cong (q ^ n ∸_) (trans  (∣P∣≡∑ (vectors n) zeroᵛ)
-                                                               (∑-unique (vectors n) 0ᵛ (λ i → enum (vectors n) i ≟ᵛ 0ᵛ))))
+    ∣nonzero∣ =
+      trans  (∣∁P∣≡n∸∣P∣ zeroᵛ)
+             (cong  (q ^ n ∸_)
+                    (trans  (∣P∣≡∑ (vectors n) zeroᵛ)
+                            (∑-unique  (vectors n) 0ᵛ
+                                       (λ i → enum (vectors n) i ≟ᵛ 0ᵛ))))
       where open Counting (vectors n) using ( ∣∁P∣≡n∸∣P∣ )
 
     -- Equality of nonzero vectors is decided.
@@ -260,8 +286,9 @@ its rows 0 and r leaves determinant ± vᵣ and v as row 0.
   private
     -- − x ≠ 0 when x ≠ 0.
     neg-≢0 : ∀ x → x ≢ 0# → - x ≢ 0#
-    neg-≢0 x x≢0 e = x≢0 (trans (sym (-‿involutive x))
-                        (trans (cong -_ e) (sym (+≡0⇒≡- 0# 0# (+-identityˡ 0#)))))
+    neg-≢0 x x≢0 e =
+      x≢0 (trans  (sym (-‿involutive x))
+                  (trans (cong -_ e) (sym (+≡0⇒≡- 0# 0# (+-identityˡ 0#)))))
 
   -- The element of GL_n(F) whose first row is the nonzero vector v.
   firstRow : ∀ {n} (v : Vector (suc n)) → v ∈ DecSubset.set (nonzeroᵛ (suc n))
@@ -281,9 +308,12 @@ its rows 0 and r leaves determinant ± vᵣ and v as row 0.
     -- Row 0 of Mᶠ is v.
     Mᶠ-row0 : ∀ k → Mᶠ zero k ≡ lookup v k
     Mᶠ-row0 k with r ≟ᶠ zero
-    ... | yes refl  = trans (≔-at (X [ zero ]≔ X zero) zero (X zero) k) (≔-at Iᶠ zero (lookup v) k)
-    ... | no r≢0    = trans (≔-other (X [ zero ]≔ X r) (X zero) (λ e → r≢0 (sym e)) k)
-                        (trans (≔-at X zero (X r) k) (≔-at Iᶠ r (lookup v) k))
+    ... | yes refl  =
+      trans  (≔-at (X [ zero ]≔ X zero) zero (X zero) k)
+             (≔-at Iᶠ zero (lookup v) k)
+    ... | no r≢0    =
+      trans  (≔-other (X [ zero ]≔ X r) (X zero) (λ e → r≢0 (sym e)) k)
+             (trans (≔-at X zero (X r) k) (≔-at Iᶠ r (lookup v) k))
 
     -- Its determinant is ± vᵣ, so not 0.
     detM : det M ≡ detᶠ Mᶠ
@@ -295,14 +325,16 @@ its rows 0 and r leaves determinant ± vᵣ and v as row 0.
       case : Dec (r ≡ zero) → ⊥
       case (yes refl) = vr≢0 (begin
         lookup v zero  ≡⟨ detᶠ-I≔ zero (lookup v) ⟨
-        detᶠ X         ≡⟨ detᶠ-cong (λ i j → trans (≔-≔ X zero (X zero) (X zero) i j)
-                                                    (≔-self X zero i j)) ⟨
+        detᶠ X
+          ≡⟨ detᶠ-cong (λ i j → trans (≔-≔ X zero (X zero) (X zero) i j)
+                                      (≔-self X zero i j)) ⟨
         detᶠ Mᶠ        ≡⟨ detM ⟨
         det M          ≡⟨ e ⟩
         0#             ∎)
       case (no r≢0) = neg-≢0 (lookup v r) vr≢0 (begin
         - lookup v r   ≡⟨ cong -_ (detᶠ-I≔ r (lookup v)) ⟨
-        - detᶠ X       ≡⟨ Forms.swap detᶠ isAlternatingMultilinear X (λ e → r≢0 (sym e)) ⟨
+        - detᶠ X
+          ≡⟨ Forms.swap detᶠ isAlternatingMultilinear X (λ e → r≢0 (sym e)) ⟨
         detᶠ Mᶠ        ≡⟨ detM ⟨
         det M          ≡⟨ e ⟩
         0#             ∎)
@@ -316,7 +348,8 @@ its rows 0 and r leaves determinant ± vᵣ and v as row 0.
     row0 : e zero *ᵥ matrix g ≡ v
     row0 = begin
       e zero *ᵥ M                    ≡⟨ e-*ᵥ zero M ⟩
-      lookup M zero                  ≡⟨ lookup∘tabulate (λ i → tabulate (Mᶠ i)) zero ⟩
+      lookup M zero
+        ≡⟨ lookup∘tabulate (λ i → tabulate (Mᶠ i)) zero ⟩
       tabulate (Mᶠ zero)             ≡⟨ tabulate-cong Mᶠ-row0 ⟩
       tabulate (lookup v)            ≡⟨ tabulate∘lookup v ⟩
       v                              ∎
@@ -336,7 +369,8 @@ issue 654).
 transitive⇒order : ∀ {α ρ ξ ℓ} {𝔾 : FiniteGroup α ρ} {X : Setoid ξ ℓ}
   (A : Action 𝔾 X) (F : FiniteSetoid X) (_≟_ : Decidable (Setoid._≈_ X))
   → OrbitsBy.Transitive A F _≟_ → ∀ x
-  → FiniteGroup.order 𝔾 ≡ size F Nat.* Subgroups.∣_∣ 𝔾 (OrbitsBy.stabilizer A F _≟_ x)
+  → FiniteGroup.order 𝔾
+    ≡ size F Nat.* Subgroups.∣_∣ 𝔾 (OrbitsBy.stabilizer A F _≟_ x)
 transitive⇒order {𝔾 = 𝔾} A F _≟_ tr x =
   trans  (Cosets.lagrange 𝔾 (OrbitsBy.stabilizer A F _≟_ x))
          (cong (Nat._* Subgroups.∣_∣ 𝔾 (OrbitsBy.stabilizer A F _≟_ x))
@@ -352,22 +386,27 @@ module GLActions (𝔽 : FinField) where
   module _ (n : ℕ) where
     private
       -- If e₀ G = u, then u G⁻¹ = e₀.
-      back : ∀ (u : Vector (suc n)) (g : GLElement (suc n)) → e zero *ᵥ matrix g ≡ u
+      back : ∀ (u : Vector (suc n)) (g : GLElement (suc n))
+        → e zero *ᵥ matrix g ≡ u
         → u *ᵥ inverse g ≡ e zero
       back u g e₀g≡u = begin
         u *ᵥ inverse g                    ≡⟨ cong (_*ᵥ inverse g) e₀g≡u ⟨
-        (e zero *ᵥ matrix g) *ᵥ inverse g ≡⟨ *ᵥ-· (e zero) (matrix g) (inverse g) ⟩
-        e zero *ᵥ (matrix g · inverse g)  ≡⟨ cong (e zero *ᵥ_) (matrix·inverse g) ⟩
+        (e zero *ᵥ matrix g) *ᵥ inverse g
+          ≡⟨ *ᵥ-· (e zero) (matrix g) (inverse g) ⟩
+        e zero *ᵥ (matrix g · inverse g)
+          ≡⟨ cong (e zero *ᵥ_) (matrix·inverse g) ⟩
         e zero *ᵥ I                       ≡⟨ *ᵥ-I (e zero) ⟩
         e zero                            ∎
 
     -- GL_n(F) is transitive on the nonzero vectors (Dixon and Mortimer,
     -- § 2.8; Rotman, Theorem 9.28).
     onVectors-transitive :
-      OrbitsBy.Transitive (onVectors (suc n)) (nonzeroFinite (suc n)) (_≟ⁿᶻ_ (suc n))
+      OrbitsBy.Transitive (onVectors (suc n)) (nonzeroFinite (suc n))
+                          (_≟ⁿᶻ_ (suc n))
     onVectors-transitive (u , u≢0) (v , v≢0) = gu ⁻¹ ∙ gv , (begin
       u *ᵥ (inverse gu · matrix gv)      ≡⟨ *ᵥ-· u (inverse gu) (matrix gv) ⟨
-      (u *ᵥ inverse gu) *ᵥ matrix gv     ≡⟨ cong (_*ᵥ matrix gv) (back u gu (proj₂ (firstRow u u≢0))) ⟩
+      (u *ᵥ inverse gu) *ᵥ matrix gv
+        ≡⟨ cong (_*ᵥ matrix gv) (back u gu (proj₂ (firstRow u u≢0))) ⟩
       e zero *ᵥ matrix gv                ≡⟨ proj₂ (firstRow v v≢0) ⟩
       v                                  ∎)
       where
@@ -381,10 +420,11 @@ module GLActions (𝔽 : FinField) where
     -- So |GL_n(F)| = (qⁿ − 1) |G_{e₀}|.
     order≡∣orbit∣*∣stabilizer∣ : FiniteGroup.order (GL (suc n))
       ≡ (q ^ suc n ∸ 1) Nat.* Subgroups.∣_∣ (GL (suc n))
-          (OrbitsBy.stabilizer (onVectors (suc n)) (nonzeroFinite (suc n)) (_≟ⁿᶻ_ (suc n)) e₀)
+          (OrbitsBy.stabilizer (onVectors (suc n)) (nonzeroFinite (suc n))
+                               (_≟ⁿᶻ_ (suc n)) e₀)
     order≡∣orbit∣*∣stabilizer∣ =
-      trans (transitive⇒order (onVectors (suc n)) (nonzeroFinite (suc n)) (_≟ⁿᶻ_ (suc n))
-                              onVectors-transitive e₀)
+      trans (transitive⇒order (onVectors (suc n)) (nonzeroFinite (suc n))
+                              (_≟ⁿᶻ_ (suc n)) onVectors-transitive e₀)
             (cong (Nat._* ∣S∣) (∣nonzero∣ (suc n)))
       where
       ∣S∣ = Subgroups.∣_∣ (GL (suc n))
@@ -403,8 +443,9 @@ transitively.
 
 ```agda
   module _ (n : ℕ) where
-    open FinField 𝔽 using ( _*_ ; 0# ; 1# ; ⁻¹-inverseˡ ; ⁻¹-inverseʳ ; *-identityʳ
-                          ; *-assoc ; Unit ; unitSetoid ; units ; ∣units∣ )
+    open FinField 𝔽 using ( _*_ ; 0# ; 1# ; ⁻¹-inverseˡ ; ⁻¹-inverseʳ
+                          ; *-identityʳ ; *-assoc ; Unit ; unitSetoid
+                          ; units ; ∣units∣ )
                     renaming ( _⁻¹ to _⁻¹ᶠ )
     open Vectors 𝔽 using ( 0ᵛ ; _≟ᵛ_ ; _·ᵛ_ ; ·ᵛ-identity ; ·ᵛ-assoc ; ·ᵛ-zeroˡ
                          ; ·ᵛ-zeroʳ ; combination-· )
@@ -417,7 +458,8 @@ transitively.
 
       -- The multiplier of a nonzero multiple is nonzero ...
       scalar≢0 : ∀ {u v : Vector n} c → v ≢ 0ᵛ → v ≡ c ·ᵛ u → c ≢ 0#
-      scalar≢0 {u} c v≢0 e c≡0 = v≢0 (trans e (trans (cong (_·ᵛ u) c≡0) (·ᵛ-zeroˡ u)))
+      scalar≢0 {u} c v≢0 e c≡0 =
+        v≢0 (trans e (trans (cong (_·ᵛ u) c≡0) (·ᵛ-zeroˡ u)))
 
       -- ... and a nonzero multiple of a nonzero vector is nonzero.
       multiple≢0 : ∀ {u : Vector n} c → c ≢ 0# → u ≢ 0ᵛ → c ·ᵛ u ≢ 0ᵛ
@@ -434,11 +476,13 @@ transitively.
       ·ᵛ-cancel {u} {c} {d} u≢0 e with nonzero-entry u u≢0
       ... | r , ur≢0 = begin
         c                          ≡⟨ *-identityʳ c ⟨
-        c * 1#                     ≡⟨ cong (c *_) (⁻¹-inverseʳ (lookup u r) ur≢0) ⟨
+        c * 1#
+          ≡⟨ cong (c *_) (⁻¹-inverseʳ (lookup u r) ur≢0) ⟨
         c * (lookup u r * lookup u r ⁻¹ᶠ)  ≡⟨ *-assoc c _ _ ⟨
         (c * lookup u r) * lookup u r ⁻¹ᶠ  ≡⟨ cong (_* lookup u r ⁻¹ᶠ) entry ⟩
         (d * lookup u r) * lookup u r ⁻¹ᶠ  ≡⟨ *-assoc d _ _ ⟩
-        d * (lookup u r * lookup u r ⁻¹ᶠ)  ≡⟨ cong (d *_) (⁻¹-inverseʳ (lookup u r) ur≢0) ⟩
+        d * (lookup u r * lookup u r ⁻¹ᶠ)
+          ≡⟨ cong (d *_) (⁻¹-inverseʳ (lookup u r) ur≢0) ⟩
         d * 1#                     ≡⟨ *-identityʳ d ⟩
         d                          ∎
         where
@@ -457,7 +501,8 @@ transitively.
       { refl   = λ {u} → 1# , sym (·ᵛ-identity (proj₁ u))
       ; sym    = λ { {u , _} {v , v≢0} (c , e) → c ⁻¹ᶠ , (begin
           u                     ≡⟨ ·ᵛ-identity u ⟨
-          1# ·ᵛ u               ≡⟨ cong (_·ᵛ u) (⁻¹-inverseˡ c (scalar≢0 c v≢0 e)) ⟨
+          1# ·ᵛ u
+            ≡⟨ cong (_·ᵛ u) (⁻¹-inverseˡ c (scalar≢0 c v≢0 e)) ⟨
           (c ⁻¹ᶠ * c) ·ᵛ u      ≡⟨ ·ᵛ-assoc (c ⁻¹ᶠ) c u ⟩
           c ⁻¹ᶠ ·ᵛ (c ·ᵛ u)     ≡⟨ cong (c ⁻¹ᶠ ·ᵛ_) e ⟨
           c ⁻¹ᶠ ·ᵛ v            ∎) }
@@ -493,16 +538,19 @@ transitively.
         ; to-cong    = cong (_·ᵛ u)
         ; from-cong  = λ { {(_ , c , e)} {(_ , c′ , e′)} v≡v′ →
                            ·ᵛ-cancel u≢0 (trans (sym e) (trans v≡v′ e′)) }
-        ; inverse    = (λ { {(_ , c , e)} {d} d≡c → trans (cong (_·ᵛ u) d≡c) (sym e) })
-                       , λ { {c} {(_ , d , e)} v≡cu → ·ᵛ-cancel u≢0 (trans (sym e) v≡cu) }
+        ; inverse    = (λ { {(_ , c , e)} {d} d≡c →
+                           trans (cong (_·ᵛ u) d≡c) (sym e) })
+                       , λ { {c} {(_ , d , e)} v≡cu →
+                           ·ᵛ-cancel u≢0 (trans (sym e) v≡cu) }
         }
 
       -- Each point holds q − 1 nonzero vectors.
       class-size : ∀ u → Counting.∣_∣ (nonzeroFinite n) (P.class u) ≡ q ∸ 1
-      class-size u = trans  (sym (inverse⇒≡ (FiniteGroup.finite units)
-                                            (Counting.finite (nonzeroFinite n) (P.class u))
-                                            (multiples u)))
-                            ∣units∣
+      class-size u =
+        trans  (sym (inverse⇒≡ (FiniteGroup.finite units)
+                               (Counting.finite (nonzeroFinite n) (P.class u))
+                               (multiples u)))
+               ∣units∣
 
     -- There are (qⁿ − 1)/(q − 1) points (Isaacs, Lemma 8.29).
     #points : size points Nat.* (q ∸ 1) ≡ q ^ n ∸ 1
@@ -516,17 +564,20 @@ transitively.
           v *ᵥ matrix h            ≡⟨ cong₂ _*ᵥ_ e (sym g≡h) ⟩
           (c ·ᵛ u) *ᵥ matrix g     ≡⟨ combination-· c u (matrix g) ⟩
           c ·ᵛ (u *ᵥ matrix g)     ∎) }
-      ; ·-ε     = λ (v , v≢0) → ≈⇒samePoint (v *ᵥ I , *ᵥ-≢0 n v ε v≢0) (v , v≢0) (*ᵥ-I v)
+      ; ·-ε     = λ (v , v≢0) →
+          ≈⇒samePoint (v *ᵥ I , *ᵥ-≢0 n v ε v≢0) (v , v≢0) (*ᵥ-I v)
       ; ·-∙     = λ (v , v≢0) g h →
           ≈⇒samePoint  (v *ᵥ matrix (g ∙ h) , *ᵥ-≢0 n v (g ∙ h) v≢0)
-                       ((v *ᵥ matrix g) *ᵥ matrix h , *ᵥ-≢0 n _ h (*ᵥ-≢0 n v g v≢0))
+                       ((v *ᵥ matrix g) *ᵥ matrix h ,
+                        *ᵥ-≢0 n _ h (*ᵥ-≢0 n v g v≢0))
                        (sym (*ᵥ-· v (matrix g) (matrix h)))
       }
 
   module _ (n : ℕ) where
     -- GL_n(F) is transitive on the points ...
     onPoints-transitive :
-      OrbitsBy.Transitive (onPoints (suc n)) (points (suc n)) (samePoint? (suc n))
+      OrbitsBy.Transitive (onPoints (suc n)) (points (suc n))
+                          (samePoint? (suc n))
     onPoints-transitive u v = g , ≈⇒samePoint (suc n)
       (proj₁ u *ᵥ matrix g , *ᵥ-≢0 (suc n) (proj₁ u) g (proj₂ u)) v
       (proj₂ (onVectors-transitive n u v))
@@ -535,7 +586,8 @@ transitively.
     -- ... so |GL_n(F)| = |points| |G_x| for every point x.
     order≡#points*∣stabilizer∣ : ∀ x → FiniteGroup.order (GL (suc n))
       ≡ size (points (suc n)) Nat.* Subgroups.∣_∣ (GL (suc n))
-          (OrbitsBy.stabilizer (onPoints (suc n)) (points (suc n)) (samePoint? (suc n)) x)
+          (OrbitsBy.stabilizer (onPoints (suc n)) (points (suc n))
+                               (samePoint? (suc n)) x)
     order≡#points*∣stabilizer∣ =
       transitive⇒order (onPoints (suc n)) (points (suc n)) (samePoint? (suc n))
                        onPoints-transitive

@@ -47,17 +47,21 @@ open import Data.Empty                  using  ( ⊥-elim )
 open import Data.Fin.Base               using  ( Fin ; zero ; suc )
 open import Data.Fin.Properties         using  () renaming ( _≟_ to _≟ᶠ_ )
 open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _∸_ )
-open import Data.Product.Base           using  ( _,_ ; proj₁ ; proj₂ ; ∃-syntax )
-open import Data.Vec.Base               using  ( Vec ; [] ; _∷_ ; lookup ; tabulate ; map )
-open import Data.Vec.Properties         using  ( map-∘ ; map-cong ; map-id ; lookup-map
-                                               ; tabulate∘lookup ; lookup∘tabulate
-                                               ; tabulate-cong ; tabulate-∘ )
+open import Data.Product.Base           using  ( _,_ ; proj₁ ; proj₂
+                                               ; ∃-syntax )
+open import Data.Vec.Base               using  ( Vec ; [] ; _∷_ ; lookup
+                                               ; tabulate ; map )
+open import Data.Vec.Properties         using  ( map-∘ ; map-cong ; map-id
+                                               ; lookup-map ; tabulate∘lookup
+                                               ; lookup∘tabulate ; tabulate-cong
+                                               ; tabulate-∘ )
 open import Function.Base               using  ( _∘_ )
 open import Function.Bundles            using  ( Equivalence ; Func )
 open import Level                       using  ( 0ℓ )
 open import Relation.Binary.PropositionalEquality
                                         using  ( _≡_ ; _≢_ ; refl ; sym ; trans
-                                               ; cong ; cong₂ ; module ≡-Reasoning )
+                                               ; cong ; cong₂
+                                               ; module ≡-Reasoning )
 open import Relation.Nullary.Decidable  using  ( yes ; no ; does )
 open import Relation.Unary              using  ( _≐_ ; _∈_ )
 
@@ -68,7 +72,8 @@ import Data.Nat.Base as Nat
 import Data.Nat.Properties as Natₚ
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Structures.Group.Subgroups  using  ( DecSubgroup ; mkIsSubgroup )
+open import Classical.Structures.Group.Subgroups  using  ( DecSubgroup
+                                                         ; mkIsSubgroup )
 open import Setoid.Homomorphisms.Basic            using  ( hom )
 
 -- Imports from agda-groups ----------------------------------------------------
@@ -99,9 +104,11 @@ it.
 
 ```agda
 -- |G| = |H| |G : H|.
-order≡∣H∣*index : ∀ {α ρ ℓ} (𝔾 : FiniteGroup α ρ) (H : DecSubgroup (FiniteGroup.group 𝔾) ℓ)
+order≡∣H∣*index :
+  ∀ {α ρ ℓ} (𝔾 : FiniteGroup α ρ) (H : DecSubgroup (FiniteGroup.group 𝔾) ℓ)
   → FiniteGroup.order 𝔾 ≡ Subgroups.∣_∣ 𝔾 H Nat.* Cosets.index 𝔾 H
-order≡∣H∣*index 𝔾 H = trans (Cosets.lagrange 𝔾 H) (Natₚ.*-comm (Cosets.index 𝔾 H) _)
+order≡∣H∣*index 𝔾 H = trans  (Cosets.lagrange 𝔾 H)
+                             (Natₚ.*-comm (Cosets.index 𝔾 H) _)
 ```
 
 Everything below is over one field 𝔽, the parameter of the module
@@ -109,21 +116,24 @@ Everything below is over one field 𝔽, the parameter of the module
 
 ```agda
 module SLTheory (𝔽 : FinField) where
-  open FinField 𝔽        using  ( q ; _*_ ; 0# ; 1# ; *-identityʳ ; *-identityˡ ; *-comm
-                                ; *-assoc ; ⁻¹-inverseˡ ; ⁻¹-inverseʳ ; 0≢1 ; 1≢0 ; zeroˡ
-                                ; zeroʳ ; Unit ; unitSetoid ; unitGroup ; units ; ∣units∣
-                                ; cancel-≢0 ; _+_ ; +-identityʳ ; +-identityˡ ; ⁻¹-≢0
-                                ; *-≢0 )
+  open FinField 𝔽        using  ( q ; _*_ ; 0# ; 1# ; *-identityʳ ; *-identityˡ
+                                ; *-comm ; *-assoc ; ⁻¹-inverseˡ ; ⁻¹-inverseʳ
+                                ; 0≢1 ; 1≢0 ; zeroˡ ; zeroʳ ; Unit ; unitSetoid
+                                ; unitGroup ; units ; ∣units∣ ; cancel-≢0 ; _+_
+                                ; +-identityʳ ; +-identityˡ ; ⁻¹-≢0 ; *-≢0 )
                          renaming ( _⁻¹ to _⁻¹ᶠ ; _≟_ to _≟ᶠᵉ_ )
-  open Vectors 𝔽         using  ( Vector ; 0ᵛ ; e ; _·ᵛ_ ; ·ᵛ-assoc ; ·ᵛ-identity
-                                ; ·ᵛ-zeroˡ ; ·ᵛ-zeroʳ ; combination ; combination-·
-                                ; ·ᵛ-distribˡ ; _+ᵛ_ )
+  open Vectors 𝔽         using  ( Vector ; 0ᵛ ; e ; _·ᵛ_ ; ·ᵛ-assoc
+                                ; ·ᵛ-identity ; ·ᵛ-zeroˡ ; ·ᵛ-zeroʳ
+                                ; combination ; combination-· ; ·ᵛ-distribˡ
+                                ; _+ᵛ_ )
   open Matrices 𝔽        using  ( Matrix ; _·_ ; I ; scalar ; _*ᵥ_ ; ·-identityˡ
-                                ; ·-identityʳ ; ·-assoc ; *ᵥ-· ; *ᵥ-I ; e-*ᵥ ; toMatrix
-                                ; entries ; entries-toMatrix ; entries-· ; Iᶠ ; _·ᶠ_
-                                ; Matrixᶠ ; sum ; sum-syntax ; sum-cong-≗ )
-  open Determinant 𝔽     using  ( det ; detᶠ ; detᶠ-cong ; det-· ; det-I ; invertible⇔det≢0
-                                ; Invertible ; _[_]≔_ ; detᶠ-I≔ ; _≟ᴹ_ ; ∑-δʳ ; ∑-δˡ ; ∑-linear )
+                                ; ·-identityʳ ; ·-assoc ; *ᵥ-· ; *ᵥ-I ; e-*ᵥ
+                                ; toMatrix ; entries ; entries-toMatrix
+                                ; entries-· ; Iᶠ ; _·ᶠ_ ; Matrixᶠ ; sum
+                                ; sum-syntax ; sum-cong-≗ )
+  open Determinant 𝔽     using  ( det ; detᶠ ; detᶠ-cong ; det-· ; det-I
+                                ; invertible⇔det≢0 ; Invertible ; _[_]≔_
+                                ; detᶠ-I≔ ; _≟ᴹ_ ; ∑-δʳ ; ∑-δˡ ; ∑-linear )
   open GeneralLinear 𝔽 public
   open GLTheory 𝔽        using  ( *ᵥ-≢0 )
 ```
@@ -150,17 +160,22 @@ module SLTheory (𝔽 : FinField) where
     detᵘ g = det (matrix g) , det≢0 g
 
     -- g⁻¹ h has determinant 1 exactly when g and h have the same determinant.
-    sameDet : ∀ g h → det (inverse g · matrix h) ≡ 1# → det (matrix g) ≡ det (matrix h)
+    sameDet : ∀ g h → det (inverse g · matrix h) ≡ 1#
+      → det (matrix g) ≡ det (matrix h)
     sameDet g h e = sym (begin
       det (matrix h)                                     ≡⟨ *-identityˡ _ ⟨
-      1# * det (matrix h)                                ≡⟨ cong (_* det (matrix h)) (det-inverse g) ⟨
+      1# * det (matrix h)
+        ≡⟨ cong (_* det (matrix h)) (det-inverse g) ⟨
       (det (matrix g) * det (inverse g)) * det (matrix h) ≡⟨ *-assoc _ _ _ ⟩
-      det (matrix g) * (det (inverse g) * det (matrix h)) ≡⟨ cong (det (matrix g) *_) (det-· (inverse g) (matrix h)) ⟨
-      det (matrix g) * det (inverse g · matrix h)        ≡⟨ cong (det (matrix g) *_) e ⟩
+      det (matrix g) * (det (inverse g) * det (matrix h))
+        ≡⟨ cong (det (matrix g) *_) (det-· (inverse g) (matrix h)) ⟨
+      det (matrix g) * det (inverse g · matrix h)
+        ≡⟨ cong (det (matrix g) *_) e ⟩
       det (matrix g) * 1#                                ≡⟨ *-identityʳ _ ⟩
       det (matrix g)                                     ∎)
 
-    sameDet⁻¹ : ∀ g h → det (matrix g) ≡ det (matrix h) → det (inverse g · matrix h) ≡ 1#
+    sameDet⁻¹ : ∀ g h → det (matrix g) ≡ det (matrix h)
+      → det (inverse g · matrix h) ≡ 1#
     sameDet⁻¹ g h e = begin
       det (inverse g · matrix h)           ≡⟨ det-· (inverse g) (matrix h) ⟩
       det (inverse g) * det (matrix h)     ≡⟨ cong (det (inverse g) *_) e ⟨
@@ -174,7 +189,8 @@ module SLTheory (𝔽 : FinField) where
     detFunc = record { to = detᵘ ; cong = cong det }
 
     -- ... which preserves the product ...
-    det-∙ : (g h : GLElement n) → det (matrix (g ∙ h)) ≡ det (matrix g) * det (matrix h)
+    det-∙ : (g h : GLElement n)
+      → det (matrix (g ∙ h)) ≡ det (matrix g) * det (matrix h)
     det-∙ g h = det-· (matrix g) (matrix h)
 
     -- ... so it is a homomorphism of GL_n(F) into F^× (Isaacs, p. 204).
@@ -194,15 +210,19 @@ the determinant is onto F^×.
 
       detD : ∀ u → det (toMatrix (Dᶠ u)) ≡ u
       detD u = trans (detᶠ-cong (entries-toMatrix (Dᶠ u)))
-                     (trans (detᶠ-I≔ {suc n} zero (λ k → u * Iᶠ zero k)) (*-identityʳ u))
+                     (trans  (detᶠ-I≔ {suc n} zero (λ k → u * Iᶠ zero k))
+                             (*-identityʳ u))
 
     -- The element of GL_n(F) of determinant u.
     diag : Unit → GLElement (suc n)
-    diag (u , u≢0) = glElement M (proj₁ inv) (proj₁ (proj₂ inv)) (proj₂ (proj₂ inv))
+    diag (u , u≢0) = glElement  M (proj₁ inv)
+                                (proj₁ (proj₂ inv))
+                                (proj₂ (proj₂ inv))
       where
       M = toMatrix (Dᶠ u)
       inv : Invertible M
-      inv = Equivalence.from (invertible⇔det≢0 M) (λ e → u≢0 (trans (sym (detD u)) e))
+      inv = Equivalence.from  (invertible⇔det≢0 M)
+                              (λ e → u≢0 (trans (sym (detD u)) e))
 
     -- Its determinant is u ...
     det-diag : ∀ u → det (matrix (diag u)) ≡ proj₁ u
@@ -238,41 +258,52 @@ the determinant is onto F^×.
 
     ⁻¹-c : ∀ {g} → P g → P (g ⁻¹)
     ⁻¹-c {g} p = trans (sym (*-identityˡ _))
-                       (trans (cong (_* det (inverse g)) (sym p)) (det-inverse g))
+                       (trans  (cong (_* det (inverse g)) (sym p))
+                               (det-inverse g))
 
   -- It is normal ...
   SL-normal : (n : ℕ) → Notions.IsNormal (GL n) (Subgroups.set (GL n) (SL n))
   SL-normal n g {x} x∈SL = begin
-    det ((matrix g · matrix x) · inverse g)          ≡⟨ det-· (matrix g · matrix x) (inverse g) ⟩
-    det (matrix g · matrix x) * det (inverse g)      ≡⟨ cong (_* det (inverse g)) (det-· (matrix g) (matrix x)) ⟩
+    det ((matrix g · matrix x) · inverse g)
+      ≡⟨ det-· (matrix g · matrix x) (inverse g) ⟩
+    det (matrix g · matrix x) * det (inverse g)
+      ≡⟨ cong (_* det (inverse g)) (det-· (matrix g) (matrix x)) ⟩
     (det (matrix g) * det (matrix x)) * det (inverse g)
       ≡⟨ cong (λ d → (det (matrix g) * d) * det (inverse g)) x∈SL ⟩
-    (det (matrix g) * 1#) * det (inverse g)          ≡⟨ cong (_* det (inverse g)) (*-identityʳ _) ⟩
+    (det (matrix g) * 1#) * det (inverse g)
+      ≡⟨ cong (_* det (inverse g)) (*-identityʳ _) ⟩
     det (matrix g) * det (inverse g)                 ≡⟨ det-inverse g ⟩
     1#                                               ∎
 
   -- ... of index q − 1: its cosets are the fibres of the determinant
   -- (Isaacs, p. 204; Rotman, Lemma 8.6).
   index-SL : (n : ℕ) → Cosets.index (GL (suc n)) (SL (suc n)) ≡ q ∸ 1
-  index-SL n = trans (inverse⇒≡ (Cosets.cosets (GL (suc n)) (SL (suc n)))
-                                (FiniteGroup.finite units)
-                                (record
-                                  { to         = detᵘ
-                                  ; from       = diag {n}
-                                  ; to-cong    = λ {g} {h} g∼h → sameDet g h g∼h
-                                  ; from-cong  = λ {u} {v} u≡v → sameDet⁻¹ (diag {n} u) (diag {n} v)
-                                                   (trans (det-diag {n} u) (trans u≡v (sym (det-diag {n} v))))
-                                  ; inverse    =
-                                      (λ {u} {g} g∼u → trans (sameDet g (diag {n} u) g∼u) (det-diag {n} u))
-                                    , (λ {g} {u} u≡g → sameDet⁻¹ (diag {n} u) g (trans (det-diag {n} u) u≡g))
-                                  }))
-                     ∣units∣
+  index-SL n =
+    trans
+      (inverse⇒≡
+        (Cosets.cosets (GL (suc n)) (SL (suc n)))
+        (FiniteGroup.finite units)
+        (record
+          { to         = detᵘ
+          ; from       = diag {n}
+          ; to-cong    = λ {g} {h} g∼h → sameDet g h g∼h
+          ; from-cong  = λ {u} {v} u≡v →
+              sameDet⁻¹ (diag {n} u) (diag {n} v)
+                (trans (det-diag {n} u) (trans u≡v (sym (det-diag {n} v))))
+          ; inverse    =
+              (λ {u} {g} g∼u →
+                trans (sameDet g (diag {n} u) g∼u) (det-diag {n} u)) ,
+              (λ {g} {u} u≡g →
+                sameDet⁻¹ (diag {n} u) g (trans (det-diag {n} u) u≡g))
+          }))
+      ∣units∣
 
   -- So |GL_n(F)| = |SL_n(F)| (q − 1) (Rotman, Lemma 8.6).
   order-SL : (n : ℕ) → FiniteGroup.order (GL (suc n))
     ≡ Subgroups.∣_∣ (GL (suc n)) (SL (suc n)) Nat.* (q ∸ 1)
   order-SL n = trans  (order≡∣H∣*index (GL (suc n)) (SL (suc n)))
-                      (cong (Subgroups.∣_∣ (GL (suc n)) (SL (suc n)) Nat.*_) (index-SL n))
+                      (cong  (Subgroups.∣_∣ (GL (suc n)) (SL (suc n)) Nat.*_)
+                             (index-SL n))
 ```
 
 #### The scalar matrices
@@ -303,14 +334,17 @@ so scalar matrices commute with every matrix.
     scalar-·ˡ : ∀ c (B : Matrix n) → scalar c · B ≡ map (c ·ᵛ_) B
     scalar-·ˡ c B = begin
       map (_*ᵥ B) (map (c ·ᵛ_) I)     ≡⟨ map-∘ (_*ᵥ B) (c ·ᵛ_) I ⟨
-      map (λ r → (c ·ᵛ r) *ᵥ B) I     ≡⟨ map-cong (λ r → combination-· c r B) I ⟩
+      map (λ r → (c ·ᵛ r) *ᵥ B) I
+        ≡⟨ map-cong (λ r → combination-· c r B) I ⟩
       map (λ r → c ·ᵛ (r *ᵥ B)) I     ≡⟨ map-∘ (c ·ᵛ_) (_*ᵥ B) I ⟩
       map (c ·ᵛ_) (I · B)             ≡⟨ cong (map (c ·ᵛ_)) (·-identityˡ B) ⟩
       map (c ·ᵛ_) B                   ∎
 
     -- ... and so does B (c I) ...
     scalar-·ʳ : ∀ c (B : Matrix n) → B · scalar c ≡ map (c ·ᵛ_) B
-    scalar-·ʳ c B = map-cong (λ v → trans (combination-scaled v c I) (cong (c ·ᵛ_) (*ᵥ-I v))) B
+    scalar-·ʳ c B = map-cong  (λ v → trans  (combination-scaled v c I)
+                                            (cong (c ·ᵛ_) (*ᵥ-I v)))
+                              B
 
     -- ... so a scalar matrix commutes with every matrix.
     scalar-comm : ∀ c (B : Matrix n) → scalar c · B ≡ B · scalar c
@@ -319,7 +353,8 @@ so scalar matrices commute with every matrix.
     -- (c I)(d I) = (c d) I ...
     scalar-scalar : ∀ c d → scalar {n} c · scalar d ≡ scalar (c * d)
     scalar-scalar c d = trans (scalar-·ˡ c (scalar d))
-      (trans (sym (map-∘ (c ·ᵛ_) (d ·ᵛ_) I)) (map-cong (λ r → sym (·ᵛ-assoc c d r)) I))
+      (trans  (sym (map-∘ (c ·ᵛ_) (d ·ᵛ_) I))
+              (map-cong (λ r → sym (·ᵛ-assoc c d r)) I))
 
     -- ... and 1 I = I.
     scalar-1 : scalar {n} 1# ≡ I
@@ -351,12 +386,18 @@ and the inverse of c I is c⁻¹ I.
     ... | [] = refl
     inverse-scalar {suc n} g c e = begin
       inverse g                                ≡⟨ ·-identityʳ (inverse g) ⟨
-      inverse g · I                            ≡⟨ cong (inverse g ·_) (trans (sym scalar-1)
-                                                    (cong scalar (sym (⁻¹-inverseʳ c (scalar≢0 g c e))))) ⟩
-      inverse g · scalar (c * c ⁻¹ᶠ)           ≡⟨ cong (inverse g ·_) (scalar-scalar c (c ⁻¹ᶠ)) ⟨
-      inverse g · (scalar c · scalar (c ⁻¹ᶠ))  ≡⟨ cong (λ M → inverse g · (M · scalar (c ⁻¹ᶠ))) e ⟨
-      inverse g · (matrix g · scalar (c ⁻¹ᶠ))  ≡⟨ ·-assoc (inverse g) (matrix g) _ ⟨
-      (inverse g · matrix g) · scalar (c ⁻¹ᶠ)  ≡⟨ cong (_· scalar (c ⁻¹ᶠ)) (inverse·matrix g) ⟩
+      inverse g · I
+        ≡⟨ cong (inverse g ·_)
+                (trans  (sym scalar-1)
+                        (cong scalar (sym (⁻¹-inverseʳ c (scalar≢0 g c e))))) ⟩
+      inverse g · scalar (c * c ⁻¹ᶠ)
+        ≡⟨ cong (inverse g ·_) (scalar-scalar c (c ⁻¹ᶠ)) ⟨
+      inverse g · (scalar c · scalar (c ⁻¹ᶠ))
+        ≡⟨ cong (λ M → inverse g · (M · scalar (c ⁻¹ᶠ))) e ⟨
+      inverse g · (matrix g · scalar (c ⁻¹ᶠ))
+        ≡⟨ ·-assoc (inverse g) (matrix g) _ ⟨
+      (inverse g · matrix g) · scalar (c ⁻¹ᶠ)
+        ≡⟨ cong (_· scalar (c ⁻¹ᶠ)) (inverse·matrix g) ⟩
       I · scalar (c ⁻¹ᶠ)                       ≡⟨ ·-identityˡ _ ⟩
       scalar (c ⁻¹ᶠ)                           ∎
 
@@ -395,11 +436,13 @@ says z_ki = 0, and at k = i and l = j it says z_ii = z_jj.
   private
     -- The diagonal of I is 1 and the rest is 0.
     I-diag : ∀ {n} (i : Fin n) → Iᶠ i i ≡ 1#
-    I-diag i = cong (λ b → if b then 1# else 0#) (Relation.Nullary.Decidable.dec-true (i ≟ᶠ i) refl)
+    I-diag i = cong  (λ b → if b then 1# else 0#)
+                     (Relation.Nullary.Decidable.dec-true (i ≟ᶠ i) refl)
 
     I-off : ∀ {n} {i j : Fin n} → i ≢ j → Iᶠ i j ≡ 0#
     I-off {i = i} {j} i≢j =
-      cong (λ b → if b then 1# else 0#) (Relation.Nullary.Decidable.dec-false (i ≟ᶠ j) i≢j)
+      cong  (λ b → if b then 1# else 0#)
+            (Relation.Nullary.Decidable.dec-false (i ≟ᶠ j) i≢j)
 
     -- If a + x = a + y, then x = y.
     +-cancelˡ : ∀ a x y → a + x ≡ a + y → x ≡ y
@@ -414,7 +457,8 @@ says z_ki = 0, and at k = i and l = j it says z_ii = z_jj.
       y                    ∎
 
     -- Matrices with the same entries are equal.
-    entries-injective : ∀ {n} {A B : Matrix n} → (∀ k l → entries A k l ≡ entries B k l)
+    entries-injective : ∀ {n} {A B : Matrix n}
+      → (∀ k l → entries A k l ≡ entries B k l)
       → A ≡ B
     entries-injective {A = A} {B} e =
       trans (sym (Matrices.toMatrix-entries 𝔽 A))
@@ -423,10 +467,14 @@ says z_ki = 0, and at k = i and l = j it says z_ii = z_jj.
     -- The entries of c I.
     entries-scalar : ∀ {n} c (k l : Fin n) → entries (scalar c) k l ≡ c * Iᶠ k l
     entries-scalar c k l = begin
-      lookup (lookup (map (c ·ᵛ_) I) k) l   ≡⟨ cong (λ r → lookup r l) (lookup-map k (c ·ᵛ_) I) ⟩
-      lookup (c ·ᵛ lookup I k) l            ≡⟨ lookup-map l (c *_) (lookup I k) ⟩
-      c * lookup (lookup I k) l             ≡⟨ cong (λ r → c * lookup r l) (lookup∘tabulate e k) ⟩
-      c * lookup (e k) l                    ≡⟨ cong (c *_) (lookup∘tabulate (Iᶠ k) l) ⟩
+      lookup (lookup (map (c ·ᵛ_) I) k) l
+        ≡⟨ cong (λ r → lookup r l) (lookup-map k (c ·ᵛ_) I) ⟩
+      lookup (c ·ᵛ lookup I k) l
+        ≡⟨ lookup-map l (c *_) (lookup I k) ⟩
+      c * lookup (lookup I k) l
+        ≡⟨ cong (λ r → c * lookup r l) (lookup∘tabulate e k) ⟩
+      c * lookup (e k) l
+        ≡⟨ cong (c *_) (lookup∘tabulate (Iᶠ k) l) ⟩
       c * Iᶠ k l                            ∎
 
   module _ {n : ℕ} where
@@ -439,17 +487,21 @@ says z_ki = 0, and at k = i and l = j it says z_ii = z_jj.
       Tᶠ-entries : ∀ i j m l → Tᶠ i j m l ≡ Iᶠ m l + Iᶠ m i * Iᶠ j l
       Tᶠ-entries i j m l with m ≟ᶠ i
       ... | yes refl  = cong (Iᶠ m l +_) (sym (*-identityˡ (Iᶠ j l)))
-      ... | no m≢i    = sym (trans (cong (Iᶠ m l +_) (zeroˡ (Iᶠ j l))) (+-identityʳ _))
+      ... | no m≢i    = sym (trans  (cong (Iᶠ m l +_) (zeroˡ (Iᶠ j l)))
+                                    (+-identityʳ _))
 
     -- The transvection, an element of GL_n(F) for i ≠ j.
     transvection : (i j : Fin n) → i ≢ j → GLElement n
-    transvection i j i≢j = glElement M (proj₁ inv) (proj₁ (proj₂ inv)) (proj₂ (proj₂ inv))
+    transvection i j i≢j = glElement  M (proj₁ inv)
+                                      (proj₁ (proj₂ inv))
+                                      (proj₂ (proj₂ inv))
       where
       M = toMatrix (Tᶠ i j)
       inv : Invertible M
       inv = Equivalence.from (invertible⇔det≢0 M) (λ e → 1≢0 (begin
         1#                            ≡⟨ +-identityʳ 1# ⟨
-        1# + 0#                       ≡⟨ cong₂ _+_ (I-diag i) (I-off (λ j≡i → i≢j (sym j≡i))) ⟨
+        1# + 0#
+          ≡⟨ cong₂ _+_ (I-diag i) (I-off (λ j≡i → i≢j (sym j≡i))) ⟨
         Iᶠ i i + Iᶠ j i               ≡⟨ detᶠ-I≔ i (λ l → Iᶠ i l + Iᶠ j l) ⟨
         detᶠ (Tᶠ i j)                 ≡⟨ detᶠ-cong (entries-toMatrix (Tᶠ i j)) ⟨
         det M                         ≡⟨ e ⟩
@@ -464,14 +516,18 @@ says z_ki = 0, and at k = i and l = j it says z_ii = z_jj.
       z k l + z k i * Iᶠ j l
         ≡⟨ cong₂ _+_ (∑-δʳ (z k) l) (cong (_* Iᶠ j l) (∑-δʳ (z k) i)) ⟨
       ∑[ m < n ] (z k m * Iᶠ m l) + ∑[ m < n ] (z k m * Iᶠ m i) * Iᶠ j l
-        ≡⟨ cong (∑[ m < n ] (z k m * Iᶠ m l) +_) (*-distribʳ-sum (Iᶠ j l) (λ m → z k m * Iᶠ m i)) ⟩
+        ≡⟨ cong (∑[ m < n ] (z k m * Iᶠ m l) +_)
+                (*-distribʳ-sum (Iᶠ j l) (λ m → z k m * Iᶠ m i)) ⟩
       ∑[ m < n ] (z k m * Iᶠ m l) + ∑[ m < n ] ((z k m * Iᶠ m i) * Iᶠ j l)
-        ≡⟨ ∑-distrib-+ (λ m → z k m * Iᶠ m l) (λ m → (z k m * Iᶠ m i) * Iᶠ j l) ⟨
+        ≡⟨ ∑-distrib-+  (λ m → z k m * Iᶠ m l)
+                        (λ m → (z k m * Iᶠ m i) * Iᶠ j l) ⟨
       ∑[ m < n ] (z k m * Iᶠ m l + (z k m * Iᶠ m i) * Iᶠ j l)
-        ≡⟨ sum-cong-≗ (λ m → trans (cong (z k m * Iᶠ m l +_) (*-assoc _ _ _))
-                                   (sym (trans (cong (z k m *_) (trans (entries-toMatrix (Tᶠ i j) m l)
-                                                                       (Tᶠ-entries i j m l)))
-                                               (FinField.distribˡ 𝔽 _ _ _)))) ⟩
+        ≡⟨ sum-cong-≗ (λ m →
+             trans (cong (z k m * Iᶠ m l +_) (*-assoc _ _ _))
+                   (sym (trans (cong (z k m *_)
+                                     (trans (entries-toMatrix (Tᶠ i j) m l)
+                                            (Tᶠ-entries i j m l)))
+                               (FinField.distribˡ 𝔽 _ _ _)))) ⟩
       ∑[ m < n ] (z k m * t m l)
         ≡⟨ entries-· Z T k l ⟨
       entries (Z · T) k l
@@ -479,17 +535,22 @@ says z_ki = 0, and at k = i and l = j it says z_ii = z_jj.
       entries (T · Z) k l
         ≡⟨ entries-· T Z k l ⟩
       ∑[ m < n ] (t k m * z m l)
-        ≡⟨ sum-cong-≗ (λ m → trans (cong (_* z m l) (trans (entries-toMatrix (Tᶠ i j) k m)
-                                                          (Tᶠ-entries i j k m)))
-                                   (FinField.distribʳ 𝔽 _ _ _)) ⟩
+        ≡⟨ sum-cong-≗ (λ m →
+             trans (cong (_* z m l) (trans (entries-toMatrix (Tᶠ i j) k m)
+                                           (Tᶠ-entries i j k m)))
+                   (FinField.distribʳ 𝔽 _ _ _)) ⟩
       ∑[ m < n ] (Iᶠ k m * z m l + (Iᶠ k i * Iᶠ j m) * z m l)
-        ≡⟨ ∑-distrib-+ (λ m → Iᶠ k m * z m l) (λ m → (Iᶠ k i * Iᶠ j m) * z m l) ⟩
+        ≡⟨ ∑-distrib-+  (λ m → Iᶠ k m * z m l)
+                        (λ m → (Iᶠ k i * Iᶠ j m) * z m l) ⟩
       ∑[ m < n ] (Iᶠ k m * z m l) + ∑[ m < n ] ((Iᶠ k i * Iᶠ j m) * z m l)
         ≡⟨ cong (∑[ m < n ] (Iᶠ k m * z m l) +_)
-                (trans (sum-cong-≗ {n} (λ m → *-assoc (Iᶠ k i) (Iᶠ j m) (z m l)))
-                       (sym (*-distribˡ-sum {n} (Iᶠ k i) (λ m → Iᶠ j m * z m l)))) ⟩
+                (trans
+                  (sum-cong-≗ {n} (λ m → *-assoc (Iᶠ k i) (Iᶠ j m) (z m l)))
+                  (sym (*-distribˡ-sum {n} (Iᶠ k i) (λ m → Iᶠ j m * z m l)))) ⟩
       ∑[ m < n ] (Iᶠ k m * z m l) + Iᶠ k i * ∑[ m < n ] (Iᶠ j m * z m l)
-        ≡⟨ cong₂ (λ x y → x + Iᶠ k i * y) (∑-δˡ k (λ m → z m l)) (∑-δˡ j (λ m → z m l)) ⟩
+        ≡⟨ cong₂  (λ x y → x + Iᶠ k i * y)
+                  (∑-δˡ k (λ m → z m l))
+                  (∑-δˡ j (λ m → z m l)) ⟩
       z k l + Iᶠ k i * z j l  ∎)
       where
       T = matrix (transvection i j i≢j)
@@ -512,8 +573,10 @@ entry (k, k); on it, z_kk = z_00 from the transvection k 0 at (k, 0).
       c                         ≡⟨ *-identityʳ c ⟨
       c * 1#                    ≡⟨ cong (c *_) (I-diag {suc n} zero) ⟨
       c * Iᶠ {suc n} zero zero          ≡⟨ entries-scalar {suc n} c zero zero ⟨
-      entries (scalar {suc n} c) zero zero  ≡⟨ cong (λ M → entries M zero zero) e ⟩
-      entries (scalar {suc n} d) zero zero  ≡⟨ entries-scalar {suc n} d zero zero ⟩
+      entries (scalar {suc n} c) zero zero
+        ≡⟨ cong (λ M → entries M zero zero) e ⟩
+      entries (scalar {suc n} d) zero zero
+        ≡⟨ entries-scalar {suc n} d zero zero ⟩
       d * Iᶠ {suc n} zero zero          ≡⟨ cong (d *_) (I-diag {suc n} zero) ⟩
       d * 1#                    ≡⟨ *-identityʳ d ⟩
       d                         ∎
@@ -523,21 +586,25 @@ entry (k, k); on it, z_kk = z_00 from the transvection k 0 at (k, 0).
       → (∀ g → matrix z · matrix g ≡ matrix g · matrix z)
       → matrix z ≡ scalar (entries (matrix z) zero zero)
     central⇒scalar {n} z c =
-      entries-injective (λ k l → trans (entry k l) (sym (entries-scalar c₀ k l)))
+      entries-injective (λ k l → trans  (entry k l)
+                                        (sym (entries-scalar c₀ k l)))
       where
       Z = matrix z
       c₀ = entries Z zero zero
 
-      rel : ∀ i j (i≢j : i ≢ j) k l → entries Z k i * Iᶠ j l ≡ Iᶠ k i * entries Z j l
+      rel : ∀ i j (i≢j : i ≢ j) k l
+        → entries Z k i * Iᶠ j l ≡ Iᶠ k i * entries Z j l
       rel i j i≢j = commutes-T Z i j i≢j (c (transvection i j i≢j))
 
       entry : ∀ k l → entries Z k l ≡ c₀ * Iᶠ k l
       entry k l with k ≟ᶠ l
       entry k l | no k≢l = begin
         entries Z k l                     ≡⟨ *-identityʳ _ ⟨
-        entries Z k l * 1#                ≡⟨ cong (entries Z k l *_) (I-diag k) ⟨
+        entries Z k l * 1#
+          ≡⟨ cong (entries Z k l *_) (I-diag k) ⟨
         entries Z k l * Iᶠ k k            ≡⟨ rel l k (λ e → k≢l (sym e)) k k ⟩
-        Iᶠ k l * entries Z k k            ≡⟨ cong (_* entries Z k k) (I-off k≢l) ⟩
+        Iᶠ k l * entries Z k k
+          ≡⟨ cong (_* entries Z k k) (I-off k≢l) ⟩
         0# * entries Z k k                ≡⟨ zeroˡ _ ⟩
         0#                                ≡⟨ zeroʳ c₀ ⟨
         c₀ * 0#                           ∎
@@ -545,7 +612,8 @@ entry (k, k); on it, z_kk = z_00 from the transvection k 0 at (k, 0).
       entry k k | yes refl | yes refl = sym (*-identityʳ c₀)
       entry k k | yes refl | no k≢0 = begin
         entries Z k k                     ≡⟨ *-identityʳ _ ⟨
-        entries Z k k * 1#                ≡⟨ cong (entries Z k k *_) (I-diag {suc n} zero) ⟨
+        entries Z k k * 1#
+          ≡⟨ cong (entries Z k k *_) (I-diag {suc n} zero) ⟨
         entries Z k k * Iᶠ {suc n} zero zero  ≡⟨ rel k zero k≢0 k zero ⟩
         Iᶠ k k * c₀                       ≡⟨ cong (_* c₀) (I-diag k) ⟩
         1# * c₀                           ≡⟨ *-identityˡ c₀ ⟩
@@ -559,36 +627,45 @@ entry (k, k); on it, z_kk = z_00 from the transvection k 0 at (k, 0).
   -- The center of GL_n(F) is its scalar matrices (Aschbacher (13.4)(2);
   -- Rotman, Theorem 8.9(i)) ...
   center≐scalars : (n : ℕ)
-    → Subgroups.set (GL n) (Normalizers.center (GL n)) ≐ Subgroups.set (GL n) (scalars n)
+    → Subgroups.set (GL n) (Normalizers.center (GL n))
+      ≐ Subgroups.set (GL n) (scalars n)
   center≐scalars n = (λ {z} → to n {z}) , (λ {z} → from {z})
     where
     to : ∀ n {z} → z ∈ Subgroups.set (GL n) (Normalizers.center (GL n))
       → z ∈ Subgroups.set (GL n) (scalars n)
     to zero     {z} _    = 0# , scalar₀ 0# (matrix z)
-    to (suc n)  {z} z∈Z  = entries (matrix z) zero zero
-                         , central⇒scalar z (Equivalence.to (Normalizers.∈center⇔ (GL (suc n)) z) z∈Z)
+    to (suc n)  {z} z∈Z  =
+      entries (matrix z) zero zero ,
+      central⇒scalar  z
+                      (Equivalence.to (Normalizers.∈center⇔ (GL (suc n)) z) z∈Z)
 
     from : ∀ {z} → z ∈ Subgroups.set (GL n) (scalars n)
       → z ∈ Subgroups.set (GL n) (Normalizers.center (GL n))
-    from {z} (c , p) = Equivalence.from (Normalizers.∈center⇔ (GL n) z) (λ x → begin
-      matrix z · matrix x     ≡⟨ cong (_· matrix x) p ⟩
-      scalar c · matrix x     ≡⟨ scalar-comm c (matrix x) ⟩
-      matrix x · scalar c     ≡⟨ cong (matrix x ·_) p ⟨
-      matrix x · matrix z     ∎)
+    from {z} (c , p) =
+      Equivalence.from (Normalizers.∈center⇔ (GL n) z) (λ x → begin
+        matrix z · matrix x     ≡⟨ cong (_· matrix x) p ⟩
+        scalar c · matrix x     ≡⟨ scalar-comm c (matrix x) ⟩
+        matrix x · scalar c     ≡⟨ cong (matrix x ·_) p ⟨
+        matrix x · matrix z     ∎)
 
   -- ... of order q − 1.
   ∣scalars∣ : (n : ℕ) → Subgroups.∣_∣ (GL (suc n)) (scalars (suc n)) ≡ q ∸ 1
-  ∣scalars∣ n = trans (sym (inverse⇒≡ (FiniteGroup.finite units)
-                                      (Counting.finite (FiniteGroup.finite (GL (suc n)))
-                                                       (Subgroups.subset (GL (suc n)) (scalars (suc n))))
-                                      units↔scalars))
-                      ∣units∣
+  ∣scalars∣ n =
+    trans
+      (sym (inverse⇒≡
+             (FiniteGroup.finite units)
+             (Counting.finite (FiniteGroup.finite (GL (suc n)))
+                              (Subgroups.subset (GL (suc n)) (scalars (suc n))))
+             units↔scalars))
+      ∣units∣
     where
     -- The element c I of GL_n(F), for c ≠ 0.
     scalarElement : (c : Vectors.F 𝔽) → c ≢ 0# → GLElement (suc n)
     scalarElement c c≢0 = glElement (scalar c) (scalar (c ⁻¹ᶠ))
-      (trans (scalar-scalar c (c ⁻¹ᶠ)) (trans (cong scalar (⁻¹-inverseʳ c c≢0)) scalar-1))
-      (trans (scalar-scalar (c ⁻¹ᶠ) c) (trans (cong scalar (⁻¹-inverseˡ c c≢0)) scalar-1))
+      (trans  (scalar-scalar c (c ⁻¹ᶠ))
+              (trans (cong scalar (⁻¹-inverseʳ c c≢0)) scalar-1))
+      (trans  (scalar-scalar (c ⁻¹ᶠ) c)
+              (trans (cong scalar (⁻¹-inverseˡ c c≢0)) scalar-1))
 
     units↔scalars : Function.Bundles.Inverse unitSetoid
       (subsetoid (Subgroups.subset (GL (suc n)) (scalars (suc n))))
@@ -598,8 +675,9 @@ entry (k, k); on it, z_kk = z_00 from the transvection k 0 at (k, 0).
       ; to-cong    = cong scalar
       ; from-cong  = λ { {(_ , c , e)} {(_ , c′ , e′)} g≡g′ →
                        scalar-injective (trans (sym e) (trans g≡g′ e′)) }
-      ; inverse    = (λ { {(_ , c , e)} {d} d≡c → trans (cong scalar d≡c) (sym e) })
-                     , λ { {d} {(_ , c , e)} g≡d → scalar-injective (trans (sym e) g≡d) }
+      ; inverse    =
+          (λ { {(_ , c , e)} {d} d≡c → trans (cong scalar d≡c) (sym e) }) ,
+          λ { {d} {(_ , c , e)} g≡d → scalar-injective (trans (sym e) g≡d) }
       }
 ```
 
@@ -607,8 +685,11 @@ So the center of GL_n(F), n ≥ 1, has q − 1 elements.
 
 ```agda
   -- |Z(GL_n(F))| = q − 1.
-  ∣center∣ : (n : ℕ) → Subgroups.∣_∣ (GL (suc n)) (Normalizers.center (GL (suc n))) ≡ q ∸ 1
-  ∣center∣ n = trans  (Subgroups.H≐K⇒∣H∣≡∣K∣ (GL (suc n)) (Normalizers.center (GL (suc n)))
-                                               (scalars (suc n)) (center≐scalars (suc n)))
+  ∣center∣ : (n : ℕ)
+    → Subgroups.∣_∣ (GL (suc n)) (Normalizers.center (GL (suc n))) ≡ q ∸ 1
+  ∣center∣ n = trans  (Subgroups.H≐K⇒∣H∣≡∣K∣ (GL (suc n))
+                                             (Normalizers.center (GL (suc n)))
+                                             (scalars (suc n))
+                                             (center≐scalars (suc n)))
                       (∣scalars∣ n)
 ```

@@ -44,7 +44,8 @@ open import Function.Bundles             using  ( Inverse )
 open import Level                        using  ( 0ℓ )
 open import Relation.Binary.PropositionalEquality
                                          using  ( _≡_ ; _≢_ ; refl ; sym ; trans
-                                                ; cong ; cong₂ ; module ≡-Reasoning )
+                                                ; cong ; cong₂
+                                                ; module ≡-Reasoning )
                                          renaming ( setoid to ≡-setoid )
 open import Relation.Nullary.Decidable   using  ( Dec ; yes ; no ; _→?_ )
 open import Relation.Unary               using  ( Pred ; _∈_ ; _∉_ )
@@ -86,7 +87,11 @@ module Span (𝔽 : FinField) where
 
   -- The span as a decidable subset of Fⁿ.
   span : ∀ {k n} → Vec (Vector n) k → DecSubset (≡-setoid (Vector n)) 0ℓ
-  span vs = record { set = InSpan vs ; respects = λ { refl x → x } ; decide = inSpan? vs }
+  span vs = record
+    { set       = InSpan vs
+    ; respects  = λ { refl x → x }
+    ; decide    = inSpan? vs
+    }
 
   -- vs are linearly independent.
   Independent : ∀ {k n} → Vec (Vector n) k → Type
@@ -109,11 +114,15 @@ of the coefficients.
     → ∀ {c d} → combination c vs ≡ combination d vs → c ≡ d
   combination-injective vs ind {c} {d} e =
     difference≡0ᵛ⇒≡ c d (ind (c +ᵛ -ᵛ d) (begin
-      combination (c +ᵛ -ᵛ d) vs                 ≡⟨ combination-+ c (-ᵛ d) vs ⟩
-      combination c vs +ᵛ combination (-ᵛ d) vs  ≡⟨ cong (_ +ᵛ_) (combination--ᵛ d vs) ⟩
-      combination c vs +ᵛ -ᵛ combination d vs    ≡⟨ cong (_+ᵛ -ᵛ combination d vs) e ⟩
-      combination d vs +ᵛ -ᵛ combination d vs    ≡⟨ +ᵛ-inverseʳ (combination d vs) ⟩
-      0ᵛ                                         ∎))
+      combination (c +ᵛ -ᵛ d) vs
+        ≡⟨ combination-+ c (-ᵛ d) vs ⟩
+      combination c vs +ᵛ combination (-ᵛ d) vs
+        ≡⟨ cong (_ +ᵛ_) (combination--ᵛ d vs) ⟩
+      combination c vs +ᵛ -ᵛ combination d vs
+        ≡⟨ cong (_+ᵛ -ᵛ combination d vs) e ⟩
+      combination d vs +ᵛ -ᵛ combination d vs
+        ≡⟨ +ᵛ-inverseʳ (combination d vs) ⟩
+      0ᵛ  ∎))
 ```
 
 #### The size of a span
@@ -135,21 +144,25 @@ has qᵏ elements.
       ; from       = λ u → proj₁ (proj₂ u)
       ; to-cong    = λ { refl → refl }
       ; from-cong  = λ {u} {u′} e → combination-injective vs ind
-                       (trans (proj₂ (proj₂ u)) (trans e (sym (proj₂ (proj₂ u′)))))
-      ; inverse    = (λ {u} {c} e → trans (cong (λ d → combination d vs) e) (proj₂ (proj₂ u)))
+                       (trans  (proj₂ (proj₂ u))
+                               (trans e (sym (proj₂ (proj₂ u′)))))
+      ; inverse    = (λ {u} {c} e → trans  (cong (λ d → combination d vs) e)
+                                           (proj₂ (proj₂ u)))
                      , λ {c} {u} e → combination-injective vs ind
                          (trans (proj₂ (proj₂ u)) e)
       }
 
     -- The span of k independent vectors has qᵏ elements ...
-    ∣span∣ : ∀ {k} (vs : Vec (Vector n) k) → Independent vs → ∣ span vs ∣ ≡ q ^ k
+    ∣span∣ : ∀ {k} (vs : Vec (Vector n) k) → Independent vs
+      → ∣ span vs ∣ ≡ q ^ k
     ∣span∣ {k} vs ind =
       sym (inverse⇒≡ (vectors k) (finiteˢ (span vs)) (coordinates vs ind))
 
     -- ... so qⁿ − qᵏ vectors lie outside it.
     ∣∁span∣ : ∀ {k} (vs : Vec (Vector n) k) → Independent vs
       → ∣ ∁ (span vs) ∣ ≡ q ^ n ∸ q ^ k
-    ∣∁span∣ vs ind = trans (∣∁P∣≡n∸∣P∣ (span vs)) (cong (q ^ n ∸_) (∣span∣ vs ind))
+    ∣∁span∣ vs ind =
+      trans (∣∁P∣≡n∸∣P∣ (span vs)) (cong (q ^ n ∸_) (∣span∣ vs ind))
 
     -- n independent vectors span Fⁿ.
     spans : (vs : Vec (Vector n) n) → Independent vs → ∀ v → InSpan vs v
@@ -173,7 +186,8 @@ gives the combination with coefficients −1, c₀, … that is 0.
         v                          ≡⟨ ·ᵛ-identity v ⟨
         1# ·ᵛ v                    ≡⟨ cong (_·ᵛ v) (⁻¹-inverseˡ c c≢0) ⟨
         (c ⁻¹ * c) ·ᵛ v            ≡⟨ ·ᵛ-assoc (c ⁻¹) c v ⟩
-        c ⁻¹ ·ᵛ c ·ᵛ v             ≡⟨ +ᵛ≡0ᵛ⇒≡-ᵛ (c ⁻¹ ·ᵛ c ·ᵛ v) (c ⁻¹ ·ᵛ w) (begin
+        c ⁻¹ ·ᵛ c ·ᵛ v
+          ≡⟨ +ᵛ≡0ᵛ⇒≡-ᵛ (c ⁻¹ ·ᵛ c ·ᵛ v) (c ⁻¹ ·ᵛ w) (begin
             c ⁻¹ ·ᵛ c ·ᵛ v +ᵛ c ⁻¹ ·ᵛ w  ≡⟨ ·ᵛ-distribˡ (c ⁻¹) (c ·ᵛ v) w ⟨
             c ⁻¹ ·ᵛ (c ·ᵛ v +ᵛ w)        ≡⟨ cong (c ⁻¹ ·ᵛ_) e ⟩
             c ⁻¹ ·ᵛ 0ᵛ                   ≡⟨ ·ᵛ-zeroʳ (c ⁻¹) ⟩
@@ -189,7 +203,8 @@ gives the combination with coefficients −1, c₀, … that is 0.
     independent-∷ vs v ind v∉ (c ∷ cs) e with c ≟ 0#
     ... | yes refl = cong₂ _∷_ refl (ind cs (begin
           combination cs vs         ≡⟨ +ᵛ-identityˡ (combination cs vs) ⟨
-          0ᵛ +ᵛ combination cs vs   ≡⟨ cong (_+ᵛ combination cs vs) (·ᵛ-zeroˡ v) ⟨
+          0ᵛ +ᵛ combination cs vs
+            ≡⟨ cong (_+ᵛ combination cs vs) (·ᵛ-zeroˡ v) ⟨
           0# ·ᵛ v +ᵛ combination cs vs  ≡⟨ e ⟩
           0ᵛ                        ∎))
     ... | no c≢0 = ⊥-elim (v∉ ((- c ⁻¹) ·ᵛ cs ,
@@ -210,7 +225,8 @@ gives the combination with coefficients −1, c₀, … that is 0.
       outside : v ∉ InSpan vs
       outside (cs , e) = 1≢0 (begin
         1#           ≡⟨ -‿involutive 1# ⟨
-        - (- 1#)     ≡⟨ cong -_ (cong (λ { (d ∷ _) → d }) (ind ((- 1#) ∷ cs) (begin
+        - (- 1#)
+          ≡⟨ cong -_ (cong (λ { (d ∷ _) → d }) (ind ((- 1#) ∷ cs) (begin
             (- 1#) ·ᵛ v +ᵛ combination cs vs  ≡⟨ cong₂ _+ᵛ_ (-ᵛ-· v) (sym e) ⟨
             -ᵛ v +ᵛ v                         ≡⟨ +ᵛ-inverseˡ v ⟩
             0ᵛ                                ∎))) ⟩

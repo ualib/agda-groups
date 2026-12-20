@@ -54,7 +54,7 @@ open import Agda.Primitive using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Algebra.Bundles              using  () renaming
-                                                ( CommutativeRing to CommutativeRingˢ )
+                                         ( CommutativeRing to CommutativeRingˢ )
 open import Algebra.Structures           using  ( IsCommutativeRing )
 open import Data.Empty                   using  ( ⊥-elim )
 open import Data.Fin.Base                using  ( Fin )
@@ -76,10 +76,10 @@ open import Relation.Nullary.Decidable   using  ( yes ; no )
 import Relation.Binary.Construct.On as On
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Structures.CommutativeRing  using  ( CommutativeRing
-                                                         ; eqsToCommutativeRing )
-open import Classical.Structures.Group.Basic      using  ( Group
-                                                         ; setoidEqsToGroup )
+open import Classical.Structures.CommutativeRing using  ( CommutativeRing
+                                                        ; eqsToCommutativeRing )
+open import Classical.Structures.Group.Basic     using  ( Group
+                                                        ; setoidEqsToGroup )
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Finite.Group   using  ( FiniteGroup )
@@ -277,7 +277,8 @@ no zero divisors, and a product is 0 only when one of its factors is.
   -- The inverse of a nonzero element is nonzero.
   ⁻¹-≢0 : ∀ a → a ≢ 0# → a ⁻¹ ≢ 0#
   ⁻¹-≢0 a a≢0 e =
-    0≢1 (trans (sym (zeroˡ a)) (trans (cong (_* a) (sym e)) (⁻¹-inverseˡ a a≢0)))
+    0≢1 (trans  (sym (zeroˡ a))
+                (trans (cong (_* a) (sym e)) (⁻¹-inverseˡ a a≢0)))
 
   -- If a b = 0 and a ≠ 0, then b = 0 ...
   cancel-≢0 : ∀ a b → a ≢ 0# → a * b ≡ 0# → b ≡ 0#

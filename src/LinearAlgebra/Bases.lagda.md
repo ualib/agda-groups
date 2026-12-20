@@ -42,19 +42,24 @@ open import Data.Fin.Base                using  ( Fin ; zero ; suc ; toℕ ; cas
                                                 ; combine ; remQuot ; inject₁
                                                 ; fromℕ )
 open import Data.Fin.Properties          using  ( toℕ-cast ; toℕ-injective
-                                                ; remQuot-combine ; combine-remQuot
+                                                ; remQuot-combine
+                                                ; combine-remQuot
                                                 ; toℕ-inject₁ ; toℕ-fromℕ )
-open import Data.Nat.Base                using  ( ℕ ; zero ; suc ; _*_ ; _^_ ; _∸_ )
-open import Data.Nat.Properties          using  ( *-identityʳ ; *-assoc ; *-comm )
-open import Data.Product.Base            using  ( Σ ; _,_ ; proj₁ ; proj₂ ; _×_ )
+open import Data.Nat.Base                using  ( ℕ ; zero ; suc ; _*_ ; _^_
+                                                ; _∸_ )
+open import Data.Nat.Properties          using  ( *-identityʳ ; *-assoc
+                                                ; *-comm )
+open import Data.Product.Base            using  ( Σ ; _,_ ; proj₁ ; proj₂
+                                                ; _×_ )
 open import Data.Vec.Base                using  ( Vec ; [] ; _∷_ )
 open import Function.Base                using  ( _∘_ )
 open import Function.Bundles             using  ( Inverse )
 open import Level                        using  ( 0ℓ )
 open import Relation.Binary.Bundles      using  ( Setoid )
 open import Relation.Binary.PropositionalEquality
-                                         using  ( _≡_ ; refl ; sym ; trans ; cong
-                                                ; cong₂ ; module ≡-Reasoning )
+                                         using  ( _≡_ ; refl ; sym ; trans
+                                                ; cong ; cong₂
+                                                ; module ≡-Reasoning )
                                          renaming ( setoid to ≡-setoid )
 
 import Data.Product.Base
@@ -64,7 +69,8 @@ import Relation.Binary.Construct.On as On
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Fields.Basic          using  ( FinField )
-open import Groups.Finite.Setoid  using  ( FiniteSetoid ; fromInverse ; size-unique )
+open import Groups.Finite.Setoid  using  ( FiniteSetoid ; fromInverse
+                                         ; size-unique )
 open import Groups.Finite.Subset  using  ( DecSubset ; ∁ ; subsetoid
                                          ; module Counting )
 open import LinearAlgebra.Basic   using  ( module Vectors )
@@ -89,7 +95,8 @@ open FiniteSetoid using ( size ; enum ; idx ; enum-idx ; idx-enum ; idx-cong )
 ∏-cong (suc k)  e = cong₂ _*_ (e zero) (∏-cong k (e ∘ suc))
 
 -- The last factor may be taken last.
-∏-last : ∀ k (f : Fin (suc k) → ℕ) → ∏ (suc k) f ≡ ∏ k (f ∘ inject₁) * f (fromℕ k)
+∏-last : ∀ k (f : Fin (suc k) → ℕ)
+  → ∏ (suc k) f ≡ ∏ k (f ∘ inject₁) * f (fromℕ k)
 ∏-last zero     f = *-comm (f zero) 1
 ∏-last (suc k)  f = begin
   f zero * ∏ (suc k) (f ∘ suc)
@@ -116,7 +123,8 @@ module Bases (𝔽 : FinField) where
 
   -- ... compared as lists.
   frameSetoid : ℕ → ℕ → Setoid 0ℓ 0ℓ
-  frameSetoid n k = On.setoid (≡-setoid (Vec (Vector n) k)) (λ (b : Frame n k) → proj₁ b)
+  frameSetoid n k =
+    On.setoid (≡-setoid (Vec (Vector n) k)) (λ (b : Frame n k) → proj₁ b)
 
   -- The number of k-frames, (qⁿ − 1) ⋯ (qⁿ − q^(k−1)), step by step.
   #frames : ℕ → ℕ → ℕ
@@ -151,22 +159,28 @@ reads a position across that equation without evaluating its proof.
     open Counting (vectors n) using ( ∣_∣ ) renaming ( finite to finiteˢ )
 
     -- The vectors outside the span of vs, a finite setoid.
-    outside : ∀ {k} (vs : Vec (Vector n) k) → FiniteSetoid (subsetoid (∁ (span vs)))
+    outside : ∀ {k} (vs : Vec (Vector n) k)
+      → FiniteSetoid (subsetoid (∁ (span vs)))
     outside vs = finiteˢ (∁ (span vs))
 
     private
-      -- A vector outside the span of ws has the position its equal at ws′ has ...
+      -- A vector outside the span of ws has the position its equal at
+      -- ws′ has ...
       position : ∀ {k} {ws ws′ : Vec (Vector n) k} → ws ≡ ws′
         → (w : Vector n) (w∉ : w ∉ InSpan ws) (j : Fin (size (outside ws′)))
-        → w ≡ proj₁ (enum (outside ws′) j) → toℕ (idx (outside ws) (w , w∉)) ≡ toℕ j
+        → w ≡ proj₁ (enum (outside ws′) j)
+        → toℕ (idx (outside ws) (w , w∉)) ≡ toℕ j
       position {ws = ws} refl w w∉ j e =
-        cong toℕ (trans  (idx-cong (outside ws) {w , w∉} {enum (outside ws) j} e)
-                         (idx-enum (outside ws) j))
+        cong  toℕ
+              (trans  (idx-cong (outside ws) {w , w∉} {enum (outside ws) j} e)
+                      (idx-enum (outside ws) j))
 
       -- ... and the vector at a position is the one whose position it is.
       vectorAt : ∀ {k} {ws ws′ : Vec (Vector n) k} → ws′ ≡ ws
-        → (u : Σ (Vector n) (λ w → w ∉ InSpan ws)) (j : Fin (size (outside ws′)))
-        → toℕ j ≡ toℕ (idx (outside ws) u) → proj₁ (enum (outside ws′) j) ≡ proj₁ u
+        → (u : Σ (Vector n) (λ w → w ∉ InSpan ws))
+          (j : Fin (size (outside ws′)))
+        → toℕ j ≡ toℕ (idx (outside ws) u)
+        → proj₁ (enum (outside ws′) j) ≡ proj₁ u
       vectorAt {ws = ws} refl u j e =
         trans  (cong (λ i → proj₁ (enum (outside ws) i)) (toℕ-injective e))
                (enum-idx (outside ws) u)
@@ -193,10 +207,12 @@ reads a position across that equation without evaluating its proof.
       -- The (k + 1)-frame at a pair of positions.
       fromPair : Fin (size 𝐹) × Fin r → Frame n (suc k)
       fromPair (i , j) =
-        proj₁ u ∷ proj₁ b , independent-∷ (proj₁ b) (proj₁ u) (proj₂ b) (proj₂ u)
+        proj₁ u ∷ proj₁ b ,
+        independent-∷ (proj₁ b) (proj₁ u) (proj₂ b) (proj₂ u)
         where
         b = enum 𝐹 i
-        u = enum (outside (proj₁ b)) (cast (sym (∣∁span∣ (proj₁ b) (proj₂ b))) j)
+        u = enum  (outside (proj₁ b))
+                  (cast (sym (∣∁span∣ (proj₁ b) (proj₂ b))) j)
 
       -- The two are inverse.
       numbering : Inverse (frameSetoid n (suc k)) (≡-setoid (Fin (size 𝐹 * r)))
@@ -206,13 +222,16 @@ reads a position across that equation without evaluating its proof.
         ; to-cong    = λ { {v ∷ vs , ind} {.v ∷ .vs , ind′} refl →
                          cong₂ combine
                            (idx-cong 𝐹  {vs , proj₁ (independent-∷⁻ vs v ind)}
-                                       {vs , proj₁ (independent-∷⁻ vs v ind′)} refl)
+                                        {vs , proj₁ (independent-∷⁻ vs v ind′)}
+                                        refl)
                            (cong (cast _)
                              (idx-cong (outside vs)
                                        {v , proj₂ (independent-∷⁻ vs v ind)}
-                                       {v , proj₂ (independent-∷⁻ vs v ind′)} refl)) }
+                                       {v , proj₂ (independent-∷⁻ vs v ind′)}
+                                       refl)) }
         ; from-cong  = λ { refl → refl }
-        ; inverse    = (λ {x} {y} e → onFrame x y e) , λ {x} {y} e → onNumber x y e
+        ; inverse    = (λ {x} {y} e → onFrame x y e) ,
+                       λ {x} {y} e → onNumber x y e
         }
         where
         open Data.Product.Base using ( _×_ )
@@ -279,10 +298,12 @@ number is the size of `frames`.
     -- There are (qⁿ − 1)(qⁿ − q) ⋯ (qⁿ − q^(k−1)) of them (Rotman, the
     -- proof of Theorem 8.5).
     #independent : ∀ k
-      → Counting.∣_∣ (tuples n k) (independentᵈ k) ≡ ∏ k (λ i → q ^ n ∸ q ^ toℕ i)
+      → Counting.∣_∣ (tuples n k) (independentᵈ k)
+        ≡ ∏ k (λ i → q ^ n ∸ q ^ toℕ i)
     #independent k = begin
       Counting.∣_∣ (tuples n k) (independentᵈ k)
-        ≡⟨ size-unique (Counting.finite (tuples n k) (independentᵈ k)) (frames k) ⟩
+        ≡⟨ size-unique  (Counting.finite (tuples n k) (independentᵈ k))
+                        (frames k) ⟩
       size (frames k)   ≡⟨ ∣frames∣ k ⟩
       #frames n k       ≡⟨ #frames≡∏ n k ⟩
       ∏ k (λ i → q ^ n ∸ q ^ toℕ i)  ∎
