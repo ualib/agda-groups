@@ -99,7 +99,7 @@ else
 endif
 
 .PHONY: help check check-lean safety safety-test barrels barrels-test \
-        clean $(AGGREGATOR) \
+        probes clean $(AGGREGATOR) \
         populate-dry populate update update-check lint test init \
         guard-gh guard-engine engine-mode
 .DEFAULT_GOAL := help
@@ -138,6 +138,22 @@ barrels: ## No module but a barrel imports a barrel, of this library or agda-alg
 
 barrels-test: ## Run the cases of the barrel check
 	bash scripts/test-check-barrels.sh
+
+# The probes of issue 58 live in probes/, outside src/, so neither the
+# aggregator nor the Nix package carries them, and `make check` does not
+# run them.  Each times one comparison, read with --profile=definitions
+# (probes/README.md).  This target checks that they still check: the
+# options check over the directory, then Agda on each module under a heap
+# limit and a timeout.
+PROBES     := $(sort $(wildcard probes/Scratch/*.agda))
+PROBE_TIME ?= 900
+
+probes: ## Check the probe modules of probes/: the options check, then Agda on each under a heap limit and a timeout
+	bash scripts/check-safety.sh probes agda-groups.agda-lib
+	@for f in $(PROBES); do \
+	  echo "timeout $(PROBE_TIME) $(AGDA) +RTS -M4G -RTS -i probes $$f"; \
+	  timeout $(PROBE_TIME) $(AGDA) +RTS -M4G -RTS -i probes $$f || exit 1; \
+	done
 
 # `--exact-split` is absent from the aggregator's pragma: it constrains
 # definitions, and the aggregator holds nothing but imports.  Each module
