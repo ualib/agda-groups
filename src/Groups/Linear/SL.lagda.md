@@ -23,7 +23,8 @@ It holds the following:
    220; Rose, 3.28: "SLₙ(F) = Ker det"), a normal subgroup of index q − 1
    (Isaacs, p. 204; Rotman, Lemma 8.6: |SL(m, q)| = |GL(m, q)|/(q − 1)).
    Two elements lie in one coset of SL_n(F) exactly when they have the
-   same determinant, so the cosets are in bijection with F^×.
+   same determinant, so the cosets are in bijection with F^×.  Taken as a
+   finite group of its own (`Groups.Subgroups.Group`), it is `SLGroup n`.
 +  **The center** of GL_n(F), the nonzero scalar matrices (Aschbacher,
    (13.4)(2): "Z(GL(V)) is the group of scalar maps"; Rotman, Theorem
    8.9(i): "The center of GL(V) consists of all the nonzero scalar
@@ -83,6 +84,7 @@ open import Groups.Linear.Basic          using  ( module GeneralLinear )
 open import Groups.Linear.GL             using  ( module GLTheory )
 open import Groups.Subgroups.Basic       using  ( module Subgroups )
 open import Groups.Subgroups.Cosets      using  ( module Cosets )
+open import Groups.Subgroups.Group       using  ( module AsGroup )
 open import Groups.Subgroups.Normalizers using  ( module Normalizers )
 open import Groups.Subgroups.Notions     using  ( module Notions )
 open import LinearAlgebra.Basic          using  ( module Vectors )
@@ -303,6 +305,15 @@ the determinant is onto F^×.
   order-SL n = trans  (order≡∣H∣*index (GL (suc n)) (SL (suc n)))
                       (cong  (Subgroups.∣_∣ (GL (suc n)) (SL (suc n)) Nat.*_)
                              (index-SL n))
+
+  -- SL_n(F) as a finite group of its own ...
+  SLGroup : (n : ℕ) → FiniteGroup 0ℓ 0ℓ
+  SLGroup n = AsGroup.asFiniteGroup (GL n) (SL n)
+
+  -- ... whose order is the size of the subgroup.
+  ∣SLGroup∣ : (n : ℕ)
+    → FiniteGroup.order (SLGroup n) ≡ Subgroups.∣_∣ (GL n) (SL n)
+  ∣SLGroup∣ n = AsGroup.∣asFiniteGroup∣≡∣H∣ (GL n) (SL n)
 ```
 
 #### The scalar matrices

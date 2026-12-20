@@ -20,7 +20,8 @@ S₃ is `Groups.Linear.Examples.Isomorphism`'s):
 +  **The textbook's counts**: the invertible matrices among the 81
    matrices over ℤ/3 of size 2 and among the 512 over ℤ/2 of size 3,
    decided by the determinant, number 48 and 168.
-+  **SL₂(3) and the center of GL₂(3)**: |SL₂(3)| = 24, and the center has
++  **SL₂(3) and the center of GL₂(3)**: |SL₂(3)| = 24, as a subgroup and
+   as a finite group of its own, and the center has
    two elements, the scalar matrices I and 2I (an instance of the theorem
    |Z(GL_n(q))| = q − 1, `Groups.Linear.SL`'s `∣center∣`).
 +  **The points of F₂³**: seven, the points of the Fano plane.
@@ -113,6 +114,10 @@ formula[3,2] = refl
 -- |SL₂(3)| = 24.
 ∣SL₂[3]∣ : Subgroups.∣_∣ (L₃.GL 2) (S₃′.SL 2) ≡ 24
 ∣SL₂[3]∣ = refl
+
+-- SL₂(3) taken as a finite group of its own has 24 elements.
+∣SLGroup₂[3]∣ : FiniteGroup.order (S₃′.SLGroup 2) ≡ 24
+∣SLGroup₂[3]∣ = refl
 
 -- The center of GL₂(3) has two elements, by the theorem |Z(GL_n(q))| = q − 1.
 -- The statement names the group as the theorem's type does, `SLTheory.GL`

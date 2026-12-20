@@ -154,7 +154,7 @@ that the groups of matrices are built over are the barrels `Fields` and
    by ordered bases), `Groups.Linear.GL` (its order, (qⁿ − 1)(qⁿ − q) ⋯
    (qⁿ − qⁿ⁻¹), and its actions on ordered bases, nonzero vectors and
    points) and `Groups.Linear.SL` (the determinant onto F^×, SL_n(F) of
-   index q − 1, and the center), with the evaluations in
+   index q − 1, also as a finite group of its own, and the center), with the evaluations in
    `Groups.Linear.Examples.Orders` (|GL₂(3)| = 48, |GL₃(2)| = 168, and
    more) and `Groups.Linear.Examples.Isomorphism` (GL₂(2) ≅ S₃).
 
