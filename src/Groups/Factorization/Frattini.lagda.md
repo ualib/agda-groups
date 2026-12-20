@@ -20,7 +20,7 @@ g⁻¹ X g is Aschbacher's conjugate, `Groups.Subgroups.Basic`'s
 and writes G = H N_G(X).  Here H is any subgroup, since neither of his
 hypotheses on H is needed for the factorization, and `Factors-sym` gives
 the other order; but X is a subgroup, since `preimage` and `normalizer`
-take one.  His second sentence, that H then has |G : H N_G(X)| orbits of
+take one.  His second sentence, that H has |G : H N_G(X)| orbits of
 equal length on the conjugates of X, is not stated here.  The proof is
 the two directions of `Groups.Permutations.Actions`' `sameConjugate⇔`:
 X^g = X^h exactly when g h⁻¹ normalizes X, that is, when g lies in
