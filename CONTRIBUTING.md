@@ -366,6 +366,42 @@ The rules, each with its reason, are as follows.
    agree.  The reason: the textbook's form is what a reader checks a
    statement against, and the computed form is what evaluates on a
    concrete group; the theorem lets each serve where the other cannot.
++  **Sym(n) computes inside `opaque` blocks**.  The operations of the
+   group Sym(n) are the opaque names `_∙ₛ_`, `εₛ` and `_⁻¹ₛ`
+   (`Groups.Permutations.Symmetric`), and the two proofs that a
+   permutation carries are irrelevant fields.  The reason: Agda compares
+   two spellings of a product by evaluating them, which took seconds for
+   five factors in a subgroup of Sym(n); with the operations opaque it
+   compares the factors, as in an arbitrary group (ADR 0001, § 10).  So a
+   definition that computes through those operations (an order or a size
+   by `refl`, a decision by `from-yes`, a generator certificate solved
+   with `_`) is written as follows:
+   +  in an `opaque` block with the clause `unfolding _∙ₛ_`, `_∙ₛ_`
+      imported from `Groups.Permutations.Symmetric`; one name unfolds the
+      whole block that defines it, so it serves for all three;
+   +  with the clause naming, besides, the block before it in the same
+      module, whose definitions are opaque to whatever does not unfold
+      them (unfolding is transitive, so the nearest serves), or, at the
+      top of a module that opens another, a definition of that module's
+      last block, by its opened name;
+   +  around only what computes, since inside a block the operations
+      unfold again and a lemma applied there to two spellings of a
+      product pays much of the old cost; a library definition keeps its
+      data transparent and proves in a block only the laws that read the
+      operations (`natural-ε` and `natural-∙` in
+      `Groups.Permutations.Actions`);
+   +  with a type signature, which an opaque definition needs, and with
+      no decision in a type signature, which no block unfolds (a type
+      that needs one takes it from a definition, as `t∈ℍ` in
+      `Groups.Permutations.Examples.Actions` does);
+   +  never in a module nested in a block, which the block does not
+      reach.
+
+   Agda reports a name in an `unfolding` clause that is not in scope only
+   as a warning (`NotInScope`), after which the block unfolds nothing, so
+   read the warnings of `make check`; and a definition that lacks the
+   clause it needs can take minutes to fail, so suspect the clause first
+   when the check of an examples module stalls.
 
 ## What happens to a pull request
 

@@ -30,15 +30,24 @@ The modules are the following:
 +  `Scratch.Membership`: two copies of `AsGroup.asGroup` over the same
    parameters, one as the library writes it and one whose elements carry
    their proof of membership as an irrelevant field, with the library's
-   own beside them.
+   own beside them (issue 63).
++  `Scratch.Long`: products of five to eight factors in a subgroup of
+   Sym(m).
++  `Scratch.Inside`: `Scratch.Baseline`'s probes in a subgroup of Sym(m),
+   outside an `opaque` block and inside one that unfolds the group's
+   operations, as a definition that computes must be.
++  `Scratch.Implicit`: agda-algebras' lemmas on cosets with their
+   elements implicit, in Sym(m) itself.
 
-Four more modules are evidence for issue 58's decision alone, each a
+Four more modules were evidence for issue 58's decision alone, each a
 variant of Sym(n) built beside the library: `Scratch.Opaque` (its
 operations opaque), `Scratch.Irrelevant` (its two proofs irrelevant),
 `Scratch.OpaqueProofs` (the proofs of a product stated by opaque lemmas)
 and `Scratch.LongOpaque` (five to eight factors at the first).  The pull
-request that adds them removes them once the library has the remedy, and
-ADR 0001 cites them at the commit that adds them.
+request that added them removed them once the library had the remedy;
+they are at commit
+[`83977c0`](https://github.com/ualib/agda-groups/tree/83977c0577a242dc80e48bd8f033c23358dd1389/probes),
+which ADR 0001, § 10, cites.
 
 ## Measuring
 

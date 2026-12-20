@@ -748,6 +748,75 @@ entry list from the tree of its mirror's `thys/` (1,048 entries).  The
 RR-6156, inria-00139131v2), through the Internet Archive's capture of 24
 October 2023; the MathComp book [MC] from Zenodo.
 
+## 10.  What a comparison costs at a concrete group
+
+ADR 0001, § 10, records the decision and its measurements; this section
+explains what was measured.  A lemma about groups is stated once, in a
+module over an arbitrary group, and applied at a concrete one.  Applying
+it, Agda checks that the lemma's statement, at the elements given, is the
+statement wanted, and where the two are written differently it evaluates
+both until they meet (the conversion check).  Issue [#58] found that this
+costs nothing in an arbitrary group and seconds in Sym(n), and that four
+things multiply, as follows:
+
++  **The copies**.  Opening a module with arguments, `open Group-Op 𝒢`,
+   gives each of its definitions a new name, a copy.  Agda 2.9.0 keeps a
+   copy where it checks a type and puts the original in its place where
+   it checks a term, so a statement written with opened names, and the
+   term or another module's lemma that meets it, are written differently
+   even when they say the same thing.  So the copies are what start the
+   evaluation; one opening is enough.  In an arbitrary group the
+   evaluation stops at once, since the operations are variables.
++  **The operations of agda-algebras**.  A group built from its
+   operations (`setoidEqsToGroup`) reaches them through its signature's
+   encoding (`Curry₂`, `pair`), and the same comparison through a bundle
+   of agda-stdlib, on the same carrier and operations, takes about a
+   thirtieth of the time ([agda-algebras#654]).
++  **The proofs a permutation carries**.  A permutation is two vectors and
+   two proofs that they compose to the identity, and the record has η, so
+   two products are compared field by field.  A product's proofs are built
+   from both factors' proofs, so comparing them evaluates each factor
+   again for every place it occurs: the time roughly doubled with each
+   factor, to 28 s for five in a subgroup of Sym(m).
++  **The proof of membership**.  An element of a subgroup taken as a
+   group is a pair of an element and a proof that it is a member, and a
+   product's proof is built from the factors' proofs in turn.  With the
+   permutations' proofs out of the way, most of what was left was this
+   (`Scratch.Membership`).
+
+The two remedies act on different things.  An **irrelevant field** of a
+record (a dot before its name) is checked where a value is built and
+never compared, so it takes the permutations' proofs out of every
+comparison; the equations they prove are between vectors whose equality
+is decided, so any two of their proofs are equal anyway, and nothing is
+lost.  An **opaque definition** does not unfold outside a block that asks
+for it, so with the group's operations opaque a comparison stops at the
+factors, as it does in an arbitrary group, and none of the four is
+reached: the operations' encoding, the vectors, the proofs and the
+membership are never evaluated.  That is why opaque operations make the
+time grow with the number of factors and no faster, and why agda-algebras'
+lemmas on cosets find their implicit elements in Sym(n): Agda reads `a`
+and `b` off `a ⁻¹ₛ ∙ₛ b` as it reads them off a variable's product.
+
+Whatever computes in the group (an order by `refl`, a decision by
+`from-yes`, a generator certificate) has to unfold the operations, in an
+`opaque` block of its own, and there the operations are what they were:
+a comparison inside such a block evaluates again, as before.  Opaque
+operations alone took 20.7 s there for five factors, the old cost; with
+the permutations' proofs irrelevant too, 174 ms.  So the library has both:
+the operations opaque, for the proofs about the group, and the proofs
+irrelevant, for the computations in it.  The membership proof stays
+relevant for now (issue [#63]).
+
+Agda's rules for opaque blocks, met while repairing the examples, are the
+following: unfolding is per block (one name unfolds every definition of
+its block) and transitive; it never reaches a type signature, even inside
+a block, so a type that needs a decision gets the decision from a
+definition of its own; it does not reach a module nested in a block; an
+opaque definition needs its type signature; and a name in an `unfolding`
+clause that is not in scope is only a warning, after which the block
+unfolds nothing.  `CONTRIBUTING.md` states the rule that follows.
+
 ## References
 
 +  [Aschbacher]: M. Aschbacher, *Finite Group Theory*, 2nd ed., Cambridge
@@ -775,6 +844,9 @@ October 2023; the MathComp book [MC] from Zenodo.
    [`008-two-layer-congruence-discipline.md`].
 
 [ADR 0001]: ../adr/0001-finite-groups.md
+[#58]: https://github.com/ualib/agda-groups/issues/58
+[#63]: https://github.com/ualib/agda-groups/issues/63
+[agda-algebras#654]: https://github.com/ualib/agda-algebras/issues/654
 [`GITHUB_PROJECT.md`]: ../GITHUB_PROJECT.md
 [`c86d93e`]: https://github.com/ualib/agda-groups/tree/c86d93e2796e7568962b6eaa94b6efce1b31e15f/spike
 [`1996be2`]: https://github.com/ualib/agda-groups/tree/1996be2fb8250b67d55debb0b7335699cab2eb58/spike
