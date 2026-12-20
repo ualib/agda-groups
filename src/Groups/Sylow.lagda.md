@@ -20,7 +20,8 @@ actions (Aschbacher, §§ 5 and 6; Kurzweil and Stellmacher, §§ 3.1 and
 +  `Groups.Sylow.PrimePowers`: for a prime p, the divisors of pᵏ are the
    powers pʲ with j ≤ k, so a divisor of a power of p is one, and p
    divides every power of p other than 1; being a power of p is decided
-   by one test of divisibility;
+   by one test of divisibility, and a number X > p that p² does not
+   divide is not a power of p;
 +  `Groups.Sylow.PGroups`: p-groups and p-subgroups, each decided;
    subgroups and quotients of p-groups are p-groups; the orbits of a
    p-group have powers of p as their sizes, and |X| ≡ |Fix(P)| (mod p)

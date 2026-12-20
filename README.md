@@ -41,9 +41,8 @@ group and its subgroups are represented) and its first modules.  The
 module `Groups` re-exports them all, through a barrel module for each
 directory under `src/Groups/` (`Groups.Finite`, `Groups.Subgroups`,
 `Groups.Homomorphisms`, `Groups.Tables`, `Groups.Permutations`,
-`Groups.Sylow` and `Groups.Examples`), which lists its modules and
-re-exports them.  They
-are the following:
+`Groups.Sylow`, `Groups.Arithmetic` and `Groups.Examples`), which lists
+its modules and re-exports them.  They are the following:
 
 +  the counting of finite setoids that later modules use:
    `Groups.Finite.Setoid`, `Groups.Finite.Subset` and `Groups.Finite.Sum`,
@@ -90,7 +89,8 @@ are the following:
 +  groups on `Fin n`: `Groups.Tables.Basic` (groups given by tables),
    `Groups.Tables.Retabulation` (every finite group as one),
    `Groups.Tables.TableGroup` (the Agda Universal Algebra Library's table
-   groups) and `Groups.Tables.Cyclic` (ℤ/n), with that library's example
+   groups), `Groups.Tables.Cyclic` (ℤ/n) and `Groups.Tables.Units` (the
+   group of units U(ℤ/p) for a prime p), with that library's example
    groups (V₄, ℤ/2, ℤ/3, ℤ/6, S₃ and A₅) as finite groups, one module for
    each under `Groups.Examples.Small`, and the evaluations in
    `Groups.Tables.Examples`;
@@ -130,13 +130,33 @@ are the following:
    `Groups.Permutations.Examples.Matching` and
    `Groups.Permutations.Examples.Bipartition`;
 +  p-groups: `Groups.Sylow.PrimePowers` (the divisors of a power of a
-   prime, and powers of a prime decided) and `Groups.Sylow.PGroups`
+   prime, powers of a prime decided, and a test that a number is not
+   one) and `Groups.Sylow.PGroups`
    (p-groups and p-subgroups, decided; subgroups and quotients of
    p-groups; the orbits of a p-group; |X| ≡ |Fix(P)| (mod p) for a
    p-group P acting on a finite setoid X, and its forms for a p-group and
    a p-subgroup; and a nontrivial normal subgroup of a p-group meets its
    center), with the evaluations in `Groups.Sylow.Examples.PrimePowers`
-   and `Groups.Sylow.Examples.PGroups`.
+   and `Groups.Sylow.Examples.PGroups`;
++  the arithmetic of group orders: `Groups.Arithmetic.Basic` (prime
+   divisors, the identities for aⁿ − 1, and the order of a modulo m),
+   `Groups.Arithmetic.Fermat` (Fermat's little theorem, by Lagrange's
+   theorem in U(ℤ/p), and the order of a modulo a prime p, which divides
+   p − 1 and is the order of the class of a in U(ℤ/p)),
+   `Groups.Arithmetic.PrimitiveDivisors` (primitive prime
+   divisors of aⁿ − 1, decided and listed, a has order n modulo each, and
+   each is congruent to 1 modulo n) and `Groups.Arithmetic.SmallExponents`
+   (Zsigmondy's theorem for the exponents 1, 2, 3, 4 and 6, with its
+   exceptions, decided), with the evaluations in
+   `Groups.Arithmetic.Examples.Fermat` and
+   `Groups.Arithmetic.Examples.PrimitiveDivisors`.  The search of the
+   other proof assistants' libraries on 2026-12-18
+   ([`docs/notes/primitive-prime-divisors.md`](docs/notes/primitive-prime-divisors.md))
+   found primitive prime divisors in no library of Agda, Isabelle, Rocq
+   or Mizar, nor in Mathlib, and Zsigmondy's theorem for every n in two
+   Lean libraries built on Mathlib, through cyclotomic polynomials; these
+   modules prove the theorem for the small exponents on the natural
+   numbers alone, and the theorem for every n is to follow.
 
 No barrel imports an examples module, so a module that imports a barrel
 neither checks the evaluations nor takes their names; `make check` checks
