@@ -43,26 +43,23 @@ open import Agda.Primitive using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Bool.Base              using  ( if_then_else_ )
-open import Data.Empty                  using  ( ⊥-elim )
 open import Data.Fin.Base               using  ( Fin ; zero ; suc )
 open import Data.Fin.Properties         using  () renaming ( _≟_ to _≟ᶠ_ )
 open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _∸_ )
 open import Data.Product.Base           using  ( _,_ ; proj₁ ; proj₂
                                                ; ∃-syntax )
 open import Data.Vec.Base               using  ( Vec ; [] ; _∷_ ; lookup
-                                               ; tabulate ; map )
+                                               ; map )
 open import Data.Vec.Properties         using  ( map-∘ ; map-cong ; map-id
-                                               ; lookup-map ; tabulate∘lookup
-                                               ; lookup∘tabulate ; tabulate-cong
-                                               ; tabulate-∘ )
-open import Function.Base               using  ( _∘_ )
+                                               ; lookup-map
+                                               ; lookup∘tabulate )
 open import Function.Bundles            using  ( Equivalence ; Func )
 open import Level                       using  ( 0ℓ )
 open import Relation.Binary.PropositionalEquality
                                         using  ( _≡_ ; _≢_ ; refl ; sym ; trans
                                                ; cong ; cong₂
                                                ; module ≡-Reasoning )
-open import Relation.Nullary.Decidable  using  ( yes ; no ; does )
+open import Relation.Nullary.Decidable  using  ( yes ; no )
 open import Relation.Unary              using  ( _≐_ ; _∈_ )
 
 import Data.Fin.Properties as Finₚ
@@ -174,6 +171,7 @@ module SLTheory (𝔽 : FinField) where
       det (matrix g) * 1#                                ≡⟨ *-identityʳ _ ⟩
       det (matrix g)                                     ∎)
 
+    -- Conversely, the same determinant gives g⁻¹ h determinant 1.
     sameDet⁻¹ : ∀ g h → det (matrix g) ≡ det (matrix h)
       → det (inverse g · matrix h) ≡ 1#
     sameDet⁻¹ g h e = begin
@@ -208,6 +206,7 @@ the determinant is onto F^×.
       Dᶠ : Vectors.F 𝔽 → Matrixᶠ (suc n)
       Dᶠ u = Iᶠ [ zero ]≔ (λ k → u * Iᶠ zero k)
 
+      -- Its determinant is u.
       detD : ∀ u → det (toMatrix (Dᶠ u)) ≡ u
       detD u = trans (detᶠ-cong (entries-toMatrix (Dᶠ u)))
                      (trans  (detᶠ-I≔ {suc n} zero (λ k → u * Iᶠ zero k))
@@ -376,6 +375,7 @@ and the inverse of c I is c⁻¹ I.
       0# ·ᵛ Vectors.e 𝔽 zero          ≡⟨ ·ᵛ-zeroˡ _ ⟩
       0ᵛ                              ∎)
       where
+      -- e₀ is not 0ᵛ.
       e₀≢0 : Vectors.e 𝔽 zero ≢ 0ᵛ
       e₀≢0 e₀≡0 = 1≢0 (cong (λ v → lookup v zero) e₀≡0)
 
@@ -439,6 +439,7 @@ says z_ki = 0, and at k = i and l = j it says z_ii = z_jj.
     I-diag i = cong  (λ b → if b then 1# else 0#)
                      (Relation.Nullary.Decidable.dec-true (i ≟ᶠ i) refl)
 
+    -- Off the diagonal, I is 0.
     I-off : ∀ {n} {i j : Fin n} → i ≢ j → Iᶠ i j ≡ 0#
     I-off {i = i} {j} i≢j =
       cong  (λ b → if b then 1# else 0#)

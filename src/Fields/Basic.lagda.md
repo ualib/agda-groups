@@ -56,7 +56,6 @@ open import Agda.Primitive using () renaming ( Set to Type )
 open import Algebra.Bundles              using  () renaming
                                          ( CommutativeRing to CommutativeRingˢ )
 open import Algebra.Structures           using  ( IsCommutativeRing )
-open import Data.Empty                   using  ( ⊥-elim )
 open import Data.Fin.Base                using  ( Fin )
 open import Data.Fin.Properties          using  () renaming ( _≟_ to _≟ᶠ_ )
 open import Data.Nat.Base                using  ( ℕ ; _∸_ )
@@ -344,6 +343,7 @@ finite group, of order q − 1.
     _∙_ : Unit → Unit → Unit
     (a , a≢0) ∙ (b , b≢0) = a * b , *-≢0 a b a≢0 b≢0
 
+    -- The identity of F^×.
     ε : Unit
     ε = 1# , 1≢0
 

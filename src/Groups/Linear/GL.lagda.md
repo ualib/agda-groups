@@ -53,16 +53,15 @@ module Groups.Linear.GL where
 open import Agda.Primitive using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Empty                  using  ( ⊥ ; ⊥-elim )
+open import Data.Empty                  using  ( ⊥ )
 open import Data.Fin.Base               using  ( Fin ; zero ; suc ; toℕ )
 open import Data.Fin.Properties         using  () renaming ( _≟_ to _≟ᶠ_ )
 open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _∸_ ; _^_ )
-open import Data.Product.Base           using  ( Σ ; _,_ ; proj₁ ; proj₂ ; _×_
+open import Data.Product.Base           using  ( _,_ ; proj₁ ; proj₂
                                                ; ∃-syntax )
-open import Data.Vec.Base               using  ( Vec ; lookup ; tabulate ; map )
+open import Data.Vec.Base               using  ( Vec ; lookup ; tabulate )
 open import Data.Vec.Properties         using  ( tabulate-cong ; tabulate∘lookup
                                                ; lookup∘tabulate )
-open import Function.Base               using  ( _∘_ )
 open import Function.Bundles            using  ( Equivalence ; Inverse )
 open import Level                       using  ( 0ℓ )
 open import Relation.Binary.Bundles     using  ( Setoid )
@@ -72,7 +71,7 @@ open import Relation.Binary.PropositionalEquality
                                                ; cong ; cong₂
                                                ; module ≡-Reasoning )
                                         renaming ( setoid to ≡-setoid )
-open import Relation.Nullary.Decidable  using  ( Dec ; yes ; no ; ¬? )
+open import Relation.Nullary.Decidable  using  ( Dec ; yes ; no )
 open import Relation.Unary              using  ( _∈_ )
 
 import Data.Nat.Base as Nat
@@ -82,7 +81,6 @@ import Data.Vec.Properties
 import Relation.Binary.Construct.On as On
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Structures.Group.Subgroups  using  ( DecSubgroup )
 open import Overture.Relations                    using  ()
                                                   renaming ( Equivalence
                                                              to EquivalenceRel )
@@ -90,7 +88,7 @@ open import Overture.Relations                    using  ()
 -- Imports from agda-groups ----------------------------------------------------
 open import Fields.Basic                  using  ( FinField )
 open import Groups.Finite.Group           using  ( FiniteGroup )
-open import Groups.Finite.Setoid          using  ( FiniteSetoid ; size-unique
+open import Groups.Finite.Setoid          using  ( FiniteSetoid
                                                  ; inverse⇒≡ )
 open import Groups.Finite.Subset          using  ( DecSubset ; ∁ ; subsetoid
                                                  ; module Counting )
@@ -105,7 +103,6 @@ open import LinearAlgebra.Basic           using  ( module Vectors )
 open import LinearAlgebra.Bases           using  ( ∏ ; module Bases )
 open import LinearAlgebra.Determinant     using  ( module Determinant )
 open import LinearAlgebra.Matrices        using  ( module Matrices )
-open import LinearAlgebra.Span            using  ( module Span )
 
 open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; step-≡-⟨ ; step-≡-∣ ; _∎ )
 open FiniteSetoid using ( size ; enum )
@@ -137,7 +134,10 @@ module GLTheory (𝔽 : FinField) where
                                 ; ≔-cong ; detᶠ-combination ; detᶠ-I
                                 ; isAlternatingMultilinear ; module Forms ; ∑-δʳ
                                 ; nonzero-entry ; _≟ᴹ_ ; detᶠ-I≔ )
-  open GeneralLinear 𝔽
+  open GeneralLinear 𝔽   using  ( GLElement ; glElement ; matrix ; inverse
+                                ; matrix·inverse ; inverse·matrix
+                                ; glSetoid ; _∙_ ; _⁻¹ ; glFinite ; GL
+                                ; toFrame ; fromFrame )
 ```
 
 #### The order formula, and the textbook's count
@@ -380,8 +380,10 @@ module GLActions (𝔽 : FinField) where
   open FinField 𝔽        using  ( q )
   open Vectors 𝔽         using  ( Vector ; e )
   open Matrices 𝔽        using  ( _*ᵥ_ ; _·_ ; I ; *ᵥ-· ; *ᵥ-I )
-  open GeneralLinear 𝔽
-  open GLTheory 𝔽
+  open GeneralLinear 𝔽   using  ( GLElement ; matrix ; inverse
+                                ; matrix·inverse ; _∙_ ; ε ; _⁻¹ ; GL )
+  open GLTheory 𝔽        using  ( firstRow ; vectorSetoid ; nonzeroFinite
+                                ; ∣nonzero∣ ; _≟ⁿᶻ_ ; *ᵥ-≢0 ; onVectors )
 
   module _ (n : ℕ) where
     private

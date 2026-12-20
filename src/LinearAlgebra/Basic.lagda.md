@@ -47,7 +47,7 @@ open import Data.Fin.Properties          using  ( toℕ-fromℕ< ; toℕ<n
                                                 ; toℕ-injective )
                                          renaming ( _≟_ to _≟ᶠ_ )
 open import Data.Nat.Base                using  ( ℕ ; zero ; suc ; _^_ ; _/_
-                                                ; _%_ ; _<_ ; _≤_ ; NonZero
+                                                ; _%_ ; _<_ ; NonZero
                                                 ; >-nonZero ; s≤s ; z≤n )
 open import Data.Nat.Divisibility        using  ( divides-refl )
 open import Data.Nat.DivMod              using  ( m%n<n ; [m+kn]%n≡m%n
@@ -57,12 +57,11 @@ open import Data.Nat.DivMod              using  ( m%n<n ; [m+kn]%n≡m%n
 open import Data.Nat.Properties          using  ( +-monoˡ-< ; *-monoˡ-≤ ; *-comm
                                                 ; m^n>0 ; <-≤-trans ; ≤-<-trans
                                                 ; ≤-reflexive ; *-cancelʳ-< )
-open import Data.Product.Base            using  ( _,_ ; proj₁ ; proj₂ )
+open import Data.Product.Base            using  ( _,_ )
 open import Data.Vec.Base                using  ( Vec ; [] ; _∷_ ; lookup ; map
                                                 ; replicate ; zipWith
                                                 ; tabulate )
 open import Data.Vec.Properties          using  ( ≡-dec )
-open import Function.Base                using  ( _∘_ )
 open import Function.Bundles             using  ( Inverse )
 open import Relation.Binary.Definitions  using  ( Decidable )
 open import Relation.Binary.PropositionalEquality
@@ -202,6 +201,9 @@ module `Vectors`.
 ```agda
 module Vectors (𝔽 : FinField) where
   open FinField 𝔽
+    using ( q ; _+_ ; _*_ ; -_ ; 0# ; 1# ; _≟_ ; +-assoc ; +-comm
+          ; +-identityˡ ; +-inverseˡ ; *-assoc ; *-identityˡ ; distribˡ
+          ; distribʳ ; zeroʳ ; zeroˡ ; -‿involutive ; -‿* )
 
   -- The field's elements.
   F : Type
@@ -261,6 +263,7 @@ The laws of a vector space, each by induction on the vectors.
   +ᵛ-identityˡ []       = refl
   +ᵛ-identityˡ (a ∷ v)  = cong₂ _∷_ (+-identityˡ a) (+ᵛ-identityˡ v)
 
+  -- Zero is an identity on the right too.
   +ᵛ-identityʳ : ∀ {n} (v : Vector n) → v +ᵛ 0ᵛ ≡ v
   +ᵛ-identityʳ v = trans (+ᵛ-comm v 0ᵛ) (+ᵛ-identityˡ v)
 
@@ -269,6 +272,7 @@ The laws of a vector space, each by induction on the vectors.
   +ᵛ-inverseˡ []       = refl
   +ᵛ-inverseˡ (a ∷ v)  = cong₂ _∷_ (+-inverseˡ a) (+ᵛ-inverseˡ v)
 
+  -- Negatives are inverses on the right too.
   +ᵛ-inverseʳ : ∀ {n} (v : Vector n) → v +ᵛ -ᵛ v ≡ 0ᵛ
   +ᵛ-inverseʳ v = trans (+ᵛ-comm v (-ᵛ v)) (+ᵛ-inverseˡ v)
 
@@ -298,6 +302,7 @@ The laws of a vector space, each by induction on the vectors.
   ·ᵛ-zeroˡ []       = refl
   ·ᵛ-zeroˡ (a ∷ v)  = cong₂ _∷_ (zeroˡ a) (·ᵛ-zeroˡ v)
 
+  -- A multiple of 0ᵛ is 0ᵛ.
   ·ᵛ-zeroʳ : ∀ {n} c → c ·ᵛ 0ᵛ {n} ≡ 0ᵛ
   ·ᵛ-zeroʳ {zero}   c = refl
   ·ᵛ-zeroʳ {suc n}  c = cong₂ _∷_ (zeroʳ c) (·ᵛ-zeroʳ c)

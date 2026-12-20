@@ -44,12 +44,12 @@ open import Agda.Primitive using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Nat.Base               using  ( ℕ )
-open import Data.Product.Base           using  ( _,_ ; proj₁ )
+open import Data.Product.Base           using  ( _,_ )
 open import Function.Bundles            using  ( Inverse )
 open import Level                       using  ( 0ℓ )
 open import Relation.Binary.Bundles     using  ( Setoid )
 open import Relation.Binary.PropositionalEquality
-                                        using  ( _≡_ ; refl ; sym ; trans ; cong
+                                        using  ( _≡_ ; cong
                                                ; cong₂ ; module ≡-Reasoning )
                                         renaming ( setoid to ≡-setoid )
 open import Relation.Nullary.Decidable  using  ( recompute )

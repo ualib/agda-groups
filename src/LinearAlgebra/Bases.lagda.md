@@ -47,7 +47,7 @@ open import Data.Fin.Properties          using  ( toℕ-cast ; toℕ-injective
                                                 ; toℕ-inject₁ ; toℕ-fromℕ )
 open import Data.Nat.Base                using  ( ℕ ; zero ; suc ; _*_ ; _^_
                                                 ; _∸_ )
-open import Data.Nat.Properties          using  ( *-identityʳ ; *-assoc
+open import Data.Nat.Properties          using  ( *-assoc
                                                 ; *-comm )
 open import Data.Product.Base            using  ( Σ ; _,_ ; proj₁ ; proj₂
                                                 ; _×_ )
@@ -114,8 +114,10 @@ Everything below is over one field 𝔽, the parameter of the module
 ```agda
 module Bases (𝔽 : FinField) where
   open FinField 𝔽 using ( q )
-  open Vectors 𝔽
+  open Vectors 𝔽 using ( Vector ; e ; vectors ; tuples )
   open Span 𝔽
+    using ( InSpan ; span ; Independent ; independent? ; ∣∁span∣
+          ; independent-∷ ; independent-∷⁻ )
 
   -- A k-frame of Fⁿ: k independent vectors ...
   Frame : ℕ → ℕ → Type

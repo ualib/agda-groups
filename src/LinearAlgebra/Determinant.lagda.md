@@ -81,10 +81,9 @@ open import Data.Fin.Properties          using  ( punchOut-punchIn
 open import Data.Nat.Base                using  ( ℕ ; zero ; suc ; _<_ )
 open import Data.Nat.Properties          using  ( ≤∧≢⇒< ; ≤-pred ; m<n⇒m<1+n
                                                 ; ≤-reflexive ; <-irrefl )
-open import Data.Product.Base            using  ( _×_ ; _,_ ; proj₁ ; proj₂
+open import Data.Product.Base            using  ( _×_ ; _,_
                                                 ; ∃-syntax )
-open import Data.Vec.Base                using  ( Vec ; lookup ; tabulate ; map
-                                                ; replicate )
+open import Data.Vec.Base                using  ( lookup ; tabulate ; map )
 open import Data.Vec.Properties          using  ( lookup∘tabulate
                                                 ; tabulate-cong ; tabulate-∘
                                                 ; ≡-dec ; lookup-replicate
@@ -102,7 +101,6 @@ open import Relation.Binary.PropositionalEquality
 open import Relation.Nullary.Decidable   using  ( Dec ; yes ; no ; does
                                                 ; dec-true ; dec-false ; map′
                                                 ; ¬? )
-open import Relation.Nullary.Negation   using  ( ¬_ )
 
 import Data.Nat.Properties as Nat
 import Data.Fin.Properties as Finₚ
@@ -125,6 +123,11 @@ Everything below is over one field 𝔽, the parameter of the module
 ```agda
 module Determinant (𝔽 : FinField) where
   open FinField 𝔽
+    using ( _+_ ; _*_ ; -_ ; 0# ; 1# ; _≟_ ; 0≢1 ; +-assoc ; +-comm
+          ; +-identityˡ ; +-identityʳ ; +-inverseˡ ; *-assoc ; *-comm
+          ; *-identityˡ ; *-identityʳ ; distribˡ ; distribʳ ; zeroˡ ; zeroʳ
+          ; +-idem⇒0 ; +≡0⇒≡- ; -‿involutive ; -‿distribˡ-* ; -‿distribʳ-*
+          ; cancel-≢0 ; commutativeRingˢ )
   open Vectors 𝔽   using ( F ; e )
   open Matrices 𝔽  using ( Matrix ; Matrixᶠ ; Vectorᶠ ; _·_ ; I ; Iᶠ ; _·ᶠ_
                          ; entries ; entries-· ; sum ; sum-syntax ; sum-cong-≗ )
@@ -230,7 +233,7 @@ rows leaves D at (u, v) plus D at (v, u).
 
 ```agda
   module Forms {n} (D : Matrixᶠ n → F) (am : IsAlternatingMultilinear D) where
-    open IsAlternatingMultilinear am
+    open IsAlternatingMultilinear am using ( D-cong ; linear ; alternating )
 
     -- A form vanishes on a row of zeros ...
     zero-row : ∀ A r → D (A [ r ]≔ (λ _ → 0#)) ≡ 0#
@@ -842,8 +845,10 @@ vanish; rows 0 and 1 are `rows01`; and rows 0 and s ≥ 2 become rows 0 and
       0#                               ∎
       where
       A′ = swapRows (suc zero) (suc (suc s)) A
+      -- Row 0 is not row s + 1 ...
       zero≢ : zero ≢ suc s
       zero≢ ()
+      -- ... and row 1 of A′ is row s + 2 of A.
       swapped : ∀ j → A′ (suc zero) j ≡ A (suc (suc s)) j
       swapped j = trans (≔-other (A [ suc zero ]≔ A (suc (suc s))) {suc (suc s)}
                                  (A (suc zero)) {suc zero} (λ ()) j)
@@ -893,7 +898,7 @@ time, the first m of them at step m.
 ```agda
   module Shears {n} (D : Matrixᶠ (suc n) → F)
                 (am : IsAlternatingMultilinear D) where
-    open IsAlternatingMultilinear am
+    open IsAlternatingMultilinear am using ( D-cong )
     open Forms D am using ( shear )
 
     -- B with t i times row 0 added to the row i + 1.
@@ -1062,7 +1067,7 @@ is one of M.
                     (insert0-cong j e)
     }
     where
-    open IsAlternatingMultilinear am
+    open IsAlternatingMultilinear am using ( D-cong ; linear ; alternating )
 
     lifted : ∀ M r w → lift j (M [ r ]≔ w) ≈ᴹ lift j M [ suc r ]≔ insert0 j w
     lifted M r w zero     k = refl
@@ -1083,10 +1088,12 @@ at I.  The rows of lift (j + 1) I are those of lift j I with rows 0 and j
     punchIn-inject₁ zero     = refl
     punchIn-inject₁ (suc j)  = cong suc (punchIn-inject₁ j)
 
+    -- Removing j + 1 puts j at its own place ...
     punchIn-suc : ∀ {n} (j : Fin n) → punchIn (suc j) j ≡ inject₁ j
     punchIn-suc zero     = refl
     punchIn-suc (suc j)  = cong suc (punchIn-suc j)
 
+    -- ... and elsewhere removing j or j + 1 places alike.
     punchIn-other : ∀ {n} (i j : Fin n) → i ≢ j
       → punchIn (inject₁ j) i ≡ punchIn (suc j) i
     punchIn-other zero     zero     i≢j = ⊥-elim (i≢j refl)
@@ -1097,7 +1104,7 @@ at I.  The rows of lift (j + 1) I are those of lift j I with rows 0 and j
 
   module Signs {n} (D : Matrixᶠ (suc n) → F)
                (am : IsAlternatingMultilinear D) where
-    open IsAlternatingMultilinear am
+    open IsAlternatingMultilinear am using ( D-cong )
     open Forms D am using ( swap )
 
     -- lift 0 I is I ...
@@ -1160,7 +1167,7 @@ at I.  The rows of lift (j + 1) I are those of lift j I with rows 0 and j
                         (λ j → sign (toℕ j) * (A zero j * detᶠ (minor j A))) ⟨
     detᶠ A * D Iᶠ  ∎
     where
-    open IsAlternatingMultilinear am
+    open IsAlternatingMultilinear am using ( D-cong )
     open Forms D am using ( linear-∑ )
     open Shears D am using ( sheared ; shears )
     open Signs D am using ( lift-sign )
@@ -1321,6 +1328,7 @@ vanishes on the terms with two equal rows.
     pick A v (yes (c , _))  = c
     pick A v (no _)         = 0ᵛ
 
+    -- When the coordinates exist, the search finds them.
     pick-spec : ∀ {n} (A : Matrix n) v (d : Dec (InSpan A v)) → InSpan A v
       → pick A v d *ᵥ A ≡ v
     pick-spec A v (yes (c , e))  _ = e

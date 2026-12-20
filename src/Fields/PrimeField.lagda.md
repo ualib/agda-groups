@@ -41,7 +41,7 @@ open import Data.Fin.Properties         using  ( toℕ-injective ; toℕ<n ; any
                                         renaming ( _≟_ to _≟ᶠ_ )
 open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _+_ ; _*_
                                                ; _%_ ; NonZero ; nonTrivial⇒n>1
-                                               ; s≤s ; _<_ )
+                                               ; _<_ )
 open import Data.Nat.Divisibility       using  ( _∣_ ; ∣⇒≤ ; m%n≡0⇒n∣m )
 open import Data.Nat.DivMod             using  ( _mod_ ; %-distribˡ-*
                                                ; m%n%n≡m%n ; m<n⇒m%n≡m
@@ -50,9 +50,8 @@ open import Data.Nat.Primality          using  ( Prime ; euclidsLemma
                                                ; prime⇒nonZero
                                                ; prime⇒nonTrivial )
 open import Data.Nat.Properties         using  ( *-assoc ; *-comm ; *-identityˡ
-                                               ; *-distribˡ-+ ; <⇒≱
-                                               ; <-≤-trans )
-open import Data.Product.Base           using  ( _,_ ; proj₁ ; proj₂
+                                               ; *-distribˡ-+ ; <⇒≱ )
+open import Data.Product.Base           using  ( _,_
                                                ; ∃-syntax )
 open import Data.Sum.Base               using  ( inj₁ ; inj₂ )
 open import Relation.Binary.PropositionalEquality
@@ -66,7 +65,7 @@ open import Relation.Nullary.Negation   using  ( contradiction )
 open import Fields.Basic          using  ( FinField )
 open import Groups.Finite.Setoid  using  ( injective⇒onto-Fin )
 open import Groups.Tables.Cyclic  using  ( _+ₘ_ ; -ₘ_ ; 0ₘ ; 1ₘ ; toℕ-mod
-                                         ; mod-≡ ; toℕ-% ; toℕ-0ₘ ; +ₘ-assoc
+                                         ; mod-≡ ; toℕ-0ₘ ; +ₘ-assoc
                                          ; +ₘ-comm ; +ₘ-identityˡ ; +ₘ-identityʳ
                                          ; +ₘ-inverseˡ ; +ₘ-inverseʳ )
 

@@ -33,8 +33,7 @@ open import Data.Vec.Base               using  ( Vec ; [] ; _∷_ ; lookup
 open import Data.Vec.Properties         using  ( lookup∘tabulate ; ≡-dec )
 open import Function.Bundles            using  ( Func )
 open import Relation.Binary.PropositionalEquality
-                                        using  ( _≡_ ; refl ; sym ; trans
-                                               ; cong )
+                                        using  ( _≡_ ; sym ; trans ; cong )
 open import Relation.Nullary.Decidable  using  ( from-yes )
 
 -- Imports from agda-algebras --------------------------------------------------
@@ -48,7 +47,6 @@ open import Groups.Homomorphisms.Basic     using  ( module Isomorphisms )
 open import Groups.Linear.Basic            using  ( module GeneralLinear )
 open import Groups.Permutations.Symmetric  using  ( Sym ; symGroup ; Perm ; rank
                                                   ; unrank ; _∘ₚ_ )
-                                           renaming ( _≟_ to _≟ₚ_ )
 open import LinearAlgebra.Matrices         using  ( module Matrices )
 ```
 -->
@@ -92,6 +90,7 @@ private
   hto : FiniteGroup.Carrier (L₂.GL 2) → Perm 3
   hto g = unrank {3} (lookup φ (idxᴳ g))
 
+  -- The map back, through the inverse table.
   kto : Perm 3 → FiniteGroup.Carrier (L₂.GL 2)
   kto σ = lookup elements (lookup ψ (rank σ))
 
@@ -131,6 +130,7 @@ private
            (trans p (cong (λ i → Perm.images (hto x ∘ₚ unrank {3} (lookup φ i)))
                           (idx-congᴳ {y} {y′} e)))
 
+  -- ... and in the first.
   respˣ : ∀ {x x′} → L₂.matrix x ≡ L₂.matrix x′ → (∀ y → Law x y)
     → (∀ y → Law x′ y)
   respˣ {x} {x′} e p y =
@@ -163,6 +163,7 @@ private
            (trans  (cong (λ r → Perm.images (unrank {3} r)) (φ∘ψ (rank σ)))
                    (unrank-rank σ))
 
+  -- k undoes h.
   k∘h : ∀ g → L₂.matrix (kto (hto g)) ≡ L₂.matrix g
   k∘h g = idx-injᴳ {kto (hto g)} {g} (k∘h-table (idxᴳ g))
 

@@ -35,11 +35,10 @@ open import Agda.Primitive using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Empty                   using  ( ⊥-elim )
-open import Data.Fin.Base                using  ( Fin )
 open import Data.Nat.Base                using  ( ℕ ; _^_ ; _∸_ )
-open import Data.Product.Base            using  ( Σ ; _,_ ; proj₁ ; proj₂ ; _×_
+open import Data.Product.Base            using  ( _,_ ; proj₁ ; proj₂ ; _×_
                                                 ; ∃-syntax )
-open import Data.Vec.Base                using  ( Vec ; [] ; _∷_ )
+open import Data.Vec.Base                using  ( Vec ; _∷_ )
 open import Function.Bundles             using  ( Inverse )
 open import Level                        using  ( 0ℓ )
 open import Relation.Binary.PropositionalEquality
@@ -48,7 +47,7 @@ open import Relation.Binary.PropositionalEquality
                                                 ; module ≡-Reasoning )
                                          renaming ( setoid to ≡-setoid )
 open import Relation.Nullary.Decidable   using  ( Dec ; yes ; no ; _→?_ )
-open import Relation.Unary               using  ( Pred ; _∈_ ; _∉_ )
+open import Relation.Unary               using  ( Pred ; _∉_ )
 
 import Data.Vec.Properties as Vecₚ
 
@@ -60,7 +59,7 @@ open import Groups.Finite.Subset  using  ( DecSubset ; ∁ ; subsetoid
 open import LinearAlgebra.Basic   using  ( module Vectors )
 
 open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; step-≡-⟨ ; step-≡-∣ ; _∎ )
-open FiniteSetoid using ( size ; any? ; all? )
+open FiniteSetoid using ( any? ; all? )
 ```
 -->
 
@@ -70,7 +69,14 @@ Everything below is over one field 𝔽, the parameter of the module
 ```agda
 module Span (𝔽 : FinField) where
   open FinField 𝔽
+    using ( q ; _*_ ; -_ ; _⁻¹ ; 0# ; 1# ; _≟_ ; 1≢0 ; +-identityˡ
+          ; ⁻¹-inverseˡ ; +≡0⇒≡- ; -‿involutive ; -‿* )
   open Vectors 𝔽
+    using ( Vector ; 0ᵛ ; _+ᵛ_ ; -ᵛ_ ; _·ᵛ_ ; _≟ᵛ_ ; +ᵛ-identityˡ
+          ; +ᵛ-inverseˡ ; +ᵛ-inverseʳ ; ·ᵛ-distribˡ ; ·ᵛ-assoc ; ·ᵛ-identity
+          ; ·ᵛ-zeroˡ ; ·ᵛ-zeroʳ ; -ᵛ-· ; +ᵛ≡0ᵛ⇒≡-ᵛ ; difference≡0ᵛ⇒≡
+          ; combination ; combination-+ ; combination-· ; combination--ᵛ
+          ; vectors )
 ```
 
 #### The span, and independence

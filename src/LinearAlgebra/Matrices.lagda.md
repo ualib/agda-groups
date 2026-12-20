@@ -53,7 +53,7 @@ open import Data.Fin.Base                using  ( Fin ; zero ; suc )
 open import Data.Fin.Properties          using  () renaming ( _≟_ to _≟ᶠ_ )
 open import Data.Nat.Base                using  ( ℕ ; zero ; suc ; _^_ )
 open import Data.Vec.Base                using  ( Vec ; [] ; _∷_ ; lookup ; map
-                                                ; tabulate ; replicate )
+                                                ; tabulate )
 open import Data.Vec.Properties          using  ( lookup∘tabulate
                                                 ; tabulate∘lookup
                                                 ; tabulate-cong ; tabulate-∘
@@ -92,7 +92,12 @@ Everything below is over one field 𝔽, the parameter of the module
 ```agda
 module Matrices (𝔽 : FinField) where
   open FinField 𝔽
+    using ( q ; _+_ ; _*_ ; 0# ; 1# ; +-identityʳ ; *-identityʳ ; zeroʳ
+          ; commutativeRingˢ )
   open Vectors 𝔽
+    using ( F ; Vector ; 0ᵛ ; _+ᵛ_ ; _·ᵛ_ ; e ; +ᵛ-identityˡ ; ·ᵛ-zeroʳ
+          ; combination ; combination-+ ; combination-· ; combination-0ᵛ
+          ; combination-e ; tabulate-const ; tuples )
 
   open import Algebra.Properties.Semiring.Sum
       (CommutativeRingˢ.semiring commutativeRingˢ)
