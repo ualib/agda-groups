@@ -113,7 +113,8 @@ open import Groups.Finite.Group             using  ( FiniteGroup )
 open import Groups.Finite.Setoid            using  ( FiniteSetoid )
 open import Groups.Finite.Subset            using  ( DecSubset ; subsetoid )
 open import Groups.Finite.Sum               using  ( module Partition )
-open import Groups.Permutations.Symmetric   using  ( Sym ; preimages )
+open import Groups.Permutations.Symmetric   using  ( Perm ; Sym ; preimages
+                                                   ; _∙ₛ_ ; εₛ )
                                             renaming ( ⁻¹-cong to ⁻¹ₚ-cong )
 open import Groups.Subgroups.Basic          using  ( module Subgroups )
 open import Groups.Subgroups.Cosets         using  ( module Cosets )
@@ -256,18 +257,32 @@ inverse permutation, read off the vector of preimages that each
 permutation carries.  `Groups.Permutations.Symmetric`'s product στ
 applies τ first, so i ↦ σ(i) is a left action, and its inverse is a
 right one: i · (στ) = τ⁻¹(σ⁻¹(i)) = (i · σ) · τ.  The two have the same
-orbits and the same stabilizers.
+orbits and the same stabilizers.  The identity and the product of the
+group Sym(n) are opaque (`Groups.Permutations.Symmetric`), so the two
+laws that read them are proved in a block that unfolds them, and the
+action itself stays transparent, so that it evaluates.
 
 ```agda
+opaque
+  unfolding _∙ₛ_
+  -- The natural action's law for the identity of Sym(n) ...
+  natural-ε : (n : ℕ) (i : Fin n) → lookup (preimages (εₛ {n})) i ≡ i
+  natural-ε n = lookup∘tabulate id
+
+  -- ... and for a product.
+  natural-∙ : (n : ℕ) (i : Fin n) (σ τ : Perm n)
+    → lookup (preimages (σ ∙ₛ τ)) i
+      ≡ lookup (preimages τ) (lookup (preimages σ) i)
+  natural-∙ n i σ τ =
+    lookup∘tabulate (λ q → lookup (preimages τ) (lookup (preimages σ) q)) i
+
 -- Sym(n) acting on Fin n: i · σ = σ⁻¹(i).
 natural : (n : ℕ) → Action (Sym n) (≡.setoid (Fin n))
 natural n = record
   { _·_     = λ i σ → lookup (preimages σ) i
   ; ·-cong  = λ {i} {j} {σ} {τ} i≡j σ≈τ → cong₂ lookup (⁻¹ₚ-cong σ τ σ≈τ) i≡j
-  ; ·-ε     = lookup∘tabulate id
-  ; ·-∙     = λ i σ τ
-              → lookup∘tabulate
-                  (λ q → lookup (preimages τ) (lookup (preimages σ) q)) i
+  ; ·-ε     = natural-ε n
+  ; ·-∙     = natural-∙ n
   }
 ```
 

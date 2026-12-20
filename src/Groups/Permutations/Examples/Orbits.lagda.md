@@ -77,7 +77,7 @@ open import Groups.Permutations.Orbits
                                               ; module OnCosets
                                               ; module SetStabilizers )
 open import Groups.Permutations.Symmetric
-                                       using  ( Perm ; images ; Sym )
+                                       using  ( Perm ; images ; Sym ; _∙ₛ_ )
 open import Groups.Subgroups.Basic     using  ( module Subgroups )
 open import Groups.Subgroups.Cosets    using  ( module Cosets )
 open import Groups.Subgroups.Generated using  ( module Generated )
@@ -131,9 +131,11 @@ module S₃-on-points where
                  ∷ (true ∷ false ∷ true ∷ false ∷ false ∷ false ∷ []) ∷ []
   stabilizers = refl
 
-  -- Transitive and not regular ...
-  decisions : does transitive? ∷ does regular? ∷ [] ≡ true ∷ false ∷ []
-  decisions = refl
+  opaque
+    unfolding _∙ₛ_
+    -- Transitive and not regular ...
+    decisions : does transitive? ∷ does regular? ∷ [] ≡ true ∷ false ∷ []
+    decisions = refl
 
   -- ... with no fixed point.
   no-fixed-point : ∣ fixedPoints ∣ˢ ≡ 0
@@ -154,9 +156,11 @@ equivalence; and equal points lie in one orbit.
   tr : Transitive
   tr = toWitness {a? = transitive?} tt
 
-  -- ... and not regular.
-  not-regular : ¬ Regular
-  not-regular = toWitnessFalse {a? = regular?} tt
+  opaque
+    unfolding _∙ₛ_ decisions
+    -- ... and not regular.
+    not-regular : ¬ Regular
+    not-regular = toWitnessFalse {a? = regular?} tt
 
   -- 0 and 2 lie in one orbit ...
   0∼2 : SameOrbit 0F 2F
@@ -191,10 +195,12 @@ basepoint 0, and 2 reached by (0 1 2).
   σ : Perm 3
   σ = perm 3F
 
-  -- |0 G| = |G : G₀| = 3, as left and as right cosets ...
-  orbit-stabilizer-0 orbit-stabilizerʳ-0 : 3 ≡ 3
-  orbit-stabilizer-0   = orbit-stabilizer 0F
-  orbit-stabilizerʳ-0  = ∣orbit∣≡indexʳ 0F
+  opaque
+    unfolding _∙ₛ_ not-regular
+    -- |0 G| = |G : G₀| = 3, as left and as right cosets ...
+    orbit-stabilizer-0 orbit-stabilizerʳ-0 : 3 ≡ 3
+    orbit-stabilizer-0   = orbit-stabilizer 0F
+    orbit-stabilizerʳ-0  = ∣orbit∣≡indexʳ 0F
 
   -- ... so 6 = 3 · 2 ...
   lagrange-0 : 6 ≡ 3 * 2
@@ -204,11 +210,13 @@ basepoint 0, and 2 reached by (0 1 2).
   ∣0G∣∣6 : 3 ∣ 6
   ∣0G∣∣6 = ∣orbit∣∣∣G∣ 0F
 
-  -- The orbit equation, over the first members: 3 = 3, as sizes of orbits
-  -- and as indices.
-  equationˢ equation : 3 ≡ 3
-  equationˢ  = size≡∑∣orbit∣ orbits
-  equation   = orbit-equation orbits
+  opaque
+    unfolding _∙ₛ_ orbit-stabilizer-0
+    -- The orbit equation, over the first members: 3 = 3, as sizes of orbits
+    -- and as indices.
+    equationˢ equation : 3 ≡ 3
+    equationˢ  = size≡∑∣orbit∣ orbits
+    equation   = orbit-equation orbits
 
   -- G₂ = G_{0 σ} lies in the conjugate of G₀ by σ (Aschbacher (5.6)).
   conjugate-stabilizer : set (stabilizer 2F) ⊆ set (preimage σ (stabilizer 0F))
@@ -226,22 +234,28 @@ basepoint 0, and 2 reached by (0 1 2).
     -- The bijection of the action's equivalence with the coset action of G₀.
     β = Equivalent.bijection (transitive⇒≃coset tr 0F)
 
-  -- Transitivity carries 0 to 1 by (0 1), images 1, 0, 2.
-  to-1 : images (Inverse.from β 1F) ≡ 1F ∷ᵛ 0F ∷ᵛ 2F ∷ᵛ []ᵛ
-  to-1 = refl
+  opaque
+    unfolding _∙ₛ_ equationˢ
+    -- Transitivity carries 0 to 1 by (0 1), images 1, 0, 2.
+    to-1 : images (Inverse.from β 1F) ≡ 1F ∷ᵛ 0F ∷ᵛ 2F ∷ᵛ []ᵛ
+    to-1 = refl
 
-  -- 3 = |S₃ : G₀| (Aschbacher (5.11)).
-  size-3 : 3 ≡ 3
-  size-3 = transitive⇒size≡index tr 0F
+  opaque
+    unfolding _∙ₛ_ to-1
+    -- 3 = |S₃ : G₀| (Aschbacher (5.11)).
+    size-3 : 3 ≡ 3
+    size-3 = transitive⇒size≡index tr 0F
 
   -- On the positions, the basepoint is 0 ...
   basepoint-0 : IsCosetAction.basepoint (isCosetAction tr 0F) ≡ 0F
   basepoint-0 = refl
 
-  -- ... and 2 is reached by (0 1 2), images 1, 2, 0.
-  reach-2 : images (proj₁ (IsCosetAction.reach (isCosetAction tr 0F) 2F))
-            ≡ 1F ∷ᵛ 2F ∷ᵛ 0F ∷ᵛ []ᵛ
-  reach-2 = refl
+  opaque
+    unfolding _∙ₛ_ size-3
+    -- ... and 2 is reached by (0 1 2), images 1, 2, 0.
+    reach-2 : images (proj₁ (IsCosetAction.reach (isCosetAction tr 0F) 2F))
+              ≡ 1F ∷ᵛ 2F ∷ᵛ 0F ∷ᵛ []ᵛ
+    reach-2 = refl
 ```
 
 #### ⟨(0 1)⟩ on three points
@@ -257,9 +271,11 @@ module Transposition-on-points where
   open Generated (Sym 3)    using  ( Generators ; mkGenerators ; ⟨_⟩ )
   open FiniteGroup (Sym 3)  using  () renaming ( enum to perm )
 
-  -- H = ⟨(0 1)⟩, the transposition at position 2.
-  ℍ : Generators
-  ℍ = mkGenerators (perm 2F ∷ []) _
+  opaque
+    unfolding _∙ₛ_
+    -- H = ⟨(0 1)⟩, the transposition at position 2.
+    ℍ : Generators
+    ℍ = mkGenerators (perm 2F ∷ []) _
 
   open AsGroup (Sym 3)  using  ( asFiniteGroup )
   open Actions (Sym 3)  using  ( restrict )
@@ -272,34 +288,46 @@ module Transposition-on-points where
   open Subgroups (asFiniteGroup ⟨ ℍ ⟩)  using  ( ∣_∣ )
   open Counting (Finᶠ 3)                using  () renaming ( ∣_∣ to ∣_∣ˢ )
 
-  -- Two orbits, with first members 0 and 2.
-  two-orbits : tabulate (enum orbits) ≡ 0F ∷ 2F ∷ []
-  two-orbits = refl
+  opaque
+    unfolding _∙ₛ_ ℍ
+    -- Two orbits, with first members 0 and 2.
+    two-orbits : tabulate (enum orbits) ≡ 0F ∷ 2F ∷ []
+    two-orbits = refl
 
-  -- Their sizes 2 and 1, and the orders of G₀ and G₂ in H, 1 and 2.
-  sizes : ∣ orbit 0F ∣ˢ ∷ ∣ orbit 2F ∣ˢ ∷ ∣ stabilizer 0F ∣ ∷ ∣ stabilizer 2F ∣
-          ∷ [] ≡ 2 ∷ 1 ∷ 1 ∷ 2 ∷ []
-  sizes = refl
+  opaque
+    unfolding _∙ₛ_ two-orbits
+    -- Their sizes 2 and 1, and the orders of G₀ and G₂ in H, 1 and 2.
+    sizes : ∣ orbit 0F ∣ˢ ∷ ∣ orbit 2F ∣ˢ ∷ ∣ stabilizer 0F ∣
+            ∷ ∣ stabilizer 2F ∣ ∷ [] ≡ 2 ∷ 1 ∷ 1 ∷ 2 ∷ []
+    sizes = refl
 
-  -- One fixed point, in H and in Fix(H).
-  fixed : ∣ fixedPoints ∣ˢ ∷ ∣ Fix (subset ⟨ ℍ ⟩) ∣ˢ ∷ [] ≡ 1 ∷ 1 ∷ []
-  fixed = refl
+  opaque
+    unfolding _∙ₛ_ sizes
+    -- One fixed point, in H and in Fix(H).
+    fixed : ∣ fixedPoints ∣ˢ ∷ ∣ Fix (subset ⟨ ℍ ⟩) ∣ˢ ∷ [] ≡ 1 ∷ 1 ∷ []
+    fixed = refl
 
-  -- H is not transitive.
-  not-transitive : does transitive? ≡ false
-  not-transitive = refl
+  opaque
+    unfolding _∙ₛ_ fixed
+    -- H is not transitive.
+    not-transitive : does transitive? ≡ false
+    not-transitive = refl
 
-  -- 2 is fixed, so its orbit has one point.
-  ∣2H∣≡1 : ∣ orbit 2F ∣ˢ ≡ 1
-  ∣2H∣≡1 =
-    Equivalence.to (fixed⇔∣orbit∣≡1 2F)
-      (toWitness {a? = DecSubset.decide fixedPoints 2F} tt)
+  opaque
+    unfolding _∙ₛ_ not-transitive
+    -- 2 is fixed, so its orbit has one point.
+    ∣2H∣≡1 : ∣ orbit 2F ∣ˢ ≡ 1
+    ∣2H∣≡1 =
+      Equivalence.to (fixed⇔∣orbit∣≡1 2F)
+        (toWitness {a? = DecSubset.decide fixedPoints 2F} tt)
 
-  -- 2 is a fixed point of H in Sym(3), so its stabilizer holds H.
-  H⊆G₂ : set ⟨ ℍ ⟩ ⊆ set (stabilizerᴳ 2F)
-  H⊆G₂ {g} =
-    Equivalence.to (∈Fix⇔ (subset ⟨ ℍ ⟩) 2F)
-      (toWitness {a? = DecSubset.decide (Fix (subset ⟨ ℍ ⟩)) 2F} tt) {g}
+  opaque
+    unfolding _∙ₛ_ ∣2H∣≡1
+    -- 2 is a fixed point of H in Sym(3), so its stabilizer holds H.
+    H⊆G₂ : set ⟨ ℍ ⟩ ⊆ set (stabilizerᴳ 2F)
+    H⊆G₂ {g} =
+      Equivalence.to (∈Fix⇔ (subset ⟨ ℍ ⟩) 2F)
+        (toWitness {a? = DecSubset.decide (Fix (subset ⟨ ℍ ⟩)) 2F} tt) {g}
 ```
 
 #### S₃ on the cosets of ⟨s⟩

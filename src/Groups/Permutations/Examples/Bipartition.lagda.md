@@ -65,7 +65,8 @@ open import Groups.Permutations.Orbits     using  ( module OrbitsBy )
 open import Groups.Permutations.Pairs      using  ( module Pairs )
 open import Groups.Permutations.Primitivity
                                            using  ( module Primitivity )
-open import Groups.Permutations.Symmetric  using  ( Perm ; fromImages ; Sym )
+open import Groups.Permutations.Symmetric  using  ( Perm ; fromImages ; Sym
+                                                  ; _∙ₛ_ )
 open import Groups.Subgroups.Generated     using  ( module Generated )
 open import Groups.Subgroups.Group         using  ( module AsGroup )
 
@@ -89,9 +90,11 @@ module D₄-bipartition where
   c₄  = fromImages (1F ∷ᵛ 2F ∷ᵛ 3F ∷ᵛ 0F ∷ᵛ []ᵛ) refl refl
   r   = fromImages (2F ∷ᵛ 1F ∷ᵛ 0F ∷ᵛ 3F ∷ᵛ []ᵛ) refl refl
 
-  -- D₄ = ⟨(0 1 2 3), (0 2)⟩, with its certificate checked here.
-  𝔻₄ : Generators
-  𝔻₄ = mkGenerators (c₄ ∷ r ∷ []) _
+  opaque
+    unfolding _∙ₛ_
+    -- D₄ = ⟨(0 1 2 3), (0 2)⟩, with its certificate checked here.
+    𝔻₄ : Generators
+    𝔻₄ = mkGenerators (c₄ ∷ r ∷ []) _
 
   -- D₄ as a finite group ...
   D₄ : FiniteGroup 0ℓ 0ℓ
@@ -103,9 +106,11 @@ module D₄-bipartition where
 
   open OrbitsBy A (Finᶠ 4) _≟ᶠ_  using  ( Transitive ; transitive? )
 
-  -- D₄ is transitive on the vertices.
-  tr : Transitive
-  tr = from-yes transitive?
+  opaque
+    unfolding _∙ₛ_ 𝔻₄
+    -- D₄ is transitive on the vertices.
+    tr : Transitive
+    tr = from-yes transitive?
 ```
 
 #### A side: t = 1
@@ -123,7 +128,8 @@ module Side where
     using  ( Congruence ; Imprimitive ; class ; classes )
   open Homogeneity A (Finᶠ 4) _≟ᶠ_
     using  ( degree ; Outside ; TransitiveOutside ; transitiveOutside?
-           ; OneAdjacent ; adjacent-cases ; NotAdjacent ; bipartition
+           ; NoneAdjacent ; OneAdjacent ; BothAdjacent ; adjacent-cases
+           ; NotAdjacent ; bipartition
            ; oneAdjacent⇒imprimitive )
   open Counting (Finᶠ 4)  using () renaming ( ∣_∣ to ∣_∣ˢ )
 
@@ -148,39 +154,43 @@ module Side where
   G₀₁ : DecSubgroup (FiniteGroup.group D₄) 0ℓ
   G₀₁ = pairStabilizer 0F 1F 0≉1
 
-  -- ... is transitive on {2, 3}, by the search.
-  outside : TransitiveOutside 0F 1F 0≉1 G₀₁
-  outside = from-yes (transitiveOutside? 0F 1F 0≉1 G₀₁)
+  opaque
+    unfolding _∙ₛ_ tr
+    -- ... is transitive on {2, 3}, by the search.
+    outside : TransitiveOutside 0F 1F 0≉1 G₀₁
+    outside = from-yes (transitiveOutside? 0F 1F 0≉1 G₀₁)
 
-  -- 2 lies outside {0, 1}.
-  out₂ : Outside 0F 1F 0≉1 2F
-  out₂ = (λ ()) , (λ ())
+    -- 2 lies outside {0, 1}.
+    out₂ : Outside 0F 1F 0≉1 2F
+    out₂ = (λ ()) , (λ ())
 
-  private
-    -- The cases, at 2.
-    cases = adjacent-cases 0F 1F 0≉1 G₀₁ (λ {g} m → m) outside 2F out₂
+    private
+      -- The cases, at 2.
+      cases : NoneAdjacent 0F 1F 0≉1 ⊎ OneAdjacent 0F 1F 0≉1
+              ⊎ BothAdjacent 0F 1F 0≉1
+      cases = adjacent-cases 0F 1F 0≉1 G₀₁ (λ {g} m → m) outside 2F out₂
 
-  -- The case is t = 1: each vertex outside {0, 1} is adjacent to exactly
-  -- one of them.
-  one : OneAdjacent 0F 1F 0≉1
-  one = left (right cases refl) refl
+    -- The case is t = 1: each vertex outside {0, 1} is adjacent to exactly
+    -- one of them.
+    one : OneAdjacent 0F 1F 0≉1
+    one = left (right cases refl) refl
 
-  -- 2 has degree 2, as every vertex has.
-  degree-2 : degree 0F 1F 0≉1 2F ≡ 2
-  degree-2 = refl
+    -- 2 has degree 2, as every vertex has.
+    degree-2 : degree 0F 1F 0≉1 2F ≡ 2
+    degree-2 = refl
 
-  -- The congruence of the bipartition ...
-  parts : Congruence 0ℓ
-  parts = bipartition 0F 1F 0≉1 tr one
+    -- The congruence of the bipartition ...
+    parts : Congruence 0ℓ
+    parts = bipartition 0F 1F 0≉1 tr one
 
-  -- ... relates 0 and 2, which are not adjacent ...
-  0-2 : NotAdjacent 0F 1F 0≉1 0F 2F
-  0-2 = from-yes (Congruence._∼?_ parts 0F 2F)
+    -- ... relates 0 and 2, which are not adjacent ...
+    0-2 : NotAdjacent 0F 1F 0≉1 0F 2F
+    0-2 = from-yes (Congruence._∼?_ parts 0F 2F)
 
-  -- ... and has two classes, of two vertices each ...
-  class-sizes : size (classes parts) ∷ ∣ class parts 0F ∣ˢ ∷ ∣ class parts 1F ∣ˢ
-                ∷ [] ≡ 2 ∷ 2 ∷ 2 ∷ []
-  class-sizes = refl
+    -- ... and has two classes, of two vertices each ...
+    class-sizes : size (classes parts) ∷ ∣ class parts 0F ∣ˢ
+                  ∷ ∣ class parts 1F ∣ˢ ∷ [] ≡ 2 ∷ 2 ∷ 2 ∷ []
+    class-sizes = refl
 
   -- ... so D₄ is imprimitive.
   imprimitive : Imprimitive 0ℓ

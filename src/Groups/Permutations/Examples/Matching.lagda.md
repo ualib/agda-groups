@@ -65,7 +65,8 @@ open import Groups.Permutations.Orbits     using  ( module OrbitsBy )
 open import Groups.Permutations.Pairs      using  ( module Pairs )
 open import Groups.Permutations.Primitivity
                                            using  ( module Primitivity )
-open import Groups.Permutations.Symmetric  using  ( Perm ; fromImages ; Sym )
+open import Groups.Permutations.Symmetric  using  ( Perm ; fromImages ; Sym
+                                                  ; _∙ₛ_ )
 open import Groups.Subgroups.Generated     using  ( module Generated )
 open import Groups.Subgroups.Group         using  ( module AsGroup )
 
@@ -89,9 +90,11 @@ module D₄-matching where
   c₄  = fromImages (1F ∷ᵛ 2F ∷ᵛ 3F ∷ᵛ 0F ∷ᵛ []ᵛ) refl refl
   r   = fromImages (2F ∷ᵛ 1F ∷ᵛ 0F ∷ᵛ 3F ∷ᵛ []ᵛ) refl refl
 
-  -- D₄ = ⟨(0 1 2 3), (0 2)⟩, with its certificate checked here.
-  𝔻₄ : Generators
-  𝔻₄ = mkGenerators (c₄ ∷ r ∷ []) _
+  opaque
+    unfolding _∙ₛ_
+    -- D₄ = ⟨(0 1 2 3), (0 2)⟩, with its certificate checked here.
+    𝔻₄ : Generators
+    𝔻₄ = mkGenerators (c₄ ∷ r ∷ []) _
 
   -- D₄ as a finite group ...
   D₄ : FiniteGroup 0ℓ 0ℓ
@@ -104,13 +107,17 @@ module D₄-matching where
   open OrbitsBy A (Finᶠ 4) _≟ᶠ_  using  ( Transitive ; transitive? )
   open Pairs A (Finᶠ 4) _≟ᶠ_     using  ( 2-homogeneous? )
 
-  -- D₄ is transitive on the vertices ...
-  tr : Transitive
-  tr = from-yes transitive?
+  opaque
+    unfolding _∙ₛ_ 𝔻₄
+    -- D₄ is transitive on the vertices ...
+    tr : Transitive
+    tr = from-yes transitive?
 
-  -- ... and not 2-homogeneous.
-  not-2-homogeneous : does 2-homogeneous? ≡ false
-  not-2-homogeneous = refl
+  opaque
+    unfolding _∙ₛ_ tr
+    -- ... and not 2-homogeneous.
+    not-2-homogeneous : does 2-homogeneous? ≡ false
+    not-2-homogeneous = refl
 ```
 
 #### A diagonal: t = 0
@@ -147,9 +154,11 @@ module Diagonal where
   G₀₂ : DecSubgroup (FiniteGroup.group D₄) 0ℓ
   G₀₂ = pairStabilizer 0F 2F 0≉2
 
-  -- ... is transitive on {1, 3}, by the search.
-  outside : TransitiveOutside 0F 2F 0≉2 G₀₂
-  outside = from-yes (transitiveOutside? 0F 2F 0≉2 G₀₂)
+  opaque
+    unfolding _∙ₛ_ tr
+    -- ... is transitive on {1, 3}, by the search.
+    outside : TransitiveOutside 0F 2F 0≉2 G₀₂
+    outside = from-yes (transitiveOutside? 0F 2F 0≉2 G₀₂)
 
   -- 1 lies outside {0, 2}.
   out₁ : Outside 0F 2F 0≉2 1F
@@ -159,27 +168,36 @@ module Diagonal where
     -- The cases, at 1.
     cases = adjacent-cases 0F 2F 0≉2 G₀₂ (λ {g} m → m) outside 1F out₁
 
-  -- The case is t = 0: no vertex outside {0, 2} is adjacent to 0 or 2.
-  none : NoneAdjacent 0F 2F 0≉2
-  none = left cases refl
+  opaque
+    unfolding _∙ₛ_ outside
+    -- The case is t = 0: no vertex outside {0, 2} is adjacent to 0 or 2.
+    none : NoneAdjacent 0F 2F 0≉2
+    none = left cases refl
 
-  -- 1 has degree 1, as every vertex has.
-  degree-1 : degree 0F 2F 0≉2 1F ≡ 1
-  degree-1 = refl
+  opaque
+    unfolding _∙ₛ_ none
+    -- 1 has degree 1, as every vertex has.
+    degree-1 : degree 0F 2F 0≉2 1F ≡ 1
+    degree-1 = refl
 
   -- The congruence of the matching ...
   diagonals : Congruence 0ℓ
   diagonals = matching 0F 2F 0≉2 none
 
-  -- ... has two classes, of two vertices each ...
-  class-sizes : size (classes diagonals) ∷ ∣ class diagonals 0F ∣ˢ
-                ∷ ∣ class diagonals 1F ∣ˢ ∷ [] ≡ 2 ∷ 2 ∷ 2 ∷ []
-  class-sizes = refl
+  opaque
+    unfolding _∙ₛ_ degree-1
+    -- ... has two classes, of two vertices each ...
+    class-sizes : size (classes diagonals) ∷ ∣ class diagonals 0F ∣ˢ
+                  ∷ ∣ class diagonals 1F ∣ˢ ∷ [] ≡ 2 ∷ 2 ∷ 2 ∷ []
+    class-sizes = refl
 
-  -- ... so it is nontrivial, as the searches find ...
-  nontrivial : [ (λ _ → false) , (λ _ → true) ]′ (trivial⊎nonTrivial diagonals)
-               ≡ true
-  nontrivial = refl
+  opaque
+    unfolding _∙ₛ_ class-sizes
+    -- ... so it is nontrivial, as the searches find ...
+    nontrivial : [ (λ _ → false) , (λ _ → true) ]′
+                   (trivial⊎nonTrivial diagonals)
+                 ≡ true
+    nontrivial = refl
 
   -- ... and D₄ is imprimitive.
   imprimitive : Imprimitive 0ℓ
