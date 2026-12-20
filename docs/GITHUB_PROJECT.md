@@ -128,18 +128,17 @@ for it.
    read from the book on 2026-12-04; it leads that issue's citations,
    with Aschbacher's numbers beside them.
 +  **Hungerford**: T. W. Hungerford, *Algebra*, Graduate Texts in
-   Mathematics 73, Springer, 1974.
+   Mathematics 73, Springer, 1974.  Added for M5-8 (the general linear
+   groups), whose numbers were read from the book on 2026-12-19; it leads
+   that issue's citations of the field and the determinant, as Rotman
+   leads those of the groups.
 +  **Wilson**: R. A. Wilson, *The Finite Simple Groups*, Graduate Texts in
-   Mathematics 251, Springer, 2009.
+   Mathematics 251, Springer, 2009.  Added for M5-8, read on 2026-12-19.
 +  **Rose**: J. S. Rose, *A Course on Group Theory*, Cambridge University
-   Press, 1978.
+   Press, 1978.  Added for M5-8, read on 2026-12-19.
 +  **Dixon and Mortimer**: J. D. Dixon and B. Mortimer, *Permutation
-   Groups*, Graduate Texts in Mathematics 163, Springer, 1996.
-
-The last four were added for M5-8 (the general linear groups), whose
-numbers were read from the books on 2026-12-19: Rotman leads that issue's
-citations of the groups, and Hungerford those of the field and the
-determinant, with the others beside them.
+   Groups*, Graduate Texts in Mathematics 163, Springer, 1996.  Added for
+   M5-8, read on 2026-12-19.
 
 ---
 
