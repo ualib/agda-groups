@@ -143,9 +143,9 @@ has qᵏ elements.
                               renaming ( finite to finiteˢ )
 
     -- Fᵏ and the span of k independent vectors are in bijection.
-    coordinates : ∀ {k} (vs : Vec (Vector n) k) → Independent vs
+    combination↔span : ∀ {k} (vs : Vec (Vector n) k) → Independent vs
       → Inverse (≡-setoid (Vector k)) (subsetoid (span vs))
-    coordinates vs ind = record
+    combination↔span vs ind = record
       { to         = λ c → combination c vs , c , refl
       ; from       = λ u → proj₁ (proj₂ u)
       ; to-cong    = λ { refl → refl }
@@ -162,7 +162,8 @@ has qᵏ elements.
     ∣span∣ : ∀ {k} (vs : Vec (Vector n) k) → Independent vs
       → ∣ span vs ∣ ≡ q ^ k
     ∣span∣ {k} vs ind =
-      sym (inverse⇒≡ (vectors k) (finiteˢ (span vs)) (coordinates vs ind))
+      sym (inverse⇒≡ (vectors k) (finiteˢ (span vs))
+                     (combination↔span vs ind))
 
     -- ... so qⁿ − qᵏ vectors lie outside it.
     ∣∁span∣ : ∀ {k} (vs : Vec (Vector n) k) → Independent vs

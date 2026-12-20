@@ -43,17 +43,12 @@ module Groups.Linear.SL where
 open import Agda.Primitive using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Bool.Base              using  ( if_then_else_ )
 open import Data.Fin.Base               using  ( Fin ; zero ; suc )
 open import Data.Fin.Properties         using  () renaming ( _≟_ to _≟ᶠ_ )
 open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _∸_ )
 open import Data.Product.Base           using  ( _,_ ; proj₁ ; proj₂
                                                ; ∃-syntax )
-open import Data.Vec.Base               using  ( Vec ; [] ; _∷_ ; lookup
-                                               ; map )
-open import Data.Vec.Properties         using  ( map-∘ ; map-cong ; map-id
-                                               ; lookup-map
-                                               ; lookup∘tabulate )
+open import Data.Vec.Base               using  ( [] ; lookup )
 open import Function.Bundles            using  ( Equivalence ; Func )
 open import Level                       using  ( 0ℓ )
 open import Relation.Binary.PropositionalEquality
@@ -64,8 +59,6 @@ open import Relation.Nullary.Decidable  using  ( yes ; no )
 open import Relation.Unary              using  ( _≐_ ; _∈_ )
 
 import Data.Fin.Properties as Finₚ
-import Algebra.Bundles
-import Relation.Nullary.Decidable
 import Data.Nat.Base as Nat
 import Data.Nat.Properties as Natₚ
 
@@ -117,22 +110,20 @@ Everything below is over one field 𝔽, the parameter of the module
 module SLTheory (𝔽 : FinField) where
   open FinField 𝔽        using  ( q ; _*_ ; 0# ; 1# ; *-identityʳ ; *-identityˡ
                                 ; *-comm ; *-assoc ; ⁻¹-inverseˡ ; ⁻¹-inverseʳ
-                                ; 0≢1 ; 1≢0 ; zeroˡ ; zeroʳ ; Unit ; unitSetoid
-                                ; unitGroup ; units ; ∣units∣ ; cancel-≢0 ; _+_
-                                ; +-identityʳ ; +-identityˡ ; ⁻¹-≢0 ; *-≢0 )
+                                ; 1≢0 ; zeroˡ ; zeroʳ ; Unit ; unitSetoid
+                                ; unitGroup ; units ; ∣units∣ )
                          renaming ( _⁻¹ to _⁻¹ᶠ ; _≟_ to _≟ᶠᵉ_ )
-  open Vectors 𝔽         using  ( Vector ; 0ᵛ ; e ; _·ᵛ_ ; ·ᵛ-assoc
-                                ; ·ᵛ-identity ; ·ᵛ-zeroˡ ; ·ᵛ-zeroʳ
-                                ; combination ; combination-· ; ·ᵛ-distribˡ
-                                ; _+ᵛ_ )
+  open Vectors 𝔽         using  ( 0ᵛ ; e ; _·ᵛ_ ; ·ᵛ-zeroˡ )
   open Matrices 𝔽        using  ( Matrix ; _·_ ; I ; scalar ; _*ᵥ_ ; ·-identityˡ
-                                ; ·-identityʳ ; ·-assoc ; *ᵥ-· ; *ᵥ-I ; e-*ᵥ
-                                ; toMatrix ; entries ; entries-toMatrix
-                                ; entries-· ; Iᶠ ; _·ᶠ_ ; Matrixᶠ ; sum
-                                ; sum-syntax ; sum-cong-≗ )
-  open Determinant 𝔽     using  ( det ; detᶠ ; detᶠ-cong ; det-· ; det-I
+                                ; ·-identityʳ ; ·-assoc ; e-*ᵥ ; toMatrix
+                                ; entries ; entries-toMatrix ; Iᶠ ; Matrixᶠ
+                                ; Iᶠ-diag ; Iᶠ-off ; entries-injective
+                                ; entries-scalar ; scalar-injective
+                                ; scalar-comm ; scalar-scalar ; scalar-1 )
+  open Determinant 𝔽     using  ( det ; detᶠ-cong ; det-· ; det-I
                                 ; invertible⇔det≢0 ; Invertible ; _[_]≔_
-                                ; detᶠ-I≔ ; _≟ᴹ_ ; ∑-δʳ ; ∑-δˡ ; ∑-linear )
+                                ; detᶠ-I≔ ; _≟ᴹ_ ; transvectionᴹ
+                                ; det-transvectionᴹ ; transvectionᴹ-commutes )
   open GeneralLinear 𝔽 public
   open GLTheory 𝔽        using  ( *ᵥ-≢0 )
 ```
@@ -316,61 +307,6 @@ the determinant is onto F^×.
   ∣SLGroup∣ n = AsGroup.∣asFiniteGroup∣≡∣H∣ (GL n) (SL n)
 ```
 
-#### The scalar matrices
-
-c I times B, and B times c I, are both B with every row multiplied by c,
-so scalar matrices commute with every matrix.
-
-```agda
-  private
-    -- a (c v) = c (a v).
-    ·ᵛ-swap : ∀ {n} a c (v : Vector n) → a ·ᵛ (c ·ᵛ v) ≡ c ·ᵛ (a ·ᵛ v)
-    ·ᵛ-swap a c v = trans (sym (·ᵛ-assoc a c v))
-                          (trans (cong (_·ᵛ v) (*-comm a c)) (·ᵛ-assoc c a v))
-
-    -- A combination of rows each multiplied by c is c times the combination.
-    combination-scaled : ∀ {k n} (v : Vector k) c (rows : Vec (Vector n) k)
-      → combination v (map (c ·ᵛ_) rows) ≡ c ·ᵛ combination v rows
-    combination-scaled []        c []          = sym (·ᵛ-zeroʳ c)
-    combination-scaled (a ∷ v)  c (r ∷ rows)  = begin
-      a ·ᵛ (c ·ᵛ r) +ᵛ combination v (map (c ·ᵛ_) rows)
-        ≡⟨ cong₂ _+ᵛ_ (·ᵛ-swap a c r) (combination-scaled v c rows) ⟩
-      c ·ᵛ (a ·ᵛ r) +ᵛ c ·ᵛ combination v rows
-        ≡⟨ ·ᵛ-distribˡ c (a ·ᵛ r) (combination v rows) ⟨
-      c ·ᵛ (a ·ᵛ r +ᵛ combination v rows)  ∎
-
-  module _ {n : ℕ} where
-    -- (c I) B multiplies the rows of B by c ...
-    scalar-·ˡ : ∀ c (B : Matrix n) → scalar c · B ≡ map (c ·ᵛ_) B
-    scalar-·ˡ c B = begin
-      map (_*ᵥ B) (map (c ·ᵛ_) I)     ≡⟨ map-∘ (_*ᵥ B) (c ·ᵛ_) I ⟨
-      map (λ r → (c ·ᵛ r) *ᵥ B) I
-        ≡⟨ map-cong (λ r → combination-· c r B) I ⟩
-      map (λ r → c ·ᵛ (r *ᵥ B)) I     ≡⟨ map-∘ (c ·ᵛ_) (_*ᵥ B) I ⟩
-      map (c ·ᵛ_) (I · B)             ≡⟨ cong (map (c ·ᵛ_)) (·-identityˡ B) ⟩
-      map (c ·ᵛ_) B                   ∎
-
-    -- ... and so does B (c I) ...
-    scalar-·ʳ : ∀ c (B : Matrix n) → B · scalar c ≡ map (c ·ᵛ_) B
-    scalar-·ʳ c B = map-cong  (λ v → trans  (combination-scaled v c I)
-                                            (cong (c ·ᵛ_) (*ᵥ-I v)))
-                              B
-
-    -- ... so a scalar matrix commutes with every matrix.
-    scalar-comm : ∀ c (B : Matrix n) → scalar c · B ≡ B · scalar c
-    scalar-comm c B = trans (scalar-·ˡ c B) (sym (scalar-·ʳ c B))
-
-    -- (c I)(d I) = (c d) I ...
-    scalar-scalar : ∀ c d → scalar {n} c · scalar d ≡ scalar (c * d)
-    scalar-scalar c d = trans (scalar-·ˡ c (scalar d))
-      (trans  (sym (map-∘ (c ·ᵛ_) (d ·ᵛ_) I))
-              (map-cong (λ r → sym (·ᵛ-assoc c d r)) I))
-
-    -- ... and 1 I = I.
-    scalar-1 : scalar {n} 1# ≡ I
-    scalar-1 = trans (map-cong ·ᵛ-identity I) (map-id I)
-```
-
 The scalar matrices of GL_n(F), c I with c ≠ 0, form a subgroup: the
 scalar of an element is nonzero when n ≥ 1, since its first row is c e₀,
 and the inverse of c I is c⁻¹ I.
@@ -444,133 +380,18 @@ z_jl, so z_ki δ_jl = δ_ki z_jl for all k and l: at k ≠ i and l = j it
 says z_ki = 0, and at k = i and l = j it says z_ii = z_jj.
 
 ```agda
-  private
-    -- The diagonal of I is 1 and the rest is 0.
-    I-diag : ∀ {n} (i : Fin n) → Iᶠ i i ≡ 1#
-    I-diag i = cong  (λ b → if b then 1# else 0#)
-                     (Relation.Nullary.Decidable.dec-true (i ≟ᶠ i) refl)
-
-    -- Off the diagonal, I is 0.
-    I-off : ∀ {n} {i j : Fin n} → i ≢ j → Iᶠ i j ≡ 0#
-    I-off {i = i} {j} i≢j =
-      cong  (λ b → if b then 1# else 0#)
-            (Relation.Nullary.Decidable.dec-false (i ≟ᶠ j) i≢j)
-
-    -- If a + x = a + y, then x = y.
-    +-cancelˡ : ∀ a x y → a + x ≡ a + y → x ≡ y
-    +-cancelˡ a x y e = begin
-      x                    ≡⟨ +-identityˡ x ⟨
-      0# + x               ≡⟨ cong (_+ x) (FinField.+-inverseˡ 𝔽 a) ⟨
-      (FinField.-_ 𝔽 a + a) + x  ≡⟨ FinField.+-assoc 𝔽 _ a x ⟩
-      FinField.-_ 𝔽 a + (a + x)  ≡⟨ cong (FinField.-_ 𝔽 a +_) e ⟩
-      FinField.-_ 𝔽 a + (a + y)  ≡⟨ FinField.+-assoc 𝔽 _ a y ⟨
-      (FinField.-_ 𝔽 a + a) + y  ≡⟨ cong (_+ y) (FinField.+-inverseˡ 𝔽 a) ⟩
-      0# + y               ≡⟨ +-identityˡ y ⟩
-      y                    ∎
-
-    -- Matrices with the same entries are equal.
-    entries-injective : ∀ {n} {A B : Matrix n}
-      → (∀ k l → entries A k l ≡ entries B k l)
-      → A ≡ B
-    entries-injective {A = A} {B} e =
-      trans (sym (Matrices.toMatrix-entries 𝔽 A))
-            (trans (Matrices.toMatrix-cong 𝔽 e) (Matrices.toMatrix-entries 𝔽 B))
-
-    -- The entries of c I.
-    entries-scalar : ∀ {n} c (k l : Fin n) → entries (scalar c) k l ≡ c * Iᶠ k l
-    entries-scalar c k l = begin
-      lookup (lookup (map (c ·ᵛ_) I) k) l
-        ≡⟨ cong (λ r → lookup r l) (lookup-map k (c ·ᵛ_) I) ⟩
-      lookup (c ·ᵛ lookup I k) l
-        ≡⟨ lookup-map l (c *_) (lookup I k) ⟩
-      c * lookup (lookup I k) l
-        ≡⟨ cong (λ r → c * lookup r l) (lookup∘tabulate e k) ⟩
-      c * lookup (e k) l
-        ≡⟨ cong (c *_) (lookup∘tabulate (Iᶠ k) l) ⟩
-      c * Iᶠ k l                            ∎
-
   module _ {n : ℕ} where
-    private
-      -- The transvection I + E_ij, as a function.
-      Tᶠ : Fin n → Fin n → Matrixᶠ n
-      Tᶠ i j = Iᶠ [ i ]≔ (λ l → Iᶠ i l + Iᶠ j l)
-
-      -- Its entries are δ_ml + δ_mi δ_jl.
-      Tᶠ-entries : ∀ i j m l → Tᶠ i j m l ≡ Iᶠ m l + Iᶠ m i * Iᶠ j l
-      Tᶠ-entries i j m l with m ≟ᶠ i
-      ... | yes refl  = cong (Iᶠ m l +_) (sym (*-identityˡ (Iᶠ j l)))
-      ... | no m≢i    = sym (trans  (cong (Iᶠ m l +_) (zeroˡ (Iᶠ j l)))
-                                    (+-identityʳ _))
-
     -- The transvection, an element of GL_n(F) for i ≠ j.
     transvection : (i j : Fin n) → i ≢ j → GLElement n
     transvection i j i≢j = glElement  M (proj₁ inv)
                                       (proj₁ (proj₂ inv))
                                       (proj₂ (proj₂ inv))
       where
-      M = toMatrix (Tᶠ i j)
+      M = transvectionᴹ i j
       inv : Invertible M
-      inv = Equivalence.from (invertible⇔det≢0 M) (λ e → 1≢0 (begin
-        1#                            ≡⟨ +-identityʳ 1# ⟨
-        1# + 0#
-          ≡⟨ cong₂ _+_ (I-diag i) (I-off (λ j≡i → i≢j (sym j≡i))) ⟨
-        Iᶠ i i + Iᶠ j i               ≡⟨ detᶠ-I≔ i (λ l → Iᶠ i l + Iᶠ j l) ⟨
-        detᶠ (Tᶠ i j)                 ≡⟨ detᶠ-cong (entries-toMatrix (Tᶠ i j)) ⟨
-        det M                         ≡⟨ e ⟩
-        0#                            ∎))
-
-    -- A matrix that commutes with the transvection i j satisfies
-    -- z_ki δ_jl = δ_ki z_jl.
-    commutes-T : ∀ (Z : Matrix n) i j (i≢j : i ≢ j)
-      → Z · matrix (transvection i j i≢j) ≡ matrix (transvection i j i≢j) · Z
-      → ∀ k l → entries Z k i * Iᶠ j l ≡ Iᶠ k i * entries Z j l
-    commutes-T Z i j i≢j c k l = +-cancelˡ (entries Z k l) _ _ (begin
-      z k l + z k i * Iᶠ j l
-        ≡⟨ cong₂ _+_ (∑-δʳ (z k) l) (cong (_* Iᶠ j l) (∑-δʳ (z k) i)) ⟨
-      ∑[ m < n ] (z k m * Iᶠ m l) + ∑[ m < n ] (z k m * Iᶠ m i) * Iᶠ j l
-        ≡⟨ cong (∑[ m < n ] (z k m * Iᶠ m l) +_)
-                (*-distribʳ-sum (Iᶠ j l) (λ m → z k m * Iᶠ m i)) ⟩
-      ∑[ m < n ] (z k m * Iᶠ m l) + ∑[ m < n ] ((z k m * Iᶠ m i) * Iᶠ j l)
-        ≡⟨ ∑-distrib-+  (λ m → z k m * Iᶠ m l)
-                        (λ m → (z k m * Iᶠ m i) * Iᶠ j l) ⟨
-      ∑[ m < n ] (z k m * Iᶠ m l + (z k m * Iᶠ m i) * Iᶠ j l)
-        ≡⟨ sum-cong-≗ (λ m →
-             trans (cong (z k m * Iᶠ m l +_) (*-assoc _ _ _))
-                   (sym (trans (cong (z k m *_)
-                                     (trans (entries-toMatrix (Tᶠ i j) m l)
-                                            (Tᶠ-entries i j m l)))
-                               (FinField.distribˡ 𝔽 _ _ _)))) ⟩
-      ∑[ m < n ] (z k m * t m l)
-        ≡⟨ entries-· Z T k l ⟨
-      entries (Z · T) k l
-        ≡⟨ cong (λ M → entries M k l) c ⟩
-      entries (T · Z) k l
-        ≡⟨ entries-· T Z k l ⟩
-      ∑[ m < n ] (t k m * z m l)
-        ≡⟨ sum-cong-≗ (λ m →
-             trans (cong (_* z m l) (trans (entries-toMatrix (Tᶠ i j) k m)
-                                           (Tᶠ-entries i j k m)))
-                   (FinField.distribʳ 𝔽 _ _ _)) ⟩
-      ∑[ m < n ] (Iᶠ k m * z m l + (Iᶠ k i * Iᶠ j m) * z m l)
-        ≡⟨ ∑-distrib-+  (λ m → Iᶠ k m * z m l)
-                        (λ m → (Iᶠ k i * Iᶠ j m) * z m l) ⟩
-      ∑[ m < n ] (Iᶠ k m * z m l) + ∑[ m < n ] ((Iᶠ k i * Iᶠ j m) * z m l)
-        ≡⟨ cong (∑[ m < n ] (Iᶠ k m * z m l) +_)
-                (trans
-                  (sum-cong-≗ {n} (λ m → *-assoc (Iᶠ k i) (Iᶠ j m) (z m l)))
-                  (sym (*-distribˡ-sum {n} (Iᶠ k i) (λ m → Iᶠ j m * z m l)))) ⟩
-      ∑[ m < n ] (Iᶠ k m * z m l) + Iᶠ k i * ∑[ m < n ] (Iᶠ j m * z m l)
-        ≡⟨ cong₂  (λ x y → x + Iᶠ k i * y)
-                  (∑-δˡ k (λ m → z m l))
-                  (∑-δˡ j (λ m → z m l)) ⟩
-      z k l + Iᶠ k i * z j l  ∎)
-      where
-      T = matrix (transvection i j i≢j)
-      z = entries Z
-      t = entries T
-      open import Algebra.Properties.Semiring.Sum
-        (Algebra.Bundles.CommutativeRing.semiring (FinField.commutativeRingˢ 𝔽))
-        using ( ∑-distrib-+ ; *-distribʳ-sum ; *-distribˡ-sum )
+      inv = Equivalence.from
+              (invertible⇔det≢0 M)
+              (λ e → 1≢0 (trans (sym (det-transvectionᴹ i j i≢j)) e))
 ```
 
 So a central element of GL_n(F), n ≥ 1, is the scalar matrix of its
@@ -579,20 +400,6 @@ entry (k, k); on it, z_kk = z_00 from the transvection k 0 at (k, 0).
 
 ```agda
   private
-    -- c I has c as its first entry.
-    scalar-injective : ∀ {n} {c d} → scalar {suc n} c ≡ scalar d → c ≡ d
-    scalar-injective {n} {c} {d} e = begin
-      c                         ≡⟨ *-identityʳ c ⟨
-      c * 1#                    ≡⟨ cong (c *_) (I-diag {suc n} zero) ⟨
-      c * Iᶠ {suc n} zero zero          ≡⟨ entries-scalar {suc n} c zero zero ⟨
-      entries (scalar {suc n} c) zero zero
-        ≡⟨ cong (λ M → entries M zero zero) e ⟩
-      entries (scalar {suc n} d) zero zero
-        ≡⟨ entries-scalar {suc n} d zero zero ⟩
-      d * Iᶠ {suc n} zero zero          ≡⟨ cong (d *_) (I-diag {suc n} zero) ⟩
-      d * 1#                    ≡⟨ *-identityʳ d ⟩
-      d                         ∎
-
     -- A central element is scalar.
     central⇒scalar : ∀ {n} (z : GLElement (suc n))
       → (∀ g → matrix z · matrix g ≡ matrix g · matrix z)
@@ -606,17 +413,17 @@ entry (k, k); on it, z_kk = z_00 from the transvection k 0 at (k, 0).
 
       rel : ∀ i j (i≢j : i ≢ j) k l
         → entries Z k i * Iᶠ j l ≡ Iᶠ k i * entries Z j l
-      rel i j i≢j = commutes-T Z i j i≢j (c (transvection i j i≢j))
+      rel i j i≢j = transvectionᴹ-commutes Z i j (c (transvection i j i≢j))
 
       entry : ∀ k l → entries Z k l ≡ c₀ * Iᶠ k l
       entry k l with k ≟ᶠ l
       entry k l | no k≢l = begin
         entries Z k l                     ≡⟨ *-identityʳ _ ⟨
         entries Z k l * 1#
-          ≡⟨ cong (entries Z k l *_) (I-diag k) ⟨
+          ≡⟨ cong (entries Z k l *_) (Iᶠ-diag k) ⟨
         entries Z k l * Iᶠ k k            ≡⟨ rel l k (λ e → k≢l (sym e)) k k ⟩
         Iᶠ k l * entries Z k k
-          ≡⟨ cong (_* entries Z k k) (I-off k≢l) ⟩
+          ≡⟨ cong (_* entries Z k k) (Iᶠ-off k≢l) ⟩
         0# * entries Z k k                ≡⟨ zeroˡ _ ⟩
         0#                                ≡⟨ zeroʳ c₀ ⟨
         c₀ * 0#                           ∎
@@ -625,9 +432,9 @@ entry (k, k); on it, z_kk = z_00 from the transvection k 0 at (k, 0).
       entry k k | yes refl | no k≢0 = begin
         entries Z k k                     ≡⟨ *-identityʳ _ ⟨
         entries Z k k * 1#
-          ≡⟨ cong (entries Z k k *_) (I-diag {suc n} zero) ⟨
+          ≡⟨ cong (entries Z k k *_) (Iᶠ-diag {suc n} zero) ⟨
         entries Z k k * Iᶠ {suc n} zero zero  ≡⟨ rel k zero k≢0 k zero ⟩
-        Iᶠ k k * c₀                       ≡⟨ cong (_* c₀) (I-diag k) ⟩
+        Iᶠ k k * c₀                       ≡⟨ cong (_* c₀) (Iᶠ-diag k) ⟩
         1# * c₀                           ≡⟨ *-identityˡ c₀ ⟩
         c₀                                ≡⟨ *-identityʳ c₀ ⟨
         c₀ * 1#                           ∎

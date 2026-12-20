@@ -66,11 +66,12 @@ open import Function.Bundles             using  ( Inverse )
 open import Level                        using  ( 0ℓ )
 open import Relation.Binary.Bundles      using  ( Setoid )
 open import Relation.Binary.PropositionalEquality
-                                         using  ( _≡_ ; refl ; sym ; trans
-                                                ; cong ; cong₂
+                                         using  ( _≡_ ; _≢_ ; refl ; sym
+                                                ; trans ; cong ; cong₂
                                                 ; module ≡-Reasoning )
                                          renaming ( setoid to ≡-setoid )
-open import Relation.Nullary.Decidable   using  ( does )
+open import Relation.Nullary.Decidable   using  ( does ; dec-true
+                                                ; dec-false )
 
 import Data.Nat.Base as Nat
 import Data.Nat.Properties as Natₚ
@@ -93,11 +94,12 @@ Everything below is over one field 𝔽, the parameter of the module
 module Matrices (𝔽 : FinField) where
   open FinField 𝔽
     using ( q ; _+_ ; _*_ ; 0# ; 1# ; +-identityʳ ; *-identityʳ ; zeroʳ
-          ; commutativeRingˢ )
+          ; *-comm ; commutativeRingˢ )
   open Vectors 𝔽
     using ( F ; Vector ; 0ᵛ ; _+ᵛ_ ; _·ᵛ_ ; e ; +ᵛ-identityˡ ; ·ᵛ-zeroʳ
-          ; combination ; combination-+ ; combination-· ; combination-0ᵛ
-          ; combination-e ; tabulate-const ; tuples )
+          ; ·ᵛ-assoc ; ·ᵛ-distribˡ ; ·ᵛ-identity ; combination
+          ; combination-+ ; combination-· ; combination-0ᵛ ; combination-e
+          ; tabulate-const ; tuples )
 
   open import Algebra.Properties.Semiring.Sum
       (CommutativeRingˢ.semiring commutativeRingˢ)
@@ -327,4 +329,104 @@ rows of the smaller identity, and a combination of such rows begins with
   -- There are q^(n²) of them.
   ∣matrices∣ : ∀ n → size (matrices n) ≡ q ^ (n Nat.* n)
   ∣matrices∣ n = Natₚ.^-*-assoc q n n
+```
+
+#### The scalar matrices
+
+The entries of I are 1 on the diagonal and 0 off it, so c I has c on its
+diagonal and determines c.  c I times B, and B times c I, are both B with
+every row multiplied by c, so scalar matrices commute with every matrix.
+
+```agda
+  -- The diagonal of I is 1 ...
+  Iᶠ-diag : ∀ {n} (i : Fin n) → Iᶠ i i ≡ 1#
+  Iᶠ-diag i = cong (λ b → if b then 1# else 0#) (dec-true (i ≟ᶠ i) refl)
+
+  -- ... and off it, I is 0.
+  Iᶠ-off : ∀ {n} {i j : Fin n} → i ≢ j → Iᶠ i j ≡ 0#
+  Iᶠ-off {i = i} {j} i≢j =
+    cong (λ b → if b then 1# else 0#) (dec-false (i ≟ᶠ j) i≢j)
+
+  -- Matrices with the same entries are equal.
+  entries-injective : ∀ {n} {A B : Matrix n}
+    → (∀ k l → entries A k l ≡ entries B k l)
+    → A ≡ B
+  entries-injective {A = A} {B} eq =
+    trans (sym (toMatrix-entries A))
+          (trans (toMatrix-cong eq) (toMatrix-entries B))
+
+  -- The entries of c I.
+  entries-scalar : ∀ {n} c (k l : Fin n) → entries (scalar c) k l ≡ c * Iᶠ k l
+  entries-scalar c k l = begin
+    lookup (lookup (map (c ·ᵛ_) I) k) l
+      ≡⟨ cong (λ r → lookup r l) (lookup-map k (c ·ᵛ_) I) ⟩
+    lookup (c ·ᵛ lookup I k) l
+      ≡⟨ lookup-map l (c *_) (lookup I k) ⟩
+    c * lookup (lookup I k) l
+      ≡⟨ cong (λ r → c * lookup r l) (lookup∘tabulate e k) ⟩
+    c * lookup (e k) l
+      ≡⟨ cong (c *_) (lookup∘tabulate (Iᶠ k) l) ⟩
+    c * Iᶠ k l                            ∎
+
+  -- c I has c as its first entry, so it determines c.
+  scalar-injective : ∀ {n} {c d} → scalar {suc n} c ≡ scalar d → c ≡ d
+  scalar-injective {n} {c} {d} eq = begin
+    c                         ≡⟨ *-identityʳ c ⟨
+    c * 1#                    ≡⟨ cong (c *_) (Iᶠ-diag {suc n} zero) ⟨
+    c * Iᶠ {suc n} zero zero  ≡⟨ entries-scalar {suc n} c zero zero ⟨
+    entries (scalar {suc n} c) zero zero
+      ≡⟨ cong (λ A → entries A zero zero) eq ⟩
+    entries (scalar {suc n} d) zero zero
+      ≡⟨ entries-scalar {suc n} d zero zero ⟩
+    d * Iᶠ {suc n} zero zero  ≡⟨ cong (d *_) (Iᶠ-diag {suc n} zero) ⟩
+    d * 1#                    ≡⟨ *-identityʳ d ⟩
+    d                         ∎
+
+  private
+    -- a (c v) = c (a v).
+    ·ᵛ-swap : ∀ {n} a c (v : Vector n) → a ·ᵛ (c ·ᵛ v) ≡ c ·ᵛ (a ·ᵛ v)
+    ·ᵛ-swap a c v = trans (sym (·ᵛ-assoc a c v))
+                          (trans (cong (_·ᵛ v) (*-comm a c)) (·ᵛ-assoc c a v))
+
+    -- A combination of rows each multiplied by c is c times the combination.
+    combination-scaled : ∀ {k n} (v : Vector k) c (rows : Vec (Vector n) k)
+      → combination v (map (c ·ᵛ_) rows) ≡ c ·ᵛ combination v rows
+    combination-scaled []        c []          = sym (·ᵛ-zeroʳ c)
+    combination-scaled (a ∷ v)  c (r ∷ rows)  = begin
+      a ·ᵛ (c ·ᵛ r) +ᵛ combination v (map (c ·ᵛ_) rows)
+        ≡⟨ cong₂ _+ᵛ_ (·ᵛ-swap a c r) (combination-scaled v c rows) ⟩
+      c ·ᵛ (a ·ᵛ r) +ᵛ c ·ᵛ combination v rows
+        ≡⟨ ·ᵛ-distribˡ c (a ·ᵛ r) (combination v rows) ⟨
+      c ·ᵛ (a ·ᵛ r +ᵛ combination v rows)  ∎
+
+  module _ {n : ℕ} where
+    -- (c I) B multiplies the rows of B by c ...
+    scalar-·ˡ : ∀ c (B : Matrix n) → scalar c · B ≡ map (c ·ᵛ_) B
+    scalar-·ˡ c B = begin
+      map (_*ᵥ B) (map (c ·ᵛ_) I)     ≡⟨ map-∘ (_*ᵥ B) (c ·ᵛ_) I ⟨
+      map (λ r → (c ·ᵛ r) *ᵥ B) I
+        ≡⟨ map-cong (λ r → combination-· c r B) I ⟩
+      map (λ r → c ·ᵛ (r *ᵥ B)) I     ≡⟨ map-∘ (c ·ᵛ_) (_*ᵥ B) I ⟩
+      map (c ·ᵛ_) (I · B)             ≡⟨ cong (map (c ·ᵛ_)) (·-identityˡ B) ⟩
+      map (c ·ᵛ_) B                   ∎
+
+    -- ... and so does B (c I) ...
+    scalar-·ʳ : ∀ c (B : Matrix n) → B · scalar c ≡ map (c ·ᵛ_) B
+    scalar-·ʳ c B = map-cong  (λ v → trans  (combination-scaled v c I)
+                                            (cong (c ·ᵛ_) (*ᵥ-I v)))
+                              B
+
+    -- ... so a scalar matrix commutes with every matrix.
+    scalar-comm : ∀ c (B : Matrix n) → scalar c · B ≡ B · scalar c
+    scalar-comm c B = trans (scalar-·ˡ c B) (sym (scalar-·ʳ c B))
+
+    -- (c I)(d I) = (c d) I ...
+    scalar-scalar : ∀ c d → scalar {n} c · scalar d ≡ scalar (c * d)
+    scalar-scalar c d = trans (scalar-·ˡ c (scalar d))
+      (trans  (sym (map-∘ (c ·ᵛ_) (d ·ᵛ_) I))
+              (map-cong (λ r → sym (·ᵛ-assoc c d r)) I))
+
+    -- ... and 1 I = I.
+    scalar-1 : scalar {n} 1# ≡ I
+    scalar-1 = trans (map-cong ·ᵛ-identity I) (map-id I)
 ```

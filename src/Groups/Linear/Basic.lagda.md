@@ -185,7 +185,8 @@ g exchanges its two matrices.
 
     -- An element's rows are an ordered basis ...
     toFrame : GLElement n → Frame n n
-    toFrame g = matrix g , rightInverse⇒independent (matrix·inverse g)
+    toFrame g = matrix g , rightInverse⇒independent (matrix g) (inverse g)
+                                                     (matrix·inverse g)
 
     -- ... and the matrix of an ordered basis is invertible.
     fromFrame : Frame n n → GLElement n

@@ -170,8 +170,9 @@ built over are the barrels `Fields` and `LinearAlgebra`, beside
    `LinearAlgebra.Span` (spans and independence; the span of k
    independent vectors has qᵏ elements), `LinearAlgebra.Bases` (the
    ordered bases, enumerated and counted) and `LinearAlgebra.Determinant`
-   (the determinant, its uniqueness and multiplicativity, and the
-   invertible matrices);
+   (the determinant, its uniqueness and multiplicativity, the invertible
+   matrices, and the transvections), with the evaluations in
+   `LinearAlgebra.Examples` (a 3 × 3 matrix over ℤ/3 and its inverse);
 +  the general linear groups: `Groups.Linear.Basic` (GL_n(F), enumerated
    by ordered bases), `Groups.Linear.GL` (its order, (qⁿ − 1)(qⁿ − q) ⋯
    (qⁿ − qⁿ⁻¹), and its actions on ordered bases, nonzero vectors and

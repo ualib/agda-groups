@@ -314,8 +314,8 @@ equal.
 
 ```agda
     -- Exchanging two rows negates the form.
-    swap : ∀ A {r s} → r ≢ s → D (swapRows r s A) ≡ - D A
-    swap A {r} {s} r≢s = trans (+≡0⇒≡- (f v u) (f u v) (begin
+    swap : ∀ A r s → r ≢ s → D (swapRows r s A) ≡ - D A
+    swap A r s r≢s = trans (+≡0⇒≡- (f v u) (f u v) (begin
       f v u + f u v                  ≡⟨ +-comm (f v u) (f u v) ⟩
       f u v + f v u                  ≡⟨ +-identityˡ _ ⟨
       0# + (f u v + f v u)           ≡⟨ cong (_+ (f u v + f v u)) (diag u) ⟨
@@ -802,16 +802,17 @@ alternating multilinear form.
     ; alternating = detᶠ-alternating }
 
   -- Exchanging the rows r + 1 and s + 1 negates the determinant.
-  detᶠ-swap₁ : ∀ {n} (A : Matrixᶠ (suc n)) {r s} → r ≢ s
+  detᶠ-swap₁ : ∀ {n} (A : Matrixᶠ (suc n)) r s → r ≢ s
     → detᶠ (swapRows (suc r) (suc s) A) ≡ - detᶠ A
-  detᶠ-swap₁ {n} A {r} {s} r≢s = begin
+  detᶠ-swap₁ {n} A r s r≢s = begin
     ∑[ j < suc n ] (sign (toℕ j) * (A zero j
                    * detᶠ (minor j (swapRows (suc r) (suc s) A))))
       ≡⟨ sum-cong-≗ (λ j → cong (λ x → sign (toℕ j) * (A zero j * x)) (begin
            detᶠ (minor j (swapRows (suc r) (suc s) A))
              ≡⟨ detᶠ-cong (minor-swap j A r s) ⟩
            detᶠ (swapRows r s (minor j A))
-             ≡⟨ Forms.swap (detᶠ {n}) isAlternatingMultilinear (minor j A) r≢s ⟩
+             ≡⟨ Forms.swap (detᶠ {n}) isAlternatingMultilinear (minor j A)
+                          r s r≢s ⟩
            - detᶠ (minor j A)  ∎)) ⟩
     ∑[ j < suc n ] (sign (toℕ j) * (A zero j * - detᶠ (minor j A)))
       ≡⟨ sum-cong-≗ (λ j →
@@ -838,7 +839,8 @@ vanish; rows 0 and 1 are `rows01`; and rows 0 and s ≥ 2 become rows 0 and
     row0 {suc n} A zero      eq = rows01 A eq
     row0 {suc n} A (suc s)   eq = begin
       detᶠ A                           ≡⟨ -‿involutive _ ⟨
-      - (- detᶠ A)                     ≡⟨ cong -_ (detᶠ-swap₁ A zero≢) ⟨
+      - (- detᶠ A)
+        ≡⟨ cong -_ (detᶠ-swap₁ A zero (suc s) zero≢) ⟨
       - detᶠ A′
         ≡⟨ cong -_ (rows01 A′ (λ j → trans (eq j) (sym (swapped j)))) ⟩
       - 0#                             ≡⟨ +≡0⇒≡- 0# 0# (+-identityˡ 0#) ⟨
@@ -1133,7 +1135,8 @@ at I.  The rows of lift (j + 1) I are those of lift j I with rows 0 and j
       go zero     zero     _ = trans (D-cong lift0) (sym (*-identityˡ (D Iᶠ)))
       go (suc m)  (suc j)  e = begin
         D (lift (suc j) Iᶠ)  ≡⟨ D-cong (lift-suc j) ⟩
-        D (swapRows zero (suc j) (lift (inject₁ j) Iᶠ))  ≡⟨ swap _ (λ ()) ⟩
+        D (swapRows zero (suc j) (lift (inject₁ j) Iᶠ))
+          ≡⟨ swap _ zero (suc j) (λ ()) ⟩
         - D (lift (inject₁ j) Iᶠ)
           ≡⟨ cong -_ (go m (inject₁ j) (trans (toℕ-inject₁ j)
                                               (Nat.suc-injective e))) ⟩
@@ -1313,8 +1316,9 @@ vanishes on the terms with two equal rows.
   Invertible A = ∃[ B ] (A · B ≡ I × B · A ≡ I)
 
   -- A matrix with a right inverse has independent rows.
-  rightInverse⇒independent : ∀ {n} {A B : Matrix n} → A · B ≡ I → Independent A
-  rightInverse⇒independent {A = A} {B} AB c cA≡0 = begin
+  rightInverse⇒independent : ∀ {n} (A B : Matrix n) → A · B ≡ I
+    → Independent A
+  rightInverse⇒independent A B AB c cA≡0 = begin
     c                ≡⟨ *ᵥ-I c ⟨
     c *ᵥ I           ≡⟨ cong (c *ᵥ_) AB ⟨
     c *ᵥ (A · B)     ≡⟨ *ᵥ-· c A B ⟨
@@ -1356,31 +1360,33 @@ vanishes on the terms with two equal rows.
       ≡⟨ tabulate-cong (λ i → coordinates-spec A ind (e i)) ⟩
     I  ∎
 
-  -- A left inverse is a right inverse ...
-  left⇒right : ∀ {n} {A B : Matrix n} → B · A ≡ I → A · B ≡ I
-  left⇒right {A = A} {B} BA = trans (cong (_· B) (sym C≡A)) CB
-    where
-    C = leftInverse B
-    CB = leftInverse-· B (rightInverse⇒independent BA)
+  private
+    -- A left inverse is a right inverse ...
+    left⇒right : ∀ {n} (A B : Matrix n) → B · A ≡ I → A · B ≡ I
+    left⇒right A B BA = trans (cong (_· B) (sym C≡A)) CB
+      where
+      C = leftInverse B
+      CB = leftInverse-· B (rightInverse⇒independent B A BA)
 
-    C≡A : C ≡ A
-    C≡A = begin
-      C              ≡⟨ ·-identityʳ C ⟨
-      C · I          ≡⟨ cong (C ·_) BA ⟨
-      C · (B · A)    ≡⟨ ·-assoc C B A ⟨
-      (C · B) · A    ≡⟨ cong (_· A) CB ⟩
-      I · A          ≡⟨ ·-identityˡ A ⟩
-      A              ∎
+      C≡A : C ≡ A
+      C≡A = begin
+        C              ≡⟨ ·-identityʳ C ⟨
+        C · I          ≡⟨ cong (C ·_) BA ⟨
+        C · (B · A)    ≡⟨ ·-assoc C B A ⟨
+        (C · B) · A    ≡⟨ cong (_· A) CB ⟩
+        I · A          ≡⟨ ·-identityˡ A ⟩
+        A              ∎
 
   -- ... and so a one-sided inverse is two-sided.
   rightInverse⇒leftInverse : ∀ {n} (A B : Matrix n) → A · B ≡ I → B · A ≡ I
-  rightInverse⇒leftInverse A B = left⇒right {A = B} {B = A}
+  rightInverse⇒leftInverse A B = left⇒right B A
 
   -- A matrix is invertible exactly when its rows are independent.
   invertible⇔independent : ∀ {n} (A : Matrix n) → Invertible A ⇔ Independent A
   invertible⇔independent A = mk⇔
-    (λ (B , AB , _) → rightInverse⇒independent AB)
-    (λ ind → leftInverse A , left⇒right (leftInverse-· A ind) ,
+    (λ (B , AB , _) → rightInverse⇒independent A B AB)
+    (λ ind → leftInverse A ,
+             left⇒right A (leftInverse A) (leftInverse-· A ind) ,
              leftInverse-· A ind)
 ```
 
@@ -1497,4 +1503,96 @@ The determinant's half.  A combination c A = 0 with c ≠ 0 has some c_r ≠
     ; decide    = λ A → map′  (Equivalence.from (invertible⇔det≢0 A))
                               (Equivalence.to (invertible⇔det≢0 A))
                               (¬? (det A ≟ 0#)) }
+```
+
+#### Transvections
+
+The transvection I + E_ij is I with row i replaced by eᵢ + eⱼ; for i ≠ j
+its determinant is 1.  Entry by entry, (Z T)_kl = z_kl + z_ki δ_jl and
+(T Z)_kl = z_kl + δ_ki z_jl, so a matrix Z that commutes with it
+satisfies z_ki δ_jl = δ_ki z_jl for all k and l.
+
+```agda
+  open Matrices 𝔽 using ( toMatrix ; entries-toMatrix ; Iᶠ-diag ; Iᶠ-off )
+  open import Algebra.Properties.Group
+      (CommutativeRingˢ.+-group commutativeRingˢ)
+    using ( ∙-cancelˡ )
+
+  private
+    -- The transvection I + E_ij, as a function.
+    Tᶠ : ∀ {n} → Fin n → Fin n → Matrixᶠ n
+    Tᶠ i j = Iᶠ [ i ]≔ (λ l → Iᶠ i l + Iᶠ j l)
+
+    -- Its entries are δ_ml + δ_mi δ_jl.
+    Tᶠ-entries : ∀ {n} (i j m l : Fin n)
+      → Tᶠ i j m l ≡ Iᶠ m l + Iᶠ m i * Iᶠ j l
+    Tᶠ-entries i j m l with m ≟ᶠ i
+    ... | yes refl  = cong (Iᶠ m l +_) (sym (*-identityˡ (Iᶠ j l)))
+    ... | no m≢i    = sym (trans  (cong (Iᶠ m l +_) (zeroˡ (Iᶠ j l)))
+                                  (+-identityʳ _))
+
+  -- The transvection I + E_ij.
+  transvectionᴹ : ∀ {n} → Fin n → Fin n → Matrix n
+  transvectionᴹ i j = toMatrix (Tᶠ i j)
+
+  -- For i ≠ j, its determinant is 1.
+  det-transvectionᴹ : ∀ {n} (i j : Fin n) → i ≢ j
+    → det (transvectionᴹ i j) ≡ 1#
+  det-transvectionᴹ i j i≢j = begin
+    det (transvectionᴹ i j)  ≡⟨ detᶠ-cong (entries-toMatrix (Tᶠ i j)) ⟩
+    detᶠ (Tᶠ i j)            ≡⟨ detᶠ-I≔ i (λ l → Iᶠ i l + Iᶠ j l) ⟩
+    Iᶠ i i + Iᶠ j i
+      ≡⟨ cong₂ _+_ (Iᶠ-diag i) (Iᶠ-off (λ j≡i → i≢j (sym j≡i))) ⟩
+    1# + 0#                  ≡⟨ +-identityʳ 1# ⟩
+    1#                       ∎
+
+  -- A matrix that commutes with I + E_ij satisfies z_ki δ_jl = δ_ki z_jl.
+  transvectionᴹ-commutes : ∀ {n} (Z : Matrix n) (i j : Fin n)
+    → Z · transvectionᴹ i j ≡ transvectionᴹ i j · Z
+    → ∀ k l → entries Z k i * Iᶠ j l ≡ Iᶠ k i * entries Z j l
+  transvectionᴹ-commutes {n} Z i j c k l =
+    ∙-cancelˡ (entries Z k l) _ _ (begin
+    z k l + z k i * Iᶠ j l
+      ≡⟨ cong₂ _+_ (∑-δʳ (z k) l) (cong (_* Iᶠ j l) (∑-δʳ (z k) i)) ⟨
+    ∑[ m < n ] (z k m * Iᶠ m l) + ∑[ m < n ] (z k m * Iᶠ m i) * Iᶠ j l
+      ≡⟨ cong (∑[ m < n ] (z k m * Iᶠ m l) +_)
+              (*-distribʳ-sum (Iᶠ j l) (λ m → z k m * Iᶠ m i)) ⟩
+    ∑[ m < n ] (z k m * Iᶠ m l) + ∑[ m < n ] ((z k m * Iᶠ m i) * Iᶠ j l)
+      ≡⟨ ∑-distrib-+  (λ m → z k m * Iᶠ m l)
+                      (λ m → (z k m * Iᶠ m i) * Iᶠ j l) ⟨
+    ∑[ m < n ] (z k m * Iᶠ m l + (z k m * Iᶠ m i) * Iᶠ j l)
+      ≡⟨ sum-cong-≗ (λ m →
+           trans (cong (z k m * Iᶠ m l +_) (*-assoc _ _ _))
+                 (sym (trans (cong (z k m *_)
+                                   (trans (entries-toMatrix (Tᶠ i j) m l)
+                                          (Tᶠ-entries i j m l)))
+                             (FinField.distribˡ 𝔽 _ _ _)))) ⟩
+    ∑[ m < n ] (z k m * t m l)
+      ≡⟨ entries-· Z T k l ⟨
+    entries (Z · T) k l
+      ≡⟨ cong (λ M → entries M k l) c ⟩
+    entries (T · Z) k l
+      ≡⟨ entries-· T Z k l ⟩
+    ∑[ m < n ] (t k m * z m l)
+      ≡⟨ sum-cong-≗ (λ m →
+           trans (cong (_* z m l) (trans (entries-toMatrix (Tᶠ i j) k m)
+                                         (Tᶠ-entries i j k m)))
+                 (FinField.distribʳ 𝔽 _ _ _)) ⟩
+    ∑[ m < n ] (Iᶠ k m * z m l + (Iᶠ k i * Iᶠ j m) * z m l)
+      ≡⟨ ∑-distrib-+  (λ m → Iᶠ k m * z m l)
+                      (λ m → (Iᶠ k i * Iᶠ j m) * z m l) ⟩
+    ∑[ m < n ] (Iᶠ k m * z m l) + ∑[ m < n ] ((Iᶠ k i * Iᶠ j m) * z m l)
+      ≡⟨ cong (∑[ m < n ] (Iᶠ k m * z m l) +_)
+              (trans
+                (sum-cong-≗ {n} (λ m → *-assoc (Iᶠ k i) (Iᶠ j m) (z m l)))
+                (sym (*-distribˡ-sum {n} (Iᶠ k i) (λ m → Iᶠ j m * z m l)))) ⟩
+    ∑[ m < n ] (Iᶠ k m * z m l) + Iᶠ k i * ∑[ m < n ] (Iᶠ j m * z m l)
+      ≡⟨ cong₂  (λ x y → x + Iᶠ k i * y)
+                (∑-δˡ k (λ m → z m l))
+                (∑-δˡ j (λ m → z m l)) ⟩
+    z k l + Iᶠ k i * z j l  ∎)
+    where
+    T = transvectionᴹ i j
+    z = entries Z
+    t = entries T
 ```

@@ -114,10 +114,10 @@ Everything below is over one field 𝔽, the parameter of the module
 
 ```agda
 module GLTheory (𝔽 : FinField) where
-  open FinField 𝔽        using  ( q ; _*_ ; -_ ; 0# ; 1# ; zeroˡ ; *-identityˡ
-                                ; ⁻¹-inverseˡ ; -‿involutive ; +≡0⇒≡-
-                                ; +-identityˡ ; *-assoc ; Unit ; unitSetoid
-                                ; units ; ∣units∣ ; cancel-≢0 ; *-comm )
+  open FinField 𝔽        using  ( q ; _*_ ; -_ ; 0# ; 1# ; ⁻¹-inverseˡ
+                                ; -‿involutive ; +≡0⇒≡- ; +-identityˡ
+                                ; *-assoc ; Unit ; unitSetoid ; units
+                                ; ∣units∣ )
                          renaming ( _⁻¹ to _⁻¹ᶠ )
   open Vectors 𝔽         using  ( Vector ; 0ᵛ ; _≟ᵛ_ ; _·ᵛ_ ; vectors ; e
                                 ; ·ᵛ-identity ; ·ᵛ-assoc ; ·ᵛ-zeroˡ ; ·ᵛ-zeroʳ
@@ -131,8 +131,7 @@ module GLTheory (𝔽 : FinField) where
   open Determinant 𝔽     using  ( det ; detᶠ ; detᶠ-cong ; invertible
                                 ; Invertible ; invertible⇔det≢0 ; _[_]≔_
                                 ; swapRows ; ≔-at ; ≔-other ; ≔-≔ ; ≔-self
-                                ; ≔-cong ; detᶠ-combination ; detᶠ-I
-                                ; isAlternatingMultilinear ; module Forms ; ∑-δʳ
+                                ; isAlternatingMultilinear ; module Forms
                                 ; nonzero-entry ; _≟ᴹ_ ; detᶠ-I≔ )
   open GeneralLinear 𝔽   using  ( GLElement ; glElement ; matrix ; inverse
                                 ; matrix·inverse ; inverse·matrix
@@ -334,7 +333,8 @@ its rows 0 and r leaves determinant ± vᵣ and v as row 0.
       case (no r≢0) = neg-≢0 (lookup v r) vr≢0 (begin
         - lookup v r   ≡⟨ cong -_ (detᶠ-I≔ r (lookup v)) ⟨
         - detᶠ X
-          ≡⟨ Forms.swap detᶠ isAlternatingMultilinear X (λ e → r≢0 (sym e)) ⟨
+          ≡⟨ Forms.swap detᶠ isAlternatingMultilinear X zero r
+                        (λ e → r≢0 (sym e)) ⟨
         detᶠ Mᶠ        ≡⟨ detM ⟨
         det M          ≡⟨ e ⟩
         0#             ∎)

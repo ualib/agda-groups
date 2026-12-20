@@ -69,10 +69,10 @@ and then the lint's count of the plan's milestones, labels and issues,
 with 0 errors and 0 warnings:
 
     bash scripts/check-safety.sh src agda-groups.agda-lib
-    safety: 103 modules, each with the pragma and no postulate or unsafe pragma
+    safety: 104 modules, each with the pragma and no postulate or unsafe pragma
     bash scripts/check-barrels.sh src "$ALGEBRAS/src"
-    barrels: 103 modules, 19 of them barrels; no other module imports a barrel
-    wrote src/EverythingGroups.agda (103 modules)
+    barrels: 104 modules, 19 of them barrels; no other module imports a barrel
+    wrote src/EverythingGroups.agda (104 modules)
     agda +RTS -M6G -A128M -RTS  src/EverythingGroups.agda
     gh-project-lint docs/GITHUB_PROJECT.md
 
