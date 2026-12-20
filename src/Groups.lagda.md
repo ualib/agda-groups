@@ -24,13 +24,16 @@ re-exports the modules of its directory, as follows:
 +  `Groups.Homomorphisms`: homomorphisms, monomorphisms and isomorphisms
    of groups, from maps that preserve the product;
 +  `Groups.Tables`: groups on `Fin n`, every finite group re-tabulated as
-   one, the Agda Universal Algebra Library's table groups, and the cyclic
-   groups ℤ/n;
+   one, the Agda Universal Algebra Library's table groups, the cyclic
+   groups ℤ/n, and the groups of units U(ℤ/p);
 +  `Groups.Permutations`: the symmetric groups Sym(n) and Cayley's
    theorem;
 +  `Groups.Sylow`: the divisors of a power of a prime, p-groups and
    p-subgroups, the count of the fixed points of a p-group acting on a
    finite setoid modulo p, and the center of a p-group;
++  `Groups.Arithmetic`: the order of a modulo m, Fermat's little theorem,
+   primitive prime divisors of aⁿ − 1 and their properties, and
+   Zsigmondy's theorem for the exponents 1, 2, 3, 4 and 6;
 +  `Groups.Linear`: the general linear groups GL_n(F) over a finite field,
    their order, their actions on ordered bases, vectors and points, the
    special linear groups and the center (over the fields of `Fields` and
@@ -53,6 +56,7 @@ open import Groups.Homomorphisms  public
 open import Groups.Tables         public
 open import Groups.Permutations   public
 open import Groups.Sylow          public
+open import Groups.Arithmetic     public
 open import Groups.Linear         public
 open import Groups.Examples       public
 ```

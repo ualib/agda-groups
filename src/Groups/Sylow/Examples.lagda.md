@@ -16,8 +16,8 @@ modules of `Groups.Sylow`.  They are two modules, each under three
 seconds, as follows:
 
 +  `Groups.Sylow.Examples.PrimePowers`: the powers of 2 and 3, decided,
-   and the exponents of divisors of 2³ and 3³, with every lemma of
-   `Groups.Sylow.PrimePowers` applied;
+   a number shown not to be a power of 3, and the exponents of divisors
+   of 2³ and 3³, with every lemma of `Groups.Sylow.PrimePowers` applied;
 +  `Groups.Sylow.Examples.PGroups`: V₄ as a 2-group whose center is all
    of it, the subgroup ⟨r⟩ of order 3 of S₃ acting on S₃ by conjugation,
    with |S₃| ≡ |Fix(⟨r⟩)| (mod 3), and the subgroup ⟨s⟩ of order 2
