@@ -1,0 +1,318 @@
+<!-- File: docs/adr/0003-matrix-groups.md -->
+
+# ADR 0003: groups of matrices
+
+File: `agda-groups/docs/adr/0003-matrix-groups.md`
+
++  **Status**: Accepted (William, 2026-12-19).  He chose the option of each
+   decision area in the session of [#53]; the record writes his choices
+   down.
++  **Date**: 2026-12-19.
++  **Tracking**: [#53] (M5-8, the general linear groups over a prime
+   field); [#54] (M5-9, ADR 0002, groups given by generators, which meets
+   this record where a group of matrices is too large to list); [#58]
+   (M2-6, the proofs a record carries, measured on Sym(n)).
++  **Ancestry**: ADR 0001 ([`0001-finite-groups.md`]), whose finite groups
+   and decidable subgroups these groups are; the note
+   [`matrix-groups.md`], which explains the design and holds the
+   measurements; agda-algebras' issue [agda-algebras#654] (where the cost
+   of comparing two spellings of one term comes from).
+
+## Executive summary
+
+**The idea**.  A group of matrices is a finite group in the sense of ADR
+0001, built over a field F of q elements given on `Fin q`.  A matrix is
+data, a vector of rows, compared by propositional equality, with the
+textbook's matrix as a function beside it and a bridge between the two.
+An element of GL_n(F) is a matrix held with its inverse, the two inverse
+laws irrelevant, and the group is enumerated by its rows, which are an
+ordered basis of Fⁿ: so its order is the number of ordered bases, (qⁿ −
+1)(qⁿ − q) ⋯ (qⁿ − qⁿ⁻¹), proved for every n and q by building the
+enumeration, not by listing.  The determinant is the textbook's
+alternating multilinear form with value 1 at I and the expansion along
+the first row, proved equal by the uniqueness of such forms.
+
+**Why it is shaped this way**.  Four measurements decided it, as follows:
+
++  a product of matrices given as functions is evaluated again at every
+   entry: one entry of a product of eight 3 × 3 matrices took 29 s, and
+   82 ms as data (§ 1);
++  a finite group decides its equality through its index map, and an
+   enumeration of GL₃(2) that filters the 512 matrices took 2.5 s for one
+   index; by ordered bases, about 1.4 ms (§ 3);
++  a search for an inverse is out of reach past GL₂(3) (§ 3);
++  with the inverse laws as ordinary fields, the probes of [#58] at GL_n
+   exhausted a 4 GB heap; with them irrelevant, the probe module checked
+   in 2.9 s (§ 3).
+
+**Where it stands**.  Accepted, and implemented by the pull request of
+[#53]: `Fields` (`Basic`, `PrimeField`), `LinearAlgebra` (`Basic`,
+`Matrices`, `Span`, `Bases`, `Determinant`) and `Groups.Linear` (`Basic`,
+`GL`, `SL`, and two examples modules).
+
+**Where it goes**.  A field of prime power order is one more value of the
+field record; the symplectic, unitary and orthogonal groups follow the
+same pattern; a group of matrices too large to list is ADR 0002's ([#54]).
+William intends `Fields` and `LinearAlgebra` to become libraries of their
+own (the repositories ualib/agda-fields, ualib/agda-linear-algebra and
+ualib/agda-rings exist for it).
+
+---
+
+## 1.  Matrices: data, with functions beside them
+
+(See also [#53] and [`matrix-groups.md`] §§ 2 and 3.)
+
+**Decision**.  A matrix over F is data, `Vec (Vec F n) n`, compared by
+`≡`, and the textbook's matrix (a_ij) is a function `Fin n → Fin n → F`
+beside it, with a bridge between the two (William, 2026-12-19: "Data +
+bases, along with the abstract representation of Matrices as functions
+`Fin n -> Fin n -> F`, with a conversion bridge").
+
++  **The terms**.  A *vector* is agda-stdlib's `Vec F n`; a *matrix* is a
+   vector of its rows.  The *bridge* is `toMatrix` (tabulate a function)
+   and `entries` (read the entries), inverse up to the equality of each
+   (`bridge`, an `Inverse` of the setoids), which carry the product and
+   the identity (`toMatrix-·`, `entries-·`, `toMatrix-I`).
++  **Products**: v A is the combination of the rows of A with the
+   coefficients v, and the i-th row of A B is the i-th row of A times B.
++  **Where each form serves**: the groups compute with data; the
+   determinant is defined and reasoned about on functions, and reaches
+   matrices as data through the bridge (§ 4).
++  **Under `≡`**: a Boolean test of a matrix is a decidable subset with
+   no proof of congruence (`respects` is `subst`), and equality is
+   agda-stdlib's `≡-dec`.
+
+**Evidence**.  The spike of 2026-12-19 ([`matrix-groups.md`] § 3): one
+entry of a product of a word in two elements of GL₃(3) took 513 ms, 4,718
+ms and 29,309 ms for words of length 4, 6 and 8 as functions, and 38, 62
+and 82 ms as data, which reached 222 ms for a word of length 40.  Agda's
+evaluator keeps no table of a function's values, so a product of
+functions evaluates every entry of every partial product again; data is
+evaluated once and shared.  This is ADR 0001's finding about enumerations
+(§ 1 there), met again in the matrices.
+
+**Status**.  Adopted 2026-12-19; `LinearAlgebra.Basic` and
+`LinearAlgebra.Matrices` implement it.
+
+## 2.  The field: a field on Fin q
+
+(See also [`matrix-groups.md`] §§ 1 and 4.)
+
+**Decision**.  A field of q elements is a record on `Fin q` under `≡`,
+`FinField`, as `FinGroup` is a group on `Fin n`: its operations, the laws
+of a commutative ring, 0 ≠ 1, and an inverse map with a⁻¹ a = 1 for a ≠
+0.  The linear algebra and the groups are stated over any such field;
+ℤ/p, for p prime, is its first instance (`Fields.PrimeField`).
+
++  **The textbook's form**: every nonzero element is a unit
+   (`nonzero⇒unit`; Hungerford, Definition III.1.5).
++  **The two libraries' rings**: agda-algebras' `CommutativeRing` is
+   derived by its `eqsToCommutativeRing`, and agda-stdlib's, whose sums the
+   linear algebra uses, is built from the same laws.
++  **ℤ/p**: the operations of `Groups.Tables.Cyclic` and the product
+   modulo p; the inverse is found by a search, which succeeds since x ↦ x
+   a is one to one on `Fin p` for a ≠ 0 (Euclid's lemma) and so onto.
+
+**Evidence**.  No library offers ℤ/p as a ring or a field: agda-stdlib
+2.4.1 has no ℤ/n ring and only `HeytingField`, with an apartness;
+agda-algebras has commutative rings and no fields.  Reaching the field's
+operations through the record cost nothing measurable: 270, 396 and 280
+ms against 257, 292 and 270 ms for 20,000 multiplications and additions
+modulo 7.  agda-stdlib's ring solver does not serve such a field: over
+operations that do not compute, its normal forms keep coefficients such
+as 1 · 1 that do not reduce to 1, so its proofs fail even for identities
+with no constants; the identities are proved by hand.
+
+**Status**.  Adopted 2026-12-19; `Fields.Basic` and `Fields.PrimeField`.
+A field of prime power order is not added here ([#53]).
+
+## 3.  GL_n(F): elements with their inverses, enumerated by ordered bases
+
+(See also [#58], [agda-algebras#654] and [`matrix-groups.md`] §§ 3 and
+4.)
+
+**Decision**.  An element of GL_n(F) is a matrix with its inverse and the
+two laws, the laws irrelevant fields; two elements are equal when their
+matrices are; the group is enumerated by its rows, an ordered basis; and
+the textbook's GL_n(F), the invertible matrices, is a decidable subset
+of the matrices beside it, decided by the determinant.
+
++  **The record** `GLElement n`: `matrix`, `inverse`, and `.inverseʳ`,
+   `.inverseˡ`.  Where a proof is needed it is given back by agda-stdlib's
+   `recompute` from the decided equality of matrices, by a match on the
+   constructor, since an irrelevant field's projection may not be used
+   where a proof is needed (William, 2026-12-19, after the probes below).
++  **The enumeration**: a k-frame is a list of k independent vectors,
+   and the (k + 1)-frames are numbered by pairs of a k-frame and the
+   position of a vector among the qⁿ − qᵏ outside its span
+   (`LinearAlgebra.Bases`).  The rows of an invertible matrix are an
+   n-frame, and the matrix of an n-frame is invertible (its inverse is the
+   coordinates of the standard basis in its rows), so GL_n(F) is in
+   bijection with the n-frames and takes their enumeration.  Its order is
+   then the count, `order-GL`.
++  **The textbook's form**: the invertible matrices among the q^(n²),
+   decided by det A ≠ 0, number |GL_n(F)| (`∣invertible∣`), since a
+   finite setoid has one size.
++  **Not a group without an enumeration**: none of ADR 0001's theorems
+   would apply to it, and the enumeration costs nothing until evaluated.
+
+**Evidence**.  The spike ([`matrix-groups.md`] § 3) measured three ways
+to list GL₂(3) and GL₃(2), as follows:
+
+| What | GL₂(3) | GL₃(2) |
+| --- | ---: | ---: |
+| Count the invertible matrices by the determinant, a direct numbering | 15 ms | 365 ms |
+| The same, by a search for an inverse | 2,104 ms | out of reach |
+| One index lookup in the filtered enumeration (position 154 of 168) | | 2,513 ms |
+| Decode and encode every element of the enumeration by bases | 89 ms | 755 ms |
+| Decide that I is central, equality read off the indices | 193 ms | 1,682 ms |
+
+The probes of [#58], at GL_n(F) and at a subgroup of it taken as a group,
+with F and n variables (2026-12-19, mains power, pinned to one core), as
+follows:
+
+| Probe | GL_n, laws ordinary | GL_n, laws irrelevant | subgroup, ordinary | subgroup, irrelevant |
+| --- | ---: | ---: | ---: | ---: |
+| a⁻¹b | 100 ms | under 10 ms | 642 ms | under 10 ms |
+| (ab)c | 108 ms | under 10 ms | 875 ms | 22 ms |
+| ((ab)c)d | 306 ms | under 10 ms | 4,233 ms | 60 ms |
+| (((ab)c)d)e | 2,171 ms | 20 ms | heap exhausted, 4 GB, 58 s | 399 ms |
+| `∼-sym {a} {b}` | 180 ms | under 10 ms | 1,307 ms | 18 ms |
+| `∼-trans`, implicit | | | 2,946 ms | 29 ms |
+
+The whole probe module exhausted 4 GB in 67 s with ordinary laws and
+checked in 2.9 s with irrelevant ones.  Evaluated by the library:
+|GL₂(3)| = 48 and |GL₃(2)| = 168 by `refl` in under 10 ms, the counts of
+the invertible matrices in 16 and 335 ms, an index round trip in GL₃(2)
+in 24 ms.
+
+**Status**.  Adopted 2026-12-19; `Groups.Linear.Basic` and
+`Groups.Linear.GL`.  The irrelevant laws anticipate [#58]'s decision for
+`Perm`; if that issue decides otherwise, this record follows it.
+
+## 4.  The determinant: expansion along the first row, with Hungerford's uniqueness
+
+(See also [`matrix-groups.md`] § 5.)
+
+**Decision**.  The determinant is given in two forms, the textbook's
+first, with the theorem that they agree (ADR 0001, § 5): Hungerford's,
+the unique alternating multilinear form with value 1 at I (Definition
+VII.3.4), and the expansion along the first row (Proposition VII.3.6);
+multiplicativity follows from the uniqueness, as Hungerford proves his
+Theorem VII.3.5(iii) (William, 2026-12-19).
+
++  **Alternating**: the expansion vanishes on two equal rows; rows 0 and
+   1 by expanding twice and pairing the terms of the two orders of each
+   pair of columns, which holds in characteristic 2; rows below the first
+   through the minors; rows 0 and s ≥ 2 by exchanging rows 1 and s.
++  **Uniqueness** (Theorem VII.3.3): an alternating multilinear form D
+   has D(A) = det(A) D(I), by induction on n, with no sign of a
+   permutation: expand the first row, clear its column from the other
+   rows, apply the induction to the minor, and count the exchanges that
+   bring eⱼ, e₀, …, ê_j, … to I.
++  **Invertibility** (Proposition VII.3.7): A is invertible exactly when
+   det A ≠ 0, and exactly when its rows are independent.
+
+**Evidence**.  The routes weighed on 2026-12-19 ([`matrix-groups.md`] §
+5) were this one, Leibniz's sum over Sym(n) with the sign homomorphism,
+and deferring the determinant and SL_n(p) to another issue; William
+chose this one.  The module checks in about 2.9 s.
+
+**Status**.  Adopted 2026-12-19; `LinearAlgebra.Determinant`.  Open: the
+sign homomorphism of Sym(n), and the alternating groups as its kernel,
+which Leibniz's route would have given.
+
+## 5.  Modules, names and citations
+
+(See also [#53].)
+
+**Decision**.  The field and the linear algebra are libraries of their
+own inside this repository, `Fields` and `LinearAlgebra`, and the groups
+are `Groups.Linear`; Rotman leads the citations of the groups, and
+Hungerford those of the field and the determinant (William, 2026-12-19).
+
++  **The modules**: `Fields.Basic`, `Fields.PrimeField`;
+   `LinearAlgebra.Basic`, `.Matrices`, `.Span`, `.Bases`, `.Determinant`;
+   `Groups.Linear.Basic`, `.GL`, `.SL`, and the examples
+   `Groups.Linear.Examples.Orders` and `.Isomorphism`; each directory with
+   its barrel.
++  **The citations**: Rotman's numbers for the groups (Theorem 8.5, Lemma
+   8.6, Theorem 8.9(i), Theorem 9.28, Corollary VI.6(i)), with Wilson
+   (§ 3.3), Rose (2.16, 2.17), Isaacs (§ 7A) and Aschbacher (§ 13) beside
+   them; Hungerford's for the field and the determinant (Definition
+   III.1.5, Theorem VII.3.3, Definition VII.3.4, Theorem VII.3.5,
+   Propositions VII.3.6 and VII.3.7).  No book gives the orders of the
+   stabilizers for every n; they are the orbit-stabilizer theorem's.
+
+**Evidence**.  Aschbacher states no order formula for GL_n(q) (only a
+table of the simple groups' orders, Table 16.1); Rotman numbers every
+result here for every n.  William wrote on 2026-12-19 that he would
+rather have the fields, the linear algebra and the rings in libraries of
+their own, and that this can wait; he made the repositories the same day.
+
+**Status**.  Adopted 2026-12-19.  Open: the move of `Fields` and
+`LinearAlgebra` to their own libraries.
+
+## 6.  Spelling a statement at a concrete group
+
+(See also [agda-algebras#654] and [#59].)
+
+**Decision**.  A statement that instantiates a theorem at a concrete
+group spells the group as the theorem's type does: the same copy of each
+opened name and the same numerals.
+
+**Evidence**.  |Z(GL₂(3))| = 2 as an instance of `∣center∣ 1` took
+under 10 ms with the type left to Agda (`_ ≡ 2`), 4.6 s with the group
+written through another copy of `GL` (`S₃′.GL`), 7.9 s with the original
+name in full (`GeneralLinear.GL 𝔽₃ 2`), and under 10 ms with
+`SLTheory.GL 𝔽₃ (suc 1)`, the theorem's own spelling; with the numeral 2
+in place of `suc 1`, 5.4 s.  In each slow case Agda compared the two
+sides by counting the center.  Agda keeps a copy made by a module
+application wherever it checks a type ([agda-algebras#654]).
+
+**Status**.  Followed in `Groups.Linear.Examples.Orders`, and in the
+orbit-stabilizer counts of `Groups.Linear.GL`, which go through one lemma
+over an arbitrary transitive action (`transitive⇒order`).
+
+---
+
+## 7.  Decision log
+
+| # | Decision | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | Matrices are data, `Vec (Vec F n) n` under `≡`, with the function form beside them and a bridge (§ 1) | Adopted 2026-12-19 (William) | 29 s against 82 ms for one entry of a product of eight matrices |
+| 2 | A field of q elements is a record on `Fin q` under `≡`; ℤ/p its first instance (§ 2) | Adopted 2026-12-19 (William) | No library has ℤ/p; the record costs nothing measurable |
+| 3 | An element of GL_n(F) is a matrix with its inverse, the laws irrelevant; GL_n(F) is enumerated by ordered bases, the textbook's subset beside it (§ 3) | Adopted 2026-12-19 (William) | One index in 2.5 s filtered, 1.4 ms by bases; [#58]'s probes: 4 GB exhausted against 2.9 s |
+| 4 | The determinant: the expansion along the first row, Hungerford's characterization, multiplicativity by uniqueness (§ 4) | Adopted 2026-12-19 (William) | The module checks in about 2.9 s |
+| 5 | `Fields`, `LinearAlgebra` and `Groups.Linear`; Rotman leads, Hungerford for the field and the determinant (§ 5) | Adopted 2026-12-19 (William) | Rotman numbers every result for every n |
+| 6 | A statement at a concrete group spells the theorem's names and numerals (§ 6) | Followed 2026-12-19 | Under 10 ms against 4.6 to 7.9 s |
+
+## References
+
++  **Issues**: [#53] (M5-8); [#54] (M5-9, ADR 0002); [#58] (M2-6); [#59]
+   (M1-6); [agda-algebras#654].
++  **Docs**: the note [`matrix-groups.md`]; ADR 0001
+   [`0001-finite-groups.md`].
++  **Code**: `Fields.Basic`, `Fields.PrimeField`, `LinearAlgebra.Basic`,
+   `LinearAlgebra.Matrices`, `LinearAlgebra.Span`, `LinearAlgebra.Bases`,
+   `LinearAlgebra.Determinant`, `Groups.Linear.Basic`, `Groups.Linear.GL`,
+   `Groups.Linear.SL`, `Groups.Linear.Examples.Orders`,
+   `Groups.Linear.Examples.Isomorphism`.
++  **Books**: J. J. Rotman, *An Introduction to the Theory of Groups*, 4th
+   ed., Graduate Texts in Mathematics 148, Springer, 1995; T. W.
+   Hungerford, *Algebra*, Graduate Texts in Mathematics 73, Springer,
+   1974; R. A. Wilson, *The Finite Simple Groups*, Graduate Texts in
+   Mathematics 251, Springer, 2009; J. S. Rose, *A Course on Group
+   Theory*, Cambridge University Press, 1978; I. M. Isaacs, *Finite Group
+   Theory*, Graduate Studies in Mathematics 92, American Mathematical
+   Society, 2008; M. Aschbacher, *Finite Group Theory*, 2nd ed., Cambridge
+   University Press, 2000.
+
+[#53]: https://github.com/ualib/agda-groups/issues/53
+[#54]: https://github.com/ualib/agda-groups/issues/54
+[#58]: https://github.com/ualib/agda-groups/issues/58
+[#59]: https://github.com/ualib/agda-groups/issues/59
+[agda-algebras#654]: https://github.com/ualib/agda-algebras/issues/654
+[`matrix-groups.md`]: ../notes/matrix-groups.md
+[`0001-finite-groups.md`]: 0001-finite-groups.md
