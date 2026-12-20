@@ -217,7 +217,11 @@ Theorem VII.3.5(iii) (William, 2026-12-19).
 **Evidence**.  The routes weighed on 2026-12-19 ([`matrix-groups.md`] §
 5) were this one, Leibniz's sum over Sym(n) with the sign homomorphism,
 and deferring the determinant and SL_n(p) to another issue; William
-chose this one.  The module checks in about 2.9 s.
+chose this one.  The module, 1,500 lines, checks in 1.1 s (Agda's
+`--profile=modules`, 2026-12-20, two rounds of 1,137 and 1,153 ms, one
+core, load 2; the control `Groups.Subgroups.Examples.Cosets` 148 and 142
+ms), the longest of the branch's sixteen modules, which check in 6.7 s
+together.
 
 **Status**.  Adopted 2026-12-19; `LinearAlgebra.Determinant`.  Open: the
 sign homomorphism of Sym(n), and the alternating groups as its kernel,
@@ -284,7 +288,7 @@ over an arbitrary transitive action (`transitive⇒order`).
 | 1 | Matrices are data, `Vec (Vec F n) n` under `≡`, with the function form beside them and a bridge (§ 1) | Adopted 2026-12-19 (William) | 29 s against 82 ms for one entry of a product of eight matrices |
 | 2 | A field of q elements is a record on `Fin q` under `≡`; ℤ/p its first instance (§ 2) | Adopted 2026-12-19 (William) | No library has ℤ/p; the record costs nothing measurable |
 | 3 | An element of GL_n(F) is a matrix with its inverse, the laws irrelevant; GL_n(F) is enumerated by ordered bases, the textbook's subset beside it (§ 3) | Adopted 2026-12-19 (William) | One index in 2.5 s filtered, 1.4 ms by bases; [#58]'s probes: 4 GB exhausted against 2.9 s |
-| 4 | The determinant: the expansion along the first row, Hungerford's characterization, multiplicativity by uniqueness (§ 4) | Adopted 2026-12-19 (William) | The module checks in about 2.9 s |
+| 4 | The determinant: the expansion along the first row, Hungerford's characterization, multiplicativity by uniqueness (§ 4) | Adopted 2026-12-19 (William) | The module checks in 1.1 s |
 | 5 | `Fields`, `LinearAlgebra` and `Groups.Linear`; Rotman leads, Hungerford for the field and the determinant (§ 5) | Adopted 2026-12-19 (William) | Rotman numbers every result for every n |
 | 6 | A statement at a concrete group spells the theorem's names and numerals (§ 6) | Followed 2026-12-19 | Under 10 ms against 4.6 to 7.9 s |
 
