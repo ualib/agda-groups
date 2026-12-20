@@ -38,12 +38,13 @@ open import Function.Bundles            using  ( Equivalence )
 open import Relation.Binary.PropositionalEquality
                                         using  ( _≡_ ; refl )
 open import Relation.Nullary.Decidable  using  ( does ; from-yes ; from-no )
+open import Relation.Nullary.Negation   using  ( ¬_ )
 
 -- Imports from agda-groups ----------------------------------------------------
-open import Groups.Sylow.PrimePowers  using  ( PowerOf ; ∤⇒coprime ; ∣p^k⇒≡p^j
-                                             ; ∣p^k⇔≡p^j ; ∣-powerOf
-                                             ; powerOf∧≢1⇒p∣ ; powerOf⇔∣p^n
-                                             ; powerOf? )
+open import Groups.Sylow.PrimePowers  using  ( PowerOf ; ¬powerOf ; ∤⇒coprime
+                                             ; ∣p^k⇒≡p^j ; ∣p^k⇔≡p^j
+                                             ; ∣-powerOf ; powerOf∧≢1⇒p∣
+                                             ; powerOf⇔∣p^n ; powerOf? )
 ```
 -->
 
@@ -53,7 +54,8 @@ open import Groups.Sylow.PrimePowers  using  ( PowerOf ; ∤⇒coprime ; ∣p^k�
 `prime?` decides.  `powerOf?` decides that 1, 8 and 32 are powers of 2,
 that 12 and 0 are not, and that 27 is a power of 3 and 18 is not, each by
 one test of divisibility (n ∣ pⁿ, `powerOf⇔∣p^n`), whose quotient for
-n = 8 is 2⁸/8 = 32.
+n = 8 is 2⁸/8 = 32.  And 21 is not a power of 3, since 3 < 21 and 9 does
+not divide 21 (`¬powerOf`).
 
 ```agda
 module Prime-powers where
@@ -85,6 +87,10 @@ module Prime-powers where
   -- The exponent that the decision finds for 32 = 2⁵.
   32≡2⁵ : proj₁ (from-yes (powerOf? prime[2] 32)) ≡ 5
   32≡2⁵ = refl
+
+  -- 21 is not a power of 3, since 3 < 21 and 9 ∤ 21.
+  21-not-3ᵏ : ¬ PowerOf 3 21
+  21-not-3ᵏ = ¬powerOf (s≤s (s≤s (s≤s (s≤s z≤n)))) (from-no (9 ∣? 21))
 ```
 
 #### The divisors of a prime power
