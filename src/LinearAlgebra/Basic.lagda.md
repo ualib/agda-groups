@@ -55,13 +55,18 @@ open import Data.Nat.DivMod              using  ( m%n<n ; [m+kn]%n≡m%n
                                                 ; +-distrib-/-∣ʳ ; m<n⇒m/n≡0
                                                 ; m*n/n≡m ; m/n*n≤m )
 open import Data.Nat.Properties          using  ( +-monoˡ-< ; *-monoˡ-≤ ; *-comm
-                                                ; m^n>0 ; <-≤-trans ; ≤-<-trans
+                                                ; m^n≢0 ; <-≤-trans
+                                                ; ≤-<-trans
                                                 ; ≤-reflexive ; *-cancelʳ-< )
 open import Data.Product.Base            using  ( _,_ )
 open import Data.Vec.Base                using  ( Vec ; [] ; _∷_ ; lookup ; map
                                                 ; replicate ; zipWith
                                                 ; tabulate )
-open import Data.Vec.Properties          using  ( ≡-dec )
+open import Data.Vec.Properties          using  ( ≡-dec ; zipWith-assoc
+                                                ; zipWith-comm
+                                                ; zipWith-identityˡ
+                                                ; zipWith-inverseˡ
+                                                ; map-replicate )
 open import Function.Bundles             using  ( Inverse )
 open import Relation.Binary.Definitions  using  ( Decidable )
 open import Relation.Binary.PropositionalEquality
@@ -249,19 +254,15 @@ The laws of a vector space, each by induction on the vectors.
 ```agda
   -- Addition is associative ...
   +ᵛ-assoc : ∀ {n} (u v w : Vector n) → (u +ᵛ v) +ᵛ w ≡ u +ᵛ (v +ᵛ w)
-  +ᵛ-assoc []        []        []        = refl
-  +ᵛ-assoc (a ∷ u)  (b ∷ v)  (c ∷ w)  =
-    cong₂ _∷_ (+-assoc a b c) (+ᵛ-assoc u v w)
+  +ᵛ-assoc = zipWith-assoc +-assoc
 
   -- ... commutative ...
   +ᵛ-comm : ∀ {n} (u v : Vector n) → u +ᵛ v ≡ v +ᵛ u
-  +ᵛ-comm []        []        = refl
-  +ᵛ-comm (a ∷ u)  (b ∷ v)  = cong₂ _∷_ (+-comm a b) (+ᵛ-comm u v)
+  +ᵛ-comm = zipWith-comm +-comm
 
   -- ... with identity 0ᵛ ...
   +ᵛ-identityˡ : ∀ {n} (v : Vector n) → 0ᵛ +ᵛ v ≡ v
-  +ᵛ-identityˡ []       = refl
-  +ᵛ-identityˡ (a ∷ v)  = cong₂ _∷_ (+-identityˡ a) (+ᵛ-identityˡ v)
+  +ᵛ-identityˡ = zipWith-identityˡ +-identityˡ
 
   -- Zero is an identity on the right too.
   +ᵛ-identityʳ : ∀ {n} (v : Vector n) → v +ᵛ 0ᵛ ≡ v
@@ -269,8 +270,7 @@ The laws of a vector space, each by induction on the vectors.
 
   -- ... and inverses.
   +ᵛ-inverseˡ : ∀ {n} (v : Vector n) → -ᵛ v +ᵛ v ≡ 0ᵛ
-  +ᵛ-inverseˡ []       = refl
-  +ᵛ-inverseˡ (a ∷ v)  = cong₂ _∷_ (+-inverseˡ a) (+ᵛ-inverseˡ v)
+  +ᵛ-inverseˡ = zipWith-inverseˡ +-inverseˡ
 
   -- Negatives are inverses on the right too.
   +ᵛ-inverseʳ : ∀ {n} (v : Vector n) → v +ᵛ -ᵛ v ≡ 0ᵛ
@@ -304,8 +304,8 @@ The laws of a vector space, each by induction on the vectors.
 
   -- A multiple of 0ᵛ is 0ᵛ.
   ·ᵛ-zeroʳ : ∀ {n} c → c ·ᵛ 0ᵛ {n} ≡ 0ᵛ
-  ·ᵛ-zeroʳ {zero}   c = refl
-  ·ᵛ-zeroʳ {suc n}  c = cong₂ _∷_ (zeroʳ c) (·ᵛ-zeroʳ c)
+  ·ᵛ-zeroʳ {n} c =
+    trans (map-replicate (c *_) 0# n) (cong (replicate n) (zeroʳ c))
 ```
 
 Negation is multiplication by −1, it is an involution, and two vectors
@@ -443,7 +443,7 @@ The combination with coefficients eᵢ is vᵢ: the other coefficients are 0.
 
   -- qⁿ ≥ 1.
   qⁿ≢0 : ∀ n → NonZero (q ^ n)
-  qⁿ≢0 n = >-nonZero (m^n>0 q n)
+  qⁿ≢0 n = m^n≢0 q n
 
   -- The k-tuples of vectors of Fⁿ, a finite setoid of size (qⁿ)ᵏ.
   tuples : ∀ n k → FiniteSetoid (≡-setoid (Vec (Vector n) k))

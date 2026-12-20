@@ -90,7 +90,14 @@ open import Data.Vec.Properties          using  ( lookup∘tabulate
                                                 ; tabulate∘lookup )
 open import Function.Bundles             using  ( _⇔_ ; mk⇔ ; Equivalence )
 open import Relation.Unary               using  ( Pred )
-open import Function.Base                using  ( _∘_ )
+open import Function.Base                using  ( _∘_ ; flip )
+open import Data.Vec.Functional          using  ( updateAt )
+open import Data.Vec.Functional.Properties
+                                         using  ( updateAt-updates
+                                                ; updateAt-minimal
+                                                ; updateAt-id-local
+                                                ; updateAt-updateAt
+                                                ; updateAt-commutes )
 open import Level                        using  ( 0ℓ )
 open import Relation.Binary.Definitions  using  ( Decidable )
 open import Relation.Binary.PropositionalEquality
@@ -100,7 +107,7 @@ open import Relation.Binary.PropositionalEquality
                                          renaming ( setoid to ≡-setoid )
 open import Relation.Nullary.Decidable   using  ( Dec ; yes ; no ; does
                                                 ; dec-true ; dec-false ; map′
-                                                ; ¬? )
+                                                ; ¬? ; does-⇔ )
 
 import Data.Nat.Properties as Nat
 import Data.Fin.Properties as Finₚ
@@ -136,6 +143,11 @@ module Determinant (𝔽 : FinField) where
       (CommutativeRingˢ.semiring commutativeRingˢ)
     using ( ∑-distrib-+ ; *-distribˡ-sum ; *-distribʳ-sum ; sum-replicate-zero
           ; ∑-comm )
+  open import Algebra.Properties.Ring (CommutativeRingˢ.ring commutativeRingˢ)
+    using ( [-x][-y]≈xy )
+  open import Algebra.Properties.CommutativeSemigroup
+      (CommutativeRingˢ.*-commutativeSemigroup commutativeRingˢ)
+    using ( x∙yz≈y∙xz )
 ```
 
 #### Matrices as functions, and their rows
@@ -153,9 +165,9 @@ the rows r and s is replacing each by the other.
 
   infixl 9 _[_]≔_
 
-  -- A with its r-th row replaced by v.
+  -- A with its r-th row replaced by v: agda-stdlib's `updateAt`.
   _[_]≔_ : ∀ {n} → Matrixᶠ n → Fin n → Vectorᶠ n → Matrixᶠ n
-  (A [ r ]≔ v) i = if does (i ≟ᶠ r) then v else A i
+  A [ r ]≔ v = updateAt A r (λ _ → v)
 
   -- A with its rows r and s exchanged.
   swapRows : ∀ {n} → Fin n → Fin n → Matrixᶠ n → Matrixᶠ n
@@ -167,45 +179,35 @@ The laws of replacing rows, entry by entry.
 ```agda
   -- The replaced row is the new one ...
   ≔-at : ∀ {n} (A : Matrixᶠ n) r v j → (A [ r ]≔ v) r j ≡ v j
-  ≔-at A r v j with r ≟ᶠ r
-  ... | yes _   = refl
-  ... | no r≢r  = ⊥-elim (r≢r refl)
+  ≔-at A r v j = cong (λ w → w j) (updateAt-updates r A)
 
   -- ... and the others are as they were.
   ≔-other : ∀ {n} (A : Matrixᶠ n) {r} v {i} → i ≢ r
     → ∀ j → (A [ r ]≔ v) i j ≡ A i j
-  ≔-other A {r} v {i} i≢r j with i ≟ᶠ r
-  ... | yes i≡r  = ⊥-elim (i≢r i≡r)
-  ... | no _     = refl
+  ≔-other A {r} v {i} i≢r j = cong (λ w → w j) (updateAt-minimal i r A i≢r)
 
   -- Replacing a row by itself changes nothing ...
   ≔-self : ∀ {n} (A : Matrixᶠ n) r → A [ r ]≔ A r ≈ᴹ A
-  ≔-self A r i j with i ≟ᶠ r
-  ... | yes refl  = refl
-  ... | no _      = refl
+  ≔-self A r i j = cong (λ w → w j) (updateAt-id-local r A refl i)
 
   -- ... a second replacement of a row undoes the first ...
   ≔-≔ : ∀ {n} (A : Matrixᶠ n) r u v → A [ r ]≔ u [ r ]≔ v ≈ᴹ A [ r ]≔ v
-  ≔-≔ A r u v i j with i ≟ᶠ r
-  ... | yes _  = refl
-  ... | no _   = refl
+  ≔-≔ A r u v i j = cong (λ w → w j) (updateAt-updateAt r A i)
 
   -- ... replacements of two rows commute ...
   ≔-comm : ∀ {n} (A : Matrixᶠ n) {r s} → r ≢ s → ∀ u v
     → A [ r ]≔ u [ s ]≔ v ≈ᴹ A [ s ]≔ v [ r ]≔ u
-  ≔-comm A {r} {s} r≢s u v i j with i ≟ᶠ s | i ≟ᶠ r
-  ... | yes i≡s  | yes i≡r  = ⊥-elim (r≢s (trans (sym i≡r) i≡s))
-  ... | yes _    | no _     = refl
-  ... | no _     | yes _    = refl
-  ... | no _     | no _     = refl
+  ≔-comm A {r} {s} r≢s u v i j =
+    cong (λ w → w j) (updateAt-commutes s r (r≢s ∘ sym) A i)
 
   -- ... and replacing respects equality.
   ≔-cong : ∀ {n} {A B : Matrixᶠ n} r {u v : Vectorᶠ n} → A ≈ᴹ B
     → (∀ j → u j ≡ v j)
     → A [ r ]≔ u ≈ᴹ B [ r ]≔ v
-  ≔-cong r {u} {v} A≈B u≈v i j with i ≟ᶠ r
-  ... | yes _  = u≈v j
-  ... | no _   = A≈B i j
+  ≔-cong {A = A} {B} r {u} {v} A≈B u≈v i j with i ≟ᶠ r
+  ... | yes refl  = trans (≔-at A i u j) (trans (u≈v j) (sym (≔-at B i v j)))
+  ... | no i≢r    = trans  (≔-other A u i≢r j)
+                           (trans (A≈B i j) (sym (≔-other B v i≢r j)))
 ```
 
 #### Alternating multilinear forms
@@ -434,11 +436,9 @@ associativity and commutativity.
 
 ```agda
   private
-    -- s (c x) = c (s x).
+    -- s (c x) = c (s x), agda-stdlib's `x∙yz≈y∙xz`.
     swap-front : ∀ s c x → s * (c * x) ≡ c * (s * x)
-    swap-front s c x =
-      trans  (sym (*-assoc s c x))
-             (trans (cong (_* x) (*-comm s c)) (*-assoc c s x))
+    swap-front = x∙yz≈y∙xz
 
     -- s ((c u + v) d) = c (s (u d)) + s (v d).
     term-linear : ∀ s c u v d
@@ -507,8 +507,10 @@ Replacing a row below the first replaces a row of every minor.
   minor-≔ : ∀ {n} j (A : Matrixᶠ (suc n)) r (v : Vectorᶠ (suc n))
     → minor j (A [ suc r ]≔ v) ≈ᴹ minor j A [ r ]≔ (v ∘ punchIn j)
   minor-≔ j A r v i k with i ≟ᶠ r
-  ... | yes _  = refl
-  ... | no _   = refl
+  ... | yes refl  = trans  (≔-at A (suc i) v (punchIn j k))
+                           (sym (≔-at (minor j A) i (v ∘ punchIn j) k))
+  ... | no i≢r    = trans  (≔-other A v (i≢r ∘ suc-injective) (punchIn j k))
+                           (sym (≔-other (minor j A) (v ∘ punchIn j) i≢r k))
 
   -- The expansion is linear in each row.
   detᶠ-linear : ∀ {n} (A : Matrixᶠ n) r c (u v : Vectorᶠ n)
@@ -634,13 +636,9 @@ is removed, and a′ is a's once b is.
     cong suc (punchIn-comm a b (a≢b ∘ cong suc) (b≢a ∘ cong suc) k)
 
   private
-    -- (− x) (− y) = x y.
+    -- (− x) (− y) = x y, agda-stdlib's `[-x][-y]≈xy`.
     neg-neg : ∀ x y → (- x) * (- y) ≡ x * y
-    neg-neg x y = begin
-      (- x) * (- y)    ≡⟨ -‿distribˡ-* x (- y) ⟩
-      - (x * (- y))    ≡⟨ cong -_ (-‿distribʳ-* x y) ⟩
-      - (- (x * y))    ≡⟨ -‿involutive (x * y) ⟩
-      x * y            ∎
+    neg-neg = [-x][-y]≈xy
 
   -- The two orders of removing a pair of columns carry opposite signs.
   sign-pair : ∀ {m} (a b : Fin (suc (suc m))) (a≢b : a ≢ b) (b≢a : b ≢ a)
@@ -742,7 +740,7 @@ opposite signs.  So the sum is 0 by the pairing.
                 minors≡ ⟩
       (- (s b * sign (toℕ lb)))
         * ((A zero b * A (suc zero) (punchIn b lb)) * M b lb)
-        ≡⟨ -‿distribˡ-* _ _ ⟩
+        ≡⟨ -‿distribˡ-* _ _ ⟨
       - ((s b * sign (toℕ lb))
          * ((A zero b * A (suc zero) (punchIn b lb)) * M b lb))
         ≡⟨ cong -_ (regroup (s b) (A zero b) (sign (toℕ lb)) _ (M b lb)) ⟨
@@ -785,10 +783,9 @@ alternating multilinear form.
   -- A minor of A with the rows r + 1 and s + 1 exchanged.
   minor-swap : ∀ {n} j (A : Matrixᶠ (suc n)) r s
     → minor j (swapRows (suc r) (suc s) A) ≈ᴹ swapRows r s (minor j A)
-  minor-swap j A r s i k with i ≟ᶠ s | i ≟ᶠ r
-  ... | yes _  | _      = refl
-  ... | no _   | yes _  = refl
-  ... | no _   | no _   = refl
+  minor-swap j A r s i k =
+    trans  (minor-≔ j (A [ suc r ]≔ A (suc s)) s (A (suc r)) i k)
+           (≔-cong s (minor-≔ j A r (A (suc s))) (λ _ → refl) i k)
 
   -- The determinant at every size is an alternating multilinear form ...
   isAlternatingMultilinear : ∀ {n} → IsAlternatingMultilinear (detᶠ {n})
@@ -816,8 +813,9 @@ alternating multilinear form.
            - detᶠ (minor j A)  ∎)) ⟩
     ∑[ j < suc n ] (sign (toℕ j) * (A zero j * - detᶠ (minor j A)))
       ≡⟨ sum-cong-≗ (λ j →
-           trans (cong (sign (toℕ j) *_) (-‿distribʳ-* (A zero j) (d j)))
-                 (-‿distribʳ-* (sign (toℕ j)) (A zero j * d j))) ⟩
+           trans (cong (sign (toℕ j) *_)
+                       (sym (-‿distribʳ-* (A zero j) (d j))))
+                 (sym (-‿distribʳ-* (sign (toℕ j)) (A zero j * d j)))) ⟩
     ∑[ j < suc n ] (- (sign (toℕ j) * (A zero j * detᶠ (minor j A))))
       ≡⟨ ∑-neg (λ j → sign (toℕ j) * (A zero j * d j)) ⟩
     - detᶠ A  ∎
@@ -909,13 +907,11 @@ time, the first m of them at step m.
     sheared B t (suc i) k = t i * B zero k + B (suc i) k
 
     private
-      -- Equivalent propositions have the same decision.
+      -- Equivalent propositions have the same decision (agda-stdlib's
+      -- `does-⇔`).
       does-cong : ∀ {A B : Type} → (A → B) → (B → A) → (d : Dec A) (e : Dec B)
         → does d ≡ does e
-      does-cong f g (yes _)  (yes _)  = refl
-      does-cong f g (no _)   (no _)   = refl
-      does-cong f g (yes a)  (no ¬b)  = ⊥-elim (¬b (f a))
-      does-cong f g (no ¬a)  (yes b)  = ⊥-elim (¬a (g b))
+      does-cong f g = does-⇔ (mk⇔ f g)
 
       -- t on the first m rows, 0 below them.
       upto : ℕ → (Fin n → F) → Fin n → F
@@ -959,7 +955,7 @@ time, the first m of them at step m.
           ≈ᴹ S [ suc r ]≔ (λ k → t r * S zero k + S (suc r) k)
         pointwise zero     k = refl
         pointwise (suc i)  k with i ≟ᶠ r
-        ... | yes refl = begin
+        ... | yes refl = flip trans (sym (≔-at S (suc i) _ k)) (begin
           upto (suc m) t i * B zero k + B (suc i) k
             ≡⟨ cong (λ x → x * B zero k + B (suc i) k)
                  (cong (λ b → if b then t i else 0#)
@@ -973,10 +969,12 @@ time, the first m of them at step m.
                  (cong (λ b → if b then t i else 0#)
                    (dec-false (toℕ i Nat.<? m)
                      (λ i<m → <-irrefl toℕr i<m))) ⟨
-          t i * B zero k + (upto m t i * B zero k + B (suc i) k)  ∎
-        ... | no i≢r = cong (λ x → x * B zero k + B (suc i) k)
-                         (upto-suc m t i (λ e → i≢r (toℕ-injective
-                                                        (trans e (sym toℕr)))))
+          t i * B zero k + (upto m t i * B zero k + B (suc i) k)  ∎)
+        ... | no i≢r = trans
+          (cong (λ x → x * B zero k + B (suc i) k)
+                (upto-suc m t i (λ e → i≢r (toℕ-injective
+                                               (trans e (sym toℕr))))))
+          (sym (≔-other S _ (i≢r ∘ suc-injective) k))
       ... | no m≮n = trans (D-cong λ
         { zero     k → refl
         ; (suc i)  k → cong (λ x → x * B zero k + B (suc i) k)
@@ -1001,7 +999,8 @@ at column j.  On it, an alternating multilinear form of the larger matrices
 is one of M.
 
 ```agda
-  -- v with 0 put in at column j.
+  -- v with 0 put in at column j: agda-stdlib's `insertAt v j 0#`, given
+  -- by the decision of j ≟ k, on which the proofs below case.
   insert0 : ∀ {n} → Fin (suc n) → Vectorᶠ n → Vectorᶠ (suc n)
   insert0 j v k = insertᵈ (j ≟ᶠ k)
     where
@@ -1074,8 +1073,12 @@ is one of M.
     lifted : ∀ M r w → lift j (M [ r ]≔ w) ≈ᴹ lift j M [ suc r ]≔ insert0 j w
     lifted M r w zero     k = refl
     lifted M r w (suc i)  k with i ≟ᶠ r
-    ... | yes _  = refl
-    ... | no _   = refl
+    ... | yes refl  =
+      trans  (cong (λ v → insert0 j v k) (updateAt-updates i M))
+             (sym (≔-at (lift j M) (suc i) (insert0 j w) k))
+    ... | no i≢r    =
+      trans  (cong (λ v → insert0 j v k) (updateAt-minimal i r M i≢r))
+             (sym (≔-other (lift j M) (insert0 j w) (i≢r ∘ suc-injective) k))
 ```
 
 **The sign of lift j I.**  Its rows are eⱼ, e₀, …, ê_j, …, which are I's
@@ -1121,11 +1124,18 @@ at I.  The rows of lift (j + 1) I are those of lift j I with rows 0 and j
                                    (cong (λ x → Iᶠ x k) (punchIn-inject₁ j)))
     lift-suc j (suc i) k with i ≟ᶠ j
     ... | yes refl = trans (insert0-I (suc i) i k)
-                       (cong (λ x → Iᶠ x k) (punchIn-suc i))
+                       (trans (cong (λ x → Iᶠ x k) (punchIn-suc i))
+                              (sym (≔-at (L [ zero ]≔ L (suc i)) (suc i)
+                                         (L zero) k)))
+      where L = lift (inject₁ i) Iᶠ
     ... | no i≢j   = trans (insert0-I (suc j) i k)
                        (trans (cong (λ x → Iᶠ x k)
                                     (sym (punchIn-other i j i≢j)))
-                              (sym (insert0-I (inject₁ j) i k)))
+                              (trans (sym (insert0-I (inject₁ j) i k))
+                                     (sym (≔-other (L [ zero ]≔ L (suc j))
+                                                   (L zero)
+                                                   (i≢j ∘ suc-injective) k))))
+      where L = lift (inject₁ j) Iᶠ
 
     -- A form's value on lift j I is (−1)ʲ times its value at I.
     lift-sign : ∀ (j : Fin (suc n)) → D (lift j Iᶠ) ≡ sign (toℕ j) * D Iᶠ
@@ -1140,7 +1150,7 @@ at I.  The rows of lift (j + 1) I are those of lift j I with rows 0 and j
         - D (lift (inject₁ j) Iᶠ)
           ≡⟨ cong -_ (go m (inject₁ j) (trans (toℕ-inject₁ j)
                                               (Nat.suc-injective e))) ⟩
-        - (sign m * D Iᶠ)    ≡⟨ -‿distribˡ-* (sign m) (D Iᶠ) ⟨
+        - (sign m * D Iᶠ)    ≡⟨ -‿distribˡ-* (sign m) (D Iᶠ) ⟩
         (- sign m) * D Iᶠ    ≡⟨ cong (_* D Iᶠ) (sign-suc m) ⟨
         sign (suc m) * D Iᶠ  ∎
 ```
@@ -1235,8 +1245,12 @@ Hungerford proves his Theorem VII.3.5(iii).
   ·ᶠ-≔ : ∀ {n} (A : Matrixᶠ n) r u (B : Matrixᶠ n)
     → (A [ r ]≔ u) ·ᶠ B ≈ᴹ (A ·ᶠ B) [ r ]≔ rowTimes u B
   ·ᶠ-≔ A r u B i j with i ≟ᶠ r
-  ... | yes _  = refl
-  ... | no _   = refl
+  ... | yes refl  =
+    trans  (sum-cong-≗ (λ k → cong (_* B k j) (≔-at A i u k)))
+           (sym (≔-at (A ·ᶠ B) i (rowTimes u B) j))
+  ... | no i≢r    =
+    trans  (sum-cong-≗ (λ k → cong (_* B k j) (≔-other A u i≢r k)))
+           (sym (≔-other (A ·ᶠ B) (rowTimes u B) i≢r j))
 
   -- A ↦ det (A B) is an alternating multilinear form.
   product-isAM : ∀ {n} (B : Matrixᶠ n)
@@ -1441,14 +1455,9 @@ The determinant's half.  A combination c A = 0 with c ≠ 0 has some c_r ≠
 
   -- A vector other than 0ᵛ has an entry other than 0.
   nonzero-entry : ∀ {n} (c : Vector n) → c ≢ 0ᵛ → ∃[ r ] lookup c r ≢ 0#
-  nonzero-entry c c≢0 with Finₚ.any? (λ r → ¬? (lookup c r ≟ 0#))
-  ... | yes found  = found
-  ... | no none    = ⊥-elim (c≢0 (entries≡0 c zeros))
-    where
-    zeros : ∀ r → lookup c r ≡ 0#
-    zeros r with lookup c r ≟ 0#
-    ... | yes e  = e
-    ... | no ¬e  = ⊥-elim (none (r , ¬e))
+  nonzero-entry {n} c c≢0 = Finₚ.¬∀⇒∃¬ n (λ r → lookup c r ≡ 0#)
+                                       (λ r → lookup c r ≟ 0#)
+                                       (λ zeros → c≢0 (entries≡0 c zeros))
 
   -- Dependent rows give determinant 0.
   dependent⇒det≡0 : ∀ {n} (A : Matrix n) (c : Vector n) → c ≢ 0ᵛ → c *ᵥ A ≡ 0ᵛ
@@ -1527,9 +1536,11 @@ satisfies z_ki δ_jl = δ_ki z_jl for all k and l.
     Tᶠ-entries : ∀ {n} (i j m l : Fin n)
       → Tᶠ i j m l ≡ Iᶠ m l + Iᶠ m i * Iᶠ j l
     Tᶠ-entries i j m l with m ≟ᶠ i
-    ... | yes refl  = cong (Iᶠ m l +_) (sym (*-identityˡ (Iᶠ j l)))
-    ... | no m≢i    = sym (trans  (cong (Iᶠ m l +_) (zeroˡ (Iᶠ j l)))
-                                  (+-identityʳ _))
+    ... | yes refl  = trans  (≔-at Iᶠ m (λ l → Iᶠ m l + Iᶠ j l) l)
+                             (cong (Iᶠ m l +_) (sym (*-identityˡ (Iᶠ j l))))
+    ... | no m≢i    = trans  (≔-other Iᶠ (λ l → Iᶠ i l + Iᶠ j l) m≢i l)
+                             (sym (trans  (cong (Iᶠ m l +_) (zeroˡ (Iᶠ j l)))
+                                          (+-identityʳ _)))
 
   -- The transvection I + E_ij.
   transvectionᴹ : ∀ {n} → Fin n → Fin n → Matrix n

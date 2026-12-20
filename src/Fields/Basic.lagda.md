@@ -72,6 +72,8 @@ open import Relation.Binary.PropositionalEquality
                                          renaming ( setoid to ≡-setoid )
 open import Relation.Nullary.Decidable   using  ( yes ; no )
 
+import Algebra.Properties.Group
+import Algebra.Properties.Ring
 import Relation.Binary.Construct.On as On
 
 -- Imports from agda-algebras --------------------------------------------------
@@ -194,75 +196,57 @@ its normal forms keep coefficients such as 1 · 1 that do not reduce to
                           distribˡ distribʳ
 ```
 
-#### Zero, and the inverses
+#### Zero, and the negatives
 
-A product with 0 is 0: a 0 = a (0 + 0) = a 0 + a 0, and adding − (a 0)
-to both sides leaves 0 = a 0.
+A product with 0 is 0, negatives are unique, − (− a) = a, (−1) a = − a,
+and a negative factor may be taken out of a product on either side.  Each
+is agda-stdlib's lemma about `commutativeRingˢ` (in
+`Algebra.Properties.RingWithoutOne`, `Algebra.Properties.Ring` and
+`Algebra.Properties.Group`), under the name this library gives it; the
+two laws of a negative factor keep agda-stdlib's names and orientation.
 
 ```agda
+  private
+    -- agda-stdlib's lemmas about the ring and its additive group.
+    module Ringₚ =
+      Algebra.Properties.Ring (CommutativeRingˢ.ring commutativeRingˢ)
+    module +-Groupₚ =
+      Algebra.Properties.Group (CommutativeRingˢ.+-group commutativeRingˢ)
+
   -- x + x ≡ x only for x = 0.
   +-idem⇒0 : ∀ x → x + x ≡ x → x ≡ 0#
-  +-idem⇒0 x e = begin
-    x              ≡⟨ +-identityˡ x ⟨
-    0# + x         ≡⟨ cong (_+ x) (+-inverseˡ x) ⟨
-    (- x + x) + x  ≡⟨ +-assoc (- x) x x ⟩
-    - x + (x + x)  ≡⟨ cong (- x +_) e ⟩
-    - x + x        ≡⟨ +-inverseˡ x ⟩
-    0#             ∎
+  +-idem⇒0 = Ringₚ.x+x≈x⇒x≈0
 
   -- A product with 0 on the right is 0 ...
   zeroʳ : ∀ a → a * 0# ≡ 0#
-  zeroʳ a = +-idem⇒0 (a * 0#)
-    (trans (sym (distribˡ a 0# 0#)) (cong (a *_) (+-identityˡ 0#)))
+  zeroʳ = CommutativeRingˢ.zeroʳ commutativeRingˢ
 
   -- ... and on the left.
   zeroˡ : ∀ a → 0# * a ≡ 0#
-  zeroˡ a = trans (*-comm 0# a) (zeroʳ a)
-```
+  zeroˡ = CommutativeRingˢ.zeroˡ commutativeRingˢ
 
-Negatives are unique, so − (− a) = a and (−1) a = − a.
-
-```agda
   -- If x + a = 0, then x = − a.
   +≡0⇒≡- : ∀ x a → x + a ≡ 0# → x ≡ - a
-  +≡0⇒≡- x a e = begin
-    x                ≡⟨ +-identityʳ x ⟨
-    x + 0#           ≡⟨ cong (x +_) (+-inverseʳ a) ⟨
-    x + (a + - a)    ≡⟨ +-assoc x a (- a) ⟨
-    (x + a) + - a    ≡⟨ cong (_+ - a) e ⟩
-    0# + - a         ≡⟨ +-identityˡ (- a) ⟩
-    - a              ∎
+  +≡0⇒≡- = +-Groupₚ.inverseˡ-unique
 
   -- Negation is an involution ...
   -‿involutive : ∀ a → - (- a) ≡ a
-  -‿involutive a = sym (+≡0⇒≡- a (- a) (+-inverseʳ a))
+  -‿involutive = +-Groupₚ.⁻¹-involutive
 
   -- ... and − a = (−1) a.
   -‿*  : ∀ a → - a ≡ (- 1#) * a
-  -‿* a = sym (+≡0⇒≡- ((- 1#) * a) a (begin
-    (- 1#) * a + a       ≡⟨ cong ((- 1#) * a +_) (*-identityˡ a) ⟨
-    (- 1#) * a + 1# * a  ≡⟨ distribʳ a (- 1#) 1# ⟨
-    (- 1# + 1#) * a      ≡⟨ cong (_* a) (+-inverseˡ 1#) ⟩
-    0# * a               ≡⟨ zeroˡ a ⟩
-    0#                   ∎))
+  -‿* a = sym (Ringₚ.-1*x≈-x a)
+
+  -- − (x y) = (− x) y ...
+  -‿distribˡ-* : ∀ x y → - (x * y) ≡ (- x) * y
+  -‿distribˡ-* = Ringₚ.-‿distribˡ-*
+
+  -- ... and − (x y) = x (− y).
+  -‿distribʳ-* : ∀ x y → - (x * y) ≡ x * (- y)
+  -‿distribʳ-* = Ringₚ.-‿distribʳ-*
 ```
 
-A negative factor may be taken out of a product, on either side.
-
-```agda
-  -- (− x) y = − (x y) ...
-  -‿distribˡ-* : ∀ x y → (- x) * y ≡ - (x * y)
-  -‿distribˡ-* x y = begin
-    (- x) * y          ≡⟨ cong (_* y) (-‿* x) ⟩
-    ((- 1#) * x) * y   ≡⟨ *-assoc (- 1#) x y ⟩
-    (- 1#) * (x * y)   ≡⟨ -‿* (x * y) ⟨
-    - (x * y)          ∎
-
-  -- ... and x (− y) = − (x y).
-  -‿distribʳ-* : ∀ x y → x * (- y) ≡ - (x * y)
-  -‿distribʳ-* x y =
-    trans (*-comm x (- y)) (trans (-‿distribˡ-* y x) (cong -_ (*-comm y x)))
-```
+#### The inverses
 
 The inverse of a nonzero element is an inverse on both sides, and is
 nonzero itself; a product of nonzero elements is nonzero, so a field has

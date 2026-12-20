@@ -47,8 +47,7 @@ open import Data.Fin.Properties          using  ( toℕ-cast ; toℕ-injective
                                                 ; toℕ-inject₁ ; toℕ-fromℕ )
 open import Data.Nat.Base                using  ( ℕ ; zero ; suc ; _*_ ; _^_
                                                 ; _∸_ )
-open import Data.Nat.Properties          using  ( *-assoc
-                                                ; *-comm )
+open import Data.Nat.Properties          using  ( *-1-monoid )
 open import Data.Product.Base            using  ( Σ ; _,_ ; proj₁ ; proj₂
                                                 ; _×_ )
 open import Data.Vec.Base                using  ( Vec ; [] ; _∷_ )
@@ -62,6 +61,7 @@ open import Relation.Binary.PropositionalEquality
                                                 ; module ≡-Reasoning )
                                          renaming ( setoid to ≡-setoid )
 
+import Algebra.Properties.Monoid.Sum *-1-monoid as Product
 import Data.Product.Base
 import Data.Vec.Properties
 open import Relation.Unary               using  ( _∉_ )
@@ -84,26 +84,18 @@ open FiniteSetoid using ( size ; enum ; idx ; enum-idx ; idx-enum ; idx-cong )
 #### Products of numbers
 
 ```agda
--- The product of f over Fin k.
+-- The product of f over Fin k: agda-stdlib's sum in the monoid (ℕ, *, 1).
 ∏ : (k : ℕ) → (Fin k → ℕ) → ℕ
-∏ zero     f = 1
-∏ (suc k)  f = f zero * ∏ k (f ∘ suc)
+∏ k = Product.sum {k}
 
 -- Equal factors give equal products.
 ∏-cong : ∀ k {f g : Fin k → ℕ} → (∀ i → f i ≡ g i) → ∏ k f ≡ ∏ k g
-∏-cong zero     e = refl
-∏-cong (suc k)  e = cong₂ _*_ (e zero) (∏-cong k (e ∘ suc))
+∏-cong k = Product.sum-cong-≗ {k}
 
 -- The last factor may be taken last.
 ∏-last : ∀ k (f : Fin (suc k) → ℕ)
   → ∏ (suc k) f ≡ ∏ k (f ∘ inject₁) * f (fromℕ k)
-∏-last zero     f = *-comm (f zero) 1
-∏-last (suc k)  f = begin
-  f zero * ∏ (suc k) (f ∘ suc)
-    ≡⟨ cong (f zero *_) (∏-last k (f ∘ suc)) ⟩
-  f zero * (∏ k (f ∘ suc ∘ inject₁) * f (suc (fromℕ k)))
-    ≡⟨ *-assoc (f zero) _ _ ⟨
-  f zero * ∏ k (f ∘ suc ∘ inject₁) * f (suc (fromℕ k))  ∎
+∏-last k = Product.sum-init-last {k}
 ```
 
 #### Frames
