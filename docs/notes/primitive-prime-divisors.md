@@ -55,10 +55,9 @@ Each number below was read from the book on 2026-12-18, as follows:
    for N = 2 with a = 2ᵏ − 1 and for N = 6 with a = 2; the proof is left
    to Lüneburg (1981).
 +  **Dixon and Mortimer**, *Permutation Groups*, p. 132.  Exercise 4.7.8
-   defines the
-   primes of the theorem for a prime p and m ≥ 1, and says that they exist
-   "for all p and m except for p = 3 and m = 2".  That list is short:
-   2⁶ − 1 = 63 and 7² − 1 = 48 have none either
+   defines the primes of the theorem for a prime p and m ≥ 1, and says
+   that they exist "for all p and m except for p = 3 and m = 2".  That
+   list is short: 2⁶ − 1 = 63 and 7² − 1 = 48 have none either
    (`Groups.Arithmetic.Examples.PrimitiveDivisors` shows both), and
    neither does p² − 1 for any Mersenne prime p, nor 2¹ − 1.  The library
    does not cite the exercise.
@@ -87,8 +86,8 @@ libraries, with the revisions read, are the following:
    polynomials over a ring, `orderOf` in `ZMod p` and the theorem that it
    divides p − 1 (`ZMod.orderOf_dvd_card_sub_one`, which code search
    finds in four files), and the primes congruent to 1 modulo n
-   (`PrimesCongruentOne.lean`).  No file
-   mentions a primitive prime divisor.
+   (`PrimesCongruentOne.lean`).  No file mentions a primitive prime
+   divisor.
 +  **Lean libraries beyond Mathlib**, all begun in 2026, as follows:
    +  **TauCetiProject/TauCeti** (`fd227979`, 2026-12-19; the file
       `TauCeti/NumberTheory/PrimitivePrimeDivisors/Zsigmondy.lean` last

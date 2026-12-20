@@ -45,8 +45,11 @@ definition, for every a and n, and the following:
 For natural numbers, aⁿ − 1 is `a ^ n ∸ 1`, the integer aⁿ − 1 for
 a ≥ 1.  For a = 0 or a = 1 every prime divides a¹ − 1 = 0, so the
 definition makes every prime a primitive prime divisor of a¹ − 1, and
-none one of aⁿ − 1 for n ≥ 2; the books take a ≥ 2, and so do the
-decisions here.
+none of aⁿ − 1 for n ≥ 2.  For n = 0, a⁰ − 1 = 0 and no i satisfies
+1 ≤ i < 0, so the definition makes every prime a primitive prime divisor
+of a⁰ − 1 for every a, while the list `ppds a 0` is empty.  The books
+take a ≥ 2 and n ≥ 1, and so do the search `∃ppd?` and the theorem
+`∈ppds⇔` on the list; the properties assume n ≥ 1.
 
 <!--
 ```agda

@@ -17,8 +17,8 @@ build, all of it on agda-stdlib's natural numbers, as follows:
    prime factorization (agda-stdlib's `factorise`); and a number n ≥ 1
    that is not a power of a prime p has a prime divisor other than p, by
    induction on n: if p divides n, then n = q p with q < n not a power
-   of p, and a prime divisor of q will do; if not, n > 1 and any prime
-   divisor of n will do.
+   of p, and a prime divisor of q other than p, which q has by
+   induction, will do; if not, n > 1 and any prime divisor of n will do.
 +  **Powers less one**.  For natural numbers, aⁿ − 1 is `a ^ n ∸ 1`,
    which is the integer aⁿ − 1 when a ≥ 1.  The identity
    aᵐ⁺ᵏ − 1 = aᵏ (aᵐ − 1) + (aᵏ − 1) holds for every a, and from it
@@ -30,7 +30,12 @@ build, all of it on agda-stdlib's natural numbers, as follows:
    order n modulo m", `OrderModulo a n m`, rather than a function that
    computes the order, and proves that m divides aʲ − 1 exactly when n
    divides j, that the order is unique, and that a has an order modulo m
-   as soon as m divides some aʲ − 1 with j ≥ 1.
+   as soon as m divides some aʲ − 1 with j ≥ 1.  For a = 0 the
+   definition gives 0 the order 1 modulo every m, since m divides
+   0¹ − 1 = 0.  The relation serves every modulus m; for a prime p that
+   does not divide a it is the order of the class of a in the group of
+   units U(ℤ/p), `Groups.Subgroups.Cyclic`'s `ord`, as
+   `Groups.Arithmetic.Fermat` proves.
 
 The second fact about the order is the textbook's argument: write
 j = q n + s with s < n; m divides aᵠⁿ − 1, so it divides aʲ − 1 exactly
@@ -230,7 +235,9 @@ aᵏ − 1.
 #### The order of a modulo m
 
 a has order n modulo m when n is the least k ≥ 1 with m ∣ aᵏ − 1.  The
-record holds the three clauses of that sentence.
+record holds the three clauses of that sentence.  For a = 0 they make
+the order 1 modulo every m: m divides 0¹ − 1 = 0, and no i lies strictly
+between 0 and 1.
 
 ```agda
 -- a has order n modulo m: n is the least k ≥ 1 with m ∣ aᵏ − 1.

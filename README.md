@@ -130,7 +130,8 @@ its modules and re-exports them.  They are the following:
    `Groups.Permutations.Examples.Matching` and
    `Groups.Permutations.Examples.Bipartition`;
 +  p-groups: `Groups.Sylow.PrimePowers` (the divisors of a power of a
-   prime, and powers of a prime decided) and `Groups.Sylow.PGroups`
+   prime, powers of a prime decided, and a test that a number is not
+   one) and `Groups.Sylow.PGroups`
    (p-groups and p-subgroups, decided; subgroups and quotients of
    p-groups; the orbits of a p-group; |X| ≡ |Fix(P)| (mod p) for a
    p-group P acting on a finite setoid X, and its forms for a p-group and
@@ -141,11 +142,12 @@ its modules and re-exports them.  They are the following:
    divisors, the identities for aⁿ − 1, and the order of a modulo m),
    `Groups.Arithmetic.Fermat` (Fermat's little theorem, by Lagrange's
    theorem in U(ℤ/p), and the order of a modulo a prime p, which divides
-   p − 1), `Groups.Arithmetic.PrimitiveDivisors` (primitive prime
+   p − 1 and is the order of the class of a in U(ℤ/p)),
+   `Groups.Arithmetic.PrimitiveDivisors` (primitive prime
    divisors of aⁿ − 1, decided and listed, a has order n modulo each, and
    each is congruent to 1 modulo n) and `Groups.Arithmetic.SmallExponents`
    (Zsigmondy's theorem for the exponents 1, 2, 3, 4 and 6, with its
-   exceptions), with the evaluations in
+   exceptions, decided), with the evaluations in
    `Groups.Arithmetic.Examples.Fermat` and
    `Groups.Arithmetic.Examples.PrimitiveDivisors`.  The search of the
    other proof assistants' libraries on 2026-12-18

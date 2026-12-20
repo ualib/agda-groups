@@ -14,12 +14,12 @@ agda-groups library.
 It evaluates `Groups.Arithmetic.PrimitiveDivisors` and
 `Groups.Arithmetic.SmallExponents`: the primitive prime divisors of
 2ⁿ − 1 for n ≤ 12 and of 3ⁿ − 1 for n ≤ 7, listed by the decision; the
-exceptions 2¹ − 1 = 1, 3² − 1 = 8 and 2⁶ − 1 = 63, which have none, by
-the decision and by the theorems; the properties of the primitive prime
-divisor 13 of 2¹² − 1; and the small exponents, with the primes their
-proofs find.  Each evaluation is a named definition proved by `refl`, so
-that `--profile=definitions` reports its time; a decision is applied with
-`from-yes` or `from-no`.
+exceptions 2¹ − 1 = 1, 3² − 1 = 8, 7² − 1 = 48 and 2⁶ − 1 = 63, which
+have none, by the decision and by the theorems; the properties of the
+primitive prime divisor 13 of 2¹² − 1; and the small exponents, with the
+primes their proofs find, and the exceptions decided.  Each evaluation
+is a named definition proved by `refl`, so that `--profile=definitions`
+reports its time; a decision is applied with `from-yes` or `from-no`.
 
 <!--
 ```agda
@@ -53,13 +53,12 @@ open import Groups.Arithmetic.PrimitiveDivisors
                                              ; ppd∤n ; ppd-divisors )
 open import Groups.Arithmetic.SmallExponents
                                       using  ( factor₂ ; factor₃ ; factor₄
-                                             ; factor³⁺¹ ; factor₆ ; ∣∣⇒3 ; 9∤
-                                             ; 4∤ ; ¬powerOf ; ∃prime≢3∣
-                                             ; Exceptional ; exceptional⇒∄ppd
+                                             ; factor³⁺¹ ; factor₆ ; ∃prime≢3∣
+                                             ; Exceptional ; exceptional?
+                                             ; exceptional⇒∄ppd
                                              ; ppd₁⇔ ; ∃ppd₁⇔ ; ppd₂ ; ∃ppd₂⇔
                                              ; ppd₃ ; ∃ppd₃ ; ppd₄ ; ∃ppd₄
                                              ; ppd₆ ; ∃ppd₆⇔ ; zsigmondy-small )
-open import Groups.Sylow.PrimePowers  using  ( PowerOf )
 
 open Equivalence using ( to ; from )
 ```
@@ -182,30 +181,18 @@ ppd-2-3-7 = ppd-divisors prime[7] z<s (divides 1 refl) proper
 5⁶∸1 : 5 ^ 6 ∸ 1 ≡ 124 * (6 * 21)
 5⁶∸1 = factor₆ 5
 
--- A prime that divides 4 − 1 and 4² + 4 + 1 = 21 is 3.
-∣∣⇒3-4 : ∀ {r} → Prime r → r ∣ 3 → r ∣ 21 → r ≡ 3
-∣∣⇒3-4 = ∣∣⇒3 4
-
--- 9 does not divide 4² + 4 + 1 = 21 ...
-9∤21 : 9 ∤ 21
-9∤21 = 9∤ 4
-
--- ... nor 4 divide 5² + 1 = 26.
-4∤26 : 4 ∤ 26
-4∤26 = 4∤ 5
-
--- 21 is not a power of 3, since 3 < 21 and 9 ∤ 21.
-21-not-3ᵏ : ¬ PowerOf 3 21
-21-not-3ᵏ = ¬powerOf (s≤s (s≤s (s≤s (s≤s z≤n)))) (9∤ 4)
-
 -- 4² + 4 + 1 = 21 has the prime divisor 7, other than 3.
 ∃prime≢3∣21 : ∃prime≢3∣ {4} (s≤s (s≤s z≤n)) .proj₁ ≡ 7
 ∃prime≢3∣21 = refl
 
 -- (3, 2) is exceptional, since 3 + 1 = 2², and 3² − 1 has no primitive
--- prime divisor, by the theorem as by the decision.
+-- prime divisor, by the theorem as by the decision ...
 ∄ppd-3-2′ : ¬ (∃[ r ] PrimitivePrimeDivisor 3 2 r)
 ∄ppd-3-2′ = exceptional⇒∄ppd (inj₂ (inj₁ ((2 , refl) , refl)))
+
+-- ... and the decision of the exceptions finds that (7, 2) is one.
+∄ppd-7-2′ : ¬ (∃[ r ] PrimitivePrimeDivisor 7 2 r)
+∄ppd-7-2′ = exceptional⇒∄ppd (from-yes (exceptional? 7 2))
 
 -- n = 1: 3 is a primitive prime divisor of 4 − 1 ...
 ppd-4-1-3 : PrimitivePrimeDivisor 4 1 3
@@ -213,7 +200,7 @@ ppd-4-1-3 = ppd₁⇔ .from (prime[3] , divides 1 refl)
 
 -- ... and 2 − 1 has none.
 ∄ppd-2-1′ : ¬ (∃[ r ] PrimitivePrimeDivisor 2 1 r)
-∄ppd-2-1′ ∃r = (∃ppd₁⇔ (s≤s (s≤s z≤n))) .to ∃r refl
+∄ppd-2-1′ ∃r = ∃ppd₁⇔ .to ∃r refl
 
 -- n = 2: 3 divides 5 + 1, so it is a primitive prime divisor of 5² − 1 ...
 ppd-5-2-3 : PrimitivePrimeDivisor 5 2 3
@@ -221,7 +208,7 @@ ppd-5-2-3 = ppd₂ prime[3] (λ ()) (divides 2 refl)
 
 -- ... and 7² − 1 has none, since 7 + 1 = 2³.
 ∄ppd-7-2 : ¬ (∃[ r ] PrimitivePrimeDivisor 7 2 r)
-∄ppd-7-2 ∃r = (∃ppd₂⇔ (s≤s (s≤s z≤n))) .to ∃r (3 , refl)
+∄ppd-7-2 ∃r = ∃ppd₂⇔ .to ∃r (3 , refl)
 
 -- n = 3: 31 = 5² + 5 + 1 is a primitive prime divisor of 5³ − 1 ...
 ppd-5-3-31 : PrimitivePrimeDivisor 5 3 31
@@ -254,9 +241,7 @@ ppd-3-6-7 = ppd₆ prime[7] (λ ()) (divides 1 refl)
 
 -- (2, 4) is not exceptional ...
 ¬exc-2-4 : ¬ Exceptional 2 4
-¬exc-2-4 (inj₁ (_ , ()))
-¬exc-2-4 (inj₂ (inj₁ (_ , ())))
-¬exc-2-4 (inj₂ (inj₂ (_ , ())))
+¬exc-2-4 = from-no (exceptional? 2 4)
 
 -- ... so by Zsigmondy's theorem for the small exponents 2⁴ − 1 = 15 has a
 -- primitive prime divisor, which the proof finds: 5.

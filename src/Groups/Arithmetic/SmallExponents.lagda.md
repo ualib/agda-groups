@@ -20,13 +20,15 @@ This module proves it for the exponents 1, 2, 3, 4 and 6, by the factors
 of aⁿ − 1, with no cyclotomic polynomial, as follows:
 
 +  **n = 1**: a primitive prime divisor of a − 1 is a prime divisor of
-   a − 1, and a − 1 has one exactly when a − 1 > 1, that is, a ≠ 2.
+   a − 1, and for a ≥ 2, a − 1 has one exactly when a − 1 > 1, that is,
+   a ≠ 2.
 +  **n = 2**: a² − 1 = (a − 1)(a + 1).  An odd prime r that divides
    a + 1 is primitive, since it would otherwise divide
    (a + 1) − (a − 1) = 2; and a + 1 has an odd prime divisor unless it
-   is a power of 2.  Conversely, if a + 1 is a power of 2, a prime
-   divisor of a² − 1 divides a − 1 or is 2, and 2 divides a − 1 then
-   (Huppert and Blackburn, the proof of IX.8.3).
+   is a power of 2 (Huppert and Blackburn, the proof of IX.8.3, from
+   (a + 1, a − 1) ≤ 2).  Conversely, if a + 1 is a power of 2, a prime
+   divisor of a² − 1 divides a − 1 or is 2, and 2 then divides a − 1 as
+   well.
 +  **n = 3**: a³ − 1 = (a − 1)(a² + a + 1).  A prime r ≠ 3 that divides
    a² + a + 1 is primitive: if it divided a − 1, it would divide
    a² + a + 1 − (a − 1)(a + 2) = 3.  And one exists for a ≥ 2:
@@ -52,6 +54,12 @@ and no aᵈ − 1 for a proper divisor d of n.  The identities between
 polynomials in a are proved by agda-stdlib's ring solver, for a = b + 1
 where a subtraction occurs, so that `∸` is exact.
 
+The equivalences for n = 1 and n = 2 hold for every a.  For a ≤ 1,
+a¹ − 1 and a² − 1 are 0 in ℕ: every prime is a primitive prime divisor
+of a¹ − 1, and a ≠ 2; and none is one of a² − 1, since every prime
+divides a¹ − 1, and a + 1, which is 1 or 2, is a power of 2.  The
+existence for n = 3, 4 and 6 needs a ≥ 2.
+
 <!--
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
@@ -65,7 +73,7 @@ open import Data.Empty                  using  ( ⊥-elim )
 open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _+_ ; _*_
                                                ; _∸_ ; _^_ ; _<_ ; z≤n
                                                ; s≤s ; z<s ; s<s ; NonZero
-                                               ; >-nonZero ; >-nonZero⁻¹ )
+                                               ; >-nonZero )
 open import Data.Nat.Divisibility       using  ( _∣_ ; _∤_ ; divides ; _∣?_
                                                ; _∣0 ; ∣-trans ; ∣m⇒∣m*n
                                                ; ∣n⇒∣m*n ; m∣m*n ; ∣m∣n⇒∣m+n
@@ -75,13 +83,12 @@ open import Data.Nat.Divisibility       using  ( _∣_ ; _∤_ ; divides ; _∣?
 open import Data.Nat.Primality          using  ( Prime ; prime? ; prime[2]
                                                ; ¬prime[1] ; euclidsLemma
                                                ; prime⇒irreducible )
-open import Data.Nat.Properties         using  ( +-assoc ; +-comm ; *-assoc
-                                               ; *-comm ; *-identityʳ
-                                               ; *-identityˡ ; *-distribʳ-∸
-                                               ; ^-distribˡ-+-* ; m+n∸n≡m
-                                               ; m∸n+n≡m ; +-mono-≤ ; ≤-refl
-                                               ; ≤-trans ; <-trans ; <-irrefl
-                                               ; <⇒≱ ; m≤m*n ; m^n>0 ; m^n≢0 )
+open import Data.Nat.Properties         using  ( +-assoc ; +-comm
+                                               ; *-identityʳ ; *-identityˡ
+                                               ; *-distribʳ-∸ ; ^-distribˡ-+-*
+                                               ; m+n∸n≡m ; m∸n+n≡m ; +-mono-≤
+                                               ; ≤-refl ; ≤-trans ; <-trans
+                                               ; m≤m*n ; m^n>0 ; m^n≢0 ; _≟_ )
 open import Data.Nat.Solver             using  ( module +-*-Solver )
 open import Data.Product.Base           using  ( _,_ ; _×_ ; ∃-syntax )
 open import Data.Sum.Base               using  ( _⊎_ ; inj₁ ; inj₂ )
@@ -89,7 +96,8 @@ open import Function.Bundles            using  ( _⇔_ ; mk⇔ ; Equivalence )
 open import Relation.Binary.PropositionalEquality
                                         using  ( _≡_ ; _≢_ ; refl ; sym ; trans
                                                ; cong ; subst )
-open import Relation.Nullary.Decidable  using  ( from-yes ; from-no )
+open import Relation.Nullary.Decidable  using  ( Dec ; from-yes ; from-no
+                                               ; _×?_ ; _⊎?_ )
 open import Relation.Nullary.Negation   using  ( ¬_ ; contradiction )
 
 -- Imports from agda-groups ----------------------------------------------------
@@ -97,8 +105,8 @@ open import Groups.Arithmetic.Basic   using  ( ∃prime∣ ; ∃prime≢∣ ; ^�
 open import Groups.Arithmetic.PrimitiveDivisors
                                       using  ( PrimitivePrimeDivisor ; ∃ppd?
                                              ; ppd-divisors )
-open import Groups.Sylow.PrimePowers  using  ( PowerOf ; ∣-powerOf
-                                             ; powerOf∧≢1⇒p∣ )
+open import Groups.Sylow.PrimePowers  using  ( PowerOf ; ¬powerOf ; ∣-powerOf
+                                             ; powerOf∧≢1⇒p∣ ; powerOf? )
 
 open +-*-Solver using ( solve ; _:=_ ; _:+_ ; _:*_ ; con )
 open Equivalence using ( from )
@@ -225,43 +233,45 @@ since 4(a² + a + 1) = (2a + 1)² + 3: if 9 divided it, 3 would divide
 3.
 
 ```agda
--- A prime that divides a − 1 and a² + a + 1 is 3.
-∣∣⇒3 : ∀ {r} a → Prime r → r ∣ a ∸ 1 → r ∣ a ^ 2 + a + 1 → r ≡ 3
-∣∣⇒3 zero         pr _    r∣1  = ⊥-elim (∤1 pr r∣1)
-∣∣⇒3 {r} (suc b)  pr r∣b  r∣X  =
-  ∣prime⇒≡ pr prime[3]
-    (∣m+n∣m⇒∣n (subst (r ∣_) eq r∣X) (∣m⇒∣m*n (suc b + 2) r∣b))
-  where
-  eq : suc b ^ 2 + suc b + 1 ≡ b * (suc b + 2) + 3
-  eq = solve 1
-    (λ b →  (con 1 :+ b) :* ((con 1 :+ b) :* con 1) :+ (con 1 :+ b) :+ con 1
-            := b :* ((con 1 :+ b) :+ con 2) :+ con 3)
-    refl b
+private
+  -- A prime that divides a − 1 and a² + a + 1 is 3.
+  ∣∣⇒3 : ∀ {r} a → Prime r → r ∣ a ∸ 1 → r ∣ a ^ 2 + a + 1 → r ≡ 3
+  ∣∣⇒3 zero         pr _    r∣1  = ⊥-elim (∤1 pr r∣1)
+  ∣∣⇒3 {r} (suc b)  pr r∣b  r∣X  =
+    ∣prime⇒≡ pr prime[3]
+      (∣m+n∣m⇒∣n (subst (r ∣_) eq r∣X) (∣m⇒∣m*n (suc b + 2) r∣b))
+    where
+    -- a² + a + 1 = (a − 1)(a + 2) + 3, for a = b + 1.
+    eq : suc b ^ 2 + suc b + 1 ≡ b * (suc b + 2) + 3
+    eq = solve 1
+      (λ b →  (con 1 :+ b) :* ((con 1 :+ b) :* con 1) :+ (con 1 :+ b) :+ con 1
+              := b :* ((con 1 :+ b) :+ con 2) :+ con 3)
+      refl b
 
--- 9 does not divide a² + a + 1.
-9∤ : ∀ a → 9 ∤ a ^ 2 + a + 1
-9∤ a 9∣X = contradiction 9∣3 (from-no (9 ∣? 3))
-  where
-  t : ℕ
-  t = 2 * a + 1
+  -- 9 does not divide a² + a + 1.
+  9∤ : ∀ a → 9 ∤ a ^ 2 + a + 1
+  9∤ a 9∣X = contradiction 9∣3 (from-no (9 ∣? 3))
+    where
+    t : ℕ
+    t = 2 * a + 1
 
-  eq : 4 * (a ^ 2 + a + 1) ≡ t * t + 3
-  eq = solve 1
-    (λ a →  con 4 :* (a :* (a :* con 1) :+ a :+ con 1)
-            := (con 2 :* a :+ con 1) :* (con 2 :* a :+ con 1) :+ con 3)
-    refl a
+    eq : 4 * (a ^ 2 + a + 1) ≡ t * t + 3
+    eq = solve 1
+      (λ a →  con 4 :* (a :* (a :* con 1) :+ a :+ con 1)
+              := (con 2 :* a :+ con 1) :* (con 2 :* a :+ con 1) :+ con 3)
+      refl a
 
-  3∣X : 3 ∣ a ^ 2 + a + 1
-  3∣X = ∣-trans (divides 3 refl) 9∣X
+    3∣X : 3 ∣ a ^ 2 + a + 1
+    3∣X = ∣-trans (divides 3 refl) 9∣X
 
-  3∣t : 3 ∣ t
-  3∣t with euclidsLemma t t prime[3]
-             (∣m+n∣n⇒∣m  (subst (3 ∣_) eq (∣n⇒∣m*n 4 3∣X)) (divides 1 refl))
-  ... | inj₁ 3∣t′ = 3∣t′
-  ... | inj₂ 3∣t′ = 3∣t′
+    3∣t : 3 ∣ t
+    3∣t with euclidsLemma t t prime[3]
+               (∣m+n∣n⇒∣m  (subst (3 ∣_) eq (∣n⇒∣m*n 4 3∣X)) (divides 1 refl))
+    ... | inj₁ 3∣t′ = 3∣t′
+    ... | inj₂ 3∣t′ = 3∣t′
 
-  9∣3 : 9 ∣ 3
-  9∣3 = ∣m+n∣m⇒∣n (subst (9 ∣_) eq (∣n⇒∣m*n 4 9∣X)) (*-pres-∣ 3∣t 3∣t)
+    9∣3 : 9 ∣ 3
+    9∣3 = ∣m+n∣m⇒∣n (subst (9 ∣_) eq (∣n⇒∣m*n 4 9∣X)) (*-pres-∣ 3∣t 3∣t)
 ```
 
 The factor a² + 1 of a⁴ − 1: 4 never divides it.  If it did, 2 would
@@ -269,44 +279,35 @@ divide (a + 1)² = (a² + 1) + 2a, so 2 would divide a + 1, 4 would divide
 (a + 1)² and so 2a, and 2 would divide a, and so 1.
 
 ```agda
--- 4 does not divide a² + 1.
-4∤ : ∀ a → 4 ∤ a ^ 2 + 1
-4∤ a 4∣Y = ∤1 prime[2] (∣m+n∣m⇒∣n 2∣a+1 2∣a)
-  where
-  eq : (a + 1) * (a + 1) ≡ (a ^ 2 + 1) + 2 * a
-  eq = solve 1
-    (λ a →  (a :+ con 1) :* (a :+ con 1)
-            := (a :* (a :* con 1) :+ con 1) :+ con 2 :* a)
-    refl a
+private
+  -- 4 does not divide a² + 1.
+  4∤ : ∀ a → 4 ∤ a ^ 2 + 1
+  4∤ a 4∣Y = ∤1 prime[2] (∣m+n∣m⇒∣n 2∣a+1 2∣a)
+    where
+    -- (a + 1)² = (a² + 1) + 2a.
+    eq : (a + 1) * (a + 1) ≡ (a ^ 2 + 1) + 2 * a
+    eq = solve 1
+      (λ a →  (a :+ con 1) :* (a :+ con 1)
+              := (a :* (a :* con 1) :+ con 1) :+ con 2 :* a)
+      refl a
 
-  2∣a+1 : 2 ∣ a + 1
-  2∣a+1 with euclidsLemma (a + 1) (a + 1) prime[2]
-               (subst  (2 ∣_) (sym eq)
-                       (∣m∣n⇒∣m+n (∣-trans (divides 2 refl) 4∣Y) (m∣m*n a)))
-  ... | inj₁ h = h
-  ... | inj₂ h = h
+    -- 2 divides (a + 1)², so it divides a + 1 ...
+    2∣a+1 : 2 ∣ a + 1
+    2∣a+1 with euclidsLemma (a + 1) (a + 1) prime[2]
+                 (subst  (2 ∣_) (sym eq)
+                         (∣m∣n⇒∣m+n (∣-trans (divides 2 refl) 4∣Y) (m∣m*n a)))
+    ... | inj₁ h = h
+    ... | inj₂ h = h
 
-  2∣a : 2 ∣ a
-  2∣a = *-cancelˡ-∣ 2 (∣m+n∣m⇒∣n (subst (4 ∣_) eq (*-pres-∣ 2∣a+1 2∣a+1)) 4∣Y)
-```
-
-A number X > p that p² does not divide is not a power of p: p⁰ = 1 and
-p¹ = p are at most p, and p² divides every other power.
-
-```agda
--- A number X > p ≥ 1 that p² does not divide is not a power of p.
-¬powerOf : ∀ {p X} .{{_ : NonZero p}} → p < X → p * p ∤ X → ¬ PowerOf p X
-¬powerOf {p} p<X _ (zero , X≡1) =
-  <⇒≱ (subst (p <_) X≡1 p<X) (>-nonZero⁻¹ p)
-¬powerOf {p} p<X _ (suc zero , X≡p) =
-  <-irrefl (sym (trans X≡p (*-identityʳ p))) p<X
-¬powerOf {p} _ p²∤X (suc (suc k) , X≡) =
-  p²∤X (divides (p ^ k) (trans X≡ (trans  (sym (*-assoc p p (p ^ k)))
-                                          (*-comm (p * p) (p ^ k)))))
+    -- ... so 4 divides (a + 1)² and so 2a, and 2 divides a.
+    2∣a : 2 ∣ a
+    2∣a = *-cancelˡ-∣ 2  (∣m+n∣m⇒∣n  (subst (4 ∣_) eq (*-pres-∣ 2∣a+1 2∣a+1))
+                                    4∣Y)
 ```
 
 So a² + a + 1 has a prime divisor other than 3 when a ≥ 2, since it is
-at least 7.
+at least 7 and 9 does not divide it, so it is not a power of 3
+(`Groups.Sylow.PrimePowers`' `¬powerOf`).
 
 ```agda
 -- For a ≥ 2, a² + a + 1 has a prime divisor other than 3.
@@ -322,12 +323,24 @@ at least 7.
 #### The exceptions
 
 ```agda
--- The pairs (a, n) for which aⁿ − 1 has no primitive prime divisor:
--- (2, 1), (a, 2) with a + 1 a power of 2, and (2, 6).
+-- The exceptions of Zsigmondy's theorem, the pairs (a, n) with a ≥ 2 and
+-- n ≥ 1 for which aⁿ − 1 has no primitive prime divisor: (2, 1), (a, 2)
+-- with a + 1 a power of 2, and (2, 6).
 Exceptional : ℕ → ℕ → Type
 Exceptional a n =
   (a ≡ 2 × n ≡ 1) ⊎ (PowerOf 2 (a + 1) × n ≡ 2) ⊎ (a ≡ 2 × n ≡ 6)
+
+-- Whether (a, n) is exceptional is decidable.
+exceptional? : ∀ a n → Dec (Exceptional a n)
+exceptional? a n =  a ≟ 2 ×? n ≟ 1
+                    ⊎? powerOf? prime[2] (a + 1) ×? n ≟ 2
+                    ⊎? a ≟ 2 ×? n ≟ 6
 ```
+
+`Exceptional` lists the exceptions for a ≥ 2 alone.  For a ≤ 1 and
+n ≥ 3, aⁿ − 1 has no primitive prime divisor, since every prime divides
+a¹ − 1 = 0, and (a, n) is not exceptional: 1³ − 1 and 0⁴ − 1, say.  So
+`zsigmondy-small` assumes a ≥ 2.
 
 For (2, 1) and (2, 6) the decision `∃ppd?` finds no primitive prime
 divisor.  If a + 1 is a power of 2, a prime r that divides
@@ -366,18 +379,18 @@ ppd₁⇔ {a} {r} =
        (λ (pr , r∣) →  pr , subst (λ x → r ∣ x ∸ 1) (sym (^1 a)) r∣
                        , λ { (s≤s z≤n) (s≤s ()) })
 
--- ... so for a ≥ 2, a − 1 has one exactly when a ≠ 2.
-∃ppd₁⇔ : ∀ {a} → 1 < a → (∃[ r ] PrimitivePrimeDivisor a 1 r) ⇔ a ≢ 2
-∃ppd₁⇔ {a} 1<a =
+-- ... so a − 1 has one exactly when a ≠ 2 (for a ≤ 1, a − 1 is 0).
+∃ppd₁⇔ : ∀ {a} → (∃[ r ] PrimitivePrimeDivisor a 1 r) ⇔ a ≢ 2
+∃ppd₁⇔ {a} =
   mk⇔  (λ ∃r a≡2 → exceptional⇒∄ppd (inj₁ (a≡2 , refl)) ∃r)
-       (λ a≢2 → let r , pr , r∣ = ∃prime∣ (1<a∸1 a 1<a a≢2)
+       (λ a≢2 → let r , pr , r∣ = ∃prime∣∸1 a a≢2
                 in  r , (ppd₁⇔ .from (pr , r∣)))
   where
-  1<a∸1 : ∀ a → 1 < a → a ≢ 2 → 1 < a ∸ 1
-  1<a∸1 zero                 ()
-  1<a∸1 (suc zero)           (s≤s ())
-  1<a∸1 (suc (suc zero))     _ a≢2  = contradiction refl a≢2
-  1<a∸1 (suc (suc (suc _)))  _ _    = s≤s (s≤s z≤n)
+  ∃prime∣∸1 : ∀ a → a ≢ 2 → ∃[ r ] Prime r × r ∣ a ∸ 1
+  ∃prime∣∸1 zero                 _    = 2 , prime[2] , 2 ∣0
+  ∃prime∣∸1 (suc zero)           _    = 2 , prime[2] , 2 ∣0
+  ∃prime∣∸1 (suc (suc zero))     a≢2  = contradiction refl a≢2
+  ∃prime∣∸1 (suc (suc (suc _)))  _    = ∃prime∣ (s≤s (s≤s z≤n))
 ```
 
 #### The exponent 2: a² − 1 = (a − 1)(a + 1)
@@ -397,10 +410,9 @@ ppd₂ {a@(suc _)} {r}  pr r≢2  r∣   = ppd-divisors pr z<s r∣a²∸1 prope
                         (subst (λ x → r ∣ x ∸ 1) (^1 a) r∣a¹∸1) r∣)
   proper {suc (suc _)} _ (s≤s (s≤s ()))
 
--- ... so for a ≥ 2, a² − 1 has one exactly when a + 1 is not a power of 2.
-∃ppd₂⇔ : ∀ {a} → 1 < a
-  → (∃[ r ] PrimitivePrimeDivisor a 2 r) ⇔ (¬ PowerOf 2 (a + 1))
-∃ppd₂⇔ {a} _ =
+-- ... so a² − 1 has one exactly when a + 1 is not a power of 2.
+∃ppd₂⇔ : ∀ {a} → (∃[ r ] PrimitivePrimeDivisor a 2 r) ⇔ (¬ PowerOf 2 (a + 1))
+∃ppd₂⇔ {a} =
   mk⇔  (λ ∃r pow → exceptional⇒∄ppd (inj₂ (inj₁ (pow , refl))) ∃r)
        (λ ¬pow →  let r , pr , r≢2 , r∣ = ∃prime≢∣ prime[2] 0<a+1 ¬pow
                   in  r , ppd₂ pr r≢2 r∣)
@@ -565,9 +577,9 @@ zsigmondy-small {a} 1<a n∈ =
   exists : ∀ {n} → n ≡ 1 ⊎ n ≡ 2 ⊎ n ≡ 3 ⊎ n ≡ 4 ⊎ n ≡ 6
     → ¬ Exceptional a n → ∃[ r ] PrimitivePrimeDivisor a n r
   exists (inj₁ refl)                      ¬exc =
-    (∃ppd₁⇔ 1<a) .from (λ a≡2 → ¬exc (inj₁ (a≡2 , refl)))
+    ∃ppd₁⇔ .from (λ a≡2 → ¬exc (inj₁ (a≡2 , refl)))
   exists (inj₂ (inj₁ refl))               ¬exc =
-    (∃ppd₂⇔ 1<a) .from (λ pow → ¬exc (inj₂ (inj₁ (pow , refl))))
+    ∃ppd₂⇔ .from (λ pow → ¬exc (inj₂ (inj₁ (pow , refl))))
   exists (inj₂ (inj₂ (inj₁ refl)))        _    = ∃ppd₃ 1<a
   exists (inj₂ (inj₂ (inj₂ (inj₁ refl)))) _    = ∃ppd₄ 1<a
   exists (inj₂ (inj₂ (inj₂ (inj₂ refl)))) ¬exc =

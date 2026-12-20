@@ -18,9 +18,10 @@ the order of 2 modulo 7, given and found by the search; the group of
 units U(ℤ/7), of order 6, with the residues and products of its elements, the
 inverse of 3, which Bézout's identity gives, the group laws at 3 and 4,
 and the powers of 3, which run through U(ℤ/7); and Fermat's little
-theorem for 7, with the orders of 3 and 2 modulo 7.  Each evaluation is a
-named definition proved by `refl`, so that `--profile=definitions`
-reports its time.
+theorem for 7, with the orders of 3 and 2 modulo 7, and the order of 3
+modulo 7 as the order of [3] in U(ℤ/7).  Each evaluation is a named
+definition proved by `refl`, so that `--profile=definitions` reports its
+time.
 
 <!--
 ```agda
@@ -48,8 +49,9 @@ open import Groups.Arithmetic.Basic   using  ( ∃prime∣ ; ∃prime≢∣ ; ^�
                                              ; order-∣⇔ ; order-unique
                                              ; ∣⇒∃order )
 open import Groups.Arithmetic.Fermat  using  ( fermat ; fermat-∤ ; ∃order
-                                             ; order∣p∸1 )
+                                             ; order∣p∸1 ; orderModulo-ord )
 open import Groups.Finite.Group       using  ( FiniteGroup )
+open import Groups.Subgroups.Cyclic   using  ( module Cyclic )
 open import Groups.Subgroups.Notions  using  ( module Notions )
 open import Groups.Sylow.PrimePowers  using  ( powerOf? )
 open import Groups.Tables.Basic       using  ( FinGroup )
@@ -131,6 +133,7 @@ open Units prime[7] using  ( residue ; residue<p ; p∤residue
                            ; ·ᵤ-inverseˡ ; ·ᵤ-inverseʳ ; units ; U ; ∣U∣≡p∸1
                            ; residue-^ⁿ )
 open Notions U using ( _^ⁿ_ )
+open Cyclic U using ( ord )
 
 -- The class of 3 modulo 7.
 [3] : Fin (7 ∸ 1)
@@ -239,5 +242,13 @@ residue-3⁴ = residue-^ⁿ 3 (from-no (7 ∣? 3)) 4
 -- ... which divides 7 − 1.
 3∣6 : 3 ∣ 7 ∸ 1
 3∣6 = order∣p∸1 prime[7] ord₇2
+
+-- The order of [3] in U(ℤ/7) is the order of 3 modulo 7 ...
+ord[3] : OrderModulo 3 (ord [3]) 7
+ord[3] = orderModulo-ord prime[7] (from-no (7 ∣? 3))
+
+-- ... which is 6.
+ord[3]≡6 : ord [3] ≡ 6
+ord[3]≡6 = order-unique ord[3] (∃order prime[7] (from-no (7 ∣? 3)) .proj₂)
 ```
 
