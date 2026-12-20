@@ -69,8 +69,7 @@ open import Agda.Primitive using () renaming ( Set to Type )
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Algebra.Bundles              using  () renaming
                                          ( CommutativeRing to CommutativeRingˢ )
-open import Data.Bool.Base               using  ( Bool ; true ; false
-                                                ; if_then_else_ )
+open import Data.Bool.Base               using  ( if_then_else_ )
 open import Data.Empty                   using  ( ⊥-elim )
 open import Data.Fin.Base                using  ( Fin ; zero ; suc ; toℕ
                                                 ; punchIn ; punchOut ; inject₁
@@ -120,7 +119,6 @@ open import Fields.Basic             using  ( FinField )
 open import LinearAlgebra.Basic      using  ( module Vectors )
 open import LinearAlgebra.Matrices   using  ( module Matrices )
 open import LinearAlgebra.Span       using  ( module Span )
-open import Groups.Finite.Setoid     using  ( FiniteSetoid )
 open import Groups.Finite.Subset     using  ( DecSubset )
 
 open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; step-≡-⟨ ; step-≡-∣ ; _∎ )
@@ -144,8 +142,7 @@ module Determinant (𝔽 : FinField) where
 
   open import Algebra.Properties.Semiring.Sum
       (CommutativeRingˢ.semiring commutativeRingˢ)
-    using ( ∑-distrib-+ ; *-distribˡ-sum ; *-distribʳ-sum ; sum-replicate-zero
-          ; ∑-comm )
+    using ( ∑-distrib-+ ; *-distribˡ-sum ; *-distribʳ-sum ; sum-replicate-zero )
   open import Algebra.Properties.Ring (CommutativeRingˢ.ring commutativeRingˢ)
     using ( [-x][-y]≈xy )
   open import Algebra.Properties.CommutativeSemigroup
@@ -500,13 +497,6 @@ associativity and commutativity.
 Replacing a row below the first replaces a row of every minor.
 
 ```agda
-  private
-    -- An application of a conditional.
-    if-app : ∀ {n} (b : Bool) (u v : Vectorᶠ n) k
-      → (if b then u else v) k ≡ (if b then u k else v k)
-    if-app true   u v k = refl
-    if-app false  u v k = refl
-
   -- A minor of A with the row r + 1 replaced.
   minor-≔ : ∀ {n} j (A : Matrixᶠ (suc n)) r (v : Vectorᶠ (suc n))
     → minor j (A [ suc r ]≔ v) ≈ᴹ minor j A [ r ]≔ (v ∘ punchIn j)
@@ -1317,8 +1307,7 @@ r by ∑ cᵢ Aᵢ gives the zero row, and the determinant is linear in it and
 vanishes on the terms with two equal rows.
 
 ```agda
-  open Vectors 𝔽 using ( Vector ; 0ᵛ ; _≟ᵛ_ ; combination ; combination-0ᵛ
-                       ; vectors )
+  open Vectors 𝔽 using ( Vector ; 0ᵛ ; _≟ᵛ_ ; combination-0ᵛ )
   open Matrices 𝔽 using ( _*ᵥ_ ; *ᵥ-· ; *ᵥ-I ; ·-assoc ; ·-identityˡ
                         ; ·-identityʳ ; lookup-combination )
   open Span 𝔽 using ( Independent ; InSpan ; inSpan? ; spans )
@@ -1386,6 +1375,7 @@ vanishes on the terms with two equal rows.
       C = leftInverse B
       CB = leftInverse-· B (rightInverse⇒independent B A BA)
 
+      -- C = C (B A) = (C B) A = A.
       C≡A : C ≡ A
       C≡A = begin
         C              ≡⟨ ·-identityʳ C ⟨
@@ -1499,7 +1489,8 @@ The determinant's half.  A combination c A = 0 with c ≠ 0 has some c_r ≠
       det {n} I         ≡⟨ det-I {n} ⟩
       1#                ∎)
 
-    -- No nonzero combination of the rows is 0, by a search of Fⁿ.
+    -- A nonzero determinant makes the rows independent: a combination
+    -- c A = 0 with c ≠ 0 would make it 0.
     from : det A ≢ 0# → Invertible A
     from detA≢0 = Equivalence.from (invertible⇔independent A) independent
       where

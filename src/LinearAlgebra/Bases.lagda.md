@@ -23,8 +23,9 @@ qᵏ vectors outside the span of b (`LinearAlgebra.Span`'s
 numbered by pairs, the number of b and the position of the vector among
 those outside its span, read in agda-stdlib's `combine` and `remQuot`, as
 `Groups.Permutations.Symmetric` numbers the permutations.  Their number is
-then (qⁿ − 1)(qⁿ − q) ⋯ (qⁿ − q^(k−1)) by construction (`∣frames∣`, by
-`refl`), and this enumeration is the one GL_n(F) is given
+then (qⁿ − 1)(qⁿ − q) ⋯ (qⁿ − q^(k−1)) by construction (`∣frames∣`, an
+induction whose every step is `refl`), and this enumeration is the one
+GL_n(F) is given
 (`Groups.Linear.Basic`).
 
 The textbook's count, the number of independent k-tuples among all the
@@ -64,7 +65,6 @@ open import Relation.Binary.PropositionalEquality
                                          renaming ( setoid to ≡-setoid )
 
 import Algebra.Properties.Monoid.Sum *-1-monoid as Product
-import Data.Product.Base
 import Data.Vec.Properties
 open import Relation.Unary               using  ( _∉_ )
 import Relation.Binary.Construct.On as On
@@ -108,7 +108,7 @@ Everything below is over one field 𝔽, the parameter of the module
 ```agda
 module Bases (𝔽 : FinField) where
   open FinField 𝔽 using ( q )
-  open Vectors 𝔽 using ( Vector ; e ; vectors ; tuples )
+  open Vectors 𝔽 using ( Vector ; vectors ; tuples )
   open Span 𝔽
     using ( InSpan ; span ; Independent ; independent? ; ∣∁span∣
           ; independent-∷ ; independent-∷⁻ )
@@ -230,7 +230,6 @@ reads a position across that equation without evaluating its proof.
                        λ {x} {y} e → onNumber x y e
         }
         where
-        open Data.Product.Base using ( _×_ )
 
         onFrame : (x : Fin (size 𝐹 * r)) (y : Frame n (suc k))
           → proj₁ y ≡ proj₁ (fromPair (remQuot {size 𝐹} r x)) → to y ≡ x

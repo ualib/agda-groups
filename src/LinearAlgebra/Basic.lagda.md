@@ -29,7 +29,7 @@ The vectors of length n over a finite setoid of size m with
 propositional equality form a finite setoid of size mⁿ, numbered in base
 m: the number of a₀ a₁ … is idx(a₀) + idx(a₁) m + ⋯, computed by
 agda-stdlib's built-in division and remainder.  So Fⁿ is a finite setoid
-of size qⁿ, and the n-tuples of vectors are one of size (qⁿ)ⁿ.
+of size qⁿ, and the k-tuples of vectors are one of size (qⁿ)ᵏ.
 
 <!--
 ```agda

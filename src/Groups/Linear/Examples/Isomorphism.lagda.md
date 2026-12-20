@@ -13,9 +13,10 @@ This is the `Groups.Linear.Examples.Isomorphism` module of the agda-groups libra
 **GL₂(2) ≅ S₃** (Rose, Exercise 44, p. 21: "GL₂(ℤ₂) ≅ Σ₃"; Wilson, p.
    44), through the action of GL₂(2) on the three nonzero vectors of F₂²:
    g is sent to the permutation of their positions that g⁻¹ makes, a
-   homomorphism into Sym(3), and onto it.  The six permutations are
-   computed, each checked by Agda by evaluation, and the laws of the
-   isomorphism are decided over the six elements of each group.
+   homomorphism into Sym(3), and onto it.  The map is given by a table of
+   indices; that each of its six permutations is the one g⁻¹ makes is
+   decided (`h-is-the-action`), and so are the laws of the isomorphism,
+   over the six elements of each group.
 
 <!--
 ```agda
@@ -43,8 +44,11 @@ open import Setoid.Homomorphisms.Isomorphisms  using  ( _≅_ )
 open import Fields.Basic                   using  ( FinField )
 open import Fields.PrimeField              using  ( primeField )
 open import Groups.Finite.Group            using  ( FiniteGroup )
+open import Groups.Finite.Setoid           using  ( FiniteSetoid )
 open import Groups.Homomorphisms.Basic     using  ( module Isomorphisms )
 open import Groups.Linear.Basic            using  ( module GeneralLinear )
+open import Groups.Linear.GL               using  ( module GLTheory )
+open import Groups.Permutations.Actions    using  ( Action )
 open import Groups.Permutations.Symmetric  using  ( Sym ; symGroup ; Perm ; rank
                                                   ; unrank ; _∘ₚ_ )
 open import LinearAlgebra.Matrices         using  ( module Matrices )
@@ -54,10 +58,11 @@ open import LinearAlgebra.Matrices         using  ( module Matrices )
 The isomorphism sends the k-th element of GL₂(2) to the φ(k)-th
 permutation of Sym(3), the permutation that g⁻¹ makes of the positions of
 the three nonzero vectors of F₂² under the action of `Groups.Linear.GL`:
-φ is the table 2, 3, 0, 5, 1, 4, which Agda computed from that action on
-the issue's branch, and ψ = 2, 4, 0, 1, 5, 3 is its inverse.  The tables
-are not trusted: the laws of an isomorphism are decided over the elements
-of the two groups, so a wrong table would not check.
+φ is the table 2, 3, 0, 5, 1, 4, and ψ = 2, 4, 0, 1, 5, 3 is its inverse.
+The tables are not trusted: that φ's permutations are those of the
+action is decided at each of the six elements and three vectors
+(`h-is-the-action`), and the laws of an isomorphism are decided over the
+elements of the two groups, so a wrong table would not check.
 
 ```agda
 private
@@ -166,6 +171,22 @@ private
   -- k undoes h.
   k∘h : ∀ g → L₂.matrix (kto (hto g)) ≡ L₂.matrix g
   k∘h g = idx-injᴳ {kto (hto g)} {g} (k∘h-table (idxᴳ g))
+
+  -- The position to which g⁻¹ moves the i-th nonzero vector of F₂².
+  move : FiniteGroup.Carrier (L₂.GL 2) → Fin 3 → Fin 3
+  move g i = FiniteSetoid.idx (GLTheory.nonzeroFinite 𝔽₂ 2)
+               (Action._·_ (GLTheory.onVectors 𝔽₂ 2)
+                           (FiniteSetoid.enum (GLTheory.nonzeroFinite 𝔽₂ 2) i)
+                           (g L₂.⁻¹))
+
+  -- The table is the action: for each of the six elements g, h g is the
+  -- permutation of the positions that g⁻¹ makes, decided.
+  h-is-the-action : ∀ j i
+    → lookup (Perm.images (hto (lookup elements j))) i
+      ≡ move (lookup elements j) i
+  h-is-the-action = from-yes (all? (λ j → all? (λ i →
+    lookup (Perm.images (hto (lookup elements j))) i
+      ≟ᶠ move (lookup elements j) i)))
 
 -- GL₂(2) ≅ S₃ (Rose, Exercise 44; Wilson, p. 44).
 GL₂[2]≅S₃ : FiniteGroup.algebra (L₂.GL 2) ≅ FiniteGroup.algebra (Sym 3)

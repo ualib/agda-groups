@@ -412,6 +412,7 @@ entry (k, k); on it, z_kk = z_00 from the transvection k 0 at (k, 0).
       Z = matrix z
       c₀ = entries Z zero zero
 
+      -- z commutes with each transvection, so z_ki δ_jl = δ_ki z_jl.
       rel : ∀ i j (i≢j : i ≢ j) k l
         → entries Z k i * Iᶠ j l ≡ Iᶠ k i * entries Z j l
       rel i j i≢j = transvectionᴹ-commutes Z i j (c (transvection i j i≢j))

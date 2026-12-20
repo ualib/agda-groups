@@ -15,11 +15,13 @@ S₃ is `Groups.Linear.Examples.Isomorphism`'s):
 
 +  **Their orders**: |GL₂(2)| = 6, |GL₂(3)| = 48 (Isaacs, § 1F, p. 40:
    "GL(2, 3), which has order 48") and |GL₃(2)| = 168 (Rose, Exercise 385:
-   "Let G = GL₃(ℤ₂).  (i) Then |G| = 168"), each the size of the enumeration
-   by ordered bases, so `refl`; and the order formula's product, evaluated.
-+  **The textbook's counts**: the invertible matrices among the 81
-   matrices over ℤ/3 of size 2 and among the 512 over ℤ/2 of size 3,
-   decided by the determinant, number 48 and 168.
+   "Let G = GL₃(ℤ₂).  (i) Then |G| = 168"), by `refl`.  The order is the
+   size of the enumeration by ordered bases, which is `Fin` of the order
+   formula's product by construction, so these evaluate the formula, as
+   `formula[3,2]` does.
++  **The textbook's counts**, which check the enumeration: the invertible
+   matrices among the 81 matrices over ℤ/3 of size 2 and among the 512
+   over ℤ/2 of size 3, decided by the determinant, number 48 and 168.
 +  **SL₂(3) and the center of GL₂(3)**: |SL₂(3)| = 24, as a subgroup and
    as a finite group of its own, by evaluation; and, as instances of
    `Groups.Linear.SL`'s theorems, written in the names their types use
@@ -35,7 +37,6 @@ S₃ is `Groups.Linear.Examples.Isomorphism`'s):
 module Groups.Linear.Examples.Orders where
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Nat.Base                      using  ( ℕ )
 open import Data.Nat.Primality                 using  ( prime? )
 import Data.Nat.Base
 import Data.Fin.Base
@@ -82,7 +83,7 @@ private
 #### The orders
 
 ```agda
--- |GL₂(2)| = 6, |GL₂(3)| = 48 and |GL₃(2)| = 168, by the enumeration.
+-- |GL₂(2)| = 6, |GL₂(3)| = 48 and |GL₃(2)| = 168, by the order formula.
 ∣GL₂[2]∣ : FiniteGroup.order (L₂.GL 2) ≡ 6
 ∣GL₂[2]∣ = refl
 

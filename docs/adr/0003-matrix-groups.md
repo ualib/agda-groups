@@ -119,10 +119,15 @@ of a commutative ring, 0 ≠ 1, and an inverse map with a⁻¹ a = 1 for a ≠
 agda-algebras has commutative rings and no fields.  Reaching the field's
 operations through the record cost nothing measurable: 270, 396 and 280
 ms against 257, 292 and 270 ms for 20,000 multiplications and additions
-modulo 7.  agda-stdlib's ring solver does not serve such a field: over
-operations that do not compute, its normal forms keep coefficients such
-as 1 · 1 that do not reduce to 1, so its proofs fail even for identities
-with no constants; the identities are proved by hand.
+modulo 7.  agda-stdlib's `Algebra.Solver.Ring.Simple` does not serve
+such a field: over operations that do not compute, its normal forms keep
+coefficients such as 1 · 1 that do not reduce to 1 (`UnequalTerms`).
+Its `Algebra.Solver.Ring.NaturalCoefficients.Default`, over the
+commutative semiring of the field, does, for identities without
+negation: it proved (b + c) a = b a + c a, (a + b)² = a² + (ab + ab) +
+b², (ab)(cd) = (ac)(bd) and 1 · a · 1 = a over an arbitrary field (the
+review of [#62], and again on 2026-12-20).  The identities of the
+modules are proved by hand.
 
 **Status**.  Adopted 2026-12-19; `Fields.Basic` and `Fields.PrimeField`.
 A field of prime power order is not added here ([#53]).
@@ -182,14 +187,31 @@ follows:
 | `∼-trans`, implicit | | | 2,946 ms | 29 ms |
 
 The whole probe module exhausted 4 GB in 67 s with ordinary laws and
-checked in 2.9 s with irrelevant ones.  Evaluated by the library:
-|GL₂(3)| = 48 and |GL₃(2)| = 168 by `refl` in under 10 ms, the counts of
-the invertible matrices in 16 and 335 ms, an index round trip in GL₃(2)
-in 24 ms.
+checked in 2.9 s with irrelevant ones.  Evaluated by the library: the
+counts of the invertible matrices, decided by the determinant, 48 and
+168 in 16 and 335 ms, and an index round trip in GL₃(2) in 24 ms.  The
+order of GL_n(F) is the size of the enumeration, `Fin` of the order
+formula's product by construction, so |GL₂(3)| = 48 and |GL₃(2)| = 168 by
+`refl` (under 10 ms) evaluate the formula, not the enumeration; the
+counts of the invertible matrices are the check of the enumeration.
+
+**SL_n(F) as a group of its own** (`SLGroup`, by `AsGroup.asFiniteGroup`)
+is another matter: its elements are pairs of an element of GL_n(F) and a
+relevant proof that the determinant is 1.  The review of [#62] measured
+[#58]'s probe `two` in `SLGroup 2` over ℤ/3: a 4 GB heap exhausted after
+263 s, where [#58] measured 993 ms in a subgroup of Sym(m); with the
+membership written as `True (det g ≟ 1#)`, 21 ms.  The proof is an
+equation in `Fin q`, which carries nothing that a decision does not give
+back (agda-stdlib's `Decidable⇒UIP`).
 
 **Status**.  Adopted 2026-12-19; `Groups.Linear.Basic` and
-`Groups.Linear.GL`.  The irrelevant laws anticipate [#58]'s decision for
-`Perm`; if that issue decides otherwise, this record follows it.
+`Groups.Linear.GL`.  The irrelevant laws anticipated [#58]'s decision for
+`Perm`, which William took on 2026-12-20: irrelevant proofs, as here, and
+Sym(n)'s operations behind opaque names besides ([#64]); whether GL_n(F)'s
+operations should be opaque too is for [#59], which measures every
+construction.  SL_n(F)'s proof of membership stays relevant (William,
+2026-12-20), to be decided with that of every subgroup taken as a group
+in [#63].
 
 ## 4.  The determinant: expansion along the first row, with Hungerford's uniqueness
 
@@ -220,8 +242,9 @@ and deferring the determinant and SL_n(p) to another issue; William
 chose this one.  The module, 1,500 lines, checks in 1.1 s (Agda's
 `--profile=modules`, 2026-12-20, two rounds of 1,137 and 1,153 ms, one
 core, load 2; the control `Groups.Subgroups.Examples.Cosets` 148 and 142
-ms), the longest of the branch's sixteen modules, which check in 6.7 s
-together.
+ms), the longest of the modules of [#53]; with all of them, a cold `make
+check` grows from 22.2 s to 26.7 s (two runs each, `cf8c969` against
+the branch at `391b094`, the same day).
 
 **Status**.  Adopted 2026-12-19; `LinearAlgebra.Determinant`.  Open: the
 sign homomorphism of Sym(n), and the alternating groups as its kernel,
@@ -231,9 +254,10 @@ which Leibniz's route would have given.
 
 (See also [#53].)
 
-**Decision**.  The field and the linear algebra are libraries of their
-own inside this repository, `Fields` and `LinearAlgebra`, and the groups
-are `Groups.Linear`; Rotman leads the citations of the groups, and
+**Decision**.  The field and the linear algebra are namespaces of this
+library beside `Groups`, `Fields` and `LinearAlgebra`, to become
+libraries of their own (William intends it; the repositories exist), and
+the groups are `Groups.Linear`; Rotman leads the citations of the groups, and
 Hungerford those of the field and the determinant (William, 2026-12-19).
 
 +  **The modules**: `Fields.Basic`, `Fields.PrimeField`;
@@ -323,7 +347,8 @@ their opens' copies (`Cosets`, `OrbitsBy`), are [#59]'s to measure.
 ## References
 
 +  **Issues and pull requests**: [#53] (M5-8); [#54] (M5-9, ADR 0002);
-   [#58] (M2-6); [#59] (M1-6); [#62] (the pull request of [#53]);
+   [#58] (M2-6); [#59] (M1-6); [#62] (the pull request of [#53]); [#63]
+   (M2-7); [#64] (the pull request of [#58]);
    [agda-algebras#654].
 +  **Docs**: the note [`matrix-groups.md`]; ADR 0001
    [`0001-finite-groups.md`].
@@ -348,6 +373,8 @@ their opens' copies (`Cosets`, `OrbitsBy`), are [#59]'s to measure.
 [#58]: https://github.com/ualib/agda-groups/issues/58
 [#59]: https://github.com/ualib/agda-groups/issues/59
 [#62]: https://github.com/ualib/agda-groups/pull/62
+[#63]: https://github.com/ualib/agda-groups/issues/63
+[#64]: https://github.com/ualib/agda-groups/pull/64
 [agda-algebras#654]: https://github.com/ualib/agda-algebras/issues/654
 [`matrix-groups.md`]: ../notes/matrix-groups.md
 [`0001-finite-groups.md`]: 0001-finite-groups.md

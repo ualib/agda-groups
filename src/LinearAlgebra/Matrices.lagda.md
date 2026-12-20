@@ -27,9 +27,9 @@ An n × n **matrix** over a field F is given in two forms (William,
 
 The **bridge** between them is `toMatrix`, which tabulates a function,
 and `entries`, which reads a matrix's entries; the two are inverse
-(`bridge`, an `Inverse` of the setoids), and they carry the product and
-the identity of either form to the other's (`toMatrix-·`, `entries-·`,
-`toMatrix-I`).
+(`bridge`, an `Inverse` of the setoids); they carry the product of
+either form to the other's (`toMatrix-·`, `entries-·`), and the identity
+from functions to data (`toMatrix-I`).
 
 On data, the rows are vectors: v A is the combination of the rows of A
 with the coefficients v, the i-th row of A B is the i-th row of A times

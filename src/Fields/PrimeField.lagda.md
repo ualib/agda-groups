@@ -28,6 +28,14 @@ a, so x = y as both values are below p; and a one-to-one map of `Fin p`
 to itself is onto (`Groups.Finite.Setoid`'s `injective⇒onto-Fin`), so some
 x has x a = 1.
 
+The field's multiplicative group, `FinField.units (primeField p pr)`, is
+the group of units U(ℤ/p), on the nonzero elements of `Fin p`; it is the
+one the general linear groups use, as F^× (`Groups.Linear.SL`).
+`Groups.Tables.Units` builds U(ℤ/p) too, on `Fin (p − 1)`, with the
+inverse from Bézout's identity, for Fermat's little theorem.  The two are
+not yet related: issue 65 shares the product modulo n between the two
+modules and proves the groups isomorphic.
+
 <!--
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}

@@ -50,7 +50,6 @@ open import Relation.Binary.PropositionalEquality
 open import Relation.Nullary.Decidable   using  ( Dec ; yes ; no ; _→?_ )
 open import Relation.Unary               using  ( Pred ; _∉_ )
 
-import Data.Vec.Properties as Vecₚ
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Fields.Basic          using  ( FinField )

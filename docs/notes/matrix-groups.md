@@ -58,7 +58,9 @@ The candidates, one choice on each axis, are as follows:
    library's `Counting.finite` of a decidable subset), whose size is a
    count and the formula a theorem; or by **ordered bases**, a mixed
    radix whose i-th digit picks one of the pⁿ − pⁱ vectors outside the
-   span of the rows before it, so that the size is the product by
+   span of i rows already chosen (the frames put the new vector at the
+   head, outside the span of the rows after it), so that the size is the
+   product by
    definition and the index of a matrix is read off its rows; or no
    enumeration at all, only a decidable membership in the matrices and a
    count.
@@ -260,6 +262,9 @@ its measurement in ADR 0003, as follows:
    isomorphism are decided over the group's own enumeration, 313 ms for
    the 36 pairs.
 
-agda-stdlib's ring solver did not serve: over a field whose operations do
-not compute, its normal forms keep coefficients such as 1 · 1, so the
-field's identities are proved by hand.
+agda-stdlib's `Algebra.Solver.Ring.Simple` did not serve: over a field
+whose operations do not compute, its normal forms keep coefficients such
+as 1 · 1, so the field's identities are proved by hand.  Its
+`Algebra.Solver.Ring.NaturalCoefficients.Default`, over the field's
+commutative semiring, proves the identities without negation (found in
+the review of pull request 62).

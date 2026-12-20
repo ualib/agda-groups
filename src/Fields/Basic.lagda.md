@@ -156,10 +156,12 @@ Each law on the right is the law on the left read through commutativity.
 
 agda-stdlib's `CommutativeRing` of the field, whose equality is `≡` and
 whose operations are the record's, so that an identity agda-stdlib proves
-of it is an identity of the field as it stands.  (agda-stdlib's ring
-solver does not serve here: over a field whose operations do not compute,
-its normal forms keep coefficients such as 1 · 1 that do not reduce to
-1.)
+of it is an identity of the field as it stands.  (agda-stdlib's
+`Algebra.Solver.Ring.Simple` does not serve here: over a field whose
+operations do not compute, its normal forms keep coefficients such as
+1 · 1 that do not reduce to 1.  `Algebra.Solver.Ring.NaturalCoefficients`
+does, over the commutative semiring of `commutativeRingˢ`, for identities
+without negation.)
 
 ```agda
   -- The laws as agda-stdlib's structure of a commutative ring.
@@ -323,14 +325,15 @@ finite group, of order q − 1.
   nonzeroᵈ = ∁ zeroᵈ
 
   private
-    -- The product, the identity and the inverse of F^×.
+    -- The product of F^× ...
     _∙_ : Unit → Unit → Unit
     (a , a≢0) ∙ (b , b≢0) = a * b , *-≢0 a b a≢0 b≢0
 
-    -- The identity of F^×.
+    -- ... its identity ...
     ε : Unit
     ε = 1# , 1≢0
 
+    -- ... and its inverse.
     inv : Unit → Unit
     inv (a , a≢0) = a ⁻¹ , ⁻¹-≢0 a a≢0
 

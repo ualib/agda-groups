@@ -37,8 +37,8 @@ of q elements, as follows:
    "V# = V − {0} is a transitive GL(V)-set").  A nonzero vector v is the
    first row of an invertible matrix: with vᵣ ≠ 0, put v in place of row r
    of I and exchange rows 0 and r, which leaves a matrix of determinant ±
-   vᵣ.  So the stabilizer of a nonzero vector has order |GL_n(F)| / (qⁿ − 1),
-   by the orbit-stabilizer theorem.
+   vᵣ.  So the stabilizer of the first standard vector e₀ has order
+   |GL_n(F)| / (qⁿ − 1), by the orbit-stabilizer theorem.
 +  **The action on the points**, the nonzero vectors up to nonzero scalars
    (the 1-dimensional subspaces), of which there are (qⁿ − 1)/(q − 1)
    (Isaacs, Lemma 8.29: "of degree (q^n − 1)/(q − 1)"), each holding q −
