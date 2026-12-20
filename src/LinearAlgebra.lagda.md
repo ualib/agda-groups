@@ -31,7 +31,7 @@ modules are the following:
    independent k-tuples;
 +  `LinearAlgebra.Determinant`: alternating multilinear forms, the
    determinant by expansion along the first row, its uniqueness
-   (Hungerford, Theorem VII.3.3) and multiplicativity (Theorem
+   (Hungerford, Theorem VII.3.5(i)) and multiplicativity (Theorem
    VII.3.5(iii)), the invertible matrices, which are those of nonzero
    determinant (Proposition VII.3.7), and the transvections I + E_ij, of
    determinant 1.

@@ -12,9 +12,11 @@ This is the `LinearAlgebra.Bases` module of the agda-groups library.
 
 A **k-frame** of Fⁿ is a list of k linearly independent vectors, and an
 **ordered basis** is an n-frame.  The frames are counted as Rotman counts
-the ordered bases in the proof of his Theorem 8.5: "there are q^m − 1
-choices for v₁ (the zero vector is not a candidate), … there are q^m −
-q^i vectors not in ⟨v₁, …, v_i⟩".  Here the count is made into an
+the ordered bases in the proof of his Theorem 8.5 (pp. 219 to 220):
+"there are q^m − 1 candidates for v₁ (the zero vector is not a
+candidate)", and "we may choose v_{i+1} to be any vector not in ⟨v₁, …,
+v_i⟩, and so there are q^m − q^i candidates for v_{i+1}".  Here the count
+is made into an
 enumeration: a (k + 1)-frame is a k-frame b together with one of the qⁿ −
 qᵏ vectors outside the span of b (`LinearAlgebra.Span`'s
 `independent-∷` and `independent-∷⁻`), so the (k + 1)-frames are

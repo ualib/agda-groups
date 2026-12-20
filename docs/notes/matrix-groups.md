@@ -176,20 +176,21 @@ The determinant is the largest proof of the issue, larger than the order
 formula.  The routes weighed were the following, and William chose the
 first on 2026-12-19:
 
-+  **Expansion by minors, with Hungerford's uniqueness**.  The computed
-   form is the expansion along the first row (Hungerford, Proposition 3.6;
-   evaluated above).  The textbook's form is Hungerford's definition, the
-   unique alternating multilinear form with value 1 at I (Theorem 3.3 and
-   Definition 3.4), and det(AB) = det(A) det(B) is his Theorem 3.5(iii),
-   proved as he proves it: C ↦ det(CB) is alternating and multilinear, so
-   it is det(C) det(B) by uniqueness.  Three proofs, for every n, by
-   induction: the expansion is multilinear in each row; it vanishes on two
-   equal rows (rows below the first by the minors, rows 0 and 1 by
-   expanding twice and pairing the terms of each two columns, which works
-   in characteristic 2); and an alternating multilinear form D satisfies
-   D(A) = det(A) D(I), by expanding the first row, clearing its column
-   from the others, and applying the induction to the minor.  No sign of a
-   permutation is needed.  An estimate of 1,000 to 1,500 lines.
++  **Expansion by minors, with Hungerford's uniqueness**.  The computed form
+   is the expansion along the first row (Hungerford, Proposition VII.3.6,
+   which expands along every row and column; evaluated above).  The
+   textbook's form is Hungerford's definition, the unique alternating
+   multilinear form with value 1 at I (Theorem VII.3.3 and Definition
+   VII.3.4), and det(AB) = det(A) det(B) is his Theorem VII.3.5(iii), proved
+   as he proves it: C ↦ det(CB) is alternating and multilinear, so it is
+   det(C) det(B) by uniqueness.  Three proofs, for every n, by induction: the
+   expansion is multilinear in each row; it vanishes on two equal rows (rows
+   below the first by the minors, rows 0 and 1 by expanding twice and
+   pairing the terms of each two columns, which works in characteristic 2);
+   and an alternating multilinear form D satisfies D(A) = det(A) D(I), by
+   expanding the first row, clearing its column from the others, and
+   applying the induction to the minor.  No sign of a permutation is
+   needed.  An estimate of 1,000 to 1,500 lines.
 +  **Leibniz's sum over Sym(n)**, with the sign homomorphism, which the
    library lacks and which would also give the alternating groups as its
    kernel: the sum runs over the library's enumeration of Sym(n), and

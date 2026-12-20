@@ -14,9 +14,9 @@ The small general linear groups, evaluated by Agda, as follows (GL₂(2) ≅
 S₃ is `Groups.Linear.Examples.Isomorphism`'s):
 
 +  **Their orders**: |GL₂(2)| = 6, |GL₂(3)| = 48 (Isaacs, § 1F, p. 40:
-   "GL(2, 3), which has order 48") and |GL₃(2)| = 168 (Isaacs, p. 31;
-   Rotman, p. 227), each the size of the enumeration by ordered bases, so
-   `refl`; and the order formula's product, evaluated.
+   "GL(2, 3), which has order 48") and |GL₃(2)| = 168 (Rose, Exercise 385:
+   "Let G = GL₃(ℤ₂).  (i) Then |G| = 168"), each the size of the enumeration
+   by ordered bases, so `refl`; and the order formula's product, evaluated.
 +  **The textbook's counts**: the invertible matrices among the 81
    matrices over ℤ/3 of size 2 and among the 512 over ℤ/2 of size 3,
    decided by the determinant, number 48 and 168.
@@ -90,7 +90,7 @@ private
 ∣GL₂[3]∣ : FiniteGroup.order (L₃.GL 2) ≡ 48
 ∣GL₂[3]∣ = refl
 
--- ... and |GL₃(2)| = 168 (Isaacs, p. 31; Rotman, p. 227).
+-- ... and |GL₃(2)| = 168 (Rose, Exercise 385(i)).
 ∣GL₃[2]∣ : FiniteGroup.order (L₂.GL 3) ≡ 168
 ∣GL₃[2]∣ = refl
 

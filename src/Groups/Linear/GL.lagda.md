@@ -16,8 +16,9 @@ of q elements, as follows:
 +  **The order formula** (Rotman, Theorem 8.5: "|GL(m, q)| = (q^m − 1)(q^m
    − q) ⋯ (q^m − q^{m−1})"; Wilson, § 3.3.1, (3.1); Rose, 2.16; Isaacs,
    § 7A, p. 204).  Rotman proves it by a bijection of GL(V) with the
-   ordered bases, and by counting them: "there are q^m − 1 choices for v₁
-   … there are q^m − q^i vectors not in ⟨v₁, …, v_i⟩".  Here GL_n(F) is
+   ordered bases, and by counting them: "there are q^m − 1 candidates for
+   v₁ (the zero vector is not a candidate)", and "there are q^m − q^i
+   candidates for v_{i+1}" (pp. 219 to 220).  Here GL_n(F) is
    enumerated by its rows, which are an ordered basis
    (`Groups.Linear.Basic`), so its order is the number of ordered bases
    (`LinearAlgebra.Bases`), whose count is the product.
@@ -25,17 +26,19 @@ of q elements, as follows:
    matrices, decided by the determinant, number the same, since a finite
    setoid has one size (`∣invertible∣`).
 +  **The regular action on ordered bases**: GL_n(F) acts on the ordered
-   bases by b · g = b g, row by row, and regularly, as Aschbacher's
-   (13.1)(2) gives "the unique element of GL(V) with xᵢh = yᵢ" and
-   Rose's 2.16 says.
+   bases by b · g = b g, row by row, and regularly, since an element is
+   determined by the image of a basis, which may be any basis (Rose, 2.16:
+   "for any base w₁, …, wₙ of V there is a unique linear map θ : V → V
+   such that vᵢθ = wᵢ for i = 1, …, n"; Aschbacher's (13.1)(2) takes
+   "the unique element of GL(V) with xᵢh = yᵢ" as given).
 +  **The action on the nonzero vectors**, v · g = v g, which is transitive
-   (Dixon and Mortimer, § 2.8, p. 56: GL_d(F) on F^d "has two orbits,
-   namely {0}, and the set Ω = F^d \ {0} of nonzero vectors"; Rotman,
-   Theorem 9.28: "V# is a transitive GL(V)-set").  A nonzero vector v is
-   the first row of an invertible matrix: with vᵣ ≠ 0, put v in place of
-   row r of I and exchange rows 0 and r, which leaves a matrix of
-   determinant ± vᵣ.  So the stabilizer of a nonzero vector has order
-   |GL_n(F)| / (qⁿ − 1), by the orbit-stabilizer theorem.
+   (Dixon and Mortimer, § 2.8, p. 56: GL_d(F) on F^d "has two orbits, namely
+   {0}, and the set Ω = F^d \ {0} of nonzero vectors"; Rotman, Theorem 9.28:
+   "V# = V − {0} is a transitive GL(V)-set").  A nonzero vector v is the
+   first row of an invertible matrix: with vᵣ ≠ 0, put v in place of row r
+   of I and exchange rows 0 and r, which leaves a matrix of determinant ±
+   vᵣ.  So the stabilizer of a nonzero vector has order |GL_n(F)| / (qⁿ − 1),
+   by the orbit-stabilizer theorem.
 +  **The action on the points**, the nonzero vectors up to nonzero scalars
    (the 1-dimensional subspaces), of which there are (qⁿ − 1)/(q − 1)
    (Isaacs, Lemma 8.29: "of degree (q^n − 1)/(q − 1)"), each holding q −
@@ -193,7 +196,7 @@ module GLTheory (𝔽 : FinField) where
       B⁻¹B : (b : Frame n n) → inverse (fromFrame b) · proj₁ b ≡ I
       B⁻¹B b = inverse·matrix (fromFrame b)
 
-    -- The action is regular (Aschbacher (13.1)(2); Rose 2.16).
+    -- The action is regular (Rose, 2.16; Aschbacher (13.1)(2)).
     onBases-regular : Regular
     onBases-regular = transitive , free
       where

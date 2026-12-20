@@ -11,17 +11,17 @@ author: "the agda-groups development team"
 This is the `Groups.Linear.Basic` module of the agda-groups library.
 
 The **general linear group** GL_n(F) of a field F is the group of the
-invertible n × n matrices over F under multiplication (Rotman, p. 219:
-"GL(V) … the set of all nonsingular linear transformations"; for
-matrices, his p. 13).  Here F is a field on `Fin q` (`Fields.Basic`), and
-an element of GL_n(F) is a matrix held with its inverse, as
-`Groups.Permutations.Symmetric` holds a permutation with its inverse
-(ADR 0003): two elements are equal when their matrices are, the product
-of g and h is g h with inverse h⁻¹ g⁻¹, and the group laws are those of
-the product of matrices (`LinearAlgebra.Matrices`).  The two laws g g⁻¹ =
-I and g⁻¹ g = I are irrelevant fields, so that Agda never compares them
-when it compares two products; where a proof is needed, it is given back
-by agda-stdlib's `recompute` from the decided equality of matrices.
+invertible n × n matrices over F under multiplication (Rotman, p. 219: "the
+general linear group GL(V) is the group of all nonsingular linear
+transformations on V"; for matrices, his p. 13).  Here F is a field on `Fin
+q` (`Fields.Basic`), and an element of GL_n(F) is a matrix held with its
+inverse, as `Groups.Permutations.Symmetric` holds a permutation with its
+inverse (ADR 0003): two elements are equal when their matrices are, the
+product of g and h is g h with inverse h⁻¹ g⁻¹, and the group laws are those
+of the product of matrices (`LinearAlgebra.Matrices`).  The two laws g g⁻¹ =
+I and g⁻¹ g = I are irrelevant fields, so that Agda never compares them when
+it compares two products; where a proof is needed, it is given back by
+agda-stdlib's `recompute` from the decided equality of matrices.
 
 GL_n(F) is a finite group in the sense of ADR 0001, enumerated by its
 rows: the rows of an invertible matrix are an ordered basis of Fⁿ

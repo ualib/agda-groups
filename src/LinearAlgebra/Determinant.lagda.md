@@ -14,19 +14,22 @@ The determinant is given in two forms (William, 2026-12-19), the
 textbook's first, with the theorem that they agree, as ADR 0001's § 5
 asks, as follows:
 
-+  **The textbook's**: Hungerford's (§ VII.3).  A function D of n × n
-   matrices is *multilinear* when it is linear in each row, "f(X₁, …,
-   rXᵢ + sYᵢ, …, Xₙ) = r f(X₁, …, Xᵢ, …, Xₙ) + s f(X₁, …, Yᵢ, …, Xₙ)",
-   and *alternating* when "f(X₁, …, Xₙ) = 0 whenever Xᵢ = Xⱼ for some i ≠
-   j" (Definition VII.3.2); and "the unique alternating R-multilinear form
-   d : Mat_n R → R such that d(Iₙ) = 1_R is called the determinant
-   function" (Definition VII.3.4).  `IsDeterminant D` says that D is
-   such a form.
-+  **The computed**: the expansion along the first row (Hungerford,
-   Proposition VII.3.6), det A = ∑ⱼ (−1)ʲ a₀ⱼ det A₀ⱼ, where A₀ⱼ is the
-   minor of the entry (0, j), A without its first row and its j-th
-   column: `detᶠ`, on matrices as functions, and `det` on matrices as
-   data, through the bridge of `LinearAlgebra.Matrices`.
++  **The textbook's**: Hungerford's (§ VII.3).  A function f of n × n
+   matrices, a function of their rows, is *multilinear* when it is linear
+   in each row (Definition VII.3.1: "f(b₁, …, b_{i−1}, rb + sb′, b_{i+1},
+   …, bₙ) = r f(b₁, …, b_{i−1}, b, b_{i+1}, …, bₙ) + s f(b₁, …, b_{i−1},
+   b′, b_{i+1}, …, bₙ)"), and *alternating* when "f(b₁, …, bₙ) = 0
+   whenever bᵢ = bⱼ for some i ≠ j" (the text after Definition VII.3.1);
+   and "the unique alternating R-multilinear form d : Mat_n R → R such
+   that d(Iₙ) = 1_R is called the determinant function" (Definition
+   VII.3.4).  `IsDeterminant D` says that D is such a form.
++  **The computed**: the expansion along the first row, det A = ∑ⱼ (−1)ʲ
+   a₀ⱼ det A₀ⱼ, where A₀ⱼ is A without its first row and its j-th column,
+   called here the minor of the entry (0, j) (Hungerford's minor is its
+   determinant, |A₀ⱼ|): `detᶠ`, on matrices as functions, and `det` on
+   matrices as data, through the bridge of `LinearAlgebra.Matrices`.
+   Hungerford's Proposition VII.3.6 is the expansion along every row and
+   every column; the module proves the case of the first row.
 
 The theorems are as follows:
 
@@ -40,7 +43,7 @@ The theorems are as follows:
    included.  Rows 0 and s ≥ 2 equal reduce to rows 0 and 1 by
    exchanging rows 1 and s, which negates every minor;
 +  **every alternating multilinear form is a multiple of it**
-   (`uniqueness`, Hungerford, Theorem VII.3.3): D(A) = det(A) D(I).  By
+   (`uniqueness`, Hungerford, Theorem VII.3.5(i)): D(A) = det(A) D(I).  By
    induction on n, as follows: D is linear in the first row, which is
    ∑ⱼ a₀ⱼ eⱼ; with eⱼ as its first row, adding multiples of it to the
    other rows clears column j and changes nothing; the matrix left is eⱼ
@@ -397,7 +400,8 @@ A sum is linear, and negation passes through it.
 #### The expansion along the first row
 
 ```agda
-  -- The minor of the entry (0, j): the first row and the j-th column removed.
+  -- A without its first row and its j-th column, the minor of the entry
+  -- (0, j) here (Hungerford's minor is its determinant).
   minor : ∀ {n} → Fin (suc n) → Matrixᶠ (suc n) → Matrixᶠ n
   minor j A i k = A (suc i) (punchIn j k)
 
@@ -1159,7 +1163,7 @@ at I.  The rows of lift (j + 1) I are those of lift j I with rows 0 and j
 
 ```agda
   -- Every alternating multilinear form is a multiple of the determinant
-  -- (Hungerford, Theorem VII.3.3).
+  -- (Hungerford, Theorem VII.3.5(i)).
   uniqueness : ∀ {n} (D : Matrixᶠ n → F) → IsAlternatingMultilinear D
     → ∀ A → D A ≡ detᶠ A * D Iᶠ
   uniqueness {zero}   D am A =

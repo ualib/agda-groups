@@ -22,16 +22,18 @@ It holds the following:
    determinant u: `det-onto`, in the Agda Universal Algebra Library's
    `IsSurjective`.
 +  **SL_n(F)**, its kernel, the elements of determinant 1 (Rotman, p.
-   220; Rose, 3.28: "SLₙ(F) = Ker det"), a normal subgroup, of index q − 1
-   for n ≥ 1 (Isaacs, p. 204; Rotman, Lemma 8.6: |SL(m, q)| = |GL(m,
-   q)|/(q − 1)).  Two elements lie in one coset of SL_n(F) exactly when
+   220; Rose, 3.28: "Here Ker det = {x ∈ GLₙ(F): det x = 1}", the special
+   linear group), a normal subgroup, of index q − 1 for n ≥ 1 (Isaacs, p.
+   204; Wilson, p. 44: "a normal subgroup of index q − 1"; Rotman, Lemma
+   8.6, at t = q − 1, by the remark after it: |SL(m, q)| = |GL(m, q)|/(q −
+   1)).  Two elements lie in one coset of SL_n(F) exactly when
    they have the same determinant, so for n ≥ 1 the cosets are in
    bijection with F^×.  Taken as a
    finite group of its own (`Groups.Subgroups.Group`), it is `SLGroup n`.
 +  **The center** of GL_n(F), the nonzero scalar matrices (Aschbacher,
-   (13.4)(2): "Z(GL(V)) is the group of scalar maps"; Rotman, Theorem
-   8.9(i): "The center of GL(V) consists of all the nonzero scalar
-   transformations"; Wilson, p. 44), of order q − 1.  A scalar matrix
+   (13.4)(2): "Z(GL(V)) is the set of nonzero scalar transformations";
+   Rotman, Theorem 8.9(i): "The center of GL(V) is Z(V)", the scalar
+   transformations; Wilson, p. 44), of order q − 1.  A scalar matrix
    commutes with every matrix.  Conversely, a central z commutes with
    each transvection T = I + E_ij (i ≠ j), which has determinant 1 and so
    lies in GL_n(F); comparing the entries of z T = T z gives z_ki = 0 for
@@ -268,7 +270,8 @@ determinant u, so the determinant is onto F^×.
     1#                                               ∎
 
   -- ... of index q − 1 for n ≥ 1: its cosets are the fibers of the
-  -- determinant (Isaacs, p. 204; Rotman, Lemma 8.6).
+  -- determinant (Isaacs, p. 204; Wilson, p. 44; Rotman, Lemma 8.6, at
+  -- t = q − 1).
   index-SL : ∀ n .⦃ _ : NonZero n ⦄
     → Cosets.index (GL 𝔽 n) (SL n) ≡ FinField.q 𝔽 ∸ 1
   index-SL (suc n) =
@@ -291,7 +294,7 @@ determinant u, so the determinant is onto F^×.
           }))
       ∣units∣
 
-  -- So |GL_n(F)| = |SL_n(F)| (q − 1) (Rotman, Lemma 8.6).
+  -- So |GL_n(F)| = |SL_n(F)| (q − 1) (Rotman, Lemma 8.6, at t = q − 1).
   order-SL : ∀ n .⦃ _ : NonZero n ⦄ → FiniteGroup.order (GL 𝔽 n)
     ≡ Subgroups.∣_∣ (GL 𝔽 n) (SL n) Nat.* (FinField.q 𝔽 ∸ 1)
   order-SL n = trans  (Cosets.order≡∣H∣*index (GL 𝔽 n) (SL n))

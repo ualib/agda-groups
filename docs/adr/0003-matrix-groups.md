@@ -206,7 +206,7 @@ Theorem VII.3.5(iii) (William, 2026-12-19).
    1 by expanding twice and pairing the terms of the two orders of each
    pair of columns, which holds in characteristic 2; rows below the first
    through the minors; rows 0 and s ≥ 2 by exchanging rows 1 and s.
-+  **Uniqueness** (Theorem VII.3.3): an alternating multilinear form D
++  **Uniqueness** (Theorem VII.3.5(i)): an alternating multilinear form D
    has D(A) = det(A) D(I), by induction on n, with no sign of a
    permutation: expand the first row, clear its column from the other
    rows, apply the induction to the minor, and count the exchanges that
@@ -245,9 +245,10 @@ Hungerford those of the field and the determinant (William, 2026-12-19).
    8.6, Theorem 8.9(i), Theorem 9.28, Corollary VI.6(i)), with Wilson
    (§ 3.3), Rose (2.16, 2.17), Isaacs (§ 7A) and Aschbacher (§ 13) beside
    them; Hungerford's for the field and the determinant (Definition
-   III.1.5, Theorem VII.3.3, Definition VII.3.4, Theorem VII.3.5,
-   Propositions VII.3.6 and VII.3.7).  No book gives the orders of the
-   stabilizers for every n; they are the orbit-stabilizer theorem's.
+   III.1.5, Definitions VII.3.1 and VII.3.4, Theorem VII.3.5,
+   Propositions VII.3.6 and VII.3.7).  None of the books cited gives the
+   orders of the stabilizers for every n; they are the orbit-stabilizer
+   theorem's.
 
 **Evidence**.  Aschbacher states no order formula for GL_n(q) (only a
 table of the simple groups' orders, Table 16.1); Rotman numbers every
