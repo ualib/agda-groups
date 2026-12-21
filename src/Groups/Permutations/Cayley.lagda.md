@@ -80,7 +80,8 @@ open import Groups.Subgroups.Basic         using  ( module Subgroups )
 open import Groups.Subgroups.Group         using  ( module AsGroup )
 open import Groups.Permutations.Symmetric  using  ( Perm ; perm ; _∘ₚ_ ; idₚ
                                                   ; ⁻¹-cong ; symGroup ; Sym ; ι
-                                                  ; _⟨$⟩_ ; _∙ₛ_ )
+                                                  ; _⟨$⟩_ ; _∙ₛ_ ; images
+                                                  ; ∙ₛ≡∘ₚ ; εₛ≡idₚ ; ⁻¹ₛ≡⁻¹ )
                                            renaming ( setoid to permSetoid
                                                     ; _≈_ to _≈ₚ_
                                                     ; _≟_ to _≟ₚ_ )
@@ -210,9 +211,11 @@ The textbook's three facts: λ respects equality, λ(g h) = λ(g) ∘ λ(h), and
 So λ is a homomorphism, and a monomorphism, of G into Sym(|G|), in the
 Agda Universal Algebra Library's sense.  The product of the group
 Sym(|G|) is opaque (`Groups.Permutations.Symmetric`, `_∙ₛ_`), so the
-three proofs that read it (λ preserves it, the image is closed under it,
-and g ↦ λ(g) preserves the image's) unfold it in blocks of their own;
-λ and the facts above are stated with the permutations' own product.
+two proofs that read it (λ preserves it, and g ↦ λ(g) preserves the
+image's) unfold it in blocks of their own; the image's subgroup proof,
+whose witnesses `fromImage` reads, steps through `∙ₛ≡∘ₚ`, `εₛ≡idₚ` and
+`⁻¹ₛ≡⁻¹` instead and stays transparent.  λ and the facts above are
+stated with the permutations' own product.
 
 ```agda
   -- λ as a map of setoids.
@@ -250,15 +253,16 @@ products, the identity and inverses (λ(g⁻¹) is λ(g)⁻¹, the inverse vecto
   InImage : Pred (Perm order) α
   InImage σ = Σ[ g ∈ Carrier ] (leftRegular g ≈ₚ σ)
 
-  opaque
-    unfolding _∙ₛ_
-    -- It is a subgroup of Sym(|G|).
-    inImage-isSubgroup : IsSubgroup (symGroup order) InImage
-    inImage-isSubgroup = mkIsSubgroup (symGroup order)
-      (λ σ≈τ (g , p) → g , trans p σ≈τ)
-      (λ (g , p) (h , q) → g ∙ h , trans (leftRegular-∙ g h) (cong₂ _⨁_ p q))
-      (ε , leftRegular-ε)
-      (λ {σ} (g , p) → g ⁻¹ , ⁻¹-cong (leftRegular g) σ p)
+  -- It is a subgroup of Sym(|G|).
+  inImage-isSubgroup : IsSubgroup (symGroup order) InImage
+  inImage-isSubgroup = mkIsSubgroup (symGroup order)
+    (λ σ≈τ (g , p) → g , trans p σ≈τ)
+    (λ {σ} {τ} (g , p) (h , q) → g ∙ h
+      , trans (leftRegular-∙ g h)
+              (trans (cong₂ _⨁_ p q) (sym (cong images (∙ₛ≡∘ₚ σ τ)))))
+    (ε , trans leftRegular-ε (sym (cong images εₛ≡idₚ)))
+    (λ {σ} (g , p) → g ⁻¹
+      , trans (⁻¹-cong (leftRegular g) σ p) (sym (cong images (⁻¹ₛ≡⁻¹ σ))))
 
   -- Membership in the image, decided at the index of 1.
   inImage? : (σ : Perm order) → Dec (InImage σ)
