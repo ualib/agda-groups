@@ -38,12 +38,16 @@ the textbooks that state it.
 ## Status
 
 The repository holds its plan, its toolchain, ADR 0001 (how a finite
-group and its subgroups are represented) and its first modules.  The
-module `Groups` re-exports them all, through a barrel module for each
-directory under `src/Groups/` (`Groups.Finite`, `Groups.Subgroups`,
+group and its subgroups are represented), ADR 0003 (how a group of
+matrices is one) and its first modules.  The module `Groups` re-exports
+the groups, through a barrel module for each directory under
+`src/Groups/` (`Groups.Finite`, `Groups.Subgroups`,
 `Groups.Homomorphisms`, `Groups.Tables`, `Groups.Permutations`,
-`Groups.Sylow`, `Groups.Factorization` and `Groups.Examples`), which
-lists its modules and re-exports them.  They are the following:
+`Groups.Sylow`, `Groups.Factorization`, `Groups.Arithmetic`,
+`Groups.Linear` and `Groups.Examples`), which lists its modules and
+re-exports them; the finite fields and the linear algebra that the
+groups of matrices are built over are the barrels `Fields` and
+`LinearAlgebra`, beside `Groups`.  They are the following:
 
 +  the counting of finite setoids that later modules use:
    `Groups.Finite.Setoid`, `Groups.Finite.Subset` and `Groups.Finite.Sum`,
@@ -90,7 +94,8 @@ lists its modules and re-exports them.  They are the following:
 +  groups on `Fin n`: `Groups.Tables.Basic` (groups given by tables),
    `Groups.Tables.Retabulation` (every finite group as one),
    `Groups.Tables.TableGroup` (the Agda Universal Algebra Library's table
-   groups) and `Groups.Tables.Cyclic` (ℤ/n), with that library's example
+   groups), `Groups.Tables.Cyclic` (ℤ/n) and `Groups.Tables.Units` (the
+   group of units U(ℤ/p) for a prime p), with that library's example
    groups (V₄, ℤ/2, ℤ/3, ℤ/6, S₃ and A₅) as finite groups, one module for
    each under `Groups.Examples.Small`, and the evaluations in
    `Groups.Tables.Examples`;
@@ -130,7 +135,8 @@ lists its modules and re-exports them.  They are the following:
    `Groups.Permutations.Examples.Matching` and
    `Groups.Permutations.Examples.Bipartition`;
 +  p-groups: `Groups.Sylow.PrimePowers` (the divisors of a power of a
-   prime, and powers of a prime decided) and `Groups.Sylow.PGroups`
+   prime, powers of a prime decided, and a test that a number is not
+   one) and `Groups.Sylow.PGroups`
    (p-groups and p-subgroups, decided; subgroups and quotients of
    p-groups; the orbits of a p-group; |X| ≡ |Fix(P)| (mod p) for a
    p-group P acting on a finite setoid X, and its forms for a p-group and
@@ -150,7 +156,45 @@ lists its modules and re-exports them.  They are the following:
    `Groups.Factorization.Examples.Basic`,
    `Groups.Factorization.Examples.Conjugates`,
    `Groups.Factorization.Examples.Transitivity` and
-   `Groups.Factorization.Examples.Frattini`.
+   `Groups.Factorization.Examples.Frattini`;
++  the arithmetic of group orders: `Groups.Arithmetic.Basic` (prime
+   divisors, the identities for aⁿ − 1, and the order of a modulo m),
+   `Groups.Arithmetic.Fermat` (Fermat's little theorem, by Lagrange's
+   theorem in U(ℤ/p), and the order of a modulo a prime p, which divides
+   p − 1 and is the order of the class of a in U(ℤ/p)),
+   `Groups.Arithmetic.PrimitiveDivisors` (primitive prime
+   divisors of aⁿ − 1, decided and listed, a has order n modulo each, and
+   each is congruent to 1 modulo n) and `Groups.Arithmetic.SmallExponents`
+   (Zsigmondy's theorem for the exponents 1, 2, 3, 4 and 6, with its
+   exceptions, decided), with the evaluations in
+   `Groups.Arithmetic.Examples.Fermat` and
+   `Groups.Arithmetic.Examples.PrimitiveDivisors`.  The search of the
+   other proof assistants' libraries on 2026-12-18
+   ([`docs/notes/primitive-prime-divisors.md`](docs/notes/primitive-prime-divisors.md))
+   found primitive prime divisors in no library of Agda, Isabelle, Rocq
+   or Mizar, nor in Mathlib, and Zsigmondy's theorem for every n in two
+   Lean libraries built on Mathlib, through cyclotomic polynomials; these
+   modules prove the theorem for the small exponents on the natural
+   numbers alone, and the theorem for every n is to follow;
++  finite fields: `Fields.Basic` (a field of q elements on `Fin q`, its
+   laws, its commutative rings, and its multiplicative group) and
+   `Fields.PrimeField` (ℤ/p for a prime p);
++  linear algebra over a finite field: `LinearAlgebra.Basic` (vectors,
+   combinations, and their numbering), `LinearAlgebra.Matrices`
+   (matrices as data and as functions, and the bridge),
+   `LinearAlgebra.Span` (spans and independence; the span of k
+   independent vectors has qᵏ elements), `LinearAlgebra.Bases` (the
+   ordered bases, enumerated and counted) and `LinearAlgebra.Determinant`
+   (the determinant, its uniqueness and multiplicativity, the invertible
+   matrices, and the transvections), with the evaluations in
+   `LinearAlgebra.Examples` (a 3 × 3 matrix over ℤ/3 and its inverse);
++  the general linear groups: `Groups.Linear.Basic` (GL_n(F), enumerated by
+   ordered bases), `Groups.Linear.GL` (its order, (qⁿ − 1)(qⁿ − q) ⋯ (qⁿ −
+   qⁿ⁻¹), and its actions on ordered bases, nonzero vectors and points) and
+   `Groups.Linear.SL` (the determinant onto F^×, SL_n(F) of index q − 1,
+   also as a finite group of its own, and the center), with the evaluations
+   in `Groups.Linear.Examples.Orders` (|GL₂(3)| = 48, |GL₃(2)| = 168, and
+   more) and `Groups.Linear.Examples.Isomorphism` (GL₂(2) ≅ S₃).
 
 No barrel imports an examples module, so a module that imports a barrel
 neither checks the evaluations nor takes their names; `make check` checks

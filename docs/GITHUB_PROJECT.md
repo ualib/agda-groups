@@ -133,6 +133,28 @@ for it.
    for M5-6 (factorizations of a finite group), whose numbers were read
    from the book on 2026-12-19; it leads that issue's citations where it
    states a result, with Aschbacher's numbers beside them.
++  **Kleidman and Liebeck**: P. Kleidman and M. Liebeck, *The Subgroup
+   Structure of the Finite Classical Groups*, London Mathematical Society
+   Lecture Note Series 129, Cambridge University Press, 1990.  Added for
+   M5-7 (primitive prime divisors and Zsigmondy's theorem), whose numbers
+   were read from the book on 2026-12-18; it leads that issue's
+   citations.
++  **Huppert and Blackburn**: B. Huppert and N. Blackburn, *Finite Groups
+   II*, Grundlehren der mathematischen Wissenschaften 242, Springer, 1982.
+   A result is cited by chapter, section and number, as IX.8.3.  Added for
+   M5-7, whose numbers were read from the book on 2026-12-18.
++  **Hungerford**: T. W. Hungerford, *Algebra*, Graduate Texts in
+   Mathematics 73, Springer, 1974.  Added for M5-8 (the general linear
+   groups), whose numbers were read from the book on 2026-12-19; it leads
+   that issue's citations of the field and the determinant, as Rotman
+   leads those of the groups.
++  **Wilson**: R. A. Wilson, *The Finite Simple Groups*, Graduate Texts in
+   Mathematics 251, Springer, 2009.  Added for M5-8, read on 2026-12-19.
++  **Rose**: J. S. Rose, *A Course on Group Theory*, Cambridge University
+   Press, 1978.  Added for M5-8, read on 2026-12-19.
++  **Dixon and Mortimer**: J. D. Dixon and B. Mortimer, *Permutation
+   Groups*, Graduate Texts in Mathematics 163, Springer, 1996.  Added for
+   M5-8, read on 2026-12-19.
 
 ---
 
@@ -568,6 +590,108 @@ The points to settle are those of [agda-algebras#644], as follows:
 [#3]: https://github.com/ualib/agda-groups/issues/3
 [agda-algebras#644]: https://github.com/ualib/agda-algebras/issues/644
 
+---
+
+### Issue M1-6: Every concrete group under the probes of M2-6, and a guard on their times in the check (#59)
+
+**Labels**: `enhancement`, `milestone-1-toolchain`
+
+## Description
+
+[#58] measures what a lemma costs when it is applied in Sym(n) or in a subgroup of it taken as a group: two spellings of one product, compared by unfolding, at up to 18.6 s for a product of five factors.  Only those two constructions were measured.  This library builds other groups whose elements or operations a comparison may read at length, and a slow comparison shows nowhere: the module checks, and only its time says so.  This issue runs the same probes over every construction, and puts their times under the check.
+
+**The constructions**, at `cf8c969`, are as follows:
+
++  Sym(n) (`Groups.Permutations.Symmetric`) and a subgroup as a group (`Groups.Subgroups.Group`), measured in [#58];
++  a quotient group (`Groups.Homomorphisms.Quotients`);
++  the groups on `Fin n` of `Groups.Tables` (`Basic`, `TableGroup`, `Cyclic`, `Retabulation`), and the small groups of `Groups.Examples.Small`;
++  a subgroup as a group over each of these, since the constructions stack;
++  and, when they come, direct products and powers ([#41]), the units of ℤ/p (`Groups.Tables.Units`, [#52]), the general linear groups ([#53]) and the group of permutations of an action ([#55]).
+
+**One observation that the audit should explain**.  A copy of this library's `asGroup` (in `Groups.Subgroups.Group`) whose module takes a `Group`, a predicate and a proof that it is a subgroup, where `AsGroup` takes a `FiniteGroup` and a `DecSubgroup`, has the same carrier, operations and laws.  At a subgroup of Sym(m), `three` takes 33.9 s and 7.7 GB in the copy, where the original, this library's own `asGroup`, takes 1.8 s; `two` takes 1.0 s in both (`Scratch.Copy` below, with `+RTS -M8G -RTS`; measured on 2026-12-18 with Agda 2.9.0, the standard library 2.4.1 and agda-algebras 3.0.0).  The cause was not found.  So the time of a construction depends on more than its carrier and its operations, and measuring each one is the only way to know it.
+
+**The guard**.  A script that checks the probe modules with `--profile=definitions`, reads the time of each named probe, and fails when one exceeds its bound; and a `make` target for it, run by CI where the full check runs.  Each bound is the measured time with a margin, written beside its probe.
+
+<details>
+<summary><code>Scratch.Copy</code>: a copy of <code>asGroup</code> over a group and a predicate, with two of the probes</summary>
+
+```agda
+{-# OPTIONS --without-K --exact-split --safe #-}
+
+-- A copy of agda-groups' `asGroup` whose module takes a group, a predicate
+-- and a proof that it is a subgroup, where `AsGroup` takes a finite group
+-- and a decidable subgroup: the same carrier, operations and laws.
+
+module Scratch.Copy where
+
+open import Data.Nat.Base                using  ( ℕ )
+open import Data.Product.Base            using  ( Σ ; _,_ ; proj₁ )
+open import Function.Base                using  ( _∘_ )
+open import Level                        using  ( 0ℓ )
+open import Relation.Unary               using  ( Pred ; _∈_ )
+import Relation.Binary.Construct.On as On
+
+open import Classical.Structures.Group.Basic      using  ( Group ; module Group-Op ; setoidEqsToGroup )
+open import Classical.Structures.Group.Subgroups  using  ( DecSubgroup ; IsSubgroup )
+open import Setoid.Algebras.Basic                 using  ( 𝕌[_] ; 𝔻[_] )
+
+open import Groups.Permutations.Symmetric  using  ( symGroup ; Sym )
+open import Groups.Subgroups.Basic         using  ( module Subgroups )
+
+module Sub (𝒢 : Group 0ℓ 0ℓ) (H : Pred 𝕌[ proj₁ 𝒢 ] 0ℓ) (isH : IsSubgroup 𝒢 H) where
+  open Group-Op 𝒢      using  ( _∙_ ; ε ; _⁻¹ ; ∙-cong ; ⁻¹-cong ; assoc-law ; idˡ-law
+                              ; idʳ-law ; invˡ-law ; invʳ-law )
+  open IsSubgroup isH  using  ( ∙-closed ; ε-closed ; ⁻¹-closed )
+
+  sub : Group 0ℓ 0ℓ
+  sub = setoidEqsToGroup (On.setoid {B = Σ 𝕌[ proj₁ 𝒢 ] H} 𝔻[ proj₁ 𝒢 ] proj₁)
+          (λ (x , p) (y , q) → x ∙ y , ∙-closed p q)
+          (ε , ε-closed)
+          (λ (x , p) → x ⁻¹ , ⁻¹-closed p)
+          ∙-cong ⁻¹-cong
+          (λ (a , _) (b , _) (c , _) → assoc-law a b c)
+          (idˡ-law ∘ proj₁) (idʳ-law ∘ proj₁) (invˡ-law ∘ proj₁) (invʳ-law ∘ proj₁)
+
+module _ {m : ℕ} (G : DecSubgroup (symGroup m) 0ℓ)
+         (K : Pred 𝕌[ proj₁ (Sub.sub (symGroup m) (Subgroups.set (Sym m) G)
+                                     (Subgroups.isSubgroup (Sym m) G)) ] 0ℓ) where
+  private
+    𝒢 = Sub.sub (symGroup m) (Subgroups.set (Sym m) G) (Subgroups.isSubgroup (Sym m) G)
+    C = 𝕌[ proj₁ 𝒢 ]
+  module O₁ = Group-Op 𝒢
+  module O₂ = Group-Op 𝒢
+
+  two : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (a O₂.⁻¹) O₂.∙ b ∈ K
+  two a b p = p
+
+  three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
+  three a b c p = p
+```
+
+</details>
+
+**Dependencies**: M1-2, M2-6.
+
+## Tasks
+
++  [ ] The probes of [#58] for each construction above, one module per construction, with the table of times in the pull request
++  [ ] The cause of the copy's 33.9 s, or the two modules reduced to the smallest pair that still differs
++  [ ] The script and its `make` target, with cases that show it failing on a probe over its bound and on a probe that it cannot find
++  [ ] The target in CI
++  [ ] The rule in CONTRIBUTING: a new concrete group comes with its probes and their times, and a lemma is stated and proved for an arbitrary group
+
+## Acceptance criteria
+
++  [ ] A table of every construction against every probe, from one machine, in the documentation
++  [ ] The guard fails on a regression, as its cases show
++  [ ] Every construction with a probe over 200 ms has an issue of its own, or a stated reason
+
+[#41]: https://github.com/ualib/agda-groups/issues/41
+[#52]: https://github.com/ualib/agda-groups/issues/52
+[#53]: https://github.com/ualib/agda-groups/issues/53
+[#55]: https://github.com/ualib/agda-groups/issues/55
+[#58]: https://github.com/ualib/agda-groups/issues/58
+
 <!-- END GENERATED: milestone-1 -->
 
 ## Milestone 2: Finite groups and counting
@@ -753,6 +877,567 @@ Each definition is cited by Aschbacher's number first, and by the other books of
 
 [sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
 
+---
+
+### Issue M2-6: What a lemma costs in Sym(n) and its subgroups: the proofs a permutation carries, and two measured remedies (#58)
+
+**Labels**: `enhancement`, `milestone-2-finite-groups`, `design`
+
+## Description
+
+A lemma about groups costs nothing to apply in an arbitrary group, and seconds in Sym(n) or in a subgroup of it taken as a group (`AsGroup.asFiniteGroup`).  Nothing fails: the module checks, slowly, and the time roughly doubles with each factor of the product that the lemma mentions.  This issue records the measurement, where the time goes, and two prototypes that each remove it, and asks for the decision between them.
+
+**The measurement**.  Each module that opens `Group-Op 𝒢` gets its own copies of `_∙_`, `ε` and `_⁻¹`, and Agda sees that two copies are one operation only by unfolding both.  So whenever a lemma stated in one module is applied to a membership stated in another, two spellings of one product are compared.  The probe does only that: for a variable predicate K, it takes a proof of `… ∈ K` written with one opening's operations and returns it where the same membership with another opening's is expected (`two a b p = p`).  Its last four rows apply agda-algebras' `Coset.∼-sym`, `∼-trans` and `∼-congˡ` between such memberships.  The times are as follows:
+
+| Probe | An arbitrary group | Sym(m) | A subgroup of Sym(m), as a group |
+| --- | --- | --- | --- |
+| a⁻¹b (`two`) | under 10 ms | 176 ms | 993 ms |
+| (ab)c (`three`) | under 10 ms | 261 ms | 1,766 ms |
+| ((ab)c)d (`four`) | under 10 ms | 606 ms | 7,438 ms |
+| (((ab)c)d)e (`five`) | under 10 ms | 1,063 ms | 18,623 ms |
+| `∼-sym {a} {b}` | under 10 ms | 322 ms | 2,050 ms |
+| `∼-sym`, its elements implicit | under 10 ms | does not check | 3,349 ms |
+| `∼-trans`, its elements implicit | under 10 ms | does not check | 5,810 ms |
+| `∼-congˡ g`, its elements implicit | under 10 ms | does not check | 12,966 ms |
+
+Measured on 2026-12-18 at `cf8c969`, with Agda 2.9.0, the standard library 2.4.1 and agda-algebras 3.0.0, by `agda --profile=definitions` on the module `Scratch.Baseline` at the end (57 s in all, 2.5 GB at its peak).  One run; earlier runs of the same probes agreed within 20%.  "Under 10 ms" means that the profile did not list the definition.  "Does not check" means that Agda leaves constraints on the lemma's implicit elements unsolved, each lemma tried alone.  With one opening on both sides, `two` is under 10 ms in every column, since the two sides are then one term.
+
+**Where the time goes**.  Three things multiply, as follows:
+
++  **The copies**.  Two openings are two names, so the comparison unfolds both products down to the elements.  In an arbitrary group that stops at once, since nothing computes.  This is how parameterized modules work, and no module can avoid it: every lemma it applies was stated with some other module's copies.
++  **The record `Perm`**.  A permutation is two vectors and two proofs (`images-preimages`, `preimages-images`), and the record has η, so two products of permutations are compared field by field, the proofs included.  The proofs of a product are built from both factors' vectors and proofs (`trans (⨁-cancel …) …` in `_∘ₚ_`), so a comparison that reads them unfolds each factor again for every place it occurs.  The equality of the group never reads these proofs, since `_≈_` compares the vectors of images; the comparison of terms does.  Taking the proofs out of the comparison removes the cost (below), which is the evidence that it is theirs.
++  **agda-algebras' operations**.  With the carrier and the operations of Sym(n) unchanged, the same comparison through two openings of a standard-library bundle takes about a thirtieth of the time ([agda-algebras#654]).
+
+**Two prototypes**.  Each is one module that imports this library unchanged, builds a variant of Sym(n) beside it, and runs the same probes in the variant and in a subgroup of it, through this library's own `AsGroup.asFiniteGroup`.  In the variant itself every probe is under 10 ms, in both.  In a subgroup as a group, the times are as follows:
+
+| Probe | As it is | Operations opaque | Proofs irrelevant |
+| --- | --- | --- | --- |
+| `two` | 993 ms | under 10 ms | under 10 ms |
+| `three` | 1,766 ms | 11 ms | 28 ms |
+| `four` | 7,438 ms | 22 ms | 74 ms |
+| `five` | 18,623 ms | 36 ms | 146 ms |
+| `∼-sym {a} {b}` | 2,050 ms | 10 ms | 17 ms |
+| `∼-sym`, its elements implicit | 3,349 ms | under 10 ms | 26 ms |
+| `∼-trans`, its elements implicit | 5,810 ms | 16 ms | 41 ms |
+| `∼-congˡ g`, its elements implicit | 12,966 ms | 26 ms | 78 ms |
+
++  **Operations opaque** (`Scratch.Opaque`).  `mul`, `one` and `inv` are `_∘ₚ_`, `idₚ` and `_⁻¹` behind `opaque`, and the group is built from them, with the same setoid and the same laws.  `Perm` and `_∘ₚ_` do not change.  A product in the group then stops at `mul x y`, so a comparison never reaches the vectors: the times grow in proportion to the number of factors, and the three lemmas check with their elements implicit in Sym(m) too, since Agda reads the elements off `mul (inv a) b`.  What it costs is not measured here: nothing stated with the group's operations evaluates without `opaque unfolding`, and this library evaluates much (an order by `refl`, a decision by `from-yes`, the enumeration of a subgroup, the examples).
++  **Proofs irrelevant** (`Scratch.Irrelevant`).  The two proofs are irrelevant fields, and where a proof is needed (the two inverse laws, the congruence of the inverse) it comes back by `recompute` from the decidable equality of vectors.  Everything evaluates as before, under the same flags.  A comparison still reaches the vectors, so the times still double with each factor (28, 74, 146 ms), which is agda-algebras' part; and in Sym(m) itself the three lemmas still do not check with their elements implicit.  The record's interface changes: the two proofs become functions of the same types, and `perm` takes them as irrelevant arguments.
+
+The two are independent, and this library can have both.  A third candidate was not measured: the proofs as they are, stated by opaque lemmas.
+
+**In the meantime**, a module that works at a concrete group proves the group identities it needs in an arbitrary group and applies them to named elements, which costs nothing measurable ([agda-algebras#653] asks agda-algebras to export the ones its coset lemmas use).  The other concrete groups of this library are [#59].
+
+The three modules follow.  They import nothing but the standard library, agda-algebras and this library, and they were checked from a project that depends on the three; under `src/Scratch/` here they should check the same way (`agda +RTS -M4G -RTS --profile=definitions src/Scratch/Baseline.agda`).
+
+<details>
+<summary><code>Scratch.Baseline</code>: the probes, in an arbitrary group, in Sym(m) and in a subgroup of it</summary>
+
+```agda
+{-# OPTIONS --without-K --exact-split --safe #-}
+
+-- A product written through one opening of a group's operations, given
+-- where the same product through another opening is expected; and
+-- agda-algebras' lemmas on cosets, applied between such memberships.
+
+module Scratch.Baseline where
+
+open import Data.Nat.Base                using  ( ℕ )
+open import Data.Product.Base            using  ( proj₁ )
+open import Level                        using  ( 0ℓ )
+open import Relation.Unary               using  ( Pred ; _∈_ )
+
+open import Classical.Structures.Group.Basic      using  ( Group ; module Group-Op )
+open import Classical.Structures.Group.Cosets     using  ( module Coset )
+open import Classical.Structures.Group.Subgroups  using  ( DecSubgroup ; IsSubgroup )
+open import Setoid.Algebras.Basic                 using  ( 𝕌[_] )
+
+open import Groups.Finite.Group            using  ( FiniteGroup )
+open import Groups.Subgroups.Group         using  ( module AsGroup )
+open import Groups.Permutations.Symmetric  using  ( symGroup ; Sym )
+
+-- In an arbitrary group.
+module Arbitrary (𝒢 : Group 0ℓ 0ℓ) (K : Pred 𝕌[ proj₁ 𝒢 ] 0ℓ) (isK : IsSubgroup 𝒢 K) where
+  module O₁ = Group-Op 𝒢
+  module O₂ = Group-Op 𝒢
+  private C = 𝕌[ proj₁ 𝒢 ]
+
+  -- A product through one opening, where the other's is expected.
+  two : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (a O₂.⁻¹) O₂.∙ b ∈ K
+  two a b p = p
+
+  three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
+  three a b c p = p
+
+  four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
+  four a b c d p = p
+
+  five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
+    → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
+  five a b c d e p = p
+
+  -- agda-algebras' lemmas on left cosets, between memberships.
+  open Coset 𝒢 K isK  using  ( ∼-sym ; ∼-trans ; ∼-congˡ )
+
+  sym-given : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-given a b = ∼-sym {a} {b}
+
+  sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-implicit a b = ∼-sym
+
+  trans-implicit : (a b c : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ c ∈ K
+    → (a O₁.⁻¹) O₁.∙ c ∈ K
+  trans-implicit a b c = ∼-trans
+
+  cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
+    → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
+  cong-implicit g a b = ∼-congˡ g
+
+-- In the symmetric group.
+module InSym {m : ℕ} (K : Pred 𝕌[ proj₁ (symGroup m) ] 0ℓ)
+             (isK : IsSubgroup (symGroup m) K) where
+  private 𝒢 = symGroup m
+  module O₁ = Group-Op 𝒢
+  module O₂ = Group-Op 𝒢
+  private C = 𝕌[ proj₁ 𝒢 ]
+
+  -- A product through one opening, where the other's is expected.
+  two : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (a O₂.⁻¹) O₂.∙ b ∈ K
+  two a b p = p
+
+  three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
+  three a b c p = p
+
+  four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
+  four a b c d p = p
+
+  five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
+    → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
+  five a b c d e p = p
+
+  -- agda-algebras' lemmas on left cosets, between memberships.
+  open Coset 𝒢 K isK  using  ( ∼-sym ; ∼-trans ; ∼-congˡ )
+
+  sym-given : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-given a b = ∼-sym {a} {b}
+
+  -- With their elements implicit, ∼-sym, ∼-trans and ∼-congˡ do not check
+  -- here: Agda leaves constraints on the elements unsolved.
+  -- sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  -- sym-implicit a b = ∼-sym
+
+-- In a subgroup of it, as a group.
+module InSubgroup {m : ℕ} (G : DecSubgroup (symGroup m) 0ℓ)
+                  (K : Pred 𝕌[ proj₁ (FiniteGroup.group (AsGroup.asFiniteGroup (Sym m) G)) ] 0ℓ)
+                  (isK : IsSubgroup (FiniteGroup.group (AsGroup.asFiniteGroup (Sym m) G)) K) where
+  private 𝒢 = FiniteGroup.group (AsGroup.asFiniteGroup (Sym m) G)
+  module O₁ = Group-Op 𝒢
+  module O₂ = Group-Op 𝒢
+  private C = 𝕌[ proj₁ 𝒢 ]
+
+  -- A product through one opening, where the other's is expected.
+  two : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (a O₂.⁻¹) O₂.∙ b ∈ K
+  two a b p = p
+
+  three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
+  three a b c p = p
+
+  four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
+  four a b c d p = p
+
+  five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
+    → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
+  five a b c d e p = p
+
+  -- agda-algebras' lemmas on left cosets, between memberships.
+  open Coset 𝒢 K isK  using  ( ∼-sym ; ∼-trans ; ∼-congˡ )
+
+  sym-given : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-given a b = ∼-sym {a} {b}
+
+  sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-implicit a b = ∼-sym
+
+  trans-implicit : (a b c : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ c ∈ K
+    → (a O₁.⁻¹) O₁.∙ c ∈ K
+  trans-implicit a b c = ∼-trans
+
+  cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
+    → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
+  cong-implicit g a b = ∼-congˡ g
+```
+
+</details>
+
+<details>
+<summary><code>Scratch.Opaque</code>: Sym(n) with opaque operations, and the same probes</summary>
+
+```agda
+{-# OPTIONS --without-K --exact-split --safe #-}
+
+-- The probes of Scratch.Baseline at a symmetric group whose operations are
+-- opaque: the same carrier, setoid, operations and laws.
+
+module Scratch.Opaque where
+
+open import Relation.Binary.PropositionalEquality  using  ( cong₂ )
+
+open import Data.Nat.Base                using  ( ℕ )
+open import Data.Product.Base            using  ( proj₁ )
+open import Level                        using  ( 0ℓ )
+open import Relation.Unary               using  ( Pred ; _∈_ )
+
+open import Classical.Structures.Group.Basic      using  ( Group ; module Group-Op )
+open import Classical.Structures.Group.Cosets     using  ( module Coset )
+open import Classical.Structures.Group.Subgroups  using  ( DecSubgroup ; IsSubgroup )
+open import Setoid.Algebras.Basic                 using  ( 𝕌[_] )
+
+open import Groups.Finite.Group            using  ( FiniteGroup )
+open import Groups.Subgroups.Group         using  ( module AsGroup )
+open import Classical.Structures.Group.Basic       using  ( setoidEqsToGroup )
+open import Classical.Structures.Group.TableGroup  using  ( _⨁_ ; ⨁-assoc )
+open import Setoid.Algebras.Finite.Irredundant     using  ( IrredundantEnumeration )
+open import Groups.Permutations.Symmetric  using  ( Sym ; Perm ; images ; images-preimages
+                                                  ; preimages-images ; _∘ₚ_ ; idₚ ; _⁻¹ ; ⁻¹-cong
+                                                  ; setoid ; _≈_ ; ⨁-identityˡ ; ⨁-identityʳ )
+
+module _ {n : ℕ} where
+  opaque
+    mul : Perm n → Perm n → Perm n
+    mul = _∘ₚ_
+
+    one : Perm n
+    one = idₚ
+
+    inv : Perm n → Perm n
+    inv = _⁻¹
+
+    mul-cong : {x y u v : Perm n} → x ≈ y → u ≈ v → mul x u ≈ mul y v
+    mul-cong = cong₂ _⨁_
+
+    inv-cong : {x y : Perm n} → x ≈ y → inv x ≈ inv y
+    inv-cong {x} {y} = ⁻¹-cong x y
+
+    assoc : (a b c : Perm n) → mul (mul a b) c ≈ mul a (mul b c)
+    assoc a b c = ⨁-assoc (images a) (images b) (images c)
+
+    idˡ : (a : Perm n) → mul one a ≈ a
+    idˡ a = ⨁-identityˡ (images a)
+
+    idʳ : (a : Perm n) → mul a one ≈ a
+    idʳ a = ⨁-identityʳ (images a)
+
+    invˡ : (a : Perm n) → mul (inv a) a ≈ one
+    invˡ = preimages-images
+
+    invʳ : (a : Perm n) → mul a (inv a) ≈ one
+    invʳ = images-preimages
+
+-- Sym(n) with opaque operations ...
+symGroupᵒ : (n : ℕ) → Group 0ℓ 0ℓ
+symGroupᵒ n = setoidEqsToGroup (setoid {n}) mul one inv mul-cong inv-cong assoc idˡ idʳ invˡ invʳ
+
+-- ... as a finite group, with Sym n's enumeration.
+Symᵒ : (n : ℕ) → FiniteGroup 0ℓ 0ℓ
+Symᵒ n = record
+  { group        = symGroupᵒ n
+  ; irredundant  = record  { icard = I.icard ; ienum[_] = I.ienum[_]
+                           ; ienum-sur = I.ienum-sur ; ienum-inj = I.ienum-inj }
+  }
+  where module I = IrredundantEnumeration (FiniteGroup.irredundant (Sym n))
+
+-- In the symmetric group.
+module InSym {m : ℕ} (K : Pred 𝕌[ proj₁ (symGroupᵒ m) ] 0ℓ)
+             (isK : IsSubgroup (symGroupᵒ m) K) where
+  private 𝒢 = symGroupᵒ m
+  module O₁ = Group-Op 𝒢
+  module O₂ = Group-Op 𝒢
+  private C = 𝕌[ proj₁ 𝒢 ]
+
+  -- A product through one opening, where the other's is expected.
+  two : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (a O₂.⁻¹) O₂.∙ b ∈ K
+  two a b p = p
+
+  three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
+  three a b c p = p
+
+  four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
+  four a b c d p = p
+
+  five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
+    → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
+  five a b c d e p = p
+
+  -- agda-algebras' lemmas on left cosets, between memberships.
+  open Coset 𝒢 K isK  using  ( ∼-sym ; ∼-trans ; ∼-congˡ )
+
+  sym-given : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-given a b = ∼-sym {a} {b}
+
+  sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-implicit a b = ∼-sym
+
+  trans-implicit : (a b c : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ c ∈ K
+    → (a O₁.⁻¹) O₁.∙ c ∈ K
+  trans-implicit a b c = ∼-trans
+
+  cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
+    → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
+  cong-implicit g a b = ∼-congˡ g
+
+-- In a subgroup of it, as a group.
+module InSubgroup {m : ℕ} (G : DecSubgroup (symGroupᵒ m) 0ℓ)
+                  (K : Pred 𝕌[ proj₁ (FiniteGroup.group (AsGroup.asFiniteGroup (Symᵒ m) G)) ] 0ℓ)
+                  (isK : IsSubgroup (FiniteGroup.group (AsGroup.asFiniteGroup (Symᵒ m) G)) K) where
+  private 𝒢 = FiniteGroup.group (AsGroup.asFiniteGroup (Symᵒ m) G)
+  module O₁ = Group-Op 𝒢
+  module O₂ = Group-Op 𝒢
+  private C = 𝕌[ proj₁ 𝒢 ]
+
+  -- A product through one opening, where the other's is expected.
+  two : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (a O₂.⁻¹) O₂.∙ b ∈ K
+  two a b p = p
+
+  three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
+  three a b c p = p
+
+  four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
+  four a b c d p = p
+
+  five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
+    → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
+  five a b c d e p = p
+
+  -- agda-algebras' lemmas on left cosets, between memberships.
+  open Coset 𝒢 K isK  using  ( ∼-sym ; ∼-trans ; ∼-congˡ )
+
+  sym-given : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-given a b = ∼-sym {a} {b}
+
+  sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-implicit a b = ∼-sym
+
+  trans-implicit : (a b c : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ c ∈ K
+    → (a O₁.⁻¹) O₁.∙ c ∈ K
+  trans-implicit a b c = ∼-trans
+
+  cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
+    → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
+  cong-implicit g a b = ∼-congˡ g
+```
+
+</details>
+
+<details>
+<summary><code>Scratch.Irrelevant</code>: Sym(n) on permutations with irrelevant proofs, and the same probes</summary>
+
+```agda
+{-# OPTIONS --without-K --exact-split --safe #-}
+
+-- The probes of Scratch.Baseline at a symmetric group whose permutations
+-- carry their two proofs as irrelevant fields: the same vectors,
+-- operations and equality.
+
+module Scratch.Irrelevant where
+
+open import Data.Fin.Base                using  ( Fin )
+open import Data.Fin.Properties          using  () renaming ( _≟_ to _≟ᶠ_ )
+open import Data.Vec.Base                using  ( Vec )
+open import Data.Vec.Properties          using  ( ≡-dec )
+open import Relation.Binary.Bundles      using  ( Setoid )
+open import Relation.Binary.PropositionalEquality
+                                         using  ( _≡_ ; sym ; trans ; cong ; cong₂ )
+                                         renaming ( setoid to ≡-setoid )
+open import Relation.Nullary.Decidable.Core  using  ( recompute )
+import Relation.Binary.Construct.On as On
+
+open import Data.Nat.Base                using  ( ℕ )
+open import Data.Product.Base            using  ( proj₁ )
+open import Level                        using  ( 0ℓ )
+open import Relation.Unary               using  ( Pred ; _∈_ )
+
+open import Classical.Structures.Group.Basic      using  ( Group ; module Group-Op )
+open import Classical.Structures.Group.Cosets     using  ( module Coset )
+open import Classical.Structures.Group.Subgroups  using  ( DecSubgroup ; IsSubgroup )
+open import Setoid.Algebras.Basic                 using  ( 𝕌[_] )
+
+open import Groups.Finite.Group            using  ( FiniteGroup )
+open import Groups.Subgroups.Group         using  ( module AsGroup )
+open import Classical.Structures.Group.Basic       using  ( setoidEqsToGroup )
+open import Classical.Structures.Group.TableGroup  using  ( _⨁_ ; ⨁-assoc )
+open import Setoid.Algebras.Finite.Irredundant     using  ( IrredundantEnumeration )
+open import Groups.Permutations.Symmetric  using  ( Sym ; Perm ; perm ; images ; preimages
+                                                  ; images-preimages ; preimages-images ; ι
+                                                  ; ⨁-identityˡ ; ⨁-identityʳ ; ⨁-cancel )
+
+-- A permutation whose two proofs are irrelevant.
+record Permⁱ (n : ℕ) : Set where
+  constructor permⁱ
+  field
+    imagesⁱ     : Vec (Fin n) n
+    preimagesⁱ  : Vec (Fin n) n
+    .inverse₁   : imagesⁱ ⨁ preimagesⁱ ≡ ι
+    .inverse₂   : preimagesⁱ ⨁ imagesⁱ ≡ ι
+
+open Permⁱ using ( imagesⁱ ; preimagesⁱ )
+
+module _ {n : ℕ} where
+  setoidⁱ : Setoid 0ℓ 0ℓ
+  setoidⁱ = On.setoid (≡-setoid (Vec (Fin n) n)) (imagesⁱ {n})
+
+  mulⁱ : Permⁱ n → Permⁱ n → Permⁱ n
+  mulⁱ (permⁱ s s′ p q) (permⁱ t t′ p′ q′) =
+    permⁱ (s ⨁ t) (t′ ⨁ s′) (trans (⨁-cancel t t′ s s′ p′) p) (trans (⨁-cancel s′ s t′ t q) q′)
+
+  oneⁱ : Permⁱ n
+  oneⁱ = permⁱ ι ι (⨁-identityˡ ι) (⨁-identityˡ ι)
+
+  invⁱ : Permⁱ n → Permⁱ n
+  invⁱ (permⁱ s s′ p q) = permⁱ s′ s q p
+
+  -- The two proofs again, from the decidable equality of vectors.
+  law₁ : (σ : Permⁱ n) → imagesⁱ σ ⨁ preimagesⁱ σ ≡ ι
+  law₁ (permⁱ s s′ p q) = recompute (≡-dec _≟ᶠ_ (s ⨁ s′) ι) p
+
+  law₂ : (σ : Permⁱ n) → preimagesⁱ σ ⨁ imagesⁱ σ ≡ ι
+  law₂ (permⁱ s s′ p q) = recompute (≡-dec _≟ᶠ_ (s′ ⨁ s) ι) q
+
+  inv-congⁱ : (σ τ : Permⁱ n) → imagesⁱ σ ≡ imagesⁱ τ → preimagesⁱ σ ≡ preimagesⁱ τ
+  inv-congⁱ σ τ e =
+    trans (sym (⨁-identityʳ s′))
+    (trans (cong (s′ ⨁_) (sym (law₁ τ)))
+    (trans (sym (⨁-assoc s′ t t′))
+    (trans (cong (λ u → (s′ ⨁ u) ⨁ t′) (sym e))
+    (trans (cong (_⨁ t′) (law₂ σ))
+           (⨁-identityˡ t′)))))
+    where
+    s′ = preimagesⁱ σ
+    t  = imagesⁱ τ
+    t′ = preimagesⁱ τ
+
+-- Sym(n) on these permutations ...
+symGroupⁱ : (n : ℕ) → Group 0ℓ 0ℓ
+symGroupⁱ n = setoidEqsToGroup (setoidⁱ {n}) mulⁱ oneⁱ invⁱ (cong₂ _⨁_)
+  (λ {x} {y} → inv-congⁱ x y)
+  (λ a b c → ⨁-assoc (imagesⁱ a) (imagesⁱ b) (imagesⁱ c))
+  (λ a → ⨁-identityˡ (imagesⁱ a))
+  (λ a → ⨁-identityʳ (imagesⁱ a))
+  law₂ law₁
+
+-- ... as a finite group, with Sym n's enumeration carried over.
+Symⁱ : (n : ℕ) → FiniteGroup 0ℓ 0ℓ
+Symⁱ n = record
+  { group        = symGroupⁱ n
+  ; irredundant  = record  { icard = I.icard ; ienum[_] = λ i → to (I.ienum[ i ])
+                           ; ienum-sur = λ x → I.ienum-sur (from x)
+                           ; ienum-inj = I.ienum-inj }
+  }
+  where
+  module I = IrredundantEnumeration (FiniteGroup.irredundant (Sym n))
+
+  to : Perm n → Permⁱ n
+  to σ = permⁱ (images σ) (preimages σ) (images-preimages σ) (preimages-images σ)
+
+  from : Permⁱ n → Perm n
+  from σ = perm (imagesⁱ σ) (preimagesⁱ σ) (law₁ σ) (law₂ σ)
+
+-- In the symmetric group.
+module InSym {m : ℕ} (K : Pred 𝕌[ proj₁ (symGroupⁱ m) ] 0ℓ)
+             (isK : IsSubgroup (symGroupⁱ m) K) where
+  private 𝒢 = symGroupⁱ m
+  module O₁ = Group-Op 𝒢
+  module O₂ = Group-Op 𝒢
+  private C = 𝕌[ proj₁ 𝒢 ]
+
+  -- A product through one opening, where the other's is expected.
+  two : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (a O₂.⁻¹) O₂.∙ b ∈ K
+  two a b p = p
+
+  three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
+  three a b c p = p
+
+  four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
+  four a b c d p = p
+
+  five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
+    → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
+  five a b c d e p = p
+
+  -- agda-algebras' lemmas on left cosets, between memberships.
+  open Coset 𝒢 K isK  using  ( ∼-sym ; ∼-trans ; ∼-congˡ )
+
+  sym-given : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-given a b = ∼-sym {a} {b}
+
+  -- With their elements implicit, ∼-sym, ∼-trans and ∼-congˡ do not check
+  -- here: Agda leaves constraints on the elements unsolved.
+  -- sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  -- sym-implicit a b = ∼-sym
+
+-- In a subgroup of it, as a group.
+module InSubgroup {m : ℕ} (G : DecSubgroup (symGroupⁱ m) 0ℓ)
+                  (K : Pred 𝕌[ proj₁ (FiniteGroup.group (AsGroup.asFiniteGroup (Symⁱ m) G)) ] 0ℓ)
+                  (isK : IsSubgroup (FiniteGroup.group (AsGroup.asFiniteGroup (Symⁱ m) G)) K) where
+  private 𝒢 = FiniteGroup.group (AsGroup.asFiniteGroup (Symⁱ m) G)
+  module O₁ = Group-Op 𝒢
+  module O₂ = Group-Op 𝒢
+  private C = 𝕌[ proj₁ 𝒢 ]
+
+  -- A product through one opening, where the other's is expected.
+  two : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (a O₂.⁻¹) O₂.∙ b ∈ K
+  two a b p = p
+
+  three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
+  three a b c p = p
+
+  four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
+  four a b c d p = p
+
+  five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
+    → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
+  five a b c d e p = p
+
+  -- agda-algebras' lemmas on left cosets, between memberships.
+  open Coset 𝒢 K isK  using  ( ∼-sym ; ∼-trans ; ∼-congˡ )
+
+  sym-given : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-given a b = ∼-sym {a} {b}
+
+  sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-implicit a b = ∼-sym
+
+  trans-implicit : (a b c : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ c ∈ K
+    → (a O₁.⁻¹) O₁.∙ c ∈ K
+  trans-implicit a b c = ∼-trans
+
+  cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
+    → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
+  cong-implicit g a b = ∼-congˡ g
+```
+
+</details>
+
+**Dependencies**: M2-4.
+
+## Tasks
+
++  [ ] The probes kept where this library keeps its measurements, and its own check timed before any change (`make check` from an empty build, and its slowest modules)
++  [ ] The proofs of `Perm` made irrelevant, or the reason against, with the probes and this library's check timed again
++  [ ] A census for opaque operations: which definitions of this library and of its examples stop checking, and what each takes with `opaque unfolding`
++  [ ] The decision, for Sym(n) and for the concrete groups of [#59], as a numbered decision of ADR 0001 with these measurements
++  [ ] The proof of membership that an element of a subgroup as a group carries (`Σ[ x ∈ G ] x ∈ H`): timed after `Perm`, and made irrelevant if it still shows
+
+## Acceptance criteria
+
++  [ ] In `Scratch.Baseline`, at this library's Sym(m) and at a subgroup of it as a group, no probe takes more than 200 ms
++  [ ] `make check` from an empty build takes no longer than before, with both figures in the pull request
++  [ ] Every example checks as before, by evaluation where it did
++  [ ] ADR 0001 records the decision and what was measured
+
+[#59]: https://github.com/ualib/agda-groups/issues/59
+[agda-algebras#653]: https://github.com/ualib/agda-algebras/issues/653
+[agda-algebras#654]: https://github.com/ualib/agda-algebras/issues/654
+
 <!-- END GENERATED: milestone-2 -->
 
 ## Milestone 3: Cosets and actions
@@ -856,7 +1541,7 @@ The books are those of the plan's [sources].
 
 ---
 
-### Issue M3-4: Conjugation, normalizers, centralizers and generated subgroups (#12)
+### Issue M3-4: Conjugation, normalizers, centralizers and generated subgroups (#12, closed)
 
 **Labels**: `milestone-3-cosets-actions`, `formalization`
 
@@ -890,7 +1575,7 @@ The books are those of the plan's [sources].
 
 ---
 
-### Issue M3-5: Conjugacy classes and the class equation (#13)
+### Issue M3-5: Conjugacy classes and the class equation (#13, closed)
 
 **Labels**: `milestone-3-cosets-actions`, `formalization`
 
@@ -954,7 +1639,7 @@ The books are those of the plan's [sources].
 
 <!-- BEGIN GENERATED: milestone-4 -->
 
-### Issue M4-1: p-groups acting on finite setoids, and the center of a p-group (#15)
+### Issue M4-1: p-groups acting on finite setoids, and the center of a p-group (#15, closed)
 
 **Labels**: `milestone-4-sylow`, `formalization`
 
@@ -1248,7 +1933,7 @@ The books are those of the plan's [sources].
 
 ---
 
-### Issue M5-5: Primitive groups, blocks and 2-homogeneity (#46)
+### Issue M5-5: Primitive groups, blocks and 2-homogeneity (#46, closed)
 
 **Labels**: `milestone-5-further`, `formalization`
 
@@ -1290,6 +1975,306 @@ The books are those of the plan's [sources], with Cameron's *Permutation Groups*
 +  [ ] The lemma proved for every finite group and every finite action under the flags with no postulate
 
 [sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
+
+---
+
+### Issue M5-6: Factorizations of a finite group (#51)
+
+**Labels**: `milestone-5-further`, `formalization`
+
+## Description
+
+A finite group G is *factorized* by two subgroups A and B when G = AB.  Factorizations are how one group acts transitively inside another, and the elementary facts about them are used throughout the theory of permutation groups and of maximal subgroups.  For a finite group G and decidable subgroups A and B, the following:
+
++  **The order criterion**: G = AB exactly when |A||B| = |G||A ∩ B|, from the product formula of `Groups.Subgroups.Products` (M3-3).
++  **Factorizations and actions**: G = AB exactly when A is transitive on the cosets of B, and exactly when B is transitive on the cosets of A; then A ∩ B is the stabilizer in A of the coset B, and |A : A ∩ B| = |G : B|.
++  **Conjugates of the factors**: if G = AB, then G = AᵍBʰ for all g and h in G, and Aᵍ ∩ Bʰ is conjugate to A ∩ B.
++  **No factorization by two conjugates**: if A is a proper subgroup of G, then G ≠ AAᵍ for every g in G.
++  **Overgroups of a factor**: if G = AB and A ⊆ C, then G = CB and C = A(B ∩ C), the second from agda-algebras' `dedekindˡ`.
++  **The Frattini argument**, after Aschbacher (6.3): for subgroups X and H, G = N_G(X)H exactly when every conjugate of X is a conjugate by an element of H.  This item first read "a factorization that Sylow's second theorem gives: if N is normal in G and P is a Sylow p-subgroup of N, then G = N_G(P)N"; by William's decision of 2026-12-19 that form is [#18]'s, where it follows from this one with Sylow's second theorem in N.
++  **Maximal subgroups of a perfect group**: a maximal subgroup of a perfect group contains its center.
+
+Each statement's number in the plan's [sources] was read from the books on 2026-12-19, as the conventions file asks, as follows: the order criterion, Dixon 9.T.1, with Aschbacher (1.7)(3) for the product formula; the transitivity criteria and the stabilizer, Isaacs 8.5 in its proof and Aschbacher (5.20); |A : A ∩ B| = |G : B|, Dixon 1.T.2; G = AᵍBʰ, Dixon 9.7; no factorization by two conjugates, Kurzweil and Stellmacher, Exercise 1.1.5, and Dixon 9.8; the overgroups of a factor, Kurzweil and Stellmacher 1.1.11 and Aschbacher (1.14); and the Frattini argument, Aschbacher (6.3).  No book in the Sources states that Aᵍ ∩ Bʰ is conjugate to A ∩ B, nor that a maximal subgroup of a perfect group contains its center; the first is named for what it says.
+
+**Dependencies**: M3-2, M3-3, M3-4, M5-5 (the transitivity criterion applies its (5.20)), M5-3 (the last item).  M4-4 was listed for the Sylow form of the Frattini argument, now [#18]'s.
+
+## Tasks
+
++  [ ] The order criterion, the two transitivity criteria, and the stabilizer
++  [ ] Conjugates of the factors, no factorization by two conjugates, and overgroups of a factor
++  [ ] The Frattini argument after Aschbacher (6.3)
++  [ ] Maximal subgroups of a perfect group, once perfect groups are in
++  [ ] Evaluations on S₄ = Sym(4), from `Groups.Permutations.Symmetric`: five factorizations by two proper subgroups and three pairs that do not factorize it, with each theorem applied in both directions.  This task first read "Evaluations in the small groups of `Groups.Examples`: the factorizations of S₄ by two proper subgroups"; William narrowed it on 2026-12-20 to the set that [#61] evaluates.
+
+## Acceptance criteria
+
++  [ ] Proved for every finite group under the flags with no postulate
++  [ ] Each statement cites its number in the sources
+
+[sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
+[#18]: https://github.com/ualib/agda-groups/issues/18
+[#61]: https://github.com/ualib/agda-groups/pull/61
+
+---
+
+### Issue M5-7: Primitive prime divisors and Zsigmondy's theorem (#52, closed)
+
+**Labels**: `milestone-5-further`, `formalization`
+
+## Description
+
+The orders of the finite groups of Lie type are products of a power of q and of factors qⁱ ± 1, and many arguments of finite group theory are arguments about which primes divide such an order: which subgroups can hold an element of a given prime order, and which pairs of subgroups can factorize a group.  They run on primitive prime divisors.
+
+For integers a ≥ 2 and n ≥ 1, a *primitive prime divisor* of aⁿ − 1 is a prime that divides aⁿ − 1 and divides no aⁱ − 1 with 1 ≤ i < n.  This issue proves the following:
+
++  **The properties**: if r is a primitive prime divisor of aⁿ − 1, then a has order n modulo r; so r divides aʲ − 1 exactly when n divides j, and r ≡ 1 (mod n).
++  **Zsigmondy's theorem**: aⁿ − 1 has a primitive prime divisor unless (a, n) = (2, 6), or n = 2 and a + 1 is a power of 2, or (a, n) = (2, 1).
++  **The small exponents first**, by the factors themselves and with no cyclotomic polynomial: n = 3 (a prime other than 3 dividing a² + a + 1), n = 4 (an odd prime dividing a² + 1), and n = 6 (a prime other than 3 dividing a² − a + 1, for a ≠ 2).
++  **With Cauchy's theorem** (M4-2): a finite group whose order is divisible by a primitive prime divisor r of aⁿ − 1 has an element of order r.
+
+Kleidman and Liebeck state the theorem and the properties as Theorem 5.2.14 and Proposition 5.2.15 of *The Subgroup Structure of the Finite Classical Groups* (1990); the numbers in the plan's [sources] are to be read from the books before a module cites them.  The general case goes through the values Φₙ(a) of the cyclotomic polynomials, which can be defined over the integers by the recursion aⁿ − 1 = ∏ Φ_d(a) over the divisors d of n, with exact division, so that no complex number is needed.
+
+Before starting, search the other proof assistants' libraries (Lean's Mathlib, the Archive of Formal Proofs, Rocq's libraries, Mizar) for the theorem, and record what was found, so that the README says exactly what this library adds.
+
+**Dependencies**: none in this library for the arithmetic, which is on agda-stdlib; M4-2 for the last item.
+
+## Tasks
+
++  [ ] The search of the other libraries, recorded
++  [ ] The definition, the order of a modulo r, and the two properties
++  [ ] The exponents 3, 4 and 6
++  [ ] The values Φₙ(a) by integer recursion, and Zsigmondy's theorem
++  [ ] An element of order r, with Cauchy's theorem
++  [ ] Evaluations: the primitive prime divisors of 2ⁿ − 1 and 3ⁿ − 1 for small n, and the exception 2⁶ − 1 = 63
+
+## Acceptance criteria
+
++  [ ] Proved under the flags with no postulate, the theorem for all a and n
++  [ ] The statements cite their numbers in the sources
+
+[sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
+
+---
+
+### Issue M5-8: The general linear groups over a prime field, and their orders (#53)
+
+**Labels**: `milestone-5-further`, `formalization`
+
+## Description
+
+The library has groups given by tables and the symmetric groups, and no group of matrices.  The general linear groups over a prime field are the first of the classical groups, and their orders are the first of the order formulas on which the theory of the finite simple groups runs.  For a prime p and n ≥ 1, the following:
+
++  **GL_n(p)**: the invertible n × n matrices over ℤ/p as a finite group in the sense of ADR 0001, with matrix multiplication, invertibility decided by the determinant, and the determinant a homomorphism onto the units of ℤ/p.
++  **Its order**: |GL_n(p)| = (pⁿ − 1)(pⁿ − p) ⋯ (pⁿ − pⁿ⁻¹), by counting the ordered bases of (ℤ/p)ⁿ, on which the group acts regularly.
++  **SL_n(p)**, the kernel of the determinant, a normal subgroup of index p − 1 (M3-6), and the center of GL_n(p), the scalar matrices.
++  **Its actions**: GL_n(p) is transitive on the nonzero vectors and on the 1-dimensional subspaces of (ℤ/p)ⁿ, with the orders of the stabilizers from the orbit-stabilizer theorem (M3-2).
++  **Small cases, evaluated**: GL₂(2) has order 6 and is isomorphic to S₃; GL₂(3) has order 48; GL₃(2) has order 168.
+
+The finite fields of prime power order, and the symplectic, unitary and orthogonal groups with their forms, are later issues: this one fixes how a group of matrices is represented, which they will follow.  The group GL_n(p) is listed, as ADR 0001 asks, only in the small cases; the order formula is proved for every n and p without listing.
+
+Each statement's number in the plan's [sources] is to be read from the books before a module cites it.
+
+**Dependencies**: M2-2, M2-3, M3-2, M3-6.
+
+## Tasks
+
++  [ ] ℤ/p as a field for a prime p, vectors and matrices over it, the determinant
++  [ ] GL_n(p) and SL_n(p) as finite groups, and the determinant homomorphism
++  [ ] The count of the ordered bases, and the order formula
++  [ ] The actions on vectors and on points
++  [ ] The small cases
+
+## Acceptance criteria
+
++  [ ] The order formula proved for every prime p and every n under the flags with no postulate
++  [ ] The small cases evaluated by Agda
+
+[sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
+
+---
+
+### Issue M5-9: ADR 0002: groups given by generators that are too large to list (#54)
+
+**Labels**: `milestone-5-further`, `formalization`, `design`
+
+## Description
+
+ADR 0001's finite groups are listed: their elements can be enumerated and compared, and a subgroup's order is counted.  That is right for the theorems of Milestones 2 to 5 and for groups of a few thousand elements.  It cannot hold a group such as a Mathieu group or a classical group of small dimension, whose elements are too many to list, though such a group is given by two or three generators acting on a few points or on a small vector space, and the facts one wants about it are found by small computations: an orbit, a stabilizer, the order.
+
+This issue is a design record, ADR 0002, on how the library states and checks such facts, with a first implementation.  The classical method is that of Schreier and Sims, as follows:
+
++  **Orbits**: for permutations g₁, …, g_k of a finite set X and a point x, the orbit of x under the group they generate is the closure of {x} under the gᵢ, a computation of the size of the orbit; with it, transitivity, and the orbits on pairs, on k-subsets or on the vectors of a small module.
++  **Schreier vectors**: for each point y of the orbit, a word in the generators that takes x to y, so that the orbit comes with a transversal of the stabilizer.
++  **Schreier's lemma**: the stabilizer of x is generated by the Schreier generators, which the transversal and the generators give.
++  **Stabilizer chains**: a base and a strong generating set, whose orbit lengths multiply to the order of the group; given as data, they are a certificate that a checker verifies.
+
+The ADR decides the following: what a certificate is (data that a session or a computer algebra system finds, checked by a function proved sound in Agda, so that nothing is trusted but the checker); how a group given by generators relates to ADR 0001's finite groups when it is small enough to be both; and what Agda can evaluate in reasonable time under the flags, measured on examples.
+
+Worked examples, in order of size: S_n generated by a transposition and an n-cycle, with its order n! from a stabilizer chain; the action of GL₃(2) on the 7 points of the Fano plane; and the Mathieu group M₁₂ on 12 points from two generators, with its order 95040 = 12 · 11 · 10 · 9 · 8 and its transitivity on the 495 four-element subsets.
+
+Each statement's number in the plan's [sources] is to be read from the books before a module cites it.
+
+**Dependencies**: M2-4 (the symmetric groups), M3-2 (orbits and stabilizers), M5-5 (homogeneity, for the four-element subsets).
+
+## Tasks
+
++  [ ] ADR 0002: certificates, the checker, the relation to ADR 0001, and the measurements
++  [ ] Orbits and Schreier vectors for permutations given by generators, with a sound checker
++  [ ] Schreier's lemma, and the order from a stabilizer chain
++  [ ] The worked examples, evaluated by Agda, with their times
+
+## Acceptance criteria
+
++  [ ] ADR 0002 accepted
++  [ ] The order of M₁₂ and its transitivity on four-element subsets checked by Agda under the flags with no postulate, from two generators and a certificate
+
+[sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
+
+---
+
+### Issue M5-10: The group of permutations of an action on a finite setoid (#55)
+
+**Labels**: `milestone-5-further`, `formalization`
+
+## Description
+
+Every action of a finite group on a finite setoid gives a group of permutations of `Fin n`, n the number of points: the image of the group in Sym(n).  The library has the two ends of this and not the middle.  `Groups.Permutations.Actions` turns an action on a finite setoid into a right action on the positions `Fin n` (`toRightAction`, with `toRightAction-≃`), and `Groups.Permutations.Cayley` builds the image for one action, the regular one (`leftRegular`, `regularHom`, `image`).  Nothing gives the image of an arbitrary action as a decidable subgroup of Sym(n).  So a statement about a transitive group of permutations (a decidable subgroup of Sym(n), acting by `natural n`) cannot be applied to G acting on the cosets of a subgroup, the form in which most transitive groups are given.  For a finite group G acting on a finite setoid X with n points, the following:
+
++  **The permutation of an element**: for g in G, the permutation of `Fin n` that g gives on the positions, with the one that g⁻¹ gives as its inverse; and the map from G to Sym(n) as a homomorphism.  The library's actions are right actions and `natural n` is i · σ = σ⁻¹(i), so say which of g and g⁻¹ the homomorphism uses, and why.
++  **The image**: the permutations so obtained, as a decidable subgroup of Sym(n), with its membership decided, and its order, |G| divided by the order of the kernel.
++  **The kernel**: the elements that fix every point, a normal decidable subgroup, the intersection of the point stabilizers.  The action is faithful when the kernel is trivial, and then G is isomorphic to the image.
++  **The same action**: G acts on `Fin n` through the homomorphism and the natural action of the image, and that action is the one `toRightAction-≃` already compares with the action on X.  The image is another group than G, and `Equivalent` compares two actions of one group; so say with what notion an action of G and the natural action of its image are the same, and carry transitivity, the stabilizer of a point (the image of Gₓ) and primitivity from one to the other.
++  **The action on cosets**: for a decidable subgroup H and `cosetAction H`, the kernel is the core of H (agda-algebras' normal core), and the stabilizer of the coset H is H.  So a subgroup that contains no normal subgroup of G but 1 gives a faithful transitive group of permutations of `Fin |G : H|`, isomorphic to G, whose point stabilizer is the image of H.  Much of this is stated already: the action is transitive and the stabilizer of the coset H is H (`Groups.Permutations.Orbits`' `cosetAction-transitive`, `stabilizer-coset`), every transitive action is equivalent to one of these (its `transitive⇒≃coset`), and a coset action is faithful exactly when the subgroup is core-free (agda-algebras' `Classical.Structures.Group.IndexAction`, `coreFree→faithful` and `faithful→coreFree`, for the form of coset action that `isCosetAction` gives).  New here are the kernel as a decidable subgroup with the elements of the core, the image, and the isomorphism.
++  **Cayley's theorem again**: the regular actions are the case H = 1.  `Cayley.image` is the group of the left translations, which is the image for `leftCosetAction` at H = 1; the image for `cosetAction` at H = 1 is the group of the right translations, another subgroup of Sym(|G|) when G is not abelian, and the conjugate of the first by the permutation x ↦ x⁻¹ of the points.  State both.
+
+Each statement's number in the plan's [sources] is to be read from the books before a module cites it, as the conventions file asks; none is given here.
+
+**Dependencies**: M2-4, M3-2, M3-4.
+
+## Tasks
+
++  [ ] The permutation of an element, and the homomorphism into Sym(n)
++  [ ] The image as a decidable subgroup, the kernel, and the isomorphism for a faithful action
++  [ ] The equivalence of the two actions, with transitivity and the stabilizers carried across
++  [ ] The action on cosets: the kernel is the core, and a core-free subgroup gives a faithful transitive group
++  [ ] Examples: S₃ on the cosets of a subgroup of order 2, faithful, with image Sym(3); the dihedral group of order 8 on the cosets of a subgroup of order 2 that is not its center, faithful on 4 points, and on the cosets of its center, not faithful
+
+## Acceptance criteria
+
++  [ ] Proved for every finite group and every action on a finite setoid, under the flags with no postulate
++  [ ] The examples computed by evaluation, each with the time it takes
+
+[sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
+
+---
+
+### Issue M5-11: Indices of permuting subgroups above a common subgroup (#56)
+
+**Labels**: `milestone-5-further`, `formalization`
+
+## Description
+
+Counting in an interval of subgroups: the orders and the indices of two, and of three, subgroups above a common subgroup H whose products are the whole group.  The pieces are in the library (the index and Lagrange's theorem in `Groups.Subgroups.Cosets`, the index of one subgroup in another and the tower law in `Groups.Subgroups.Tower`, the product formula and the product of two permuting subgroups in `Groups.Subgroups.Products`); these statements put them together.  For a finite group G and decidable subgroups H, K, L and M, the following:
+
++  **Lagrange's theorem in a subgroup**: |K| = |K : H| |H| for H ⊆ K, with |K : H| the `indexIn` of `Groups.Subgroups.Tower`.  That module proves it as a local step of the tower law and does not export it.
++  **Two subgroups with product G**: if H ⊆ K, H ⊆ L, KL = G (agda-algebras' `Factors`) and K ∩ L ⊆ H, then |G| |H| = |K| |L|, from the product formula; and in indices, |G : K| = |L : H| and |G : L| = |K : H|.  This is one direction of the order criterion of [#51], with the intersection named, and the index form is that issue's |A : A ∩ B| = |G : B|: whichever is done first states them, and the other uses them.  The case H = 1 is in `Groups.Subgroups.Products` (`∣N∣*∣K∣≡∣G∣`, `∣K∣≡index`).
++  **Permuting and generating**: if K and L permute, KL is a subgroup (`product`) that holds both, so it is the subgroup they generate; if moreover every decidable subgroup that holds K and L is G, then KL = G.  Conversely, KL = G makes K and L permute, since then LK = G too (agda-algebras' `Factors-sym`), and a subgroup that holds K and L then holds everything (its `Factors-least`).
++  **Three subgroups**: if K, L and M contain H, and two by two they permute, generate G and meet in H, then |K| = |L| = |M|, |G| |H| = |K|², and |G : K| = |K : H|, and the same for L and M.
+
+The proof of the last item, on paper: the second and third items give |G| |H| = |K| |L| = |K| |M| = |L| |M|.  The first two products give |L| = |M|, cancelling |K|, and the last two give |K| = |L|, cancelling |M|; so each product is |K|².  Then Lagrange's theorem in G and in K turns |G| |H| = |K|² into |G : K| |K| |H| = |K : H| |H| |K|, and |K| and |H| cancel.  Everything is stated without division, as products of orders.
+
+Each statement's number in the plan's [sources] is to be read from the books before a module cites it, as the conventions file asks; none is given here.  If the last item is in none of them, the module proves it from the argument above and says so.
+
+**Dependencies**: M3-1, M3-3.
+
+## Tasks
+
++  [ ] Lagrange's theorem in a subgroup, exported
++  [ ] The orders and the indices for two subgroups with KL = G and K ∩ L = H
++  [ ] Permuting subgroups that generate G have product G, and the converse
++  [ ] The three subgroups: one order, |G| |H| = |K|², and |G : K| = |K : H|
++  [ ] Examples: the three subgroups of order 2 of the four-group, over H = 1, where the statement reads 4 · 1 = 2 · 2; and the two subgroups ⟨s⟩ and ⟨rs⟩ of S₃ of `Groups.Subgroups.Examples.Products`, which do not permute (shown there): they generate S₃ and meet in 1, and 6 · 1 ≠ 2 · 2, so the statement for two subgroups needs that they permute
+
+## Acceptance criteria
+
++  [ ] Proved for every finite group under the flags with no postulate
++  [ ] The examples computed by evaluation, each with the time it takes
+
+[#51]: https://github.com/ualib/agda-groups/issues/51
+
+[sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
+
+---
+
+### Issue M5-12: The correspondence of Aschbacher (5.18): its order, its counts, and permuting congruences (#57)
+
+**Labels**: `milestone-5-further`, `formalization`
+
+## Description
+
+`Groups.Permutations.Primitivity` has the correspondence of Aschbacher (5.18) for a group G transitive on a finite setoid X and a point x₀: a congruence θ goes to its class stabilizer, the g with x₀ · g θ x₀ (`classStabilizerᵈ`), a subgroup K between the stabilizer of x₀ and G goes to its congruence (`overgroupCongruence`), and the two round trips hold (`classStabilizer-overgroup`, `overgroup-classStabilizer`).  It has neither the order of the correspondence, nor a count of classes, nor a statement about permuting congruences.  agda-algebras has the case of the regular action, where the stabilizer is trivial, with the order in both directions (`Classical.Structures.Group.RegularAction`: `cosetCon-Kθ`, `Kθ-cosetCon`, `cosetCon-mono`, `cosetCon-reflect`), for congruences of a unary algebra; cite it, and use it where it serves.  For G transitive on X and a point x₀, the following:
+
++  **The order**: θ lies below ψ exactly when the class stabilizer of θ lies in that of ψ, and K ⊆ L exactly when the congruence of K lies below that of L.  With the round trips, the correspondence is then an isomorphism of ordered sets, so of lattices: the class stabilizer of a meet is the intersection, and that of a join is the least subgroup that holds the two.
++  **The bounds**: equality goes to the stabilizer of x₀, and the universal relation to G.
++  **The counts**: the classes of a congruence θ all have the same number of points; the class of x₀ is the orbit of x₀ under the class stabilizer K of θ (the module has this for the congruence of an overgroup, `class≐orbit`, and as a private step for a class stabilizer); so each class has |K : G_x₀| points, and θ has |G : K| classes, with |X| the product of the two.  Stated without division, as products of orders, beside the index forms.
++  **Permuting congruences**: two congruences θ and ψ permute (θ ∘ ψ = ψ ∘ θ, as relations) exactly when their class stabilizers K and L do (KL = LK, agda-algebras' `_permutes_`).
++  **A congruence for every subgroup, if it costs little**: the congruence of K is defined today for K above the stabilizer, and it is decided, for each pair of points, by a search of G.  With one element t_x chosen for each point x, carrying x₀ to x (transitivity gives them), the relation "t_x t_y⁻¹ lies in K" is defined for every decidable K, is decided by K's own decider, and is the congruence of K when K contains the stabilizer; agda-algebras' `cosetConᵈ` is this for the regular action.  Say whether the round trips and the order are cheaper to state and to compute with on this form.
+
+The proof of the fourth item, on paper, for the library's right action: for a congruence θ with class stabilizer K, x₀ · g θ x₀ · h exactly when g h⁻¹ lies in K, since h⁻¹ preserves θ.  So x₀ · g is related to x₀ · h by θ ∘ ψ exactly when some j has g j⁻¹ in K and j h⁻¹ in L, that is, exactly when g h⁻¹ lies in KL: one way, g h⁻¹ = (g j⁻¹)(j h⁻¹); the other, if g h⁻¹ = k l, take j = l h.  Every point is x₀ · g for some g, so θ ∘ ψ lies in ψ ∘ θ exactly when KL lies in LK, and the same with the two exchanged.
+
+The first three items are parts of Aschbacher (5.18) and of the orbit-stabilizer theorem; each statement's number in the plan's [sources] is to be read from the books before a module cites it, as the conventions file asks, and none is given here for the fourth, which the module proves from the argument above if no book of the plan has it.
+
+**Dependencies**: M3-1, M3-2, M3-3, M5-5.
+
+## Tasks
+
++  [ ] The order in both directions, on both sides, and the bounds
++  [ ] Meets and joins, from the order
++  [ ] The classes of a congruence: one size, the orbit of the class stabilizer, and the two counts
++  [ ] Permuting congruences and permuting class stabilizers
++  [ ] The congruence of an arbitrary decidable subgroup through chosen elements, or why not
++  [ ] Examples: S₃ acting on itself by `rightRegular`, with a subgroup K of order 2 that is not normal: the classes of its congruence are the right cosets Kg, the orbits of K are the left cosets xK, and the partition into those orbits is not a congruence; two such congruences that do not permute; and the four-group acting on itself, where every two congruences permute
+
+## Acceptance criteria
+
++  [ ] Proved for every finite group and every transitive action on a finite setoid, under the flags with no postulate
++  [ ] The examples computed by evaluation, each with the time it takes
+
+[sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
+
+---
+
+### Issue M5-13: One group of units of ℤ/p: the product modulo n shared, and the two models isomorphic (#65)
+
+**Labels**: `milestone-5-further`, `formalization`
+
+## Description
+
+Once [#62] merges, the library has two models of the group of units of ℤ/p, with nothing relating them. `Groups.Tables.Units` ([#52], merged in [#60]) builds U(ℤ/p) on `Fin (p ∸ 1)`, the element i standing for the residue i + 1, with the inverse from Bézout's identity, for Fermat's little theorem. `Fields.PrimeField` ([#53], in [#62]) builds ℤ/p as a field, with its own product modulo n and the inverse found by a search, and the field's multiplicative group `FinField.units (primeField p pr)` is U(ℤ/p) again, on the nonzero elements of `Fin p`. The two modules prove the same two lemmas about remainders, `%-*ˡ` and `%-*ʳ` (private in `Groups.Tables.Units`, public in `Fields.PrimeField`). The review of [#62] found this (its finding 6); William decided on 2026-12-20 that [#62] says in each module which group is which and why both exist, and that this issue does the rest, as follows:
+
++ **One product modulo n**: `_*ₘ_` and its laws move from `Fields.PrimeField` to `Groups.Tables.Cyclic`, beside `_+ₘ_`, which `Fields.PrimeField` already imports, and `Groups.Tables.Units` takes `%-*ˡ` and `%-*ʳ` from there.
++ **The isomorphism** of `FinField.units (primeField p pr)` with `Units.U pr`, the residue x ↦ x − 1 one way and i ↦ i + 1 the other, as a group isomorphism (`Groups.Homomorphisms.Basic`'s `groupIso`), so that Fermat's little theorem and the theorems of `Groups.Linear` speak of one group.
+
+William intends `Fields` and `LinearAlgebra` to become libraries of their own (ualib/agda-fields and ualib/agda-linear-algebra). If `Fields` moves first, the product modulo n belongs with it, upstream of this library, and `Groups.Tables.Units` imports it from there; this issue then follows the move.
+
+**Dependencies**: M5-7, M5-8.
+
+## Tasks
+
++ [ ] `_*ₘ_`, `%-*ˡ`, `%-*ʳ` and the laws of the product modulo n in `Groups.Tables.Cyclic`, used by `Fields.PrimeField` and `Groups.Tables.Units`, with no copy left in either
++ [ ] The isomorphism of `FinField.units (primeField p pr)` with `Units.U pr`, for every prime p
++ [ ] Its evaluation at p = 7, beside `Groups.Arithmetic.Examples.Fermat`'s U(ℤ/7)
++ [ ] The sentences [#62] put in `Fields.PrimeField` and `Groups.Tables.Units` replaced by the isomorphism's name
+
+## Acceptance criteria
+
++ [ ] One definition of the product modulo n in the library
++ [ ] The two models of U(ℤ/p) related by a group isomorphism for every prime p, checked under the library's flags
+
+[#52]: https://github.com/ualib/agda-groups/issues/52
+[#53]: https://github.com/ualib/agda-groups/issues/53
+[#60]: https://github.com/ualib/agda-groups/pull/60
+[#62]: https://github.com/ualib/agda-groups/pull/62
 
 <!-- END GENERATED: milestone-5 -->
 

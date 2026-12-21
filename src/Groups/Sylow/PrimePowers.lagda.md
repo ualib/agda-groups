@@ -31,7 +31,9 @@ of `Data.Nat.Coprimality`).  Which case holds is decided by `_∣?_`.
 Being a power of p is decidable: n is a power of p exactly when n
 divides pⁿ, since pᵏ = n gives k < n, and a divisor of pⁿ is a power of
 p.  So one test of divisibility decides it, where a search over the
-exponents k ≤ n would test n + 1 of them.
+exponents k ≤ n would test n + 1 of them.  And for every p ≥ 1, a number
+X > p that p² does not divide is not a power of p, which shows a number
+of unknown size not to be one.
 
 <!--
 ```agda
@@ -45,7 +47,8 @@ open import Agda.Primitive using () renaming ( Set to Type )
 open import Data.Empty                  using  ( ⊥-elim )
 open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _*_ ; _^_
                                                ; _<_ ; _≤_ ; z≤n ; s≤s ; z<s
-                                               ; NonZero ; nonTrivial⇒n>1 )
+                                               ; NonZero ; nonTrivial⇒n>1
+                                               ; >-nonZero⁻¹ )
 open import Data.Nat.Coprimality        using  ( Coprime ; coprime-divisor )
 open import Data.Nat.Divisibility       using  ( _∣_ ; _∤_ ; divides ; _∣?_
                                                ; ∣1⇒≡1 ; *-cancelˡ-∣ ; m∣m*n
@@ -55,7 +58,8 @@ open import Data.Nat.Primality          using  ( Prime ; prime⇒irreducible
                                                ; prime⇒nonTrivial )
 open import Data.Nat.Properties         using  ( *-comm ; ≤-<-trans ; <⇒≤
                                                ; m≤n⇒m≤1+n ; ^-monoʳ-<
-                                               ; n<1+n )
+                                               ; n<1+n ; *-assoc ; *-identityʳ
+                                               ; <⇒≱ ; <-irrefl )
 open import Data.Product.Base           using  ( _,_ ; _×_ ; ∃-syntax ; map
                                                ; map₁ ; map₂ )
 open import Data.Sum.Base               using  ( inj₁ ; inj₂ )
@@ -64,6 +68,7 @@ open import Relation.Binary.PropositionalEquality
                                         using  ( _≡_ ; _≢_ ; trans ; cong
                                                ; subst ; sym )
 open import Relation.Nullary.Decidable  using  ( Dec ; yes ; no ; map′ )
+open import Relation.Nullary.Negation   using  ( ¬_ )
 ```
 -->
 
@@ -75,6 +80,22 @@ n is a power of p when n = pᵏ for some k.
 -- n is a power of p: n = pᵏ for some k.
 PowerOf : ℕ → ℕ → Type
 PowerOf p n = ∃[ k ] n ≡ p ^ k
+```
+
+A number X > p that p² does not divide is not a power of p, for every
+p ≥ 1: p⁰ = 1 and p¹ = p are at most p, and p² divides every other
+power.
+
+```agda
+-- A number X > p ≥ 1 that p² does not divide is not a power of p.
+¬powerOf : ∀ {p X} .{{_ : NonZero p}} → p < X → p * p ∤ X → ¬ PowerOf p X
+¬powerOf {p} p<X _ (zero , X≡1) =
+  <⇒≱ (subst (p <_) X≡1 p<X) (>-nonZero⁻¹ p)
+¬powerOf {p} p<X _ (suc zero , X≡p) =
+  <-irrefl (sym (trans X≡p (*-identityʳ p))) p<X
+¬powerOf {p} _ p²∤X (suc (suc k) , X≡) =
+  p²∤X (divides (p ^ k) (trans X≡ (trans  (sym (*-assoc p p (p ^ k)))
+                                          (*-comm (p * p) (p ^ k)))))
 ```
 
 Everything below is about one prime p, the parameter of the anonymous

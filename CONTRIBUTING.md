@@ -69,10 +69,10 @@ and then the lint's count of the plan's milestones, labels and issues,
 with 0 errors and 0 warnings:
 
     bash scripts/check-safety.sh src agda-groups.agda-lib
-    safety: 87 modules, each with the pragma and no postulate or unsafe pragma
+    safety: 113 modules, each with the pragma and no postulate or unsafe pragma
     bash scripts/check-barrels.sh src "$ALGEBRAS/src"
-    barrels: 87 modules, 15 of them barrels; no other module imports a barrel
-    wrote src/EverythingGroups.agda (87 modules)
+    barrels: 113 modules, 21 of them barrels; no other module imports a barrel
+    wrote src/EverythingGroups.agda (113 modules)
     agda +RTS -M6G -A128M -RTS  src/EverythingGroups.agda
     gh-project-lint docs/GITHUB_PROJECT.md
 
@@ -114,8 +114,11 @@ Algebra Library that yours imports.
 
 ### Name and place
 
-+  A module's name is `Groups.` followed by its path under `src/Groups/`:
-   `Groups.Subgroups.Generated` is `src/Groups/Subgroups/Generated.lagda.md`.
++  A module's name is its path under `src/`: `Groups.Subgroups.Generated`
+   is `src/Groups/Subgroups/Generated.lagda.md`.  The groups are under
+   `Groups`; the finite fields and the linear algebra that the groups of
+   matrices rest on are under `Fields` and `LinearAlgebra`, beside it
+   (William, 2026-12-19; ADR 0003, § 5).
    ADR 0001's § 8 names the first modules.
 +  **By subject**.  A module goes in the directory of its subject, as
    Aschbacher's chapters group them: `Groups.Permutations` holds the
