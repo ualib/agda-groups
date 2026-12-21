@@ -326,9 +326,9 @@ the one Agda checks.
 
 Under `--safe` Agda refuses postulates, unsafe options and the pragmas
 that switch a check off, so every theorem is proved from the type theory
-alone.  `scripts/check-safety.sh` (`make safety`) makes that claim visible
-without running Agda, and is what holds a module to `--exact-split`, which
-no importing module enforces.  It fails, naming the file, on each of the
+alone.  `scripts/check-safety.sh` (`make safety`, over `src/` and
+`probes/`) makes that claim visible without running Agda, and is what
+holds a module to `--exact-split`, which no importing module enforces.  It fails, naming the file, on each of the
 following:
 
 +  a module (`.agda` or `.lagda.md`) whose code does not carry exactly

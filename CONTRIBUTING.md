@@ -59,10 +59,10 @@ each with `nix develop --command`).
 ### `make check`
 
 `make check` runs the options check (`make safety`,
-`scripts/check-safety.sh`) and the barrel check (`make barrels`,
-`scripts/check-barrels.sh`, below), generates the aggregator
-`src/EverythingGroups.agda`, which imports every module under `src/`,
-type-checks it with a heap limit of 6 GiB, and lints the plan
+`scripts/check-safety.sh`, over `src/` and `probes/`) and the barrel
+check (`make barrels`, `scripts/check-barrels.sh`, below), generates the
+aggregator `src/EverythingGroups.agda`, which imports every module under
+`src/`, type-checks it with a heap limit of 6 GiB, and lints the plan
 (`make lint`).  It exits 0 when every module checks.  On the library as
 it stands it prints, apart from Agda's own progress lines, the following,
 and then the lint's count of the plan's milestones, labels and issues,
@@ -70,6 +70,8 @@ with 0 errors and 0 warnings:
 
     bash scripts/check-safety.sh src agda-groups.agda-lib
     safety: 104 modules, each with the pragma and no postulate or unsafe pragma
+    bash scripts/check-safety.sh probes agda-groups.agda-lib
+    safety: 7 modules, each with the pragma and no postulate or unsafe pragma
     bash scripts/check-barrels.sh src "$ALGEBRAS/src"
     barrels: 104 modules, 19 of them barrels; no other module imports a barrel
     wrote src/EverythingGroups.agda (104 modules)
