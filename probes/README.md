@@ -12,7 +12,8 @@ timeout).  CI runs `make probes` after `make check`, and the options
 check of `make safety`, in both tiers, reads this directory too.  Issue
 58 measured Sym(n) and its subgroups with them, and ADR 0001, § 10,
 records what was decided; issue 59 ran the same probes over every other
-group the library builds (the table below).
+group the library builds (the table below), and `make probe-times` holds
+each probe to the bound written beside it.
 
 ## The probes
 
@@ -107,8 +108,8 @@ which ADR 0001, § 10, cites.
 
 Measured on 2026-12-21, between 00:18 and 00:20 local time, on an
 i9-12900H laptop on mains power with a load average of 0.8 to 1.0: one
-pass over the modules, each alone, pinned to one core (`taskset -c 2`)
-and under a 4 GB heap, with Agda 2.9.0, agda-stdlib 2.4.1 and
+pass of `make probe-report` pinned to one core (`taskset -c 2`), each
+module under a 4 GB heap, with Agda 2.9.0, agda-stdlib 2.4.1 and
 agda-algebras 3.0.0, the library at `f3088d8`.  A second pass four
 minutes later agreed with it: over the 112 probes of 20 ms or more the
 median ratio was 1.00, and the extremes, 0.76 and 1.40, were both at A₅.
@@ -295,6 +296,35 @@ index of its own r-th element took 12 ms at both.  The two composed took
 was not found; it is about a quarter of a second in one examples
 module.
 
+## The guard
+
+`make probe-times` (`scripts/check-probe-times.sh`) checks each module
+here with `--profile=definitions`, its interface file removed first, and
+fails when a definition took more than the bound written beside it.  A
+bound is a comment directly above what it bounds, as follows:
+
+    -- bound: 100 ms
+
+Above a definition's type signature it bounds that definition; above a
+`module` it bounds every definition in it that has none nearer, so the
+bound above a file's own `module ... where` line is the file's.  The
+bounds here are 100 ms for every definition of every module, and, for a
+definition that took 25 ms or more in the pass above, four times its
+time, rounded up.  The rules that keep the guard from passing by
+accident are the following:
+
++  a definition that the profile does not list took under about 10 ms,
+   is within any bound, and is not missing;
++  a definition of the module that the profile lists and that no bound
+   reaches fails, so a new probe cannot go unguarded;
++  a bound with no declaration after it fails, and so does a module that
+   Agda does not check or checks without printing a profile.
+
+`make probe-report` prints every listed time beside its bound and fails
+only where Agda does; `PROBE_SCALE=2 make probe-times` doubles every
+bound, for a slower machine; and `make probe-times-test` runs the
+guard's cases, which need no Agda (`make check-lean` runs them).
+
 ## Measuring
 
 One module, its interface removed first, pinned to one core, on mains
@@ -306,7 +336,12 @@ root of a checkout after one `nix develop`:
       --profile=definitions -i probes probes/Scratch/Baseline.agda
 
 The profile lists each definition that took about 10 ms or more; a probe
-it does not list took under 10 ms.  Read `cat /sys/class/power_supply/AC*/online` (1 on mains power) and
+it does not list took under 10 ms.  For every module at once, in the dev
+shell:
+
+    taskset -c 2 make probe-report
+
+Read `cat /sys/class/power_supply/AC*/online` (1 on mains power) and
 `uptime` before a run and record both with the times.  Compare a change
 with its baseline in one sitting, and compare ratios, never one day's
 figure with another's.
@@ -317,7 +352,8 @@ A new construction of a group comes with a section here for the group
 and one for a subgroup of it taken as a group.  Copy a section of
 `Scratch.Tables` (the eight probes and the two openings), write the
 group as `FiniteGroup.group (...)` in the three places, and give the
-section's parameters in the module's telescope.  Then measure the
-module as above, leave as a comment any probe that does not check or
-takes more than four seconds, and add the group's row to the table
-above with the machine and its state.
+section's parameters in the module's telescope.  Then run `make
+probe-report`, leave as a comment any probe that does not check or takes
+more than four seconds, write a bound of four times its time above each
+probe the report lists at 25 ms or more, and add the group's row to the
+table above with the machine and its state.

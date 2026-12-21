@@ -8,6 +8,7 @@
 -- reduces to a constructor; the fast ones take a finite group, or a group,
 -- that is defined by copatterns and so does not reduce on its own.
 
+-- bound: 100 ms
 module Scratch.Parameter where
 
 open import Data.Nat.Base      using  ( ℕ )
@@ -170,6 +171,7 @@ module GroupDec {m : ℕ} (G : DecSubgroup (symGroup m) 0ℓ)
   module O₁ = Group-Op 𝒢
   module O₂ = Group-Op 𝒢
 
+  -- bound: 150 ms
   three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
   three a b c p = p
 
@@ -195,5 +197,6 @@ module LibraryConstructor {m : ℕ} (G : DecSubgroup (symGroup m) 0ℓ)
   module O₁ = Group-Op 𝒢
   module O₂ = Group-Op 𝒢
 
+  -- bound: 150 ms
   three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
   three a b c p = p

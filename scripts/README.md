@@ -19,3 +19,12 @@ The repository's scripts, as follows:
    a module.
 +  `test-check-barrels.sh`, the cases of that check (`make
    barrels-test`), in the same form.
++  `check-probe-times.sh`, the guard on the probes' times (`make
+   probe-times`; `make probe-report` prints the times and fails only
+   where Agda does): each probe module of `probes/` under Agda's
+   `--profile=definitions`, and each definition's time against the
+   bound written beside it (`-- bound: N ms`).  Its header states the
+   rules and how it derives a definition's name.
++  `test-check-probe-times.sh`, the cases of that guard (`make
+   probe-times-test`), in the same form, with a stand-in for Agda, so
+   that they run in the shell without it.

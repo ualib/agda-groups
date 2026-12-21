@@ -5,6 +5,7 @@
 -- group of agda-algebras (TableGroup), and a subgroup of the first taken
 -- as a group.
 
+-- bound: 100 ms
 module Scratch.Tables where
 
 open import Data.Fin.Base      using  ( Fin )
@@ -94,6 +95,7 @@ module OnFinSub (F : FinGroup)
     → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
   four a b c d p = p
 
+  -- bound: 200 ms
   five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
     → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
   five a b c d e p = p
@@ -111,6 +113,7 @@ module OnFinSub (F : FinGroup)
     → (b O₁.⁻¹) O₁.∙ c ∈ K → (a O₁.⁻¹) O₁.∙ c ∈ K
   trans-implicit a b c = ∼-trans
 
+  -- bound: 150 ms
   cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
     → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
   cong-implicit g a b = ∼-congˡ g

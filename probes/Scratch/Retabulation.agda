@@ -5,6 +5,7 @@
 -- enumeration: of an arbitrary finite group, of Sym(m), of Sym(3), and
 -- at a subgroup of the second taken as a group.
 
+-- bound: 100 ms
 module Scratch.Retabulation where
 
 open import Data.Nat.Base      using  ( ℕ )
@@ -43,10 +44,12 @@ module OfArbitrary (𝔾 : FiniteGroup 0ℓ 0ℓ)
   three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
   three a b c p = p
 
+  -- bound: 150 ms
   four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K
     → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
   four a b c d p = p
 
+  -- bound: 200 ms
   five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
     → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
   five a b c d e p = p
@@ -60,10 +63,12 @@ module OfArbitrary (𝔾 : FiniteGroup 0ℓ 0ℓ)
   sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
   sym-implicit a b = ∼-sym
 
+  -- bound: 150 ms
   trans-implicit : (a b c : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
     → (b O₁.⁻¹) O₁.∙ c ∈ K → (a O₁.⁻¹) O₁.∙ c ∈ K
   trans-implicit a b c = ∼-trans
 
+  -- bound: 150 ms
   cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
     → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
   cong-implicit g a b = ∼-congˡ g
@@ -81,9 +86,11 @@ module OfSym {m : ℕ}
   private C = 𝕌[ proj₁ 𝒢 ]
 
   -- A product through one opening, where the other's is expected.
+  -- bound: 9,800 ms
   two : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (a O₂.⁻¹) O₂.∙ b ∈ K
   two a b p = p
 
+  -- bound: 12,000 ms
   three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
   three a b c p = p
 

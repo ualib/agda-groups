@@ -3,6 +3,7 @@
 -- agda-algebras' lemmas on left cosets, their elements implicit, in the
 -- library's Sym(m): Agda reads the elements off the opaque operations.
 
+-- bound: 100 ms
 module Scratch.Implicit where
 
 open import Data.Nat.Base                using  ( ℕ )

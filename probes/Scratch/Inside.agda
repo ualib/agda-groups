@@ -4,6 +4,7 @@
 -- are opaque in the library itself: outside an opaque block, and inside
 -- one that unfolds them, as an example that computes must be.
 
+-- bound: 100 ms
 module Scratch.Inside where
 
 open import Data.Nat.Base                using  ( ℕ )
@@ -36,6 +37,7 @@ module Outside {m : ℕ} (G : DecSubgroup (symGroup m) 0ℓ)
   four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
   four a b c d p = p
 
+  -- bound: 200 ms
   five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
     → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
   five a b c d e p = p
@@ -43,6 +45,7 @@ module Outside {m : ℕ} (G : DecSubgroup (symGroup m) 0ℓ)
   sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
   sym-implicit a b = ∼-sym
 
+  -- bound: 150 ms
   cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
     → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
   cong-implicit g a b = ∼-congˡ g
@@ -59,12 +62,15 @@ module Inside {m : ℕ} (G : DecSubgroup (symGroup m) 0ℓ)
 
   opaque
     unfolding _∙ₛ_
+    -- bound: 150 ms
     three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
     three a b c p = p
 
+    -- bound: 300 ms
     four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
     four a b c d p = p
 
+    -- bound: 500 ms
     five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
       → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
     five a b c d e p = p
@@ -72,6 +78,7 @@ module Inside {m : ℕ} (G : DecSubgroup (symGroup m) 0ℓ)
     sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
     sym-implicit a b = ∼-sym
 
+    -- bound: 350 ms
     cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
       → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
     cong-implicit g a b = ∼-congˡ g

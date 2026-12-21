@@ -5,6 +5,7 @@
 -- Fields.Basic (pairs of an element and a proof that it is not 0), and
 -- at a subgroup of each taken as a group.
 
+-- bound: 100 ms
 module Scratch.Units where
 
 open import Data.Nat.Base               using  ( ℕ )
@@ -50,6 +51,7 @@ module ModP {p : ℕ} (pr : Prime p)
     → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
   four a b c d p = p
 
+  -- bound: 300 ms
   five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
     → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
   five a b c d e p = p
@@ -67,6 +69,7 @@ module ModP {p : ℕ} (pr : Prime p)
     → (b O₁.⁻¹) O₁.∙ c ∈ K → (a O₁.⁻¹) O₁.∙ c ∈ K
   trans-implicit a b c = ∼-trans
 
+  -- bound: 350 ms
   cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
     → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
   cong-implicit g a b = ∼-congˡ g
@@ -87,9 +90,11 @@ module ModPSub {p : ℕ} (pr : Prime p)
   two : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (a O₂.⁻¹) O₂.∙ b ∈ K
   two a b p = p
 
+  -- bound: 1,200 ms
   three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
   three a b c p = p
 
+  -- bound: 9,300 ms
   four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K
     → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
   four a b c d p = p
@@ -102,12 +107,15 @@ module ModPSub {p : ℕ} (pr : Prime p)
   -- agda-algebras' lemmas on left cosets, between memberships.
   open Coset 𝒢 K isK  using  ( ∼-sym ; ∼-trans ; ∼-congˡ )
 
+  -- bound: 150 ms
   sym-given : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
   sym-given a b = ∼-sym {a} {b}
 
+  -- bound: 150 ms
   sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
   sym-implicit a b = ∼-sym
 
+  -- bound: 250 ms
   trans-implicit : (a b c : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
     → (b O₁.⁻¹) O₁.∙ c ∈ K → (a O₁.⁻¹) O₁.∙ c ∈ K
   trans-implicit a b c = ∼-trans
@@ -224,10 +232,12 @@ module OfFieldSub (𝔽 : FinField)
   three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
   three a b c p = p
 
+  -- bound: 200 ms
   four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K
     → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
   four a b c d p = p
 
+  -- bound: 300 ms
   five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
     → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
   five a b c d e p = p
@@ -238,13 +248,16 @@ module OfFieldSub (𝔽 : FinField)
   sym-given : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
   sym-given a b = ∼-sym {a} {b}
 
+  -- bound: 250 ms
   sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
   sym-implicit a b = ∼-sym
 
+  -- bound: 350 ms
   trans-implicit : (a b c : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
     → (b O₁.⁻¹) O₁.∙ c ∈ K → (a O₁.⁻¹) O₁.∙ c ∈ K
   trans-implicit a b c = ∼-trans
 
+  -- bound: 350 ms
   cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
     → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
   cong-implicit g a b = ∼-congˡ g
@@ -317,6 +330,7 @@ module OfField7
     → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
   four a b c d p = p
 
+  -- bound: 200 ms
   five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
     → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
   five a b c d e p = p

@@ -71,7 +71,7 @@ with 0 errors and 0 warnings:
     bash scripts/check-safety.sh src agda-groups.agda-lib
     safety: 113 modules, each with the pragma and no postulate or unsafe pragma
     bash scripts/check-safety.sh probes agda-groups.agda-lib
-    safety: 7 modules, each with the pragma and no postulate or unsafe pragma
+    safety: 16 modules, each with the pragma and no postulate or unsafe pragma
     bash scripts/check-barrels.sh src "$ALGEBRAS/src"
     barrels: 113 modules, 21 of them barrels; no other module imports a barrel
     wrote src/EverythingGroups.agda (113 modules)
@@ -95,11 +95,28 @@ again and fail writing their interfaces into the store
 
 `make check-lean` runs the options check, the barrel check, their cases
 (`make safety-test`, `scripts/test-check-safety.sh`, and
-`make barrels-test`, `scripts/test-check-barrels.sh`) and the plan's
-lint, with no Agda, in a few seconds; `nix develop .#lean --command make
-check-lean` runs it in a shell that fetches no Agda at all.  Run it
-whenever you change either check: a new rule of a check comes with a case
-that passes, a case that fails, and the message the failure prints.
+`make barrels-test`, `scripts/test-check-barrels.sh`), the cases of the
+guard on the probes' times (`make probe-times-test`,
+`scripts/test-check-probe-times.sh`, below) and the plan's lint, with no
+Agda, in a few seconds; `nix develop .#lean --command make check-lean`
+runs it in a shell that fetches no Agda at all.  Run it whenever you
+change a check: a new rule of a check comes with a case that passes, a
+case that fails, and the message the failure prints.
+
+### `make probes` and `make probe-times`
+
+The modules of `probes/` are not part of the library: each times how
+long Agda takes to compare two spellings of one term at a concrete group
+([`probes/README.md`](probes/README.md) has the table).  `make probes`
+checks that they still check, each under a 4 GB heap and a timeout.
+`make probe-times` (`scripts/check-probe-times.sh`) checks each with
+Agda's `--profile=definitions` and fails when a definition took more
+than the bound written beside it in the module (`-- bound: 100 ms`), or
+when the profile lists a definition that no bound reaches; `make
+probe-report` prints the times and fails only where Agda does.  Both
+take about a minute.  Run `make probe-times` when you change how a group
+is built, or the modules its operations are defined in: a comparison
+that has become slow shows nowhere else but in a module's time.
 
 ### CI
 

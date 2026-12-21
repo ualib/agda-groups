@@ -5,6 +5,7 @@
 -- probes at the view of the constructions whose own probes are the
 -- slowest.  The library has no such view; agda-algebras is to give one.
 
+-- bound: 100 ms
 module Scratch.Sealed where
 
 open import Data.Nat.Base            using  ( nonZero )

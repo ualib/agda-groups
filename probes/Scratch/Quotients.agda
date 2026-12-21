@@ -5,6 +5,7 @@
 -- Sym(m), of a subgroup of Sym(m) taken as a group, of S₃ and ℤ/6 by
 -- their tables, and at a subgroup of Sym(m)/N taken as a group.
 
+-- bound: 100 ms
 module Scratch.Quotients where
 
 open import Data.Nat.Base      using  ( ℕ )
@@ -143,10 +144,12 @@ module OfSymSub {m : ℕ} (N : DecSubgroup (symGroup m) 0ℓ)
   three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
   three a b c p = p
 
+  -- bound: 200 ms
   four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K
     → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
   four a b c d p = p
 
+  -- bound: 350 ms
   five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
     → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
   five a b c d e p = p
@@ -160,10 +163,12 @@ module OfSymSub {m : ℕ} (N : DecSubgroup (symGroup m) 0ℓ)
   sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
   sym-implicit a b = ∼-sym
 
+  -- bound: 150 ms
   trans-implicit : (a b c : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
     → (b O₁.⁻¹) O₁.∙ c ∈ K → (a O₁.⁻¹) O₁.∙ c ∈ K
   trans-implicit a b c = ∼-trans
 
+  -- bound: 250 ms
   cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
     → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
   cong-implicit g a b = ∼-congˡ g
@@ -194,6 +199,7 @@ module OfSubgroup {m : ℕ} (H : DecSubgroup (symGroup m) 0ℓ)
     → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
   four a b c d p = p
 
+  -- bound: 200 ms
   five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
     → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
   five a b c d e p = p
@@ -211,6 +217,7 @@ module OfSubgroup {m : ℕ} (H : DecSubgroup (symGroup m) 0ℓ)
     → (b O₁.⁻¹) O₁.∙ c ∈ K → (a O₁.⁻¹) O₁.∙ c ∈ K
   trans-implicit a b c = ∼-trans
 
+  -- bound: 150 ms
   cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
     → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
   cong-implicit g a b = ∼-congˡ g
