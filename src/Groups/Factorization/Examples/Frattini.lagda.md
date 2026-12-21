@@ -44,7 +44,8 @@ open import Relation.Unary               using  ( _∈_ ; _⊆_ ; _≐_ )
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Factorization.Basic     using  ( module Factorizations )
 open import Groups.Factorization.Frattini  using  ( module Frattini )
-open import Groups.Permutations.Symmetric  using  ( Perm ; fromImages ; Sym )
+open import Groups.Permutations.Symmetric  using  ( Perm ; fromImages ; Sym
+                                                  ; _∙ₛ_ )
 open import Groups.Subgroups.Basic         using  ( module Subgroups )
 open import Groups.Subgroups.Generated     using  ( module Generated )
 ```
@@ -72,20 +73,26 @@ module S₄-frattini where
   v₁   = fromImages (1F ∷ᵛ 0F ∷ᵛ 3F ∷ᵛ 2F ∷ᵛ []ᵛ) refl refl
   v₂   = fromImages (2F ∷ᵛ 3F ∷ᵛ 0F ∷ᵛ 1F ∷ᵛ []ᵛ) refl refl
 
-  -- C₄, C₃, V and A₄, with their certificates checked here.
-  ℂ₄ ℂ₃ 𝕍 𝔸₄ : Generators
-  ℂ₄  = mkGenerators (c₄ ∷ []) _
-  ℂ₃  = mkGenerators (c₃ ∷ []) _
-  𝕍   = mkGenerators (v₁ ∷ v₂ ∷ []) _
-  𝔸₄  = mkGenerators (c₃ ∷ c₃′ ∷ []) _
+  opaque
+    unfolding _∙ₛ_
+    -- C₄, C₃, V and A₄, with their certificates checked here.
+    ℂ₄ ℂ₃ 𝕍 𝔸₄ : Generators
+    ℂ₄  = mkGenerators (c₄ ∷ []) _
+    ℂ₃  = mkGenerators (c₃ ∷ []) _
+    𝕍   = mkGenerators (v₁ ∷ v₂ ∷ []) _
+    𝔸₄  = mkGenerators (c₃ ∷ c₃′ ∷ []) _
 
-  -- |N(C₃)| = 6 and |N(C₄)| = 8 ...
-  normalizers : ∣ normalizerGen ℂ₃ ∣ ∷ ∣ normalizerGen ℂ₄ ∣ ∷ [] ≡ 6 ∷ 8 ∷ []
-  normalizers = refl
+  opaque
+    unfolding _∙ₛ_ ℂ₄
+    -- |N(C₃)| = 6 and |N(C₄)| = 8 ...
+    normalizers : ∣ normalizerGen ℂ₃ ∣ ∷ ∣ normalizerGen ℂ₄ ∣ ∷ [] ≡ 6 ∷ 8 ∷ []
+    normalizers = refl
 
-  -- ... S₄ = N(C₃) A₄ ...
-  N[C₃]A₄ : Factors (set (normalizerGen ℂ₃)) (set ⟨ 𝔸₄ ⟩)
-  N[C₃]A₄ = from-yes (factors? (normalizerGen ℂ₃) ⟨ 𝔸₄ ⟩)
+  opaque
+    unfolding _∙ₛ_ normalizers
+    -- ... S₄ = N(C₃) A₄ ...
+    N[C₃]A₄ : Factors (set (normalizerGen ℂ₃)) (set ⟨ 𝔸₄ ⟩)
+    N[C₃]A₄ = from-yes (factors? (normalizerGen ℂ₃) ⟨ 𝔸₄ ⟩)
 
   -- ... so every conjugate of C₃ is one by an element of A₄ ...
   C₃-conjugates :
@@ -93,19 +100,25 @@ module S₄-frattini where
                  ×  set (preimage g ⟨ ℂ₃ ⟩) ≐ set (preimage h ⟨ ℂ₃ ⟩) )
   C₃-conjugates = Equivalence.to (frattini-argument ⟨ ℂ₃ ⟩ ⟨ 𝔸₄ ⟩) N[C₃]A₄
 
-  -- ... while V lies in N(C₄) ...
-  V⊆N[C₄] : set ⟨ 𝕍 ⟩ ⊆ set (normalizerGen ℂ₄)
-  V⊆N[C₄] {x} = from-yes (⟨ 𝕍 ⟩ ⊆? normalizerGen ℂ₄) {x}
+  opaque
+    unfolding _∙ₛ_ N[C₃]A₄
+    -- ... while V lies in N(C₄) ...
+    V⊆N[C₄] : set ⟨ 𝕍 ⟩ ⊆ set (normalizerGen ℂ₄)
+    V⊆N[C₄] {x} = from-yes (⟨ 𝕍 ⟩ ⊆? normalizerGen ℂ₄) {x}
 
-  -- ... so S₄ ≠ N(C₄) V ...
-  N[C₄]V : does (factors? (normalizerGen ℂ₄) ⟨ 𝕍 ⟩) ≡ false
-  N[C₄]V = refl
+  opaque
+    unfolding _∙ₛ_ V⊆N[C₄]
+    -- ... so S₄ ≠ N(C₄) V ...
+    N[C₄]V : does (factors? (normalizerGen ℂ₄) ⟨ 𝕍 ⟩) ≡ false
+    N[C₄]V = refl
 
-  -- ... and some conjugate of C₄ is no conjugate by an element of V.
-  C₄-not-by-V :
-    ¬ (∀ g → ∃[ h ] (  h ∈ set ⟨ 𝕍 ⟩
-                    ×  set (preimage g ⟨ ℂ₄ ⟩) ≐ set (preimage h ⟨ ℂ₄ ⟩) ))
-  C₄-not-by-V c =
-    from-no  (factors? (normalizerGen ℂ₄) ⟨ 𝕍 ⟩)
-             (Equivalence.from (frattini-argument ⟨ ℂ₄ ⟩ ⟨ 𝕍 ⟩) c)
+  opaque
+    unfolding _∙ₛ_ N[C₄]V
+    -- ... and some conjugate of C₄ is no conjugate by an element of V.
+    C₄-not-by-V :
+      ¬ (∀ g → ∃[ h ] (  h ∈ set ⟨ 𝕍 ⟩
+                      ×  set (preimage g ⟨ ℂ₄ ⟩) ≐ set (preimage h ⟨ ℂ₄ ⟩) ))
+    C₄-not-by-V c =
+      from-no  (factors? (normalizerGen ℂ₄) ⟨ 𝕍 ⟩)
+               (Equivalence.from (frattini-argument ⟨ ℂ₄ ⟩ ⟨ 𝕍 ⟩) c)
 ```

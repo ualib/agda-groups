@@ -44,7 +44,8 @@ open import Relation.Unary               using  ( _∉_ ; _⊆_ ; _≐_ )
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Factorization.Basic     using  ( module Factorizations )
 open import Groups.Finite.Subset           using  ( DecSubset )
-open import Groups.Permutations.Symmetric  using  ( Perm ; fromImages ; Sym )
+open import Groups.Permutations.Symmetric  using  ( Perm ; fromImages ; Sym
+                                                  ; _∙ₛ_ )
 open import Groups.Subgroups.Basic         using  ( module Subgroups )
 open import Groups.Subgroups.Generated     using  ( module Generated )
 ```
@@ -74,20 +75,26 @@ module S₄-conjugates where
   t₀₁  = fromImages (1F ∷ᵛ 0F ∷ᵛ 2F ∷ᵛ 3F ∷ᵛ []ᵛ) refl refl
   t₀₂  = fromImages (2F ∷ᵛ 1F ∷ᵛ 0F ∷ᵛ 3F ∷ᵛ []ᵛ) refl refl
 
-  -- G₀, C₃, D₄ and A₄, with their certificates checked here.
-  𝔾₀ ℂ₃ 𝔻₄ 𝔸₄ : Generators
-  𝔾₀  = mkGenerators (c₃′ ∷ t₁₂ ∷ []) _
-  ℂ₃  = mkGenerators (c₃ ∷ []) _
-  𝔻₄  = mkGenerators (c₄ ∷ t₀₂ ∷ []) _
-  𝔸₄  = mkGenerators (c₃ ∷ c₃′ ∷ []) _
+  opaque
+    unfolding _∙ₛ_
+    -- G₀, C₃, D₄ and A₄, with their certificates checked here.
+    𝔾₀ ℂ₃ 𝔻₄ 𝔸₄ : Generators
+    𝔾₀  = mkGenerators (c₃′ ∷ t₁₂ ∷ []) _
+    ℂ₃  = mkGenerators (c₃ ∷ []) _
+    𝔻₄  = mkGenerators (c₄ ∷ t₀₂ ∷ []) _
+    𝔸₄  = mkGenerators (c₃ ∷ c₃′ ∷ []) _
 
-  -- S₄ = G₀ D₄ ...
-  G₀D₄ : Factors (set ⟨ 𝔾₀ ⟩) (set ⟨ 𝔻₄ ⟩)
-  G₀D₄ = from-yes (factors? ⟨ 𝔾₀ ⟩ ⟨ 𝔻₄ ⟩)
+  opaque
+    unfolding _∙ₛ_ 𝔾₀
+    -- S₄ = G₀ D₄ ...
+    G₀D₄ : Factors (set ⟨ 𝔾₀ ⟩) (set ⟨ 𝔻₄ ⟩)
+    G₀D₄ = from-yes (factors? ⟨ 𝔾₀ ⟩ ⟨ 𝔻₄ ⟩)
 
-  -- ... and S₄ = C₃ D₄.
-  C₃D₄ : Factors (set ⟨ ℂ₃ ⟩) (set ⟨ 𝔻₄ ⟩)
-  C₃D₄ = from-yes (factors? ⟨ ℂ₃ ⟩ ⟨ 𝔻₄ ⟩)
+  opaque
+    unfolding _∙ₛ_ G₀D₄
+    -- ... and S₄ = C₃ D₄.
+    C₃D₄ : Factors (set ⟨ ℂ₃ ⟩) (set ⟨ 𝔻₄ ⟩)
+    C₃D₄ = from-yes (factors? ⟨ ℂ₃ ⟩ ⟨ 𝔻₄ ⟩)
 ```
 
 #### Conjugates of the factors
@@ -109,10 +116,12 @@ G₀ ∩ D₄, so it has order 2.
     Factors (set (preimage t₀₁ ⟨ 𝔾₀ ⟩)) (set (preimage c₃ ⟨ 𝔻₄ ⟩))
   G₀D₄-conjugates = factors-conjugates ⟨ 𝔾₀ ⟩ ⟨ 𝔻₄ ⟩ G₀D₄ t₀₁ c₃
 
-  -- ... as the decider says ...
-  G₀D₄-conjugates-decided :
-    does (factors? (preimage t₀₁ ⟨ 𝔾₀ ⟩) (preimage c₃ ⟨ 𝔻₄ ⟩)) ≡ true
-  G₀D₄-conjugates-decided = refl
+  opaque
+    unfolding _∙ₛ_ C₃D₄
+    -- ... as the decider says ...
+    G₀D₄-conjugates-decided :
+      does (factors? (preimage t₀₁ ⟨ 𝔾₀ ⟩) (preimage c₃ ⟨ 𝔻₄ ⟩)) ≡ true
+    G₀D₄-conjugates-decided = refl
 
   -- ... the meet of the conjugates is a conjugate of G₀ ∩ D₄ ...
   G₀ᵍ∩D₄ʰ :
@@ -120,11 +129,13 @@ G₀ ∩ D₄, so it has order 2.
            ≐  set (preimage k (⟨ 𝔾₀ ⟩ ∩ᵈ ⟨ 𝔻₄ ⟩)) )
   G₀ᵍ∩D₄ʰ = meet-conjugate ⟨ 𝔾₀ ⟩ ⟨ 𝔻₄ ⟩ G₀D₄ t₀₁ c₃
 
-  -- ... so it has the order of G₀ ∩ D₄.
-  ∣G₀ᵍ∩D₄ʰ∣ :  ∣ preimage t₀₁ ⟨ 𝔾₀ ⟩ ∩ᵈ preimage c₃ ⟨ 𝔻₄ ⟩ ∣
-               ∷ ∣ ⟨ 𝔾₀ ⟩ ∩ᵈ ⟨ 𝔻₄ ⟩ ∣ ∷ []
-               ≡ 2 ∷ 2 ∷ []
-  ∣G₀ᵍ∩D₄ʰ∣ = refl
+  opaque
+    unfolding _∙ₛ_ G₀D₄-conjugates-decided
+    -- ... so it has the order of G₀ ∩ D₄.
+    ∣G₀ᵍ∩D₄ʰ∣ :  ∣ preimage t₀₁ ⟨ 𝔾₀ ⟩ ∩ᵈ preimage c₃ ⟨ 𝔻₄ ⟩ ∣
+                 ∷ ∣ ⟨ 𝔾₀ ⟩ ∩ᵈ ⟨ 𝔻₄ ⟩ ∣ ∷ []
+                 ≡ 2 ∷ 2 ∷ []
+    ∣G₀ᵍ∩D₄ʰ∣ = refl
 ```
 
 #### No factorization by two conjugates
@@ -138,30 +149,39 @@ Since S₄ = G₀ D₄ and G₀ is proper, D₄ is no conjugate of G₀ (Dixon
 9.8).
 
 ```agda
-  -- (0 1) lies outside G₀ ...
-  t₀₁∉G₀ : t₀₁ ∉ set ⟨ 𝔾₀ ⟩
-  t₀₁∉G₀ = from-no (t₀₁ ∈? ⟨ 𝔾₀ ⟩)
+  opaque
+    unfolding _∙ₛ_ ∣G₀ᵍ∩D₄ʰ∣
+    -- (0 1) lies outside G₀ ...
+    t₀₁∉G₀ : t₀₁ ∉ set ⟨ 𝔾₀ ⟩
+    t₀₁∉G₀ = from-no (t₀₁ ∈? ⟨ 𝔾₀ ⟩)
 
   -- ... so S₄ ≠ G₀ G₀^(0 1) ...
   G₀G₁ : ¬ Factors (set ⟨ 𝔾₀ ⟩) (set (preimage t₀₁ ⟨ 𝔾₀ ⟩))
   G₀G₁ fac = t₀₁∉G₀ (factors-conjugate⇒whole ⟨ 𝔾₀ ⟩ t₀₁ fac t₀₁)
 
-  -- ... as the decider says ...
-  G₀G₁-decided : does (factors? ⟨ 𝔾₀ ⟩ (preimage t₀₁ ⟨ 𝔾₀ ⟩)) ≡ false
-  G₀G₁-decided = refl
+  opaque
+    unfolding _∙ₛ_ t₀₁∉G₀
+    -- ... as the decider says ...
+    G₀G₁-decided : does (factors? ⟨ 𝔾₀ ⟩ (preimage t₀₁ ⟨ 𝔾₀ ⟩)) ≡ false
+    G₀G₁-decided = refl
 
-  -- ... and so do the orders: |G₀| |G₁| = 36 is not |S₄| |G₀ ∩ G₁| = 48 ...
-  G₀G₁-by-orders : ¬ Factors (set ⟨ 𝔾₀ ⟩) (set (preimage t₀₁ ⟨ 𝔾₀ ⟩))
-  G₀G₁-by-orders fac =
-    36≢48 (Equivalence.to (factors⇔orders ⟨ 𝔾₀ ⟩ (preimage t₀₁ ⟨ 𝔾₀ ⟩)) fac)
-    where
-    36≢48 : ¬ (36 ≡ 48)
-    36≢48 ()
+  opaque
+    unfolding _∙ₛ_ G₀G₁-decided
+    -- ... and so do the orders: |G₀| |G₁| = 36 is not |S₄| |G₀ ∩ G₁| = 48 ...
+    G₀G₁-by-orders : ¬ Factors (set ⟨ 𝔾₀ ⟩) (set (preimage t₀₁ ⟨ 𝔾₀ ⟩))
+    G₀G₁-by-orders fac =
+      36≢48 (Equivalence.to (factors⇔orders ⟨ 𝔾₀ ⟩ (preimage t₀₁ ⟨ 𝔾₀ ⟩)) fac)
+      where
+      -- 36 is not 48.
+      36≢48 : ¬ (36 ≡ 48)
+      36≢48 ()
 
-  -- ... while |G₀| |G₁| ≤ |S₄| |G₀ ∩ G₁|, true of every pair, which Agda
-  -- evaluates to 36 ≤ 48.
-  G₀G₁-≤ : 36 ≤ 48
-  G₀G₁-≤ = ∣A∣*∣B∣≤∣G∣*∣A∩B∣ ⟨ 𝔾₀ ⟩ (preimage t₀₁ ⟨ 𝔾₀ ⟩)
+  opaque
+    unfolding _∙ₛ_ G₀G₁-by-orders
+    -- ... while |G₀| |G₁| ≤ |S₄| |G₀ ∩ G₁|, true of every pair, which Agda
+    -- evaluates to 36 ≤ 48.
+    G₀G₁-≤ : 36 ≤ 48
+    G₀G₁-≤ = ∣A∣*∣B∣≤∣G∣*∣A∩B∣ ⟨ 𝔾₀ ⟩ (preimage t₀₁ ⟨ 𝔾₀ ⟩)
 
   -- D₄ is no conjugate of G₀.
   D₄≠G₀ᵍ : ∀ g → ¬ (set ⟨ 𝔻₄ ⟩ ≐ set (preimage g ⟨ 𝔾₀ ⟩))
@@ -174,9 +194,11 @@ S₄ = C₃ D₄, and C₃ lies in A₄, so S₄ = A₄ D₄, and A₄ = C₃ (D
 (Kurzweil and Stellmacher 1.1.11), where D₄ ∩ A₄ is V, of order 4.
 
 ```agda
-  -- C₃ lies in A₄ ...
-  C₃⊆A₄ : set ⟨ ℂ₃ ⟩ ⊆ set ⟨ 𝔸₄ ⟩
-  C₃⊆A₄ {x} = from-yes (⟨ ℂ₃ ⟩ ⊆? ⟨ 𝔸₄ ⟩) {x}
+  opaque
+    unfolding _∙ₛ_ G₀G₁-≤
+    -- C₃ lies in A₄ ...
+    C₃⊆A₄ : set ⟨ ℂ₃ ⟩ ⊆ set ⟨ 𝔸₄ ⟩
+    C₃⊆A₄ {x} = from-yes (⟨ ℂ₃ ⟩ ⊆? ⟨ 𝔸₄ ⟩) {x}
 
   -- ... so S₄ = A₄ D₄ ...
   A₄D₄ : Factors (set ⟨ 𝔸₄ ⟩) (set ⟨ 𝔻₄ ⟩)
@@ -187,7 +209,9 @@ S₄ = C₃ D₄, and C₃ lies in A₄, so S₄ = A₄ D₄, and A₄ = C₃ (D
   A₄≐C₃[D₄∩A₄] =
     dedekind-identity ⟨ ℂ₃ ⟩ ⟨ 𝔻₄ ⟩ ⟨ 𝔸₄ ⟩ C₃D₄ (λ {x} → C₃⊆A₄ {x})
 
-  -- ... with |D₄ ∩ A₄| = 4.
-  ∣D₄∩A₄∣ : ∣ ⟨ 𝔻₄ ⟩ ∩ᵈ ⟨ 𝔸₄ ⟩ ∣ ≡ 4
-  ∣D₄∩A₄∣ = refl
+  opaque
+    unfolding _∙ₛ_ C₃⊆A₄
+    -- ... with |D₄ ∩ A₄| = 4.
+    ∣D₄∩A₄∣ : ∣ ⟨ 𝔻₄ ⟩ ∩ᵈ ⟨ 𝔸₄ ⟩ ∣ ≡ 4
+    ∣D₄∩A₄∣ = refl
 ```

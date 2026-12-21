@@ -47,7 +47,8 @@ open import Relation.Nullary.Decidable   using  ( from-yes )
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Factorization.Basic     using  ( module Factorizations )
-open import Groups.Permutations.Symmetric  using  ( Perm ; fromImages ; Sym )
+open import Groups.Permutations.Symmetric  using  ( Perm ; fromImages ; Sym
+                                                  ; _∙ₛ_ )
 open import Groups.Subgroups.Basic         using  ( module Subgroups )
 open import Groups.Subgroups.Generated     using  ( module Generated )
 ```
@@ -72,21 +73,25 @@ module S₄-factorizations where
   v₁   = fromImages (1F ∷ᵛ 0F ∷ᵛ 3F ∷ᵛ 2F ∷ᵛ []ᵛ) refl refl
   v₂   = fromImages (2F ∷ᵛ 3F ∷ᵛ 0F ∷ᵛ 1F ∷ᵛ []ᵛ) refl refl
 
-  -- G₀, C₄, C₃, T, V, D₄ and A₄, with their certificates checked here.
-  𝔾₀ ℂ₄ ℂ₃ 𝕋 𝕍 𝔻₄ 𝔸₄ : Generators
-  𝔾₀  = mkGenerators (c₃′ ∷ t₁₂ ∷ []) _
-  ℂ₄  = mkGenerators (c₄ ∷ []) _
-  ℂ₃  = mkGenerators (c₃ ∷ []) _
-  𝕋   = mkGenerators (t₀₁ ∷ []) _
-  𝕍   = mkGenerators (v₁ ∷ v₂ ∷ []) _
-  𝔻₄  = mkGenerators (c₄ ∷ t₀₂ ∷ []) _
-  𝔸₄  = mkGenerators (c₃ ∷ c₃′ ∷ []) _
+  opaque
+    unfolding _∙ₛ_
+    -- G₀, C₄, C₃, T, V, D₄ and A₄, with their certificates checked here.
+    𝔾₀ ℂ₄ ℂ₃ 𝕋 𝕍 𝔻₄ 𝔸₄ : Generators
+    𝔾₀  = mkGenerators (c₃′ ∷ t₁₂ ∷ []) _
+    ℂ₄  = mkGenerators (c₄ ∷ []) _
+    ℂ₃  = mkGenerators (c₃ ∷ []) _
+    𝕋   = mkGenerators (t₀₁ ∷ []) _
+    𝕍   = mkGenerators (v₁ ∷ v₂ ∷ []) _
+    𝔻₄  = mkGenerators (c₄ ∷ t₀₂ ∷ []) _
+    𝔸₄  = mkGenerators (c₃ ∷ c₃′ ∷ []) _
 
-  -- Their orders.
-  orders :  ∣ ⟨ 𝔾₀ ⟩ ∣ ∷ ∣ ⟨ ℂ₄ ⟩ ∣ ∷ ∣ ⟨ ℂ₃ ⟩ ∣ ∷ ∣ ⟨ 𝕋 ⟩ ∣ ∷ ∣ ⟨ 𝕍 ⟩ ∣
-            ∷ ∣ ⟨ 𝔻₄ ⟩ ∣ ∷ ∣ ⟨ 𝔸₄ ⟩ ∣ ∷ []
-            ≡ 6 ∷ 4 ∷ 3 ∷ 2 ∷ 4 ∷ 8 ∷ 12 ∷ []
-  orders = refl
+  opaque
+    unfolding _∙ₛ_ 𝔾₀
+    -- Their orders.
+    orders :  ∣ ⟨ 𝔾₀ ⟩ ∣ ∷ ∣ ⟨ ℂ₄ ⟩ ∣ ∷ ∣ ⟨ ℂ₃ ⟩ ∣ ∷ ∣ ⟨ 𝕋 ⟩ ∣ ∷ ∣ ⟨ 𝕍 ⟩ ∣
+              ∷ ∣ ⟨ 𝔻₄ ⟩ ∣ ∷ ∣ ⟨ 𝔸₄ ⟩ ∣ ∷ []
+              ≡ 6 ∷ 4 ∷ 3 ∷ 2 ∷ 4 ∷ 8 ∷ 12 ∷ []
+    orders = refl
 ```
 
 #### Five factorizations, and the order criterion
@@ -100,37 +105,51 @@ orders alone give a factorization: 6 · 4 = 24 · 1 gives S₄ = G₀ C₄ again
 without the decider.
 
 ```agda
-  -- S₄ = G₀ C₄ ...
-  G₀C₄ : Factors (set ⟨ 𝔾₀ ⟩) (set ⟨ ℂ₄ ⟩)
-  G₀C₄ = from-yes (factors? ⟨ 𝔾₀ ⟩ ⟨ ℂ₄ ⟩)
+  opaque
+    unfolding _∙ₛ_ orders
+    -- S₄ = G₀ C₄ ...
+    G₀C₄ : Factors (set ⟨ 𝔾₀ ⟩) (set ⟨ ℂ₄ ⟩)
+    G₀C₄ = from-yes (factors? ⟨ 𝔾₀ ⟩ ⟨ ℂ₄ ⟩)
 
-  -- ... S₄ = G₀ V ...
-  G₀V : Factors (set ⟨ 𝔾₀ ⟩) (set ⟨ 𝕍 ⟩)
-  G₀V = from-yes (factors? ⟨ 𝔾₀ ⟩ ⟨ 𝕍 ⟩)
+  opaque
+    unfolding _∙ₛ_ G₀C₄
+    -- ... S₄ = G₀ V ...
+    G₀V : Factors (set ⟨ 𝔾₀ ⟩) (set ⟨ 𝕍 ⟩)
+    G₀V = from-yes (factors? ⟨ 𝔾₀ ⟩ ⟨ 𝕍 ⟩)
 
-  -- ... S₄ = G₀ D₄ ...
-  G₀D₄ : Factors (set ⟨ 𝔾₀ ⟩) (set ⟨ 𝔻₄ ⟩)
-  G₀D₄ = from-yes (factors? ⟨ 𝔾₀ ⟩ ⟨ 𝔻₄ ⟩)
+  opaque
+    unfolding _∙ₛ_ G₀V
+    -- ... S₄ = G₀ D₄ ...
+    G₀D₄ : Factors (set ⟨ 𝔾₀ ⟩) (set ⟨ 𝔻₄ ⟩)
+    G₀D₄ = from-yes (factors? ⟨ 𝔾₀ ⟩ ⟨ 𝔻₄ ⟩)
 
-  -- ... S₄ = A₄ T ...
-  A₄T : Factors (set ⟨ 𝔸₄ ⟩) (set ⟨ 𝕋 ⟩)
-  A₄T = from-yes (factors? ⟨ 𝔸₄ ⟩ ⟨ 𝕋 ⟩)
+  opaque
+    unfolding _∙ₛ_ G₀D₄
+    -- ... S₄ = A₄ T ...
+    A₄T : Factors (set ⟨ 𝔸₄ ⟩) (set ⟨ 𝕋 ⟩)
+    A₄T = from-yes (factors? ⟨ 𝔸₄ ⟩ ⟨ 𝕋 ⟩)
 
-  -- ... and S₄ = C₃ D₄.
-  C₃D₄ : Factors (set ⟨ ℂ₃ ⟩) (set ⟨ 𝔻₄ ⟩)
-  C₃D₄ = from-yes (factors? ⟨ ℂ₃ ⟩ ⟨ 𝔻₄ ⟩)
+  opaque
+    unfolding _∙ₛ_ A₄T
+    -- ... and S₄ = C₃ D₄.
+    C₃D₄ : Factors (set ⟨ ℂ₃ ⟩) (set ⟨ 𝔻₄ ⟩)
+    C₃D₄ = from-yes (factors? ⟨ ℂ₃ ⟩ ⟨ 𝔻₄ ⟩)
 
   -- The order criterion for G₀ D₄: |G₀| |D₄| = |S₄| |G₀ ∩ D₄| ...
   G₀D₄-orders : ∣ ⟨ 𝔾₀ ⟩ ∣ * ∣ ⟨ 𝔻₄ ⟩ ∣ ≡ 24 * ∣ ⟨ 𝔾₀ ⟩ ∩ᵈ ⟨ 𝔻₄ ⟩ ∣
   G₀D₄-orders = Equivalence.to (factors⇔orders ⟨ 𝔾₀ ⟩ ⟨ 𝔻₄ ⟩) G₀D₄
 
-  -- ... and the meets of the five pairs have orders 1, 1, 2, 1 and 1.
-  meets :  ∣ ⟨ 𝔾₀ ⟩ ∩ᵈ ⟨ ℂ₄ ⟩ ∣ ∷ ∣ ⟨ 𝔾₀ ⟩ ∩ᵈ ⟨ 𝕍 ⟩ ∣ ∷ ∣ ⟨ 𝔾₀ ⟩ ∩ᵈ ⟨ 𝔻₄ ⟩ ∣
-           ∷ ∣ ⟨ 𝔸₄ ⟩ ∩ᵈ ⟨ 𝕋 ⟩ ∣ ∷ ∣ ⟨ ℂ₃ ⟩ ∩ᵈ ⟨ 𝔻₄ ⟩ ∣ ∷ []
-           ≡ 1 ∷ 1 ∷ 2 ∷ 1 ∷ 1 ∷ []
-  meets = refl
+  opaque
+    unfolding _∙ₛ_ C₃D₄
+    -- ... and the meets of the five pairs have orders 1, 1, 2, 1 and 1.
+    meets :  ∣ ⟨ 𝔾₀ ⟩ ∩ᵈ ⟨ ℂ₄ ⟩ ∣ ∷ ∣ ⟨ 𝔾₀ ⟩ ∩ᵈ ⟨ 𝕍 ⟩ ∣ ∷ ∣ ⟨ 𝔾₀ ⟩ ∩ᵈ ⟨ 𝔻₄ ⟩ ∣
+             ∷ ∣ ⟨ 𝔸₄ ⟩ ∩ᵈ ⟨ 𝕋 ⟩ ∣ ∷ ∣ ⟨ ℂ₃ ⟩ ∩ᵈ ⟨ 𝔻₄ ⟩ ∣ ∷ []
+             ≡ 1 ∷ 1 ∷ 2 ∷ 1 ∷ 1 ∷ []
+    meets = refl
 
-  -- Conversely, |G₀| |C₄| = |S₄| |G₀ ∩ C₄|, computed, gives S₄ = G₀ C₄.
-  G₀C₄-by-orders : Factors (set ⟨ 𝔾₀ ⟩) (set ⟨ ℂ₄ ⟩)
-  G₀C₄-by-orders = Equivalence.from (factors⇔orders ⟨ 𝔾₀ ⟩ ⟨ ℂ₄ ⟩) refl
+  opaque
+    unfolding _∙ₛ_ meets
+    -- Conversely, |G₀| |C₄| = |S₄| |G₀ ∩ C₄|, computed, gives S₄ = G₀ C₄.
+    G₀C₄-by-orders : Factors (set ⟨ 𝔾₀ ⟩) (set ⟨ ℂ₄ ⟩)
+    G₀C₄-by-orders = Equivalence.from (factors⇔orders ⟨ 𝔾₀ ⟩ ⟨ ℂ₄ ⟩) refl
 ```

@@ -30,6 +30,14 @@ modules, each under three seconds, as follows:
 +  `Groups.Factorization.Examples.Frattini`: the Frattini argument for C₃
    and A₄, and S₄ ≠ N(C₄) V.
 
+The operations of the group Sym(n) are opaque
+(`Groups.Permutations.Symmetric`), so a definition that computes through
+them (an order by `refl`, a decision by `from-yes`, the certificate of a
+subgroup given by generators) sits in an `opaque` block that unfolds
+`_∙ₛ_`, and a block after the first names the nearest block before it,
+so that by transitivity it may read every earlier one; `CONTRIBUTING.md`
+gives the rule, and ADR 0001, § 10, the reason.
+
 Like the examples modules it re-exports, it is imported by no barrel.
 
 ```agda

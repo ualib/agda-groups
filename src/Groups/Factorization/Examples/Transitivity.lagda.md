@@ -61,7 +61,7 @@ open import Groups.Factorization.Transitivity  using  ( module Transitivity )
 open import Groups.Finite.Group                using  ( FiniteGroup )
 open import Groups.Permutations.Actions        using  ( Action )
 open import Groups.Permutations.Symmetric      using  ( Perm ; fromImages
-                                                      ; Sym )
+                                                      ; Sym ; _∙ₛ_ )
 open import Groups.Subgroups.Basic             using  ( module Subgroups )
 open import Groups.Subgroups.Generated         using  ( module Generated )
 open import Groups.Subgroups.Group             using  ( module AsGroup )
@@ -90,19 +90,25 @@ module S₄-transitivity where
   c₃′  = fromImages (0F ∷ᵛ 2F ∷ᵛ 3F ∷ᵛ 1F ∷ᵛ []ᵛ) refl refl
   t₁₂  = fromImages (0F ∷ᵛ 2F ∷ᵛ 1F ∷ᵛ 3F ∷ᵛ []ᵛ) refl refl
 
-  -- G₀, C₄ and C₃, with their certificates checked here.
-  𝔾₀ ℂ₄ ℂ₃ : Generators
-  𝔾₀  = mkGenerators (c₃′ ∷ t₁₂ ∷ []) _
-  ℂ₄  = mkGenerators (c₄ ∷ []) _
-  ℂ₃  = mkGenerators (c₃ ∷ []) _
+  opaque
+    unfolding _∙ₛ_
+    -- G₀, C₄ and C₃, with their certificates checked here.
+    𝔾₀ ℂ₄ ℂ₃ : Generators
+    𝔾₀  = mkGenerators (c₃′ ∷ t₁₂ ∷ []) _
+    ℂ₄  = mkGenerators (c₄ ∷ []) _
+    ℂ₃  = mkGenerators (c₃ ∷ []) _
 
-  -- S₄ = G₀ C₄ ...
-  G₀C₄ : Factors (set ⟨ 𝔾₀ ⟩) (set ⟨ ℂ₄ ⟩)
-  G₀C₄ = from-yes (factors? ⟨ 𝔾₀ ⟩ ⟨ ℂ₄ ⟩)
+  opaque
+    unfolding _∙ₛ_ 𝔾₀
+    -- S₄ = G₀ C₄ ...
+    G₀C₄ : Factors (set ⟨ 𝔾₀ ⟩) (set ⟨ ℂ₄ ⟩)
+    G₀C₄ = from-yes (factors? ⟨ 𝔾₀ ⟩ ⟨ ℂ₄ ⟩)
 
-  -- ... but S₄ ≠ C₃ G₀.
-  C₃G₀ : does (factors? ⟨ ℂ₃ ⟩ ⟨ 𝔾₀ ⟩) ≡ false
-  C₃G₀ = refl
+  opaque
+    unfolding _∙ₛ_ G₀C₄
+    -- ... but S₄ ≠ C₃ G₀.
+    C₃G₀ : does (factors? ⟨ ℂ₃ ⟩ ⟨ 𝔾₀ ⟩) ≡ false
+    C₃G₀ = refl
 ```
 
 #### Transitive subgroups, the stabilizer and the index
@@ -138,22 +144,29 @@ pair of subgroups.
     ≐ Subgroups.set (asFiniteGroup ⟨ ℂ₄ ⟩) (restrict ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩)
   C₄-stabilizer = stabilizer≐A∩B ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩
 
-  -- ... so |C₄ : C₄ ∩ G₀| = |S₄ : G₀|, which Agda evaluates to 4 ≡ 4.
-  index≡ : 4 ≡ 4
-  index≡ = Equivalence.to (factors⇔index≡index ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩)
-             (Factors-sym (isSubgroup ⟨ 𝔾₀ ⟩) (isSubgroup ⟨ ℂ₄ ⟩) G₀C₄)
+  opaque
+    unfolding _∙ₛ_ C₃G₀
+    -- ... so |C₄ : C₄ ∩ G₀| = |S₄ : G₀|, which Agda evaluates to 4 ≡ 4.
+    index≡ : 4 ≡ 4
+    index≡ = Equivalence.to (factors⇔index≡index ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩)
+               (Factors-sym (isSubgroup ⟨ 𝔾₀ ⟩) (isSubgroup ⟨ ℂ₄ ⟩) G₀C₄)
 
-  -- Conversely, the indices, computed, give S₄ = C₄ G₀.
-  C₄G₀-by-index : Factors (set ⟨ ℂ₄ ⟩) (set ⟨ 𝔾₀ ⟩)
-  C₄G₀-by-index = Equivalence.from (factors⇔index≡index ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩) refl
+  opaque
+    unfolding _∙ₛ_ index≡
+    -- Conversely, the indices, computed, give S₄ = C₄ G₀.
+    C₄G₀-by-index : Factors (set ⟨ ℂ₄ ⟩) (set ⟨ 𝔾₀ ⟩)
+    C₄G₀-by-index = Equivalence.from (factors⇔index≡index ⟨ ℂ₄ ⟩ ⟨ 𝔾₀ ⟩) refl
 
-  -- |C₃ : C₃ ∩ G₀| = 3 is not |S₄ : G₀| = 4, so S₄ ≠ C₃ G₀ ...
-  C₃G₀-by-index : ¬ Factors (set ⟨ ℂ₃ ⟩) (set ⟨ 𝔾₀ ⟩)
-  C₃G₀-by-index fac =
-    3≢4 (Equivalence.to (factors⇔index≡index ⟨ ℂ₃ ⟩ ⟨ 𝔾₀ ⟩) fac)
-    where
-    3≢4 : ¬ (3 ≡ 4)
-    3≢4 ()
+  opaque
+    unfolding _∙ₛ_ C₄G₀-by-index
+    -- |C₃ : C₃ ∩ G₀| = 3 is not |S₄ : G₀| = 4, so S₄ ≠ C₃ G₀ ...
+    C₃G₀-by-index : ¬ Factors (set ⟨ ℂ₃ ⟩) (set ⟨ 𝔾₀ ⟩)
+    C₃G₀-by-index fac =
+      3≢4 (Equivalence.to (factors⇔index≡index ⟨ ℂ₃ ⟩ ⟨ 𝔾₀ ⟩) fac)
+      where
+      -- 3 is not 4.
+      3≢4 : ¬ (3 ≡ 4)
+      3≢4 ()
 
   -- ... so C₃ is not transitive on the right cosets of G₀ ...
   C₃-not-transitive : ¬ SubgroupOnCosets.Transitive ⟨ ℂ₃ ⟩ ⟨ 𝔾₀ ⟩
@@ -165,8 +178,10 @@ pair of subgroups.
   G₀-not-transitive tr =
     C₃G₀-by-index (Equivalence.to (transitive⇔factorsʳ ⟨ ℂ₃ ⟩ ⟨ 𝔾₀ ⟩) tr)
 
-  -- ... while |C₃ : C₃ ∩ G₀| ≤ |S₄ : G₀|, true of every pair, which Agda
-  -- evaluates to 3 ≤ 4.
-  C₃G₀-index : 3 ≤ 4
-  C₃G₀-index = index≤index ⟨ ℂ₃ ⟩ ⟨ 𝔾₀ ⟩
+  opaque
+    unfolding _∙ₛ_ C₃G₀-by-index
+    -- ... while |C₃ : C₃ ∩ G₀| ≤ |S₄ : G₀|, true of every pair, which Agda
+    -- evaluates to 3 ≤ 4.
+    C₃G₀-index : 3 ≤ 4
+    C₃G₀-index = index≤index ⟨ ℂ₃ ⟩ ⟨ 𝔾₀ ⟩
 ```
