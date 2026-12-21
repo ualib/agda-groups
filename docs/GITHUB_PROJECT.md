@@ -137,6 +137,18 @@ for it.
    II*, Grundlehren der mathematischen Wissenschaften 242, Springer, 1982.
    A result is cited by chapter, section and number, as IX.8.3.  Added for
    M5-7, whose numbers were read from the book on 2026-12-18.
++  **Hungerford**: T. W. Hungerford, *Algebra*, Graduate Texts in
+   Mathematics 73, Springer, 1974.  Added for M5-8 (the general linear
+   groups), whose numbers were read from the book on 2026-12-19; it leads
+   that issue's citations of the field and the determinant, as Rotman
+   leads those of the groups.
++  **Wilson**: R. A. Wilson, *The Finite Simple Groups*, Graduate Texts in
+   Mathematics 251, Springer, 2009.  Added for M5-8, read on 2026-12-19.
++  **Rose**: J. S. Rose, *A Course on Group Theory*, Cambridge University
+   Press, 1978.  Added for M5-8, read on 2026-12-19.
++  **Dixon and Mortimer**: J. D. Dixon and B. Mortimer, *Permutation
+   Groups*, Graduate Texts in Mathematics 163, Springer, 1996.  Added for
+   M5-8, read on 2026-12-19.
 
 ---
 
@@ -2223,6 +2235,40 @@ The first three items are parts of Aschbacher (5.18) and of the orbit-stabilizer
 +  [ ] The examples computed by evaluation, each with the time it takes
 
 [sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
+
+---
+
+### Issue M5-13: One group of units of ℤ/p: the product modulo n shared, and the two models isomorphic (#65)
+
+**Labels**: `milestone-5-further`, `formalization`
+
+## Description
+
+Once [#62] merges, the library has two models of the group of units of ℤ/p, with nothing relating them. `Groups.Tables.Units` ([#52], merged in [#60]) builds U(ℤ/p) on `Fin (p ∸ 1)`, the element i standing for the residue i + 1, with the inverse from Bézout's identity, for Fermat's little theorem. `Fields.PrimeField` ([#53], in [#62]) builds ℤ/p as a field, with its own product modulo n and the inverse found by a search, and the field's multiplicative group `FinField.units (primeField p pr)` is U(ℤ/p) again, on the nonzero elements of `Fin p`. The two modules prove the same two lemmas about remainders, `%-*ˡ` and `%-*ʳ` (private in `Groups.Tables.Units`, public in `Fields.PrimeField`). The review of [#62] found this (its finding 6); William decided on 2026-12-20 that [#62] says in each module which group is which and why both exist, and that this issue does the rest, as follows:
+
++ **One product modulo n**: `_*ₘ_` and its laws move from `Fields.PrimeField` to `Groups.Tables.Cyclic`, beside `_+ₘ_`, which `Fields.PrimeField` already imports, and `Groups.Tables.Units` takes `%-*ˡ` and `%-*ʳ` from there.
++ **The isomorphism** of `FinField.units (primeField p pr)` with `Units.U pr`, the residue x ↦ x − 1 one way and i ↦ i + 1 the other, as a group isomorphism (`Groups.Homomorphisms.Basic`'s `groupIso`), so that Fermat's little theorem and the theorems of `Groups.Linear` speak of one group.
+
+William intends `Fields` and `LinearAlgebra` to become libraries of their own (ualib/agda-fields and ualib/agda-linear-algebra). If `Fields` moves first, the product modulo n belongs with it, upstream of this library, and `Groups.Tables.Units` imports it from there; this issue then follows the move.
+
+**Dependencies**: M5-7, M5-8.
+
+## Tasks
+
++ [ ] `_*ₘ_`, `%-*ˡ`, `%-*ʳ` and the laws of the product modulo n in `Groups.Tables.Cyclic`, used by `Fields.PrimeField` and `Groups.Tables.Units`, with no copy left in either
++ [ ] The isomorphism of `FinField.units (primeField p pr)` with `Units.U pr`, for every prime p
++ [ ] Its evaluation at p = 7, beside `Groups.Arithmetic.Examples.Fermat`'s U(ℤ/7)
++ [ ] The sentences [#62] put in `Fields.PrimeField` and `Groups.Tables.Units` replaced by the isomorphism's name
+
+## Acceptance criteria
+
++ [ ] One definition of the product modulo n in the library
++ [ ] The two models of U(ℤ/p) related by a group isomorphism for every prime p, checked under the library's flags
+
+[#52]: https://github.com/ualib/agda-groups/issues/52
+[#53]: https://github.com/ualib/agda-groups/issues/53
+[#60]: https://github.com/ualib/agda-groups/pull/60
+[#62]: https://github.com/ualib/agda-groups/pull/62
 
 <!-- END GENERATED: milestone-5 -->
 

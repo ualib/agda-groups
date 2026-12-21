@@ -14,3 +14,7 @@ The records are as follows:
    with its companion note [`finite-groups.md`](../notes/finite-groups.md);
    its § 10 (2026-12-20, issue 58) records what a comparison costs at a
    concrete group, with two items open, issues 59 and 63.
++  [ADR 0003: groups of matrices](0003-matrix-groups.md), Accepted: how a
+   group of matrices over a finite field is a finite group, the general
+   linear groups enumerated by ordered bases, and the determinant (M5-8,
+   issue 53), with its note [`matrix-groups.md`](../notes/matrix-groups.md).

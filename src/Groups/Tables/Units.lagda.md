@@ -34,6 +34,13 @@ remainder of aᵏ.  So the theorem g^|G| = 1 for the element [a] of U(ℤ/p)
 says that aᵖ⁻¹ leaves the remainder 1, which is Fermat's little theorem
 (`Groups.Arithmetic.Fermat`).
 
+The field ℤ/p of `Fields.PrimeField` has U(ℤ/p) as its multiplicative
+group too, `FinField.units (primeField p pr)`, on the nonzero elements of
+`Fin p`, which the general linear groups use.  This one, on `Fin (p −
+1)`, is the one the arithmetic of `Groups.Arithmetic` uses.  The two are
+not yet related: issue 65 shares the product modulo p between the two
+modules and proves the groups isomorphic.
+
 <!--
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
