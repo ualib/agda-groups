@@ -127,6 +127,12 @@ for it.
    M5-5 (primitive groups, blocks and 2-homogeneity), whose numbers were
    read from the book on 2026-12-04; it leads that issue's citations,
    with Aschbacher's numbers beside them.
++  **Dixon**: J. D. Dixon, *Problems in Group Theory*, Blaisdell, 1967.
+   Each chapter opens with the results it assumes, numbered 1.T.1, 1.T.2,
+   and so on, and its problems are numbered 1.1, 1.2, and so on.  Added
+   for M5-6 (factorizations of a finite group), whose numbers were read
+   from the book on 2026-12-19; it leads that issue's citations where it
+   states a result, with Aschbacher's numbers beside them.
 +  **Kleidman and Liebeck**: P. Kleidman and M. Liebeck, *The Subgroup
    Structure of the Finite Classical Groups*, London Mathematical Society
    Lecture Note Series 129, Cambridge University Press, 1990.  Added for
@@ -1432,6 +1438,51 @@ module InSubgroup {m : ℕ} (G : DecSubgroup (symGroupⁱ m) 0ℓ)
 [agda-algebras#653]: https://github.com/ualib/agda-algebras/issues/653
 [agda-algebras#654]: https://github.com/ualib/agda-algebras/issues/654
 
+---
+
+### Issue M2-7: A subgroup element's proof of membership: irrelevant, opaque, or several interfaces (#63)
+
+**Labels**: `enhancement`, `milestone-2-finite-groups`, `design`
+
+## Description
+
+Issue [#58] made the group Sym(n) cheap to reason in: its operations are opaque and the two proofs that a permutation carries are irrelevant fields (ADR 0001, § 10).  An element of a subgroup taken as a group (`AsGroup.asGroup`, ADR 0001's decision 10) is still a pair `Σ[ x ∈ G ] x ∈ H` whose proof of membership is an ordinary, relevant term, and Agda compares it whenever it compares two spellings of a product in the subgroup.  William decided on 2026-12-20 to keep that proof relevant for now and to weigh the alternatives here: the proof irrelevant, the subgroup's operations opaque, or several interfaces that a user chooses from.
+
+**What was measured**, on one machine (an i9-12900H, mains power, pinned to one core, `agda --profile=definitions`), with `Scratch.Membership` in `probes/`: two copies of `asGroup`, over the same parameters, that differ only in whether an element's proof of membership is relevant.  For a product of five factors compared through two openings of the group's operations, in a subgroup of Sym(m), the times are as follows:
+
+| Sym(n) | The library's `asGroup` | The copy, membership relevant | The copy, membership irrelevant |
+| --- | --- | --- | --- |
+| As it was (`cf8c969`) | 28.6 s | 27.1 s | 7.2 s |
+| Proofs irrelevant, operations transparent (`0352c59`) | 142 ms | 119 ms | 21 ms |
+| Proofs irrelevant, operations opaque (`1114fc5`) | 44 ms | 35 ms | under 10 ms |
+
+The first row is one sitting of 2026-12-20 on a loaded machine, the second a quiet sitting the same night, and the third the next morning; compare within a row.  Inside an `opaque` block that unfolds Sym(n)'s operations, where every definition that computes in the group sits, the same five-factor product takes 137 ms (`Scratch.Inside`); how much of that is the membership proof is not yet measured.
+
+**What the proof carries**.  For a subgroup given by generators, membership is a word in the generators that evaluates to the element, which this library's design keeps (ADR 0001, § 2); for other decidable subgroups it is whatever the predicate is.  Making it irrelevant forgets that word in the element, though the decider can give a word back.
+
+**The options** are as follows:
+
++  **Irrelevant membership**: the carrier a record with the element and its proof as an irrelevant field, as `Scratch.Membership`'s second copy has it, with the proof recomputed from the subgroup's decider where one is needed.  It changes decision 10's carrier and the 18 modules that mention `asGroup` or `asFiniteGroup`, each match on `(x , p)` among them, and the subgroup's enumeration.
++  **Opaque operations for the subgroup**: the product, identity and inverse of `asGroup` behind opaque names, as Sym(n)'s now are, the membership left relevant.
++  **Several interfaces**: a direct definition, one behind `opaque`, and one with irrelevant proofs, for the user to choose from, with the maps between them.  A subgroup is a subgroup of one group, so a cost/benefit analysis must count what moving a subgroup, an element or a theorem from one interface to another costs, against what each saves.
+
+**Dependencies**: M2-6.
+
+## Tasks
+
++  [ ] The membership's share inside an `opaque` block that unfolds the operations, with `Scratch.Membership`'s copies under `Scratch.Inside`'s probes
++  [ ] A prototype of each option beside the library, measured with the probes of `probes/` before and after, in one sitting
++  [ ] What each option changes for an importer: the modules that match on `(x , p)`, the enumeration of a subgroup, and the word that membership in a generated subgroup carries
++  [ ] The cost/benefit analysis of several interfaces (direct, opaque, irrelevant), with the maps between them
++  [ ] The decision, as a numbered decision of ADR 0001 with these measurements
+
+## Acceptance criteria
+
++  [ ] A table of the probes under each option, from one machine and one sitting, in the pull request
++  [ ] ADR 0001 records the decision and what was measured
+
+[#58]: https://github.com/ualib/agda-groups/issues/58
+
 <!-- END GENERATED: milestone-2 -->
 
 ## Milestone 3: Cosets and actions
@@ -1972,7 +2023,7 @@ The books are those of the plan's [sources], with Cameron's *Permutation Groups*
 
 ---
 
-### Issue M5-6: Factorizations of a finite group (#51)
+### Issue M5-6: Factorizations of a finite group (#51, closed)
 
 **Labels**: `milestone-5-further`, `formalization`
 
@@ -2050,7 +2101,7 @@ Before starting, search the other proof assistants' libraries (Lean's Mathlib, t
 
 ---
 
-### Issue M5-8: The general linear groups over a prime field, and their orders (#53)
+### Issue M5-8: The general linear groups over a prime field, and their orders (#53, closed)
 
 **Labels**: `milestone-5-further`, `formalization`
 
