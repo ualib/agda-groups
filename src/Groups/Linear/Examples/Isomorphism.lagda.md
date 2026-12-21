@@ -45,12 +45,13 @@ open import Fields.Basic                   using  ( FinField )
 open import Fields.PrimeField              using  ( primeField )
 open import Groups.Finite.Group            using  ( FiniteGroup )
 open import Groups.Finite.Setoid           using  ( FiniteSetoid )
-open import Groups.Homomorphisms.Basic     using  ( module Isomorphisms )
+open import Groups.Homomorphisms.Basic     using  ( module Homomorphisms
+                                                  ; module Isomorphisms )
 open import Groups.Linear.Basic            using  ( module GeneralLinear )
 open import Groups.Linear.GL               using  ( module GLTheory )
 open import Groups.Permutations.Actions    using  ( Action )
 open import Groups.Permutations.Symmetric  using  ( Sym ; symGroup ; Perm ; rank
-                                                  ; unrank ; _∘ₚ_ )
+                                                  ; unrank ; _∘ₚ_ ; _∙ₛ_ )
 open import LinearAlgebra.Matrices         using  ( module Matrices )
 ```
 -->
@@ -62,7 +63,10 @@ the three nonzero vectors of F₂² under the action of `Groups.Linear.GL`:
 The tables are not trusted: that φ's permutations are those of the
 action is decided at each of the six elements and three vectors
 (`h-is-the-action`), and the laws of an isomorphism are decided over the
-elements of the two groups, so a wrong table would not check.
+elements of the two groups, so a wrong table would not check.  The
+product of the group Sym(3) is opaque (`Groups.Permutations.Symmetric`),
+so the law for products, which reads it, is proved in a block that
+unfolds it, and the two maps stay transparent.
 
 ```agda
 private
@@ -188,7 +192,14 @@ private
     lookup (Perm.images (hto (lookup elements j))) i
       ≟ᶠ move (lookup elements j) i)))
 
+  opaque
+    unfolding _∙ₛ_
+    -- h preserves products, the product of Sym(3) unfolded.
+    h-∙ₛ : Homomorphisms.PreservesProduct (L₂.glGroup 2) (symGroup 3) h
+    h-∙ₛ = h-∙
+
 -- GL₂(2) ≅ S₃ (Rose, Exercise 44; Wilson, p. 44).
 GL₂[2]≅S₃ : FiniteGroup.algebra (L₂.GL 2) ≅ FiniteGroup.algebra (Sym 3)
-GL₂[2]≅S₃ = Isomorphisms.groupIso (L₂.glGroup 2) (symGroup 3) h k h-∙ h∘k k∘h
+GL₂[2]≅S₃ =
+  Isomorphisms.groupIso (L₂.glGroup 2) (symGroup 3) h k h-∙ₛ h∘k k∘h
 ```

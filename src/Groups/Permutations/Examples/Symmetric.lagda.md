@@ -52,7 +52,7 @@ open import Groups.Subgroups.Notions       using  ( module Notions )
 open import Groups.Permutations.Symmetric  using  ( Perm ; images ; fromImages ; _⁻¹
                                                   ; _∘ₚ_ ; idₚ ; _≟_ ; Sym ; rank
                                                   ; unrank ; transposition ; tabulateₚ
-                                                  ; lookupₚ )
+                                                  ; lookupₚ ; _∙ₛ_ )
                                            renaming ( _≈_ to _≈ₚ_ )
 
 open FiniteGroup using ( order )
@@ -150,27 +150,35 @@ module Sym₄ where
   open Subgroups (Sym 4)  using  ( ∣_∣ )
   open Notions (Sym 4)    using  ( normalGen? )
 
-  -- Sym(4), A₄, V, D₄ and a Sylow 3-subgroup, each with its certificate
-  -- checked here.
-  𝕊₄ 𝔸₄ 𝕍 𝔻₄ ℂ₃ : Generators
-  𝕊₄  = mkGenerators (t ∷ c₄ ∷ []) _
-  𝔸₄  = mkGenerators (c₃ ∷ v₁ ∷ []) _
-  𝕍   = mkGenerators (v₁ ∷ v₂ ∷ []) _
-  𝔻₄  = mkGenerators (c₄ ∷ r ∷ []) _
-  ℂ₃  = mkGenerators (c₃ ∷ []) _
+  opaque
+    unfolding _∙ₛ_
+    -- Sym(4), A₄, V, D₄ and a Sylow 3-subgroup, each with its certificate
+    -- checked here.
+    𝕊₄ 𝔸₄ 𝕍 𝔻₄ ℂ₃ : Generators
+    𝕊₄  = mkGenerators (t ∷ c₄ ∷ []) _
+    𝔸₄  = mkGenerators (c₃ ∷ v₁ ∷ []) _
+    𝕍   = mkGenerators (v₁ ∷ v₂ ∷ []) _
+    𝔻₄  = mkGenerators (c₄ ∷ r ∷ []) _
+    ℂ₃  = mkGenerators (c₃ ∷ []) _
 
-  -- Their orders: 24, 12, 4, 8 and 3.
-  orders :  ∣ ⟨ 𝕊₄ ⟩ ∣ ∷ ∣ ⟨ 𝔸₄ ⟩ ∣ ∷ ∣ ⟨ 𝕍 ⟩ ∣ ∷ ∣ ⟨ 𝔻₄ ⟩ ∣ ∷ ∣ ⟨ ℂ₃ ⟩ ∣ ∷ []
-            ≡ 24 ∷ 12 ∷ 4 ∷ 8 ∷ 3 ∷ []
-  orders = refl
+  opaque
+    unfolding _∙ₛ_ 𝕊₄
+    -- Their orders: 24, 12, 4, 8 and 3.
+    orders :  ∣ ⟨ 𝕊₄ ⟩ ∣ ∷ ∣ ⟨ 𝔸₄ ⟩ ∣ ∷ ∣ ⟨ 𝕍 ⟩ ∣ ∷ ∣ ⟨ 𝔻₄ ⟩ ∣ ∷ ∣ ⟨ ℂ₃ ⟩ ∣ ∷ []
+              ≡ 24 ∷ 12 ∷ 4 ∷ 8 ∷ 3 ∷ []
+    orders = refl
 
-  -- V is normal in Sym(4).
-  normal-V : does (normalGen? 𝕍) ≡ true
-  normal-V = refl
+  opaque
+    unfolding _∙ₛ_ orders
+    -- V is normal in Sym(4).
+    normal-V : does (normalGen? 𝕍) ≡ true
+    normal-V = refl
 
-  -- N(D₄) = D₄, of order 8, and N(⟨(0 1 2)⟩) has order 6.
-  normalizers : ∣ normalizerGen 𝔻₄ ∣ ∷ ∣ normalizerGen ℂ₃ ∣ ∷ [] ≡ 8 ∷ 6 ∷ []
-  normalizers = refl
+  opaque
+    unfolding _∙ₛ_ normal-V
+    -- N(D₄) = D₄, of order 8, and N(⟨(0 1 2)⟩) has order 6.
+    normalizers : ∣ normalizerGen 𝔻₄ ∣ ∷ ∣ normalizerGen ℂ₃ ∣ ∷ [] ≡ 8 ∷ 6 ∷ []
+    normalizers = refl
 ```
 
 #### A₅ in Sym(5)
@@ -190,11 +198,15 @@ module A₅-in-Sym₅ where
   s = fromImages (1F ∷ᵛ 2F ∷ᵛ 3F ∷ᵛ 4F ∷ᵛ 0F ∷ᵛ []ᵛ) refl refl
   t = fromImages (1F ∷ᵛ 2F ∷ᵛ 0F ∷ᵛ 3F ∷ᵛ 4F ∷ᵛ []ᵛ) refl refl
 
-  -- A₅ = ⟨s, t⟩ in Sym(5), with its certificate checked here.
-  𝔸₅ : Generators
-  𝔸₅ = mkGenerators (s ∷ t ∷ []) _
+  opaque
+    unfolding _∙ₛ_
+    -- A₅ = ⟨s, t⟩ in Sym(5), with its certificate checked here.
+    𝔸₅ : Generators
+    𝔸₅ = mkGenerators (s ∷ t ∷ []) _
 
-  -- |A₅| = 60.
-  order-A₅ : ∣ ⟨ 𝔸₅ ⟩ ∣ ≡ 60
-  order-A₅ = refl
+  opaque
+    unfolding _∙ₛ_ 𝔸₅
+    -- |A₅| = 60.
+    order-A₅ : ∣ ⟨ 𝔸₅ ⟩ ∣ ≡ 60
+    order-A₅ = refl
 ```

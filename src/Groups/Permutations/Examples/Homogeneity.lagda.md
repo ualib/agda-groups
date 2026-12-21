@@ -64,7 +64,7 @@ open import Groups.Permutations.Pairs      using  ( module Pairs )
 open import Groups.Permutations.Primitivity
                                            using  ( module Primitivity )
 open import Groups.Permutations.Symmetric  using  ( Perm ; images ; fromImages
-                                                  ; Sym )
+                                                  ; Sym ; _∙ₛ_ )
 open import Groups.Subgroups.Basic         using  ( module Subgroups )
 ```
 -->
@@ -228,8 +228,10 @@ carried onto {0, 1} by the element that `pull` finds.
   orbit-23 : SameOrbit (pair 0F 1F 0≉1) (pair 2F 3F (λ ()))
   orbit-23 = Equivalence.to (adjacent⇔ 0F 1F 0≉1 (λ ())) 2~3
 
-  -- ... and is carried onto it by the permutation with images 2, 3, 1, 0.
-  pulled : images (proj₁ (pull 0F 1F 0≉1 2~3)) ≡ 2F ∷ᵛ 3F ∷ᵛ 1F ∷ᵛ 0F ∷ᵛ []ᵛ
-  pulled = refl
+  opaque
+    unfolding _∙ₛ_
+    -- ... and is carried onto it by the permutation with images 2, 3, 1, 0.
+    pulled : images (proj₁ (pull 0F 1F 0≉1 2~3)) ≡ 2F ∷ᵛ 3F ∷ᵛ 1F ∷ᵛ 0F ∷ᵛ []ᵛ
+    pulled = refl
 
 ```

@@ -72,7 +72,7 @@ open import Groups.Permutations.Actions
                                               ; onSubsets-≐ ; onInvariant
                                               ; module Actions )
 open import Groups.Permutations.Symmetric
-                                       using  ( Perm ; images ; Sym )
+                                       using  ( Perm ; images ; Sym ; _∙ₛ_ )
 open import Groups.Subgroups.Basic     using  ( module Subgroups )
 open import Groups.Subgroups.Cosets    using  ( module Cosets )
 open import Groups.Subgroups.Generated using  ( module Generated )
@@ -103,9 +103,11 @@ module Sym₃-on-points where
   σ : Perm 3
   σ = perm 3F
 
-  -- 0 · σ = σ⁻¹(0) = 2, and 0 · σ² = 1.
-  images-of-0 : 0F · σ ∷ 0F · (σ ∙ σ) ∷ [] ≡ 2F ∷ 1F ∷ []
-  images-of-0 = refl
+  opaque
+    unfolding _∙ₛ_
+    -- 0 · σ = σ⁻¹(0) = 2, and 0 · σ² = 1.
+    images-of-0 : 0F · σ ∷ 0F · (σ ∙ σ) ∷ [] ≡ 2F ∷ 1F ∷ []
+    images-of-0 = refl
 
   -- The laws at 0 and σ: 0 · 1 = 0, 0 · σσ = (0 · σ) · σ, ...
   identity-law : 0F · ε ≡ 0F
@@ -140,14 +142,20 @@ module Sym₃-on-points where
   open AsGroup (Sym 3)    using  ( asFiniteGroup )
   open Actions (Sym 3)    using  ( restrict )
 
-  -- ⟨(0 1)⟩, the transposition at position 2.
-  ℍ : Generators
-  ℍ = mkGenerators (perm 2F ∷ []) _
+  opaque
+    unfolding _∙ₛ_ images-of-0
+    -- ⟨(0 1)⟩, the transposition at position 2.
+    ℍ : Generators
+    ℍ = mkGenerators (perm 2F ∷ []) _
 
-  -- (0 1), as a member of ⟨(0 1)⟩, sends 0 to 1.
-  restricted : Action._·_ (restrict ⟨ ℍ ⟩ (natural 3)) 0F
-                 (perm 2F , toWitness {a? = perm 2F ∈? ⟨ ℍ ⟩} tt)
-               ≡ 1F
+  opaque
+    unfolding _∙ₛ_ ℍ
+    -- (0 1) is a member of ⟨(0 1)⟩, as the decider says ...
+    t∈ℍ : perm 2F ∈ Subgroups.set (Sym 3) ⟨ ℍ ⟩
+    t∈ℍ = from-yes (perm 2F ∈? ⟨ ℍ ⟩)
+
+  -- ... and, as a member, it sends 0 to 1.
+  restricted : Action._·_ (restrict ⟨ ℍ ⟩ (natural 3)) 0F (perm 2F , t∈ℍ) ≡ 1F
   restricted = refl
 ```
 

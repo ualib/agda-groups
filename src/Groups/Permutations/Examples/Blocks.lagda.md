@@ -63,7 +63,7 @@ open import Groups.Permutations.Pairs      using  ( module Pairs )
 open import Groups.Permutations.Primitivity
                                            using  ( module Primitivity )
 open import Groups.Permutations.Symmetric  using  ( Perm ; fromImages ; _∘ₚ_
-                                                  ; Sym )
+                                                  ; Sym ; _∙ₛ_ )
 open import Groups.Subgroups.Basic         using  ( module Subgroups )
 open import Groups.Subgroups.Generated     using  ( module Generated )
 open import Groups.Subgroups.Group         using  ( module AsGroup )
@@ -86,9 +86,11 @@ module D₄-on-square where
   c₄  = fromImages (1F ∷ᵛ 2F ∷ᵛ 3F ∷ᵛ 0F ∷ᵛ []ᵛ) refl refl
   r   = fromImages (2F ∷ᵛ 1F ∷ᵛ 0F ∷ᵛ 3F ∷ᵛ []ᵛ) refl refl
 
-  -- D₄ = ⟨(0 1 2 3), (0 2)⟩, with its certificate checked here.
-  𝔻₄ : Generators
-  𝔻₄ = mkGenerators (c₄ ∷ r ∷ []) _
+  opaque
+    unfolding _∙ₛ_
+    -- D₄ = ⟨(0 1 2 3), (0 2)⟩, with its certificate checked here.
+    𝔻₄ : Generators
+    𝔻₄ = mkGenerators (c₄ ∷ r ∷ []) _
 
   -- D₄ as a finite group ...
   D₄ : FiniteGroup 0ℓ 0ℓ
@@ -98,24 +100,38 @@ module D₄-on-square where
   A : Action D₄ _
   A = restrict ⟨ 𝔻₄ ⟩ (natural 4)
 
-  open Subgroups (Sym 4)  using  ( _∈?_ )
+  open Subgroups (Sym 4)  using  ( _∈?_ ; set )
 
   -- (1 3).
   t₁₃ : Perm 4
   t₁₃ = fromImages (0F ∷ᵛ 3F ∷ᵛ 2F ∷ᵛ 1F ∷ᵛ []ᵛ) refl refl
 
+  opaque
+    unfolding _∙ₛ_ 𝔻₄
+    -- (0 1 2 3) lies in D₄ ...
+    ρ∈ : c₄ ∈ set ⟨ 𝔻₄ ⟩
+    ρ∈ = from-yes (c₄ ∈? ⟨ 𝔻₄ ⟩)
+
+    -- ... so does (0 2)(1 3) ...
+    ρ²∈ : c₄ ∘ₚ c₄ ∈ set ⟨ 𝔻₄ ⟩
+    ρ²∈ = from-yes ((c₄ ∘ₚ c₄) ∈? ⟨ 𝔻₄ ⟩)
+
+    -- ... and so does (1 3).
+    τ∈ : t₁₃ ∈ set ⟨ 𝔻₄ ⟩
+    τ∈ = from-yes (t₁₃ ∈? ⟨ 𝔻₄ ⟩)
+
   -- (0 1 2 3), (0 2)(1 3) and (1 3), as elements of D₄.
   ρ ρ² τ : FiniteGroup.Carrier D₄
-  ρ   = c₄ , from-yes (c₄ ∈? ⟨ 𝔻₄ ⟩)
-  ρ²  = c₄ ∘ₚ c₄ , from-yes ((c₄ ∘ₚ c₄) ∈? ⟨ 𝔻₄ ⟩)
-  τ   = t₁₃ , from-yes (t₁₃ ∈? ⟨ 𝔻₄ ⟩)
+  ρ   = c₄ , ρ∈
+  ρ²  = c₄ ∘ₚ c₄ , ρ²∈
+  τ   = t₁₃ , τ∈
 ```
 
 #### The diagonals
 
 ```agda
 module Diagonals where
-  open D₄-on-square  using ( 𝔻₄ ; D₄ ; A ; ρ ; ρ² ; τ )
+  open D₄-on-square  using ( 𝔻₄ ; D₄ ; A ; ρ ; ρ² ; τ ; ρ∈ )
   open OrbitsBy A (Finᶠ 4) _≟ᶠ_  using ( Transitive ; transitive? ; stabilizer )
   open Pairs A (Finᶠ 4) _≟ᶠ_     using ( pairStabilizer )
   open Primitivity A (Finᶠ 4) _≟ᶠ_
@@ -133,32 +149,42 @@ module Diagonals where
   open Notions D₄    using ( Maximal )
   open Counting (Finᶠ 4)  using () renaming ( ∣_∣ to ∣_∣ˢ )
 
-  -- D₄ is transitive on the vertices.
-  tr : Transitive
-  tr = from-yes transitive?
+  opaque
+    unfolding _∙ₛ_ ρ∈
+    -- D₄ is transitive on the vertices.
+    tr : Transitive
+    tr = from-yes transitive?
 
   -- H, the stabilizer of the diagonal {0, 2} ...
   H : DecSubgroup (FiniteGroup.group D₄) 0ℓ
   H = pairStabilizer 0F 2F (λ ())
 
-  -- ... holds G₀.
-  G₀⊆H : set (stabilizer 0F) ⊆ set H
-  G₀⊆H {g} = from-yes (stabilizer 0F ⊆? H) {g}
+  opaque
+    unfolding _∙ₛ_ tr
+    -- ... holds G₀.
+    G₀⊆H : set (stabilizer 0F) ⊆ set H
+    G₀⊆H {g} = from-yes (stabilizer 0F ⊆? H) {g}
 
-  -- The orders of G₀ and H: 2 and 4.
-  orders : ∣ stabilizer 0F ∣ ∷ ∣ H ∣ ∷ [] ≡ 2 ∷ 4 ∷ []
-  orders = refl
+  opaque
+    unfolding _∙ₛ_ G₀⊆H
+    -- The orders of G₀ and H: 2 and 4.
+    orders : ∣ stabilizer 0F ∣ ∷ ∣ H ∣ ∷ [] ≡ 2 ∷ 4 ∷ []
+    orders = refl
 
   open OrbitsBy (restrict H A) (Finᶠ 4) _≟ᶠ_
     using () renaming ( orbit to orbitᴴ )
 
-  -- The orbit 0H holds 2 ...
-  2∈0H : 2F ∈ DecSubset.set (orbitᴴ 0F)
-  2∈0H = from-yes (DecSubset.decide (orbitᴴ 0F) 2F)
+  opaque
+    unfolding _∙ₛ_ orders
+    -- The orbit 0H holds 2 ...
+    2∈0H : 2F ∈ DecSubset.set (orbitᴴ 0F)
+    2∈0H = from-yes (DecSubset.decide (orbitᴴ 0F) 2F)
 
-  -- ... and not 1.
-  1∉0H : ¬ 1F ∈ DecSubset.set (orbitᴴ 0F)
-  1∉0H = from-no (DecSubset.decide (orbitᴴ 0F) 1F)
+  opaque
+    unfolding _∙ₛ_ 2∈0H
+    -- ... and not 1.
+    1∉0H : ¬ 1F ∈ DecSubset.set (orbitᴴ 0F)
+    1∉0H = from-no (DecSubset.decide (orbitᴴ 0F) 1F)
 
   -- It holds 0 ...
   0∈0H : 0F ∈ DecSubset.set (orbitᴴ 0F)
@@ -244,7 +270,8 @@ class of 1.
   -- ... and so does τ, which fixes 0.
   τ-stabilizes : τ ∈ set (classStabilizerᵈ diagonals 0F)
   τ-stabilizes =
-    stabilizer⊆classStabilizer diagonals 0F {τ} (from-yes (τ ∈? stabilizer 0F))
+    stabilizer⊆classStabilizer diagonals 0F {τ}
+      (from-yes (τ ∈? stabilizer 0F))
 
   -- The congruence of the stabilizer of the class of 0 relates 0 and 2.
   again : Congruence._∼_
@@ -258,9 +285,11 @@ class of 1.
   class-block : IsBlock (class diagonals 0F)
   class-block = class-isBlock diagonals 0F
 
-  -- ... which ρ² carries onto itself: 2 lies in its translate.
-  2∈translate : 2F ∈ DecSubset.set (class diagonals 0F ·ˢ ρ²)
-  2∈translate = Congruence.∼refl diagonals
+  opaque
+    unfolding _∙ₛ_ 1∉0H
+    -- ... which ρ² carries onto itself: 2 lies in its translate.
+    2∈translate : 2F ∈ DecSubset.set (class diagonals 0F ·ˢ ρ²)
+    2∈translate = Congruence.∼refl diagonals
 
   -- Its congruence by translates ...
   by-translates : Congruence 0ℓ

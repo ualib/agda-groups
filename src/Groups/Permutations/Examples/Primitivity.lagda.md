@@ -54,7 +54,7 @@ open import Groups.Permutations.Pairs      using  ( module Pairs )
 open import Groups.Permutations.Primitivity
                                            using  ( module Primitivity )
 open import Groups.Permutations.Symmetric  using  ( Perm ; images ; fromImages
-                                                  ; Sym )
+                                                  ; Sym ; _∙ₛ_ )
 open import Groups.Subgroups.Basic         using  ( module Subgroups )
 open import Groups.Subgroups.Generated     using  ( module Generated )
 open import Groups.Subgroups.Notions       using  ( module Notions )
@@ -106,9 +106,11 @@ module S₄-primitive where
   G₀-maximal : Maximal 0ℓ (stabilizer 0F)
   G₀-maximal = primitive⇒maximal 0F prim (1F , λ ())
 
-  -- ... proper, (0 1), images 1, 0, 2, 3, lying outside it ...
-  outside-G₀ : images (proj₁ (proj₁ G₀-maximal)) ≡ 1F ∷ᵛ 0F ∷ᵛ 2F ∷ᵛ 3F ∷ᵛ []ᵛ
-  outside-G₀ = refl
+  opaque
+    unfolding _∙ₛ_
+    -- ... proper, (0 1), images 1, 0, 2, 3, lying outside it ...
+    outside-G₀ : images (proj₁ (proj₁ G₀-maximal)) ≡ 1F ∷ᵛ 0F ∷ᵛ 2F ∷ᵛ 3F ∷ᵛ []ᵛ
+    outside-G₀ = refl
 
   -- ... and the whole group, between G₀ and S₄, is S₄.
   whole-is-S₄ :  [ (λ _ → false) , (λ _ → true) ]′
@@ -158,40 +160,52 @@ module S₄-subgroups where
   v₁   = fromImages (1F ∷ᵛ 0F ∷ᵛ 3F ∷ᵛ 2F ∷ᵛ []ᵛ) refl refl
   v₂   = fromImages (2F ∷ᵛ 3F ∷ᵛ 0F ∷ᵛ 1F ∷ᵛ []ᵛ) refl refl
 
-  -- V and ⟨(0 1 2 3)⟩, with their certificates checked here.
-  𝕍 ℂ₄ : Generators
-  𝕍   = mkGenerators (v₁ ∷ v₂ ∷ []) _
-  ℂ₄  = mkGenerators (c₄ ∷ []) _
+  opaque
+    unfolding _∙ₛ_
+    -- V and ⟨(0 1 2 3)⟩, with their certificates checked here.
+    𝕍 ℂ₄ : Generators
+    𝕍   = mkGenerators (v₁ ∷ v₂ ∷ []) _
+    ℂ₄  = mkGenerators (c₄ ∷ []) _
 
-  -- V is normal ...
-  V⊴S₄ : IsNormal (set ⟨ 𝕍 ⟩)
-  V⊴S₄ = from-yes (normalGen? 𝕍)
+  opaque
+    unfolding _∙ₛ_ 𝕍
+    -- V is normal ...
+    V⊴S₄ : IsNormal (set ⟨ 𝕍 ⟩)
+    V⊴S₄ = from-yes (normalGen? 𝕍)
 
-  -- ... its orbits relate 0 and 3 ...
-  0∼3 : Congruence._∼_ (normalOrbits ⟨ 𝕍 ⟩ V⊴S₄) 0F 3F
-  0∼3 = from-yes (Congruence._∼?_ (normalOrbits ⟨ 𝕍 ⟩ V⊴S₄) 0F 3F)
+  opaque
+    unfolding _∙ₛ_ V⊴S₄
+    -- ... its orbits relate 0 and 3 ...
+    0∼3 : Congruence._∼_ (normalOrbits ⟨ 𝕍 ⟩ V⊴S₄) 0F 3F
+    0∼3 = from-yes (Congruence._∼?_ (normalOrbits ⟨ 𝕍 ⟩ V⊴S₄) 0F 3F)
 
-  -- ... and V is transitive (Cameron's Theorem 1.7(b)).
-  V-transitive :  [ (λ _ → false) , (λ _ → true) ]′
-                    (normal⇒fixes⊎transitive ⟨ 𝕍 ⟩ V⊴S₄ prim)
-                  ≡ true
-  V-transitive = refl
+  opaque
+    unfolding _∙ₛ_ 0∼3
+    -- ... and V is transitive (Cameron's Theorem 1.7(b)).
+    V-transitive :  [ (λ _ → false) , (λ _ → true) ]′
+                      (normal⇒fixes⊎transitive ⟨ 𝕍 ⟩ V⊴S₄ prim)
+                    ≡ true
+    V-transitive = refl
 
   open OrbitsBy (restrict ⟨ ℂ₄ ⟩ (natural 4)) (Finᶠ 4) _≟ᶠ_
     using () renaming  ( Transitive to Transitiveᶜ
                        ; transitive? to transitiveᶜ? )
 
-  -- ⟨(0 1 2 3)⟩ is transitive, by the search ...
-  C-transitive : Transitiveᶜ
-  C-transitive = from-yes (transitiveᶜ?)
+  opaque
+    unfolding _∙ₛ_ V-transitive
+    -- ⟨(0 1 2 3)⟩ is transitive, by the search ...
+    C-transitive : Transitiveᶜ
+    C-transitive = from-yes (transitiveᶜ?)
 
   -- ... so every element is s c, s in G₀ and c in ⟨(0 1 2 3)⟩ ...
   factors : ∀ g → g ∈ DecSubset.set (stabilizer 0F ∙ᵈ ⟨ ℂ₄ ⟩)
   factors = Equivalence.to (transitive⇔G≐GₓH tr 0F ⟨ ℂ₄ ⟩) C-transitive
 
-  -- ... as the decider of G₀ ⟨(0 1 2 3)⟩ confirms for (0 1) ...
-  t₀₁-factors : does (DecSubset.decide (stabilizer 0F ∙ᵈ ⟨ ℂ₄ ⟩) t₀₁) ≡ true
-  t₀₁-factors = refl
+  opaque
+    unfolding _∙ₛ_ C-transitive
+    -- ... as the decider of G₀ ⟨(0 1 2 3)⟩ confirms for (0 1) ...
+    t₀₁-factors : does (DecSubset.decide (stabilizer 0F ∙ᵈ ⟨ ℂ₄ ⟩) t₀₁) ≡ true
+    t₀₁-factors = refl
 
   -- ... and the factorization gives the transitivity again.
   C-transitive′ : Transitiveᶜ

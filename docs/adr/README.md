@@ -11,7 +11,9 @@ The records are as follows:
 
 +  [ADR 0001: finite groups](0001-finite-groups.md), Accepted: the
    representation of a finite group and of its subgroups (M2-1, issue 5),
-   with its companion note [`finite-groups.md`](../notes/finite-groups.md).
+   with its companion note [`finite-groups.md`](../notes/finite-groups.md);
+   its § 10 (2026-12-20, issue 58) records what a comparison costs at a
+   concrete group, with two items open, issues 59 and 63.
 +  [ADR 0003: groups of matrices](0003-matrix-groups.md), Accepted: how a
    group of matrices over a finite field is a finite group, the general
    linear groups enumerated by ordered bases, and the determinant (M5-8,

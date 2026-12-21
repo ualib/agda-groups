@@ -59,10 +59,10 @@ each with `nix develop --command`).
 ### `make check`
 
 `make check` runs the options check (`make safety`,
-`scripts/check-safety.sh`) and the barrel check (`make barrels`,
-`scripts/check-barrels.sh`, below), generates the aggregator
-`src/EverythingGroups.agda`, which imports every module under `src/`,
-type-checks it with a heap limit of 6 GiB, and lints the plan
+`scripts/check-safety.sh`, over `src/` and `probes/`) and the barrel
+check (`make barrels`, `scripts/check-barrels.sh`, below), generates the
+aggregator `src/EverythingGroups.agda`, which imports every module under
+`src/`, type-checks it with a heap limit of 6 GiB, and lints the plan
 (`make lint`).  It exits 0 when every module checks.  On the library as
 it stands it prints, apart from Agda's own progress lines, the following,
 and then the lint's count of the plan's milestones, labels and issues,
@@ -70,6 +70,8 @@ with 0 errors and 0 warnings:
 
     bash scripts/check-safety.sh src agda-groups.agda-lib
     safety: 113 modules, each with the pragma and no postulate or unsafe pragma
+    bash scripts/check-safety.sh probes agda-groups.agda-lib
+    safety: 7 modules, each with the pragma and no postulate or unsafe pragma
     bash scripts/check-barrels.sh src "$ALGEBRAS/src"
     barrels: 113 modules, 21 of them barrels; no other module imports a barrel
     wrote src/EverythingGroups.agda (113 modules)
@@ -369,6 +371,54 @@ The rules, each with its reason, are as follows.
    agree.  The reason: the textbook's form is what a reader checks a
    statement against, and the computed form is what evaluates on a
    concrete group; the theorem lets each serve where the other cannot.
++  **Sym(n) computes inside `opaque` blocks**.  The operations of the
+   group Sym(n) are the opaque names `_∙ₛ_`, `εₛ` and `_⁻¹ₛ`
+   (`Groups.Permutations.Symmetric`), and the two proofs that a
+   permutation carries are irrelevant fields.  The reason: Agda compares
+   two spellings of a product by evaluating them, which took seconds for
+   five factors in a subgroup of Sym(n); with the operations opaque it
+   compares the factors, as in an arbitrary group (ADR 0001, § 10).  So a
+   definition that computes through those operations (an order or a size
+   by `refl`, a decision by `from-yes`, a generator certificate solved
+   with `_`) is written as follows:
+   +  in an `opaque` block with the clause `unfolding _∙ₛ_`, `_∙ₛ_`
+      imported from `Groups.Permutations.Symmetric`; one name unfolds the
+      whole block that defines it, so it serves for all three;
+   +  with the clause naming, besides, the block before it in the same
+      module, whose definitions are opaque to whatever does not unfold
+      them (unfolding is transitive, so the nearest serves), or, at the
+      top of a module that opens opaque names of another, a definition of
+      that module's last block, by its opened name;
+   +  around only what computes, since inside a block the operations
+      unfold again: a comparison of two spellings of a product costs
+      about three times what it costs outside (174 against 51 ms for
+      five factors in a subgroup of Sym(m), ADR 0001, § 10), and a
+      lemma with implicit elements (agda-algebras' `Coset.∼-sym`, for
+      one) may not find them at concrete permutations, so give them
+      there; a library definition keeps its data transparent and proves
+      in a block only the laws that read the operations (`natural-ε`
+      and `natural-∙` in `Groups.Permutations.Actions`), and a proof
+      whose witnesses are data steps through `∙ₛ≡∘ₚ`, `εₛ≡idₚ` and
+      `⁻¹ₛ≡⁻¹` instead (the image's subgroup proof in
+      `Groups.Permutations.Cayley`);
+   +  with a type signature, which an opaque definition needs (and so
+      does a helper in its `where` clause), and with a signature that is
+      well typed before any name unfolds, since a block's clause does not
+      reach the signatures it checks: a type that needs a decision to
+      reduce, as `toWitness {a? = d} tt` does, takes the proof from a
+      definition, as `t∈ℍ` in `Groups.Permutations.Examples.Actions`
+      does, while a decision that a type only states (`normal-V` in
+      `Groups.Permutations.Examples.Symmetric`) needs nothing;
+   +  never in a module nested in a block, which the block does not
+      reach.
+
+   Agda reports a name in an `unfolding` clause that is not in scope only
+   as a warning (`NotInScope`), after which the block unfolds the
+   clause's other names alone, so a misspelled name of the block before
+   still unfolds `_∙ₛ_` and drops only the chain: read the warnings of
+   `make check`; and a definition that lacks the clause it needs can take
+   minutes to fail, so suspect the clause first when the check of an
+   examples module stalls.
 
 ## What happens to a pull request
 

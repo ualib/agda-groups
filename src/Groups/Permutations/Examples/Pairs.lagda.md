@@ -50,7 +50,7 @@ open import Groups.Permutations.Actions    using  ( Action ; natural )
 open import Groups.Permutations.Orbits     using  ( module OrbitsBy )
 open import Groups.Permutations.Pairs      using  ( module Pairs )
 open import Groups.Permutations.Symmetric  using  ( Perm ; images ; fromImages
-                                                  ; Sym )
+                                                  ; Sym ; _∙ₛ_ )
 open import Groups.Subgroups.Basic         using  ( module Subgroups )
 
 open FiniteSetoid using ( size )
@@ -135,9 +135,11 @@ module S₄-pairs where
   tr : Transitive
   tr = 2-transitive⇒transitive t
 
-  -- (0, 1) goes to (2, 3) by the permutation with images 2, 3, 0, 1.
-  to-23 : images (proj₁ (t p₀₁ p₂₃)) ≡ 2F ∷ᵛ 3F ∷ᵛ 0F ∷ᵛ 1F ∷ᵛ []ᵛ
-  to-23 = refl
+  opaque
+    unfolding _∙ₛ_
+    -- (0, 1) goes to (2, 3) by the permutation with images 2, 3, 0, 1.
+    to-23 : images (proj₁ (t p₀₁ p₂₃)) ≡ 2F ∷ᵛ 3F ∷ᵛ 0F ∷ᵛ 1F ∷ᵛ []ᵛ
+    to-23 = refl
 
   -- The stabilizer of {0, 1} has order 4.
   order-G₀₁ : ∣ pairStabilizer 0F 1F (λ ()) ∣ ≡ 4
