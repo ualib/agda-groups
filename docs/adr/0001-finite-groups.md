@@ -9,7 +9,8 @@ File: `agda-groups/docs/adr/0001-finite-groups.md`
    subgroups the same day, and accepted the record as revised, before the
    merge; §§ 2 to 4 record the option the second spike measured, which he
    asked for.  M2-2 to M2-4 implement it.  § 10 was added on 2026-12-20,
-   by William's decisions on [#58].
+   by William's decisions on [#58], and revised the same day after the
+   review of [#64].
 +  **Date**: 2026-11-26 (§§ 2 to 4, 6, 8 and 9 revised, and the record
    accepted, the same day); § 8 revised 2026-11-27 (a barrel module for
    each directory) and 2026-11-28 (M2-4's modules by subject, and no
@@ -85,12 +86,15 @@ Sylow counts inside A₅ 36 ms against 1,044 ms.  William chose the option
 of each area on 2026-11-26, and accepted the record the same day.  § 10
 (2026-12-20) makes the operations of Sym(n) opaque and the two proofs
 that a permutation carries irrelevant, so that a lemma applied in Sym(n)
-or in a subgroup of it costs about what it costs in an arbitrary group.
+costs about what it costs in an arbitrary group, and one applied in a
+subgroup of it tens of milliseconds, against seconds before.
 
 **Where it goes**.  M2-2 to M2-4 implement the types in the modules of
 § 8; M3-6 gives quotients an enumeration with a cheap index map (§ 6);
 M4-5 proves the two forms of the number of Sylow subgroups equal, and
-M4-6 computes both on small groups (§ 4).
+M4-6 computes both on small groups (§ 4).  § 10 leaves two items open:
+the other concrete groups under the same probes ([#59]), and the proof
+of membership that an element of a subgroup carries ([#63]).
 
 ---
 
@@ -643,8 +647,9 @@ adds this record removes the spike, in the commit after its revision.
 
 ## 10.  What a comparison costs at a concrete group
 
-(See also [#58], [#59], [#63], agda-algebras' [agda-algebras#654] and
-[agda-algebras#653], [`finite-groups.md`] § 10, and [`probes/README.md`].)
+(See also [#58], [#59], [#63], [#64], agda-algebras' [agda-algebras#654],
+[agda-algebras#653] and [agda-algebras#658], [`finite-groups.md`] § 10,
+and [`probes/README.md`].)
 
 **Decision**.  The group Sym(n) is built from opaque operations, and the
 two proofs that a permutation carries are irrelevant fields; whatever
@@ -670,9 +675,9 @@ The terms are the following:
    agda-stdlib's `recompute` gives a proof back from a decision procedure.
 +  **An opaque definition** (`opaque`) does not unfold, except inside an
    `opaque` block whose `unfolding` clause names it or a definition of
-   its block.  Unfolding is per block and transitive; it never reaches a
-   type signature, nor a module nested in the block; and whatever a
-   block defines is opaque in turn.
+   its block.  Unfolding is per block and transitive; it does not reach
+   the type signatures the block checks, nor a module nested in the
+   block; and whatever a block defines is opaque in turn.
 
 The decision's parts are as follows:
 
@@ -680,9 +685,11 @@ The decision's parts are as follows:
    `_∙ₛ_`, `εₛ` and `_⁻¹ₛ`, in one opaque block of
    `Groups.Permutations.Symmetric` with the group laws; outside it,
    `∙ₛ≡∘ₚ`, `εₛ≡idₚ` and `⁻¹ₛ≡⁻¹` say what they stand for.  A product in
-   the group, or in a subgroup of it taken as a group (§ 6), is then
-   compared by its factors, as in an arbitrary group, and agda-algebras'
-   lemmas on cosets find their implicit elements.
+   the group is then compared by its factors, as in an arbitrary group,
+   and agda-algebras' lemmas on cosets find their implicit elements; in
+   a subgroup of it taken as a group (§ 6), whose elements carry their
+   proofs of membership, the comparison still reads those proofs (52 ms
+   for five factors, under 10 ms with the membership irrelevant, [#63]).
 +  **The proofs**: `Perm`'s `images-preimages` and `preimages-images`
    are irrelevant fields, and functions of the same names and types give
    them back by `recompute` from the decided equality of vectors.  Each
@@ -696,14 +703,20 @@ The decision's parts are as follows:
    order or a size by `refl`, a decision by `from-yes`, a generator
    certificate solved with `_`) sits in an opaque block with `unfolding
    _∙ₛ_`, whose clause also names the block before it in its module, or,
-   at the top of a module that opens another, that module's last block.
-   Only what computes goes inside, since inside a block a comparison
-   costs what it did before the operations were opaque, less the proofs.
-   A library definition keeps its data transparent and proves in a block
-   only the laws that read the operations (`natural-ε` and `natural-∙`
-   in `Groups.Permutations.Actions`; `leftRegular-∙ₛ`, the image's
-   subgroup proof and `toImage-∙` in `Groups.Permutations.Cayley`).
-   `CONTRIBUTING.md` gives the rule, with Agda's traps.
+   at the top of a module that opens opaque names of another, that
+   module's last block: a convention, which lets a block read every
+   earlier one by transitivity.  Only what computes goes inside, since
+   inside a block a comparison costs what it did before the operations
+   were opaque, less the proofs, and a lemma with implicit elements may
+   not find them at concrete permutations.  A library definition keeps
+   its data transparent and proves in a block only the laws that read
+   the operations (`natural-ε` and `natural-∙` in
+   `Groups.Permutations.Actions`; `leftRegular-∙ₛ` and `toImage-∙` in
+   `Groups.Permutations.Cayley`), and a proof whose witnesses are data
+   (the image's subgroup proof in `Groups.Permutations.Cayley`, whose
+   witnesses `fromImage` reads) steps through `∙ₛ≡∘ₚ`, `εₛ≡idₚ` and
+   `⁻¹ₛ≡⁻¹` instead.  `CONTRIBUTING.md` gives the rule, with Agda's
+   traps.
 +  **What does not change**: the vectors and the equality of
    permutations, the enumeration and the order of Sym(n), and every
    example, which still checks by evaluation; the proof of membership
@@ -711,8 +724,10 @@ The decision's parts are as follows:
    (decision 18, [#63]).
 +  **The probes**: in `probes/` on `main`, outside `src/`, so the
    aggregator, `make check` and the Nix package leave them out; `make
-   probes` checks that they still check (decision 17).  The prototypes
-   that were evidence only are cited at [`83977c0`] and removed.
+   probes` checks that they still check, and CI runs it after `make
+   check`, with the options check over `probes/` in both tiers (decision
+   17).  The prototypes that were evidence only are cited at [`83977c0`]
+   and removed.
 
 **Evidence**.  Measured on an i9-12900H on mains power, by `agda
 --profile=definitions` on one probe module at a time, its interface
@@ -720,7 +735,10 @@ removed, pinned to one core, with Agda 2.9.0, agda-stdlib 2.4.1 and
 agda-algebras 3.0.0.  Other sessions loaded the machine in every sitting
 (at `cf8c969` the issue's five factors took 28.4 s, against the issue's
 18.6 s), and on battery it takes nearly twice as long, so a figure is set
-only beside figures of its own sitting.  The evidence is as follows:
+only beside figures of its own sitting.  The issue bounds every probe
+of `Scratch.Baseline` at 200 ms: with both remedies the slowest takes
+52 ms, and the third candidate (below) stays over it at 699 ms.  The
+evidence is as follows:
 
 +  **The issue's probes** (`Scratch.Baseline`; `Scratch.Implicit` for the
    implicit lemmas in Sym(m)), at three revisions in one sitting of
@@ -745,15 +763,38 @@ only beside figures of its own sitting.  The evidence is as follows:
    sitting: five to eight factors in a subgroup take 207, 347, 470 and
    606 ms with the proofs irrelevant, 49, 79, 110 and 150 ms with both,
    and 51, 76, 108 and 143 ms with opaque operations alone (the prototype
-   `Scratch.Opaque`, at `cf8c969`).  With the proofs irrelevant alone the
-   time still grows faster than the number of factors, and passes 200
-   ms at five.
+   `Scratch.Opaque`, at `cf8c969`).  In every arm the time grows faster
+   than the number of factors (2.8 to 3.1 times from five to eight), but
+   a factor adds about 133 ms with the proofs irrelevant alone, which
+   passes 200 ms at five, and 31 to 34 ms with the operations opaque.
 +  **Inside a block that unfolds the operations** (`Scratch.Inside`), the
    same sitting: five factors take 174 ms with both, and 20.7 s with
    opaque operations alone (a scratch tree: `cf8c969` with `symGroup`'s
-   operations opaque, the proofs relevant), and
-   `∼-congˡ` with its elements implicit 90 ms against 14.0 s; outside a
-   block the two agree (51 and 50 ms).  This is what decided "both".
+   operations opaque, the proofs relevant), and `∼-congˡ` with its
+   elements implicit 90 ms against 14.0 s; outside a block the two agree
+   (51 and 50 ms).  This is what decided "both".  The arm can be rebuilt
+   from the repository as `c32870f` with the two dots before `Perm`'s
+   fields removed: in a sitting of the same evening (21:20 local time,
+   load average 1.6 to 2.9, two runs), five factors took 16.4 and 17.0 s
+   inside a block against 142 and 127 ms with both, `∼-congˡ` 11.0 and
+   11.3 s against 85 and 79 ms, and outside a block 42 and 43 ms against
+   43 and 39 ms.
++  **Where the doubling comes from**: agda-algebras' findings of
+   2026-12-20 on [agda-algebras#654] trace it to Agda's fast reduction
+   machine.  The curried operations read both arguments off one tuple,
+   so the place of a product's second factor holds a closure over its
+   first, and decoding the result copies the evaluated first factor into
+   each place; so the term doubles with each factor.  A probe here bears
+   it out: `Scratch.Baseline` at `main` (`bf25d4e`, before this change),
+   with `--no-fast-reduce` added to its own pragma alone, the library and
+   the proofs as they were, gave five factors in a subgroup in 387 and
+   403 ms against 21.2 and 22.5 s, `∼-congˡ` with implicit elements in
+   309 and 329 ms against 14.7 and 14.8 s, and the whole module in 3.6
+   and 3.7 s against 65.6 and 67.8 s (the evening sitting above).  So the
+   permutations' proofs made each copy large, and the machine made the
+   copies.  `--no-fast-reduce` is no remedy for the library: it is an
+   option of the module that sets it, so every module that compares
+   would have to set it.
 +  **The prototypes and the third candidate**, at `cf8c969`, the same
    sitting: five factors in a subgroup take 51 ms with opaque operations
    (`Scratch.Opaque`), 184 ms with irrelevant proofs (`Scratch.Irrelevant`,
@@ -781,9 +822,14 @@ only beside figures of its own sitting.  The evidence is as follows:
    after midnight); `cf8c969` 28.2, 31.0 and 33.9 s against `1114fc5` 30.5, 29.2
    and 29.8 s (the same morning, the load rising from 2.4 to 4.0); 78
    modules each.  The examples modules that compute in blocks check in
-   the times they took before: the definitions of `Primitivity`'s
-   examples took 844 ms in all with opaque operations alone and 836 ms
-   with both, `Matching`'s 798 and 803 ms.
+   the times they took before: in the evening sitting, each of the nine
+   alone, its interface removed, two rounds alternated with `main`
+   (`bf25d4e`), took 30.2 and 29.1 s in all there and 30.2 and 29.3 s
+   here, and no module moved by more than 0.17 s.  (Earlier, opaque
+   operations alone and both gave `Primitivity`'s examples 844 and 836 ms
+   in all, `Matching`'s 798 and 803 ms.)  `Scratch.Baseline` as a whole
+   checks in 2.3 s (0.77 GB) after the change, against 65.6 and 67.8 s
+   at `main`, the same evening.
 +  **The census of what opaque operations break** (`0352c59` with the
    operations opaque, in a scratch clone; then the same repairs on
    `cf8c969`, which break and repair the same definitions): in the
@@ -801,7 +847,17 @@ only beside figures of its own sitting.  The evidence is as follows:
    after fifteen minutes at a 6 GB heap: it lacked the unfolding of its
    module's generator certificate, and two more blocks there finished the
    sweep, 57 blocks in all.  A definition that lacks the clause it needs
-   fails slowly: another took about six minutes to report.
+   fails slowly: another took about six minutes to report.  The review
+   of [#64] cut the blocks to 53: in `Blocks` the memberships of ρ, ρ²
+   and τ are opaque and the three elements transparent, which leaves six
+   blocks with nothing to unfold, and in `Bipartition` and `Orbits` three
+   definitions and one that compute nothing left their blocks.  The
+   census's rows were kept in the scratch clone alone; what rebuilds it
+   from the repository is its outcome: made transparent one at a time,
+   each of the 53 blocks of the examples and the three of the library
+   (`leftRegular-∙ₛ`, `toImage-∙`, and the natural action's laws) fails
+   at its own definition, none in more than a few seconds (the evening
+   sitting).
 +  **The implicit lemmas in Sym(m)**: with the proofs irrelevant alone,
    Agda leaves the constraints of `∼-sym`, `∼-trans` and `∼-congˡ`
    unsolved (2.6 s for the module); with both, each checks in under
@@ -809,14 +865,18 @@ only beside figures of its own sitting.  The evidence is as follows:
 
 **Status**.  Decided by William on 2026-12-20.  The session that measured
 this first recommended the irrelevant proofs alone; William, leaning
-towards opaque operations as the more usual practice in Agda and as
+toward opaque operations as the more usual practice in Agda and as
 keeping every proof relevant, asked what opaque operations alone would
 cost, and chose both once the probes inside a block that unfolds the
 operations showed that opaque operations alone pay there what was paid
-before.  [#58]'s pull request implements it in
+before.  [#58]'s pull request, [#64], implements it in
 `Groups.Permutations.Symmetric`, `Groups.Permutations.Cayley`,
-`Groups.Permutations.Actions` and nine examples modules.  Open, as
-follows:
+`Groups.Permutations.Actions` and nine examples modules.  On its review,
+William had CI run the probes (decision 17).  agda-algebras' sealed
+views ([agda-algebras#658]) came the same day and are not at the pin;
+they leave the transparent group, where the examples compute, as it is,
+and there the irrelevant proofs are what keep a comparison cheap.  Open,
+as follows:
 
 +  the membership proof that an element of a subgroup taken as a group
    carries, kept relevant (decision 18), with the options it could take
@@ -824,8 +884,11 @@ follows:
 +  the other concrete groups (the quotients, the groups on `Fin n`, the
    small groups, the units of ℤ/p) under the same probes, and a guard on
    their times in the check, [#59]; the general linear groups of [#62]
-   hold their laws as irrelevant fields, and its ADR 0003 follows this
-   decision.
+   hold their laws as irrelevant fields already, and whether their
+   operations become opaque too is [#59]'s question;
++  agda-algebras' sealed views ([agda-algebras#658], open on 2026-12-20),
+   which give any group a view with its operations behind `opaque`:
+   [#59] and [#63] weigh them once they are released and pinned here.
 
 ---
 
@@ -848,9 +911,9 @@ follows:
 | 13 | The modules of M2-2 to M2-4, nested by topic under `Groups`, with a barrel for each directory; M2-4's by subject (§ 8) | Accepted; chosen and revised 2026-11-26; barrels added by William 2026-11-27 ([#34]); M2-4's placed by subject by William 2026-11-28 ([#35]) | The spike's modules |
 | 14 | The spike is cited at its two commits and removed by the same pull request (§ 9) | Accepted; chosen 2026-11-26 | `spike/check.sh`: 17 modules in 1 minute 22 seconds, then 24 in 1 minute 50 seconds |
 | 15 | Inside `src/`, a module imports each name from the module that declares it, never through a barrel (§ 8) | Decided by William, 2026-11-28 ([#35]); checked by `make barrels` since [#37] | Loading 1.4 s through a module of agda-algebras' group theory, 1.75 s through its barrel; an edit behind a barrel re-checks the barrel's importers; agda-stdlib, agda-algebras and agda-lattices import their barrels from almost none of their own modules |
-| 16 | Sym(n)'s operations are opaque (`_∙ₛ_`, `εₛ`, `_⁻¹ₛ`) and a permutation's two proofs are irrelevant fields; whatever computes through the operations unfolds them in an `opaque` block (§ 10) | Decided by William, 2026-12-20 ("both"); [#58] | Five factors in a subgroup of Sym(m): 28.4 s as it was, 171 ms with the proofs irrelevant, 52 ms with both; inside a block that unfolds the operations, 20.7 s with opaque operations alone and 174 ms with both; `make check` unchanged; 57 blocks in nine examples modules |
-| 17 | The probes live in `probes/`, outside `src/`, on `main`, checked by `make probes`; the prototypes are cited at [`83977c0`] and removed (§ 10) | Decided by William, 2026-12-20; [#58] | `Scratch.Baseline` checks in about 2.5 s after the change, against 1 minute 26 seconds before |
-| 18 | The proof of membership that an element of a subgroup taken as a group carries stays relevant; [#63] weighs it irrelevant, the subgroup's operations opaque, and several interfaces to choose from (§ 10) | Decided by William, 2026-12-20; [#63] | Five factors: 183 ms with it relevant and 30 ms irrelevant, with the proofs irrelevant and the operations transparent; 52 ms and under 10 ms with both |
+| 16 | Sym(n)'s operations are opaque (`_∙ₛ_`, `εₛ`, `_⁻¹ₛ`) and a permutation's two proofs are irrelevant fields; whatever computes through the operations unfolds them in an `opaque` block (§ 10) | Decided by William, 2026-12-20 ("both"); [#58] | Five factors in a subgroup of Sym(m): 28.4 s as it was, 171 ms with the proofs irrelevant, 52 ms with both; inside a block that unfolds the operations, 20.7 s with opaque operations alone and 174 ms with both; `make check` unchanged; 57 blocks in nine examples modules, 53 after the review of [#64] |
+| 17 | The probes live in `probes/`, outside `src/`, on `main`, checked by `make probes`, which CI runs after `make check`, with the options check over `probes/` in both tiers; the prototypes are cited at [`83977c0`] and removed (§ 10) | Decided by William, 2026-12-20; [#58]; CI added on the review of [#64] | `Scratch.Baseline` checks in 2.3 s after the change, against 65.6 and 67.8 s at `main`, in one sitting |
+| 18 | The proof of membership that an element of a subgroup taken as a group carries stays relevant; [#63] weighs it irrelevant, the subgroup's operations opaque, and several interfaces to choose from (§ 10) | Decided by William, 2026-12-20; [#63] | Five factors, the copy of `asGroup` as written against the copy with the membership irrelevant: 179 and 30 ms with the proofs irrelevant and the operations transparent, 42 ms and under 10 ms with both |
 
 ## References
 
@@ -912,8 +975,10 @@ follows:
 [#59]: https://github.com/ualib/agda-groups/issues/59
 [#62]: https://github.com/ualib/agda-groups/pull/62
 [#63]: https://github.com/ualib/agda-groups/issues/63
+[#64]: https://github.com/ualib/agda-groups/pull/64
 [agda-algebras#653]: https://github.com/ualib/agda-algebras/issues/653
 [agda-algebras#654]: https://github.com/ualib/agda-algebras/issues/654
+[agda-algebras#658]: https://github.com/ualib/agda-algebras/pull/658
 [`probes/README.md`]: ../../probes/README.md
 [`83977c0`]: https://github.com/ualib/agda-groups/tree/83977c0577a242dc80e48bd8f033c23358dd1389/probes
 [`finite-groups.md`]: ../notes/finite-groups.md

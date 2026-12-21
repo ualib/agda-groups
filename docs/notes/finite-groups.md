@@ -756,8 +756,9 @@ module over an arbitrary group, and applied at a concrete one.  Applying
 it, Agda checks that the lemma's statement, at the elements given, is the
 statement wanted, and where the two are written differently it evaluates
 both until they meet (the conversion check).  Issue [#58] found that this
-costs nothing in an arbitrary group and seconds in Sym(n), and that four
-things multiply, as follows:
+costs nothing in an arbitrary group and seconds in Sym(n), and named three
+things that multiply the cost; its pull request found a fourth, the proof
+of membership.  The four are as follows:
 
 +  **The copies**.  Opening a module with arguments, `open Group-Op 𝒢`,
    gives each of its definitions a new name, a copy.  Agda 2.9.0 keeps a
@@ -771,13 +772,23 @@ things multiply, as follows:
    operations (`setoidEqsToGroup`) reaches them through its signature's
    encoding (`Curry₂`, `pair`), and the same comparison through a bundle
    of agda-stdlib, on the same carrier and operations, takes about a
-   thirtieth of the time ([agda-algebras#654]).
+   thirtieth of the time ([agda-algebras#654]).  The encoding is where
+   the doubling comes from: its curried operations read both arguments
+   off one tuple, so the place of a product's second factor holds a
+   closure over its first, and Agda's fast reduction machine copies the
+   evaluated first factor into each place it occurs, so the term doubles
+   with each factor (agda-algebras' findings of 2026-12-20 on
+   [agda-algebras#654]).  With `--no-fast-reduce` in the probe module
+   alone, five factors in a subgroup of Sym(m) took 387 ms on `main`
+   against 21.2 s, the proofs still relevant.
 +  **The proofs a permutation carries**.  A permutation is two vectors and
    two proofs that they compose to the identity, and the record has η, so
    two products are compared field by field.  A product's proofs are built
-   from both factors' proofs, so comparing them evaluates each factor
+   from both factors' proofs, so every copy of a factor that the machine
+   makes carries them, and comparing the copies evaluates each factor
    again for every place it occurs: the time roughly doubled with each
-   factor, to 28 s for five in a subgroup of Sym(m).
+   factor, to 28 s for five in a subgroup of Sym(m).  The proofs made each
+   copy large, and the machine made the copies.
 +  **The proof of membership**.  An element of a subgroup taken as a
    group is a pair of an element and a proof that it is a member, and a
    product's proof is built from the factors' proofs in turn.  With the
@@ -791,12 +802,16 @@ comparison; the equations they prove are between vectors whose equality
 is decided, so any two of their proofs are equal anyway, and nothing is
 lost.  An **opaque definition** does not unfold outside a block that asks
 for it, so with the group's operations opaque a comparison stops at the
-factors, as it does in an arbitrary group, and none of the four is
-reached: the operations' encoding, the vectors, the proofs and the
-membership are never evaluated.  That is why opaque operations make the
-time grow with the number of factors and no faster, and why agda-algebras'
-lemmas on cosets find their implicit elements in Sym(n): Agda reads `a`
-and `b` off `a ⁻¹ₛ ∙ₛ b` as it reads them off a variable's product.
+factors, as it does in an arbitrary group: the operations' encoding is
+unfolded only down to the opaque name, and the vectors and their proofs
+are never reached.  In a subgroup taken as a group the membership is
+still compared, since the subgroup's own product is transparent (52 ms
+for five factors, under 10 ms with the membership irrelevant; issue
+[#63]).  The time still grows faster than the number of factors, about
+three times from five factors to eight, but by tens of milliseconds a
+factor rather than by doubling; and agda-algebras' lemmas on cosets find
+their implicit elements in Sym(n): Agda reads `a` and `b` off
+`a ⁻¹ₛ ∙ₛ b` as it reads them off a variable's product.
 
 Whatever computes in the group (an order by `refl`, a decision by
 `from-yes`, a generator certificate) has to unfold the operations, in an
@@ -805,17 +820,23 @@ a comparison inside such a block evaluates again, as before.  Opaque
 operations alone took 20.7 s there for five factors, the old cost; with
 the permutations' proofs irrelevant too, 174 ms.  So the library has both:
 the operations opaque, for the proofs about the group, and the proofs
-irrelevant, for the computations in it.  The membership proof stays
-relevant for now (issue [#63]).
+irrelevant, for the computations in it.  Inside a block, too, a lemma
+whose elements are implicit may not find them at concrete permutations:
+agda-algebras' `Coset.∼-sym` at (0 1) and (1 2) in Sym(3) leaves its
+constraints unsolved there and checks outside, so a definition in a
+block gives the elements.  The membership proof stays relevant for now
+(issue [#63]).
 
 Agda's rules for opaque blocks, met while repairing the examples, are the
 following: unfolding is per block (one name unfolds every definition of
-its block) and transitive; it never reaches a type signature, even inside
-a block, so a type that needs a decision gets the decision from a
-definition of its own; it does not reach a module nested in a block; an
-opaque definition needs its type signature; and a name in an `unfolding`
-clause that is not in scope is only a warning, after which the block
-unfolds nothing.  `CONTRIBUTING.md` states the rule that follows.
+its block) and transitive; a block's clause does not reach the type
+signatures it checks, so a signature that is well typed only once a name
+unfolds gets what it needs from a definition of its own; it does not
+reach a module nested in a block; an opaque definition needs its type
+signature, and so does a helper in its `where` clause; and a name in an
+`unfolding` clause that is not in scope is only a warning, after which the
+block unfolds the clause's other names alone.  `CONTRIBUTING.md` states
+the rule that follows.
 
 ## References
 

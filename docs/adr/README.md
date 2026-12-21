@@ -11,4 +11,6 @@ The records are as follows:
 
 +  [ADR 0001: finite groups](0001-finite-groups.md), Accepted: the
    representation of a finite group and of its subgroups (M2-1, issue 5),
-   with its companion note [`finite-groups.md`](../notes/finite-groups.md).
+   with its companion note [`finite-groups.md`](../notes/finite-groups.md);
+   its § 10 (2026-12-20, issue 58) records what a comparison costs at a
+   concrete group, with two items open, issues 59 and 63.

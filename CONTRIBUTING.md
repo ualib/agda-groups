@@ -382,26 +382,38 @@ The rules, each with its reason, are as follows.
    +  with the clause naming, besides, the block before it in the same
       module, whose definitions are opaque to whatever does not unfold
       them (unfolding is transitive, so the nearest serves), or, at the
-      top of a module that opens another, a definition of that module's
-      last block, by its opened name;
+      top of a module that opens opaque names of another, a definition of
+      that module's last block, by its opened name;
    +  around only what computes, since inside a block the operations
-      unfold again and a lemma applied there to two spellings of a
-      product pays much of the old cost; a library definition keeps its
-      data transparent and proves in a block only the laws that read the
-      operations (`natural-ε` and `natural-∙` in
-      `Groups.Permutations.Actions`);
-   +  with a type signature, which an opaque definition needs, and with
-      no decision in a type signature, which no block unfolds (a type
-      that needs one takes it from a definition, as `t∈ℍ` in
-      `Groups.Permutations.Examples.Actions` does);
+      unfold again: a comparison of two spellings of a product costs
+      about three times what it costs outside (174 against 51 ms for
+      five factors in a subgroup of Sym(m), ADR 0001, § 10), and a
+      lemma with implicit elements (agda-algebras' `Coset.∼-sym`, for
+      one) may not find them at concrete permutations, so give them
+      there; a library definition keeps its data transparent and proves
+      in a block only the laws that read the operations (`natural-ε`
+      and `natural-∙` in `Groups.Permutations.Actions`), and a proof
+      whose witnesses are data steps through `∙ₛ≡∘ₚ`, `εₛ≡idₚ` and
+      `⁻¹ₛ≡⁻¹` instead (the image's subgroup proof in
+      `Groups.Permutations.Cayley`);
+   +  with a type signature, which an opaque definition needs (and so
+      does a helper in its `where` clause), and with a signature that is
+      well typed before any name unfolds, since a block's clause does not
+      reach the signatures it checks: a type that needs a decision to
+      reduce, as `toWitness {a? = d} tt` does, takes the proof from a
+      definition, as `t∈ℍ` in `Groups.Permutations.Examples.Actions`
+      does, while a decision that a type only states (`normal-V` in
+      `Groups.Permutations.Examples.Symmetric`) needs nothing;
    +  never in a module nested in a block, which the block does not
       reach.
 
    Agda reports a name in an `unfolding` clause that is not in scope only
-   as a warning (`NotInScope`), after which the block unfolds nothing, so
-   read the warnings of `make check`; and a definition that lacks the
-   clause it needs can take minutes to fail, so suspect the clause first
-   when the check of an examples module stalls.
+   as a warning (`NotInScope`), after which the block unfolds the
+   clause's other names alone, so a misspelled name of the block before
+   still unfolds `_∙ₛ_` and drops only the chain: read the warnings of
+   `make check`; and a definition that lacks the clause it needs can take
+   minutes to fail, so suspect the clause first when the check of an
+   examples module stalls.
 
 ## What happens to a pull request
 
