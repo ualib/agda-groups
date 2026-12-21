@@ -22,7 +22,8 @@ group theory and the theorems that rest on it, as follows:
 +  cosets, the index and Lagrange's theorem; group actions and the
    orbit-stabilizer theorem; the product formula; normalizers,
    centralizers and the center; conjugacy classes and the class equation;
-   quotient groups and the correspondence theorem;
+   quotient groups and the correspondence theorem; factorizations G = AB
+   and the Frattini argument;
 +  p-groups and their centers, Cauchy's theorem, and Sylow's three
    theorems in full;
 +  fixed-point-free automorphisms (Gorenstein, *Finite Groups*, Theorem
@@ -42,11 +43,11 @@ matrices is one) and its first modules.  The module `Groups` re-exports
 the groups, through a barrel module for each directory under
 `src/Groups/` (`Groups.Finite`, `Groups.Subgroups`,
 `Groups.Homomorphisms`, `Groups.Tables`, `Groups.Permutations`,
-`Groups.Sylow`, `Groups.Arithmetic`, `Groups.Linear` and
-`Groups.Examples`), which lists its modules and re-exports them; the
-finite fields and the linear algebra that the groups of matrices are
-built over are the barrels `Fields` and `LinearAlgebra`, beside
-`Groups`.  They are the following:
+`Groups.Sylow`, `Groups.Factorization`, `Groups.Arithmetic`,
+`Groups.Linear` and `Groups.Examples`), which lists its modules and
+re-exports them; the finite fields and the linear algebra that the
+groups of matrices are built over are the barrels `Fields` and
+`LinearAlgebra`, beside `Groups`.  They are the following:
 
 +  the counting of finite setoids that later modules use:
    `Groups.Finite.Setoid`, `Groups.Finite.Subset` and `Groups.Finite.Sum`,
@@ -142,6 +143,20 @@ built over are the barrels `Fields` and `LinearAlgebra`, beside
    a p-subgroup; and a nontrivial normal subgroup of a p-group meets its
    center), with the evaluations in `Groups.Sylow.Examples.PrimePowers`
    and `Groups.Sylow.Examples.PGroups`;
++  factorizations of a finite group G = AB by two subgroups:
+   `Groups.Factorization.Basic` (G = AB decided; the order criterion;
+   the conjugates of the factors, and no factorization by a proper
+   subgroup and its conjugate; the overgroups of a factor, and the
+   Dedekind identity), `Groups.Factorization.Transitivity` (one factor
+   transitive on the cosets of the other, the stabilizer A ∩ B, and
+   |A : A ∩ B| ≤ |G : B| with equality exactly when G = AB) and
+   `Groups.Factorization.Frattini` (the Frattini argument for subgroups
+   X and H, G = N_G(X) H, after Aschbacher (6.3) without his hypotheses
+   on H), with the evaluations on S₄ in
+   `Groups.Factorization.Examples.Basic`,
+   `Groups.Factorization.Examples.Conjugates`,
+   `Groups.Factorization.Examples.Transitivity` and
+   `Groups.Factorization.Examples.Frattini`;
 +  the arithmetic of group orders: `Groups.Arithmetic.Basic` (prime
    divisors, the identities for aⁿ − 1, and the order of a modulo m),
    `Groups.Arithmetic.Fermat` (Fermat's little theorem, by Lagrange's

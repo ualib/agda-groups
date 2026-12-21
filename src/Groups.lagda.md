@@ -31,6 +31,10 @@ re-exports the modules of its directory, as follows:
 +  `Groups.Sylow`: the divisors of a power of a prime, p-groups and
    p-subgroups, the count of the fixed points of a p-group acting on a
    finite setoid modulo p, and the center of a p-group;
++  `Groups.Factorization`: a finite group G = AB as the product of two
+   subgroups: the order criterion, the conjugates and the overgroups of
+   the factors, the transitive actions of one factor on the cosets of
+   the other, and the Frattini argument;
 +  `Groups.Arithmetic`: the order of a modulo m, Fermat's little theorem,
    primitive prime divisors of aⁿ − 1 and their properties, and
    Zsigmondy's theorem for the exponents 1, 2, 3, 4 and 6;
@@ -56,6 +60,7 @@ open import Groups.Homomorphisms  public
 open import Groups.Tables         public
 open import Groups.Permutations   public
 open import Groups.Sylow          public
+open import Groups.Factorization  public
 open import Groups.Arithmetic     public
 open import Groups.Linear         public
 open import Groups.Examples       public
