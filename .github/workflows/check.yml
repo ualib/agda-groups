@@ -7,8 +7,9 @@
 #  the options check, the barrel check, Agda on every module, then the
 #  plan's lint; then `make probes`, the probe modules of probes/ (outside
 #  src/, so make check leaves them out), each under a heap limit and a
-#  timeout; then it builds this library's package and checks a
-#  downstream module against it.  The second, on a push to main alone and
+#  timeout; then `make probe-report`, which prints the time of each
+#  probe on the runner beside its bound; then it builds this library's
+#  package and checks a downstream module against it.  The second, on a push to main alone and
 #  after the first passes, pushes the package to the Cachix cache
 #  `formalverification`.  The lean check, with no Agda, is lean.yml.
 #
@@ -106,6 +107,7 @@ jobs:
       - name: The runner
         run: |
           nproc
+          grep -m1 'model name' /proc/cpuinfo || true
           free -m
           df -h / || true
           grep -E '^(NAME|VERSION)=' /etc/os-release
@@ -184,6 +186,14 @@ jobs:
         run: |
           set -euxo pipefail
           nix develop -i --keep HOME --command make probes
+
+      # The times on this runner, beside the bounds measured on a laptop:
+      # a report, which fails only where Agda does.
+      - name: The probes' times on this runner, beside their bounds
+        if: steps.scope.outputs.agda == 'true'
+        run: |
+          set -euxo pipefail
+          nix develop -i --keep HOME --command make probe-report
 
       - name: Build this library's package, and check a downstream module against it
         if: steps.scope.outputs.agda == 'true'
