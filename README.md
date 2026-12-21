@@ -37,12 +37,16 @@ the textbooks that state it.
 ## Status
 
 The repository holds its plan, its toolchain, ADR 0001 (how a finite
-group and its subgroups are represented) and its first modules.  The
-module `Groups` re-exports them all, through a barrel module for each
-directory under `src/Groups/` (`Groups.Finite`, `Groups.Subgroups`,
+group and its subgroups are represented), ADR 0003 (how a group of
+matrices is one) and its first modules.  The module `Groups` re-exports
+the groups, through a barrel module for each directory under
+`src/Groups/` (`Groups.Finite`, `Groups.Subgroups`,
 `Groups.Homomorphisms`, `Groups.Tables`, `Groups.Permutations`,
-`Groups.Sylow`, `Groups.Arithmetic` and `Groups.Examples`), which lists
-its modules and re-exports them.  They are the following:
+`Groups.Sylow`, `Groups.Arithmetic`, `Groups.Linear` and
+`Groups.Examples`), which lists its modules and re-exports them; the
+finite fields and the linear algebra that the groups of matrices are
+built over are the barrels `Fields` and `LinearAlgebra`, beside
+`Groups`.  They are the following:
 
 +  the counting of finite setoids that later modules use:
    `Groups.Finite.Setoid`, `Groups.Finite.Subset` and `Groups.Finite.Sum`,
@@ -156,7 +160,26 @@ its modules and re-exports them.  They are the following:
    or Mizar, nor in Mathlib, and Zsigmondy's theorem for every n in two
    Lean libraries built on Mathlib, through cyclotomic polynomials; these
    modules prove the theorem for the small exponents on the natural
-   numbers alone, and the theorem for every n is to follow.
+   numbers alone, and the theorem for every n is to follow;
++  finite fields: `Fields.Basic` (a field of q elements on `Fin q`, its
+   laws, its commutative rings, and its multiplicative group) and
+   `Fields.PrimeField` (ℤ/p for a prime p);
++  linear algebra over a finite field: `LinearAlgebra.Basic` (vectors,
+   combinations, and their numbering), `LinearAlgebra.Matrices`
+   (matrices as data and as functions, and the bridge),
+   `LinearAlgebra.Span` (spans and independence; the span of k
+   independent vectors has qᵏ elements), `LinearAlgebra.Bases` (the
+   ordered bases, enumerated and counted) and `LinearAlgebra.Determinant`
+   (the determinant, its uniqueness and multiplicativity, the invertible
+   matrices, and the transvections), with the evaluations in
+   `LinearAlgebra.Examples` (a 3 × 3 matrix over ℤ/3 and its inverse);
++  the general linear groups: `Groups.Linear.Basic` (GL_n(F), enumerated by
+   ordered bases), `Groups.Linear.GL` (its order, (qⁿ − 1)(qⁿ − q) ⋯ (qⁿ −
+   qⁿ⁻¹), and its actions on ordered bases, nonzero vectors and points) and
+   `Groups.Linear.SL` (the determinant onto F^×, SL_n(F) of index q − 1,
+   also as a finite group of its own, and the center), with the evaluations
+   in `Groups.Linear.Examples.Orders` (|GL₂(3)| = 48, |GL₃(2)| = 168, and
+   more) and `Groups.Linear.Examples.Isomorphism` (GL₂(2) ≅ S₃).
 
 No barrel imports an examples module, so a module that imports a barrel
 neither checks the evaluations nor takes their names; `make check` checks

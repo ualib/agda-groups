@@ -34,6 +34,11 @@ re-exports the modules of its directory, as follows:
 +  `Groups.Arithmetic`: the order of a modulo m, Fermat's little theorem,
    primitive prime divisors of aⁿ − 1 and their properties, and
    Zsigmondy's theorem for the exponents 1, 2, 3, 4 and 6;
++  `Groups.Linear`: the general linear groups GL_n(F) over a finite field,
+   their order, their actions on ordered bases, vectors and points, the
+   special linear groups and the center (over the fields of `Fields` and
+   the linear algebra of `LinearAlgebra`, two namespaces of this library
+   beside `Groups`, to become libraries of their own);
 +  `Groups.Examples`: the small groups V₄, ℤ/2, ℤ/3, ℤ/6, S₃ and A₅ as
    finite groups.
 
@@ -52,6 +57,7 @@ open import Groups.Tables         public
 open import Groups.Permutations   public
 open import Groups.Sylow          public
 open import Groups.Arithmetic     public
+open import Groups.Linear         public
 open import Groups.Examples       public
 ```
 

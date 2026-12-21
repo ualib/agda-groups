@@ -47,7 +47,8 @@ Then the theorems, as follows:
    (5.9)(1); Gorenstein 2.7.1): a transitive action is equivalent to
    G's action on the right cosets of G_x, and its action on the
    positions of X's enumeration satisfies the Agda Universal Algebra
-   Library's `IsCosetAction`; so |X| = |G : G_x| (Aschbacher (5.11));
+   Library's `IsCosetAction`; so |X| = |G : G_x| (Aschbacher (5.11)),
+   and |G| = |X| |G_x|;
 +  **the actions of `Groups.Permutations.Actions`**: G is transitive on
    the right cosets of H, with H the stabilizer of the coset H
    (Aschbacher (5.4)), and on the conjugates of H, with N_G(H) the
@@ -766,6 +767,27 @@ stabilizer of a subset under conjugation is its normalizer).
                            (sameConjugate⇒normalizes H (ε ∙ g) ε m)) ,
       (λ {g} m → normalizes⇒sameConjugate H (ε ∙ g) ε
                    (respects (≈sym (ε-sandwich g)) m))
+```
+
+#### A transitive action counts the group
+
+For a transitive action, |X| = |G : G_x| above and Lagrange's theorem
+give |G| = |X| |G_x|.  The lemma is stated outside `OrbitsBy`, at the
+top level, so that its type names `OrbitsBy`'s definitions in full, as a
+statement of it at a concrete group can write them (ADR 0003, § 6).
+
+```agda
+-- For a transitive action, |G| = |X| |G_x| (the orbit-stabilizer theorem
+-- and Lagrange's theorem).
+transitive⇒order : {𝔾 : FiniteGroup α ρ} {X : Setoid ξ ℓ}
+  (A : Action 𝔾 X) (F : FiniteSetoid X) (_≟_ : Decidable (Setoid._≈_ X))
+  → OrbitsBy.Transitive A F _≟_ → ∀ x
+  → FiniteGroup.order 𝔾
+    ≡ size F * Subgroups.∣_∣ 𝔾 (OrbitsBy.stabilizer A F _≟_ x)
+transitive⇒order {𝔾 = 𝔾} A F _≟_ tr x =
+  trans  (Cosets.lagrange 𝔾 (OrbitsBy.stabilizer A F _≟_ x))
+         (cong (_* Subgroups.∣_∣ 𝔾 (OrbitsBy.stabilizer A F _≟_ x))
+               (sym (OrbitsBy.transitive⇒size≡index A F _≟_ tr x)))
 ```
 
 #### The stabilizer of a subset

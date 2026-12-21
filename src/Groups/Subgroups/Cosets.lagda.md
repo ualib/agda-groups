@@ -360,6 +360,10 @@ their number: `Partition`'s `size≡#classes*k`, with every class of size
     -- The same, counting right cosets.
     lagrangeʳ : order ≡ indexʳ * ∣ H ∣
     lagrangeʳ = R.size≡#classes*k R.classes ∣Hg∣≡∣H∣
+
+    -- The same, with the factors commuted: |G| = |H| |G : H|.
+    order≡∣H∣*index : order ≡ ∣ H ∣ * index
+    order≡∣H∣*index = trans lagrange (*-comm index ∣ H ∣)
 ```
 
 So |H| and |G : H| divide |G| (Aschbacher (1.5); Kurzweil and
