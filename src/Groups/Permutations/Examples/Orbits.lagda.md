@@ -210,13 +210,16 @@ basepoint 0, and 2 reached by (0 1 2).
   ∣0G∣∣6 : 3 ∣ 6
   ∣0G∣∣6 = ∣orbit∣∣∣G∣ 0F
 
+  -- The orbit equation, over the first members: 3 = 3, as sizes of orbits
+  -- ...
+  equationˢ : 3 ≡ 3
+  equationˢ = size≡∑∣orbit∣ orbits
+
   opaque
     unfolding _∙ₛ_ orbit-stabilizer-0
-    -- The orbit equation, over the first members: 3 = 3, as sizes of orbits
-    -- and as indices.
-    equationˢ equation : 3 ≡ 3
-    equationˢ  = size≡∑∣orbit∣ orbits
-    equation   = orbit-equation orbits
+    -- ... and as indices.
+    equation : 3 ≡ 3
+    equation = orbit-equation orbits
 
   -- G₂ = G_{0 σ} lies in the conjugate of G₀ by σ (Aschbacher (5.6)).
   conjugate-stabilizer : set (stabilizer 2F) ⊆ set (preimage σ (stabilizer 0F))
@@ -235,7 +238,7 @@ basepoint 0, and 2 reached by (0 1 2).
     β = Equivalent.bijection (transitive⇒≃coset tr 0F)
 
   opaque
-    unfolding _∙ₛ_ equationˢ
+    unfolding _∙ₛ_ equation
     -- Transitivity carries 0 to 1 by (0 1), images 1, 0, 2.
     to-1 : images (Inverse.from β 1F) ≡ 1F ∷ᵛ 0F ∷ᵛ 2F ∷ᵛ []ᵛ
     to-1 = refl

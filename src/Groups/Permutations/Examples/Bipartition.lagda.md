@@ -128,8 +128,7 @@ module Side where
     using  ( Congruence ; Imprimitive ; class ; classes )
   open Homogeneity A (Finᶠ 4) _≟ᶠ_
     using  ( degree ; Outside ; TransitiveOutside ; transitiveOutside?
-           ; NoneAdjacent ; OneAdjacent ; BothAdjacent ; adjacent-cases
-           ; NotAdjacent ; bipartition
+           ; OneAdjacent ; adjacent-cases ; NotAdjacent ; bipartition
            ; oneAdjacent⇒imprimitive )
   open Counting (Finᶠ 4)  using () renaming ( ∣_∣ to ∣_∣ˢ )
 
@@ -160,16 +159,16 @@ module Side where
     outside : TransitiveOutside 0F 1F 0≉1 G₀₁
     outside = from-yes (transitiveOutside? 0F 1F 0≉1 G₀₁)
 
-    -- 2 lies outside {0, 1}.
-    out₂ : Outside 0F 1F 0≉1 2F
-    out₂ = (λ ()) , (λ ())
+  -- 2 lies outside {0, 1}.
+  out₂ : Outside 0F 1F 0≉1 2F
+  out₂ = (λ ()) , (λ ())
 
-    private
-      -- The cases, at 2.
-      cases : NoneAdjacent 0F 1F 0≉1 ⊎ OneAdjacent 0F 1F 0≉1
-              ⊎ BothAdjacent 0F 1F 0≉1
-      cases = adjacent-cases 0F 1F 0≉1 G₀₁ (λ {g} m → m) outside 2F out₂
+  private
+    -- The cases, at 2.
+    cases = adjacent-cases 0F 1F 0≉1 G₀₁ (λ {g} m → m) outside 2F out₂
 
+  opaque
+    unfolding _∙ₛ_ outside
     -- The case is t = 1: each vertex outside {0, 1} is adjacent to exactly
     -- one of them.
     one : OneAdjacent 0F 1F 0≉1
@@ -179,10 +178,12 @@ module Side where
     degree-2 : degree 0F 1F 0≉1 2F ≡ 2
     degree-2 = refl
 
-    -- The congruence of the bipartition ...
-    parts : Congruence 0ℓ
-    parts = bipartition 0F 1F 0≉1 tr one
+  -- The congruence of the bipartition ...
+  parts : Congruence 0ℓ
+  parts = bipartition 0F 1F 0≉1 tr one
 
+  opaque
+    unfolding _∙ₛ_ one
     -- ... relates 0 and 2, which are not adjacent ...
     0-2 : NotAdjacent 0F 1F 0≉1 0F 2F
     0-2 = from-yes (Congruence._∼?_ parts 0F 2F)

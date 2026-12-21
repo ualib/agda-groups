@@ -100,7 +100,7 @@ module D₄-on-square where
   A : Action D₄ _
   A = restrict ⟨ 𝔻₄ ⟩ (natural 4)
 
-  open Subgroups (Sym 4)  using  ( _∈?_ )
+  open Subgroups (Sym 4)  using  ( _∈?_ ; set )
 
   -- (1 3).
   t₁₃ : Perm 4
@@ -108,18 +108,30 @@ module D₄-on-square where
 
   opaque
     unfolding _∙ₛ_ 𝔻₄
-    -- (0 1 2 3), (0 2)(1 3) and (1 3), as elements of D₄.
-    ρ ρ² τ : FiniteGroup.Carrier D₄
-    ρ   = c₄ , from-yes (c₄ ∈? ⟨ 𝔻₄ ⟩)
-    ρ²  = c₄ ∘ₚ c₄ , from-yes ((c₄ ∘ₚ c₄) ∈? ⟨ 𝔻₄ ⟩)
-    τ   = t₁₃ , from-yes (t₁₃ ∈? ⟨ 𝔻₄ ⟩)
+    -- (0 1 2 3) lies in D₄ ...
+    ρ∈ : c₄ ∈ set ⟨ 𝔻₄ ⟩
+    ρ∈ = from-yes (c₄ ∈? ⟨ 𝔻₄ ⟩)
+
+    -- ... so does (0 2)(1 3) ...
+    ρ²∈ : c₄ ∘ₚ c₄ ∈ set ⟨ 𝔻₄ ⟩
+    ρ²∈ = from-yes ((c₄ ∘ₚ c₄) ∈? ⟨ 𝔻₄ ⟩)
+
+    -- ... and so does (1 3).
+    τ∈ : t₁₃ ∈ set ⟨ 𝔻₄ ⟩
+    τ∈ = from-yes (t₁₃ ∈? ⟨ 𝔻₄ ⟩)
+
+  -- (0 1 2 3), (0 2)(1 3) and (1 3), as elements of D₄.
+  ρ ρ² τ : FiniteGroup.Carrier D₄
+  ρ   = c₄ , ρ∈
+  ρ²  = c₄ ∘ₚ c₄ , ρ²∈
+  τ   = t₁₃ , τ∈
 ```
 
 #### The diagonals
 
 ```agda
 module Diagonals where
-  open D₄-on-square  using ( 𝔻₄ ; D₄ ; A ; ρ ; ρ² ; τ )
+  open D₄-on-square  using ( 𝔻₄ ; D₄ ; A ; ρ ; ρ² ; τ ; ρ∈ )
   open OrbitsBy A (Finᶠ 4) _≟ᶠ_  using ( Transitive ; transitive? ; stabilizer )
   open Pairs A (Finᶠ 4) _≟ᶠ_     using ( pairStabilizer )
   open Primitivity A (Finᶠ 4) _≟ᶠ_
@@ -138,7 +150,7 @@ module Diagonals where
   open Counting (Finᶠ 4)  using () renaming ( ∣_∣ to ∣_∣ˢ )
 
   opaque
-    unfolding _∙ₛ_ ρ
+    unfolding _∙ₛ_ ρ∈
     -- D₄ is transitive on the vertices.
     tr : Transitive
     tr = from-yes transitive?
@@ -182,19 +194,15 @@ module Diagonals where
   0H-block : IsBlock (orbitᴴ 0F)
   0H-block = orbit-isBlock 0F H (λ {g} → G₀⊆H {g})
 
-  opaque
-    unfolding _∙ₛ_ 1∉0H
-    -- The two cases, decided by H's decider.
-    0H-cases :  [ (λ _ → true) , (λ _ → false) ]′ (0H-block ρ)
-                ∷ [ (λ _ → true) , (λ _ → false) ]′ (0H-block ρ²) ∷ []
-             ≡  false ∷ true ∷ []
-    0H-cases = refl
+  -- The two cases, decided by H's decider.
+  0H-cases :  [ (λ _ → true) , (λ _ → false) ]′ (0H-block ρ)
+              ∷ [ (λ _ → true) , (λ _ → false) ]′ (0H-block ρ²) ∷ []
+           ≡  false ∷ true ∷ []
+  0H-cases = refl
 
-  opaque
-    unfolding _∙ₛ_ 0H-cases
-    -- 0 · ρ² = 2 lies in 0H, so ρ² lies in H.
-    ρ²∈H : ρ² ∈ set H
-    ρ²∈H = orbit⇒∈ 0F H (λ {g} → G₀⊆H {g}) ρ² 2∈0H
+  -- 0 · ρ² = 2 lies in 0H, so ρ² lies in H.
+  ρ²∈H : ρ² ∈ set H
+  ρ²∈H = orbit⇒∈ 0F H (λ {g} → G₀⊆H {g}) ρ² 2∈0H
 
   -- The congruence of the block 0H (Aschbacher (5.18)(2)): the diagonals.
   diagonals : Congruence 0ℓ
@@ -259,13 +267,11 @@ class of 1.
     classStabilizer-≐ diagonals 0F .proj₂ {ρ²}
       (class-stabilizer .proj₂ {ρ²} ρ²∈H)
 
-  opaque
-    unfolding _∙ₛ_ ρ²∈H
-    -- ... and so does τ, which fixes 0.
-    τ-stabilizes : τ ∈ set (classStabilizerᵈ diagonals 0F)
-    τ-stabilizes =
-      stabilizer⊆classStabilizer diagonals 0F {τ}
-        (from-yes (τ ∈? stabilizer 0F))
+  -- ... and so does τ, which fixes 0.
+  τ-stabilizes : τ ∈ set (classStabilizerᵈ diagonals 0F)
+  τ-stabilizes =
+    stabilizer⊆classStabilizer diagonals 0F {τ}
+      (from-yes (τ ∈? stabilizer 0F))
 
   -- The congruence of the stabilizer of the class of 0 relates 0 and 2.
   again : Congruence._∼_
@@ -280,7 +286,7 @@ class of 1.
   class-block = class-isBlock diagonals 0F
 
   opaque
-    unfolding _∙ₛ_ τ-stabilizes
+    unfolding _∙ₛ_ 1∉0H
     -- ... which ρ² carries onto itself: 2 lies in its translate.
     2∈translate : 2F ∈ DecSubset.set (class diagonals 0F ·ˢ ρ²)
     2∈translate = Congruence.∼refl diagonals
@@ -298,23 +304,17 @@ class of 1.
     class≐block tr (class diagonals 0F) class-block (Congruence.∼refl diagonals)
       .proj₂ 0∼2
 
-  opaque
-    unfolding _∙ₛ_ 2∈translate
-    -- D₄ acts on the classes: ρ carries the class of 0 to that of 3 ...
-    on-classes : Action._·_ (onClasses diagonals) 0F ρ ≡ 3F
-    on-classes = refl
+  -- D₄ acts on the classes: ρ carries the class of 0 to that of 3 ...
+  on-classes : Action._·_ (onClasses diagonals) 0F ρ ≡ 3F
+  on-classes = refl
 
-  opaque
-    unfolding _∙ₛ_ on-classes
-    -- ... which is the class of 1, as ρ carries 0 ∼ 2 to 3 ∼ 1 ...
-    3∼1 : Setoid._≈_ (classSetoid diagonals) 3F 1F
-    3∼1 = Congruence.∼-· diagonals ρ 0∼2
+  -- ... which is the class of 1, as ρ carries 0 ∼ 2 to 3 ∼ 1 ...
+  3∼1 : Setoid._≈_ (classSetoid diagonals) 3F 1F
+  3∼1 = Congruence.∼-· diagonals ρ 0∼2
 
-  opaque
-    unfolding _∙ₛ_ 3∼1
-    -- ... and back.
-    0∼2′ : Congruence._∼_ diagonals 0F 2F
-    0∼2′ = Congruence.∼-cancel diagonals {0F} {2F} ρ 3∼1
+  -- ... and back.
+  0∼2′ : Congruence._∼_ diagonals 0F 2F
+  0∼2′ = Congruence.∼-cancel diagonals {0F} {2F} ρ 3∼1
 
   -- The relation and its laws: 2 ∼ 0, 0 ∼ 0 by transitivity and by equality.
   laws :  Congruence._∼_ diagonals 2F 0F
