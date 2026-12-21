@@ -5,7 +5,9 @@
 #  Two jobs.  The first, on every push to a pull request and to main, runs
 #  `nix develop --command make check`, the command a reader runs locally:
 #  the options check, the barrel check, Agda on every module, then the
-#  plan's lint; then it builds this library's package and checks a
+#  plan's lint; then `make probes`, the probe modules of probes/ (outside
+#  src/, so make check leaves them out), each under a heap limit and a
+#  timeout; then it builds this library's package and checks a
 #  downstream module against it.  The second, on a push to main alone and
 #  after the first passes, pushes the package to the Cachix cache
 #  `formalverification`.  The lean check, with no Agda, is lean.yml.
@@ -176,6 +178,12 @@ jobs:
         run: |
           set -euxo pipefail
           nix develop -i --keep HOME --command make check
+
+      - name: Check the probe modules of probes/
+        if: steps.scope.outputs.agda == 'true'
+        run: |
+          set -euxo pipefail
+          nix develop -i --keep HOME --command make probes
 
       - name: Build this library's package, and check a downstream module against it
         if: steps.scope.outputs.agda == 'true'

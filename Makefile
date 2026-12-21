@@ -127,8 +127,9 @@ check: safety barrels $(AGGREGATOR) ## Check the options and the barrels, type-c
 
 check-lean: safety safety-test barrels barrels-test lint ## The options and barrel checks, their cases and the plan's lint, with no Agda
 
-safety: ## Every module has the one pragma, no postulate and no unsafe pragma
+safety: ## Every module of src/ and probes/ has the one pragma, no postulate and no unsafe pragma
 	bash scripts/check-safety.sh $(SRCDIR) agda-groups.agda-lib
+	bash scripts/check-safety.sh probes agda-groups.agda-lib
 
 safety-test: ## Run the cases of the options check
 	bash scripts/test-check-safety.sh
@@ -141,10 +142,11 @@ barrels-test: ## Run the cases of the barrel check
 
 # The probes of issue 58 live in probes/, outside src/, so neither the
 # aggregator nor the Nix package carries them, and `make check` does not
-# run them.  Each times one comparison, read with --profile=definitions
-# (probes/README.md).  This target checks that they still check: the
-# options check over the directory, then Agda on each module under a heap
-# limit and a timeout.
+# run them; CI runs this target after it, and `make safety` reads probes/
+# too, so the lean tier checks their options.  Each times comparisons of
+# one kind, read with --profile=definitions (probes/README.md).  This
+# target checks that they still check: the options check over the
+# directory, then Agda on each module under a heap limit and a timeout.
 PROBES     := $(sort $(wildcard probes/Scratch/*.agda))
 PROBE_TIME ?= 900
 

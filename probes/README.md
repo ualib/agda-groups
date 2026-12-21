@@ -8,8 +8,10 @@ groups.  They are not library modules.  They live outside `src/`, so the
 aggregator, `make check` and the Nix package leave them out, and `make
 probes` checks that they still check (the options check over this
 directory, then Agda on each module under a 4 GB heap limit and a
-timeout).  Issue 58 measured with them, and ADR 0001, § 10, records what
-was decided; issue 59's guard is to read their times.
+timeout).  CI runs `make probes` after `make check`, and the options
+check of `make safety`, in both tiers, reads this directory too.  Issue
+58 measured with them, and ADR 0001, § 10, records what was decided;
+issue 59's guard is to read their times.
 
 ## The modules
 
@@ -20,7 +22,10 @@ The modules are the following:
    (`Group-Op`), given where the same product through another opening is
    expected, and agda-algebras' lemmas on cosets applied between such
    memberships; in an arbitrary group, in Sym(m) and in a subgroup of
-   Sym(m) taken as a group (`AsGroup.asFiniteGroup`).
+   Sym(m) taken as a group (`AsGroup.asFiniteGroup`).  It is the
+   issue's module as written, and its comments describe the library at
+   `cf8c969`: the implicit lemmas it leaves out in Sym(m) check now
+   (`Scratch.Implicit`).
 +  `Scratch.Copies` and `Scratch.CopiesSym`: from agda-algebras' issue
    654.  A product in the type of a hypothesis against the same product
    written again in the term, with the names opened, in full or left to
@@ -33,9 +38,9 @@ The modules are the following:
    own beside them (issue 63).
 +  `Scratch.Long`: products of five to eight factors in a subgroup of
    Sym(m).
-+  `Scratch.Inside`: `Scratch.Baseline`'s probes in a subgroup of Sym(m),
-   outside an `opaque` block and inside one that unfolds the group's
-   operations, as a definition that computes must be.
++  `Scratch.Inside`: five of `Scratch.Baseline`'s probes in a subgroup of
+   Sym(m), outside an `opaque` block and inside one that unfolds the
+   group's operations, as a definition that computes must be.
 +  `Scratch.Implicit`: agda-algebras' lemmas on cosets with their
    elements implicit, in Sym(m) itself.
 
