@@ -65,6 +65,8 @@ The modules are the following:
 +  `Scratch.Linear`: GL_n(F) of `Groups.Linear.Basic` over any finite
    field, over ℤ/p and at GL₂(2); SL_n(F) of `Groups.Linear.SL`, a
    subgroup of GL_n(F) taken as a group; and any subgroup taken so.
++  `Scratch.Parameter`: why a copy of `AsGroup.asGroup` that issue 59
+   reported cost many times the original (below).
 +  `Scratch.Sealed`: a prototype, and evidence only: a view of a group
    on the same setoid with its three operations behind `opaque`, and the
    probes at the view of the slowest constructions (below).
@@ -235,6 +237,46 @@ a subgroup of the units of ℤ/p took 2.1 s.  Nor does it find an element
 that the default does not: every section whose implicit lemmas do not
 check without it does not check with it.  The options check allows no
 module that pragma, so this is a measurement, not a remedy in use.
+
+### Why a copy of `asGroup` cost more
+
+Issue 59 reported that a copy of `AsGroup.asGroup` whose module takes a
+group, a predicate and a proof, where the library's takes a finite group
+and a decidable subgroup, took 33.9 s for (ab)c in a subgroup of Sym(m)
+where the library's took 1.8 s.  The cause is the module's parameter.
+Agda's reduction machine shares a module's parameter among its uses: once
+a product has evaluated the group, the machine writes the evaluated
+group out wherever the parameter occurs in the result (in the type of
+every element and of every proof of membership).  The library's
+`AsGroup` takes a `FiniteGroup`, and `Sym m` is defined by a record
+expression, which Agda reads as a definition by copatterns: it does not
+reduce until a field is asked for, so it is written out as `Sym m`, and
+each use projects the group afresh.
+
+`Scratch.Parameter` holds the copies, which differ in one thing each.
+The times of (ab)c, each copy in a module of its own, at three
+revisions (2026-12-21, 00:00 to 00:04, mains power, load average 3.2 to
+4.9; the memory is the peak at `cf8c969`), are as follows:
+
+| The module takes, and is given | `cf8c969` | `0352c59` | `f3088d8` |
+| --- | --- | --- | --- |
+| a group, a predicate, a proof; `symGroup m` (the issue's copy) | 34.3 s, 6.8 GB | 557 ms | 24 ms |
+| the same; `FiniteGroup.group (Sym m)` | 33.0 s, 6.7 GB | 634 ms | 28 ms |
+| a group, a decidable subgroup; `symGroup m` | 55.1 s, 11.8 GB | 981 ms | 39 ms |
+| the library's `asGroup`; a finite group that reduces to a constructor | 59.4 s, 9.7 GB | 1,082 ms | 43 ms |
+| a finite group, a predicate, a proof; `Sym m` | 3.4 s, 1.4 GB | 53 ms | 20 ms |
+| the library's `asGroup`; `Sym m` | 2.4 s, 1.4 GB | 41 ms | 13 ms |
+| the issue's copy; `symGroup m` behind copatterns | 1.2 s, 1.0 GB | 20 ms | 10 ms |
+
+So the library's own `asGroup` is as slow as the copy when its finite
+group reduces to a constructor, and the copy is faster than the library
+when its group does not reduce.  With `--no-fast-reduce` or
+`--call-by-name` in the probe module's pragma, every copy took 12 ms or
+less at `0352c59` and at `f3088d8` (2026-12-20, 23:29 to 23:31).  The
+issue's copy takes 14 times the library's `asGroup` at `cf8c969`, 14
+times at `0352c59` (the proofs of a permutation irrelevant) and 1.8
+times at `f3088d8` (the operations opaque too); the library's `asGroup`
+at a constructor takes 25, 26 and 3.3 times.
 
 ### What the isomorphism GL₂(2) ≅ S₃ pays since pull request 64
 
