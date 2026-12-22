@@ -182,6 +182,7 @@ module OfSubgroup {m : ℕ} (H : DecSubgroup (symGroup m) 0ℓ)
       (Quotients.quotient (AsGroup.asFiniteGroup (Sym m) H) N N◁H)) ] 0ℓ)
   (isK : IsSubgroup (FiniteGroup.group
       (Quotients.quotient (AsGroup.asFiniteGroup (Sym m) H) N N◁H)) K) where
+  -- bound: 250 ms
   private 𝒢 = FiniteGroup.group
             (Quotients.quotient (AsGroup.asFiniteGroup (Sym m) H) N N◁H)
   module O₁ = Group-Op 𝒢

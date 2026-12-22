@@ -59,6 +59,7 @@
 #   AGDA_OPTS      extra agda flags
 #   PROBE_TIME     the timeout of one probe module, in seconds (default 900)
 #   PROBE_SCALE    a factor on every bound of a probe's time (default 1)
+#   PROBE_PRINT    set to 1 to have make probe-times print each listed time
 #   ALGEBRAS       a directory holding the pinned agda-algebras' src/
 #                  (set by both shells)
 #   PLAN           plan file            (default: docs/GITHUB_PROJECT.md)
@@ -176,9 +177,11 @@ probes: ## Check the probe modules of probes/: the options check, then Agda on e
 # need no Agda, and read the bounds of probes/ as written.
 PROBE_SCALE ?= 1
 
+PROBE_PRINT ?= 0
+
 probe-times: ## Check each probe's time, read from Agda's profile, against the bound beside it
 	AGDA="$(AGDA)" PROBE_TIME=$(PROBE_TIME) PROBE_SCALE=$(PROBE_SCALE) \
-	  bash scripts/check-probe-times.sh probes
+	  PROBE_PRINT=$(PROBE_PRINT) bash scripts/check-probe-times.sh probes
 
 probe-report: ## Print every probe's time beside its bound, failing only where Agda does
 	AGDA="$(AGDA)" PROBE_TIME=$(PROBE_TIME) PROBE_SCALE=$(PROBE_SCALE) \

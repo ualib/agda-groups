@@ -41,7 +41,7 @@ TOTAL=("Total                 2,300ms " "Miscellaneous         2,100ms ")
 judge() {
   local name=$1 want=$2 dir="$work/$1" got ok=0
   AGDA="$stub" STUB_PROFILE="$dir/profile" STUB_STATUS=${STATUS:-0} \
-    PROBE_BUILD="$dir/_build" PROBE_SCALE=${SCALE:-1} \
+    PROBE_BUILD="$dir/_build" PROBE_SCALE=${SCALE:-1} PROBE_PRINT=${PRINT:-0} \
     bash "$CHECK" "${@:3}" "$dir" > "$dir/out" 2>&1
   got=$?
   if [ "$want" = pass ]; then
@@ -219,24 +219,36 @@ profile block-after-nested "Scratch.M.A.w  134ms "
 judge block-after-nested "Scratch.M.A.w: 134 ms, over its bound of 100 ms"
 
 # A definition with no type signature takes the bound of its module, the
-# innermost that has one; with no bound around it, it has none.
-module unsigned "${NOFILE[@]}" "-- bound: 100 ms" "module A (X : Set) where" "  private 𝒢 = X" "  two : X → X" "  two a = a"
+# innermost that has one; with no bound around it, it has none.  Written
+# on one line with `private`, it may have a bound of its own above it.
+module unsigned "${NOFILE[@]}" "-- bound: 100 ms" "module A (X : Set) where" "  private" "    𝒢 = X" "  two : X → X" "  two a = a"
 profile unsigned "Scratch.M.A.𝒢  134ms "
 judge unsigned "Scratch.M.A.𝒢: 134 ms, over its bound of 100 ms"
 
-module unsigned-within "${NOFILE[@]}" "-- bound: 100 ms" "module A (X : Set) where" "  private 𝒢 = X"
+module unsigned-own-bound "${NOFILE[@]}" "-- bound: 100 ms" "module A (X : Set) where" "  -- bound: 250 ms" "  private 𝒢 = X" "  two : X → X" "  two a = a"
+profile unsigned-own-bound "Scratch.M.A.𝒢  134ms " "Scratch.M.A.two  134ms "
+judge unsigned-own-bound "Scratch.M.A.two: 134 ms, over its bound of 100 ms"
+if grep -q 'Scratch\.M\.A\.𝒢' "$work/unsigned-own-bound/out"; then
+  echo "FAIL  unsigned-own-bound: 𝒢 is held to the module's bound, not its own"; failures=$((failures + 1))
+fi
+
+module unsigned-over-own-bound "${NOFILE[@]}" "-- bound: 400 ms" "module A (X : Set) where" "  -- bound: 250 ms" "  private 𝒢 = X"
+profile unsigned-over-own-bound "Scratch.M.A.𝒢  334ms "
+judge unsigned-over-own-bound "Scratch.M.A.𝒢: 334 ms, over its bound of 250 ms"
+
+module unsigned-within "${NOFILE[@]}" "-- bound: 100 ms" "module A (X : Set) where" "  private" "    𝒢 = X"
 profile unsigned-within "Scratch.M.A.𝒢  54ms "
 judge unsigned-within pass
 
-module unsigned-file-bound "${HEAD[@]}" "module B (X : Set) where" "  private 𝒢 = X"
+module unsigned-file-bound "${HEAD[@]}" "module B (X : Set) where" "  private" "    𝒢 = X"
 profile unsigned-file-bound "Scratch.M.B.𝒢  354ms "
 judge unsigned-file-bound "Scratch.M.B.𝒢: 354 ms, over its bound of 300 ms"
 
-module unsigned-no-bound "${NOFILE[@]}" "module A (X : Set) where" "  private 𝒢 = X"
+module unsigned-no-bound "${NOFILE[@]}" "module A (X : Set) where" "  private" "    𝒢 = X"
 profile unsigned-no-bound "Scratch.M.A.𝒢  54ms "
 judge unsigned-no-bound "Scratch.M.A.𝒢: 54 ms, with no bound"
 
-module unsigned-other-module "${NOFILE[@]}" "-- bound: 100 ms" "module A (X : Set) where" "  two : X → X" "  two a = a" "" "module AB (X : Set) where" "  private 𝒢 = X"
+module unsigned-other-module "${NOFILE[@]}" "-- bound: 100 ms" "module A (X : Set) where" "  two : X → X" "  two a = a" "" "module AB (X : Set) where" "  private" "    𝒢 = X"
 profile unsigned-other-module "Scratch.M.AB.𝒢  54ms "
 judge unsigned-other-module "Scratch.M.AB.𝒢: 54 ms, with no bound"
 
@@ -294,6 +306,25 @@ STATUS=42 judge bounds-only pass --bounds
 module bounds-only-dangling "${NOFILE[@]}" "module A (X : Set) where" "  -- bound: 100 ms" "" "  two : X → X"
 printf '%s\n' "no profile at all" > "$work/bounds-only-dangling/profile"
 judge bounds-only-dangling "line 6: a bound with no declaration after it" --bounds
+
+# With PROBE_PRINT=1 the guard prints the listed times and still fails.
+module print-over "${HEAD[@]}" "${BODY[@]}"
+profile print-over "Scratch.M.A.five  1,234ms " "Scratch.M.A.two  35ms "
+PRINT=1 judge print-over "Scratch.M.A.five: 1,234 ms, over its bound of 500 ms"
+if ! grep -qE '^Scratch\.M\.A\.two +35 ms +bound 100 ms$' "$work/print-over/out"; then
+  echo "FAIL  print-over: the time of Scratch.M.A.two is not printed"; failures=$((failures + 1))
+fi
+
+module print-within "${HEAD[@]}" "${BODY[@]}"
+profile print-within "Scratch.M.A.two  35ms "
+PRINT=1 judge print-within pass
+
+module quiet-within "${HEAD[@]}" "${BODY[@]}"
+profile quiet-within "Scratch.M.A.two  35ms "
+judge quiet-within pass
+if grep -q '^Scratch\.M\.A\.two' "$work/quiet-within/out"; then
+  echo "FAIL  quiet-within: a time is printed without PROBE_PRINT"; failures=$((failures + 1))
+fi
 
 # The interface of the module is removed first, so that Agda checks it.
 module interface-removed "${HEAD[@]}" "${BODY[@]}"

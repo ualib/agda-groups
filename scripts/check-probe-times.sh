@@ -19,7 +19,8 @@
 # `module` it is the bound of every definition in the module that has none
 # nearer (so above the file's own `module ... where` line it is the
 # file's).  The nearest bound wins.  A definition with no type signature
-# (`private 𝒢 = ...`) takes the bound of the module it is in.  The time read is the one Agda's
+# takes the bound of the module it is in, unless it is written on one
+# line with `private` (`private 𝒢 = ...`), which a bound may sit above.  The time read is the one Agda's
 # profile prints for the definition's qualified name, which the script
 # derives from the source: the file's module name, the modules around the
 # definition by their indentation (an anonymous one is `_`, as Agda prints
@@ -51,7 +52,9 @@
 # definition fail, which is how the cases prove that a real profile is
 # read.  --report prints every listed time beside its bound and fails only
 # where Agda does; --bounds reads the bounds and runs no Agda, so the
-# check without Agda can refuse a malformed or dangling one.  Variables: AGDA (default agda), PROBE_TIME (the
+# check without Agda can refuse a malformed or dangling one.  With
+# PROBE_PRINT=1 the guard prints the listed times as a report does and
+# still holds each to its bound, so that a run's log keeps them.  Variables: AGDA (default agda), PROBE_TIME (the
 # timeout of one module in seconds, default 900), PROBE_HEAP (default 4G),
 # PROBE_BUILD (the directory of the interface files, default _build).
 #
@@ -72,6 +75,9 @@ PROBE_TIME=${PROBE_TIME:-900}
 PROBE_HEAP=${PROBE_HEAP:-4G}
 PROBE_SCALE=${PROBE_SCALE:-1}
 PROBE_BUILD=${PROBE_BUILD:-_build}
+# Whether to print each listed time: in a report, or when asked.
+show=$report
+[ "${PROBE_PRINT:-0}" = 1 ] && show=1
 
 # The bounds of a module, one line per definition: "B NAME MS LINE", MS
 # being `none` where no bound reaches the definition; "M NAME MS" for the
@@ -121,6 +127,13 @@ bounds() {
         next
       }
       while (depth > 0 && mind[depth] >= k) depth--
+      if (line ~ /^private +[^ ]+ += /) {
+        split(line, w, / +/)
+        b = pending != "" ? pending : inherited(k)
+        print "B", qualified(k, w[2]), (b == "" ? "none" : b), NR
+        pending = ""
+        next
+      }
       if (line ~ /^[^ ]+ +: / || line ~ /^[^ ]+ +:$/) {
         split(line, w, / +/); name = w[1]
         if (name !~ /^(open|import|field|private|opaque|abstract|instance|infix|infixl|infixr|variable|unfolding|constructor|syntax|data|pattern)$/ && name !~ /^[({.→]/) {
@@ -198,20 +211,19 @@ for m in "${modules[@]}"; do
       END { print b }')
     shown=$(commas "$ms")
     if [ -z "$bound" ] || [ "$bound" = none ]; then
-      [ "$report" -eq 1 ] && printf '%-60s %8s ms   no bound\n' "$name" "$shown"
+      [ "$show" -eq 1 ] && printf '%-60s %8s ms   no bound\n' "$name" "$shown"
       [ "$report" -eq 1 ] || fail "$m" "$name: $shown ms, with no bound"
       continue
     fi
     over=$(awk -v t="$ms" -v b="$bound" -v s="$PROBE_SCALE" 'BEGIN { print (t > b * s) ? 1 : 0 }')
-    if [ "$report" -eq 1 ]; then
-      printf '%-60s %8s ms   bound %s ms%s\n' "$name" "$shown" "$(commas "$bound")" \
-        "$( [ "$over" -eq 1 ] && echo '   OVER' )"
-    elif [ "$over" -eq 1 ]; then
+    [ "$show" -eq 1 ] && printf '%-60s %8s ms   bound %s ms%s\n' "$name" "$shown" \
+      "$(commas "$bound")" "$( [ "$over" -eq 1 ] && echo '   OVER' )"
+    if [ "$report" -eq 0 ] && [ "$over" -eq 1 ]; then
       fail "$m" "$name: $shown ms, over its bound of $(commas "$bound") ms$(
         [ "$PROBE_SCALE" = 1 ] || echo " times $PROBE_SCALE")"
     fi
   done <<< "$rows"
-  [ "$report" -eq 1 ] && printf '%-60s %8s ms   total\n' "$modname" \
+  [ "$show" -eq 1 ] && printf '%-60s %8s ms   total\n' "$modname" \
     "$(awk '$1 == "Total" { t = $2; sub(/ms$/, "", t); print t; exit }' "$out")"
 done
 
