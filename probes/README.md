@@ -217,7 +217,47 @@ implicit lemmas included, in the same pass:
 
 The view is a prototype: the library has none, and agda-algebras' pull
 request 658 adds one for every structure (`Classical.Sealed.Group`), not
-yet at this library's pin.
+yet at this library's pin.  William decided on 2026-12-21 to change no
+construction and to apply lemmas at a concrete group through that view
+once it is released and pinned (ADR 0001, § 10, decision 19).
+
+### The rows over 200 ms
+
+Issue 58 set 200 ms as the bound of a probe, on this machine on mains
+power.  Each group with a probe over it, and the reason it stays as it
+is, are as follows:
+
++  **A subgroup of a group given by its table** (V₄, S₃, A₅, ℤ/2, ℤ/3,
+   ℤ/6) **or of ℤ/n**: an element is a pair of an element and its proof
+   of membership, a product's proof names both factors, and the
+   reduction machine writes each out wherever it occurs.  With
+   call-by-name, and at the sealed view, every probe is 10 ms or less.
+   The group is where the examples compute, so its operations stay
+   transparent; a lemma is applied in the view once it is pinned, and
+   until then is given its elements.  Whether the proof of membership
+   stays relevant is issue 63's.
++  **A₅ by its table**: a product of two variables is stuck on a table
+   of 3,600 entries, copied with each factor.  The same remedy, and
+   under 10 ms at the view.
++  **A re-tabulated Sym(m)**: a product is the index map applied to a
+   product of two enumerated permutations, which costs seconds to
+   evaluate at variables whatever the machine shares.  Re-tabulation is
+   a way to compute in a group by its table and to state that it is
+   isomorphic to one on `Fin n` (ADR 0001, § 1), not a group to apply
+   lemmas in; at the view of Sym(3) re-tabulated every probe is under
+   10 ms.
++  **A subgroup of the units of ℤ/p, and the implicit lemmas at the
+   units of the field ℤ/p**: a product carries the proofs that its
+   remainder is positive and below p, and they are compared.  The same
+   remedy.
++  **A subgroup of GL_n(F), and SL_n(F)**: GL_n(F) itself costs 23 ms at
+   five factors, its two proofs being irrelevant fields (ADR 0003), so
+   its operations stay transparent; a member of SL_n(F) carries its
+   proof that the determinant is 1.  The same remedy.
++  **The implicit lemmas that do not check**: Agda reads a and b off
+   a⁻¹b only where the product does not unfold, so at a group whose
+   operations compute `∼-sym` and `∼-trans` are given their elements,
+   as `sym-given` does, until the view is pinned.
 
 ### With call-by-name in the probe module
 
@@ -308,7 +348,8 @@ bound is a comment directly above what it bounds, as follows:
 Above a definition's type signature it bounds that definition; above a
 `module` it bounds every definition in it that has none nearer, so the
 bound above a file's own `module ... where` line is the file's.  The
-bounds here are 100 ms for every definition of every module, and, for a
+bounds are absolute (William's decision of 2026-12-21; ADR 0001, § 10,
+decision 20): 100 ms for every definition of every module, and, for a
 definition that took 25 ms or more in the pass above, four times its
 time, rounded up.  The rules that keep the guard from passing by
 accident are the following:
@@ -321,9 +362,31 @@ accident are the following:
    Agda does not check or checks without printing a profile.
 
 `make probe-report` prints every listed time beside its bound and fails
-only where Agda does; `PROBE_SCALE=2 make probe-times` doubles every
-bound, for a slower machine; and `make probe-times-test` runs the
-guard's cases, which need no Agda (`make check-lean` runs them).
+only where Agda does; `make probe-times PROBE_SCALE=2` doubles every
+bound, for a slower machine, and `PROBE_PRINT=1` has the guard print the
+times it read; and `make probe-times-test` runs the guard's cases,
+which need no Agda (`make check-lean` runs them).
+
+What the margin of four allows, as measured, is the following:
+
++  **A runner of CI**.  Two runs of the full check on GitHub's runners
+   (an EPYC 7763; runs 50752625773 and 50753709814, 2026-12-21) took
+   1.66 and 1.68 times the laptop's time at the median over the 112
+   probes of 20 ms or more, 0.90 to 3.31 times, and agreed with each
+   other (median ratio 1.00, 0.64 to 1.32).  No probe passed its bound;
+   the nearest came to 0.65 of it.  CI runs the guard with every bound
+   doubled (`PROBE_SCALE=2`), after `make probes`; a pass over the 16
+   modules takes about two minutes there.
++  **Battery power**.  On the same laptop on battery (2026-12-21, 23:02
+   and 23:15, load average 0.9 to 1.5), a pass took 131 and 150 s
+   against 69 s, and in the first the probes took 1.93 times their time
+   on mains power at the median (1.45 to 2.66 times).  The guard passes
+   there with the bounds as written, the nearest probe at 0.72 of its
+   bound.
++  **A control would not do better**.  `Scratch.Copies`, which imports
+   nothing of this library, ran 2.3 to 2.4 times slower on the runner,
+   where the median probe ran 1.66 times slower: bounds scaled by it
+   would be about 40% looser than the machine warrants.
 
 ## Measuring
 

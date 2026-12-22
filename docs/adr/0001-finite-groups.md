@@ -9,14 +9,15 @@ File: `agda-groups/docs/adr/0001-finite-groups.md`
    subgroups the same day, and accepted the record as revised, before the
    merge; §§ 2 to 4 record the option the second spike measured, which he
    asked for.  M2-2 to M2-4 implement it.  § 10 was added on 2026-12-20,
-   by William's decisions on [#58], and revised the same day after the
-   review of [#64].
+   by William's decisions on [#58], revised the same day after the
+   review of [#64], and extended on 2026-12-21 by his decisions on
+   [#59].
 +  **Date**: 2026-11-26 (§§ 2 to 4, 6, 8 and 9 revised, and the record
    accepted, the same day); § 8 revised 2026-11-27 (a barrel module for
    each directory) and 2026-11-28 (M2-4's modules by subject, and no
    barrel imported inside `src/`), and 2026-11-30 (two modules split, and
    the barrel rule checked, by M1-4, [#37]); § 10 added 2026-12-20
-   ([#58]).
+   ([#58]) and extended 2026-12-21 ([#59]).
 +  **Tracking**: [#5] (M2-1, this record); [#6], [#7] and [#8] (M2-2 to
    M2-4, which implement it); [#10] (M3-2, the action on the conjugates of
    a subgroup, § 4); [#12] (M3-4, normalizers and generated subgroups,
@@ -87,14 +88,20 @@ of each area on 2026-11-26, and accepted the record the same day.  § 10
 (2026-12-20) makes the operations of Sym(n) opaque and the two proofs
 that a permutation carries irrelevant, so that a lemma applied in Sym(n)
 costs about what it costs in an arbitrary group, and one applied in a
-subgroup of it tens of milliseconds, against seconds before.
+subgroup of it tens of milliseconds, against seconds before.  Extended
+on 2026-12-21, it leaves every other construction as it is: the same
+probes, run over each of them, cost seconds or more wherever a group's
+operations compute, a lemma is to be applied there through
+agda-algebras' sealed view of the group once that is pinned, and a guard
+holds each probe's time to a bound in the check.
 
 **Where it goes**.  M2-2 to M2-4 implement the types in the modules of
 § 8; M3-6 gives quotients an enumeration with a cheap index map (§ 6);
 M4-5 proves the two forms of the number of Sylow subgroups equal, and
 M4-6 computes both on small groups (§ 4).  § 10 leaves two items open:
-the other concrete groups under the same probes ([#59]), and the proof
-of membership that an element of a subgroup carries ([#63]).
+the sealed views, which wait for agda-algebras' release
+([agda-algebras#658]), and the proof of membership that an element of a
+subgroup carries ([#63]).
 
 ---
 
@@ -648,13 +655,15 @@ adds this record removes the spike, in the commit after its revision.
 ## 10.  What a comparison costs at a concrete group
 
 (See also [#58], [#59], [#63], [#64], agda-algebras' [agda-algebras#654],
-[agda-algebras#653] and [agda-algebras#658], [`finite-groups.md`] § 10,
-and [`probes/README.md`].)
+[agda-algebras#653] and [agda-algebras#658], Agda's [agda#4060],
+[`finite-groups.md`] § 10, and [`probes/README.md`].)
 
 **Decision**.  The group Sym(n) is built from opaque operations, and the
 two proofs that a permutation carries are irrelevant fields; whatever
 computes through the operations does so inside an `opaque` block that
-unfolds them.
+unfolds them.  No other construction is changed: a lemma is applied at a
+concrete group through a sealed view of it, once agda-algebras gives
+one, and the times of the probes are held to bounds by a guard.
 
 The terms are the following:
 
@@ -678,6 +687,16 @@ The terms are the following:
    its block.  Unfolding is per block and transitive; it does not reach
    the type signatures the block checks, nor a module nested in the
    block; and whatever a block defines is opaque in turn.
++  **A probe** is a definition whose only content is one comparison: a
+   product written through one opening of a group's operations, given
+   where the same product through another opening is expected, or a
+   lemma on cosets applied between two such memberships.  Agda's
+   `--profile=definitions` prints the time of each definition that took
+   about 10 ms or more, so a probe's time is the comparison's.
++  **A sealed view** of a group is the group on the same setoid, with
+   its three operations as opaque names: it is isomorphic to the group
+   by the identity map, and a comparison in it stops at the names, as in
+   an arbitrary group.
 
 The decision's parts are as follows:
 
@@ -728,6 +747,29 @@ The decision's parts are as follows:
    check`, with the options check over `probes/` in both tiers (decision
    17).  The prototypes that were evidence only are cited at [`83977c0`]
    and removed.
++  **The other constructions** (decision 19): none is changed.  [#59]
+   ran the probes over every group the library builds, and every group
+   whose operations compute has a probe over the 200 ms that [#58] set:
+   a subgroup of a group given by its table, A₅, a subgroup of ℤ/n, a
+   re-tabulated Sym(m), a subgroup of the units of ℤ/p, a subgroup of
+   GL_n(F) and SL_n(F) among them.  A lemma is to be applied at such a
+   group through a sealed view of it, which agda-algebras'
+   [agda-algebras#658] gives every structure and which is not yet at
+   this library's pin; the group itself, where the examples compute,
+   stays as it is.  Until the view is pinned, a lemma applied at one of
+   these groups is given its elements, and each row over 200 ms has its
+   reason in the table of [`probes/README.md`].  GL_n(F)'s operations
+   stay transparent, which [ADR 0003] left to [#59]: the group itself
+   costs 23 ms at five factors, its two proofs being irrelevant fields.
++  **The guard** (decision 20): `make probe-times` checks each probe
+   module under the profile and fails when a definition took more than
+   the bound written beside it (`-- bound: N ms`, above a definition or
+   above a module for every definition in it).  The bounds are absolute:
+   100 ms for every definition, and four times the time measured on
+   William's laptop for a probe of 25 ms or more.  CI runs the guard in
+   the full check after `make probes`, with every bound doubled
+   (`PROBE_SCALE=2`); the lean check runs the guard's cases, which need
+   no Agda.
 
 **Evidence**.  Measured on an i9-12900H on mains power, by `agda
 --profile=definitions` on one probe module at a time, its interface
@@ -870,6 +912,73 @@ evidence is as follows:
    Agda leaves the constraints of `∼-sym`, `∼-trans` and `∼-congˡ`
    unsolved (2.6 s for the module); with both, each checks in under
    10 ms.
++  **Every other group under the probes** ([#59]): 46 groups against
+   eight probes, in one pass of 2026-12-21 on the same laptop (mains
+   power, load average 0.8 to 1.0, the library at `f3088d8`); a second
+   pass agreed (median ratio 1.00 over 112 probes of 20 ms or more, 0.76
+   to 1.40).  The table is in [`probes/README.md`].  Five factors take
+   under 10 ms in an arbitrary group, a `FinGroup` record, a group from
+   its laws, Sym(m) and a quotient of any of them; 39 to 76 ms in a
+   subgroup of one of those; under 10 ms in V₄, S₃, ℤ/2, ℤ/3 and ℤ/6
+   given by their tables and in ℤ/n, and 0.3 to 2.2 s in a subgroup of
+   each; 1.4 s in A₅, whose subgroup exhausts a 4 GB heap at three
+   factors; 67 ms in the units of ℤ/p and 12 s in a subgroup of them;
+   23 ms in GL_n(F) and 0.4 s in a subgroup of it.  A re-tabulated
+   Sym(m) takes 2.4 s at two factors, and it and SL_n(F) give no answer
+   in a minute at four.  `∼-sym` and `∼-trans` with their elements
+   implicit do not check at any group given by a table, at ℤ/n, at the
+   units or at GL_n(F).
++  **The sealed view, as a prototype** (`Scratch.Sealed`, in `probes/`
+   alone): every probe under 10 ms, the implicit lemmas included, at the
+   view of A₅, of a subgroup of A₅, of S₃ and of ℤ/6, and of Sym(3)
+   re-tabulated, in the same pass.
++  **Call-by-name, as a control**: the doubling is Agda's issue
+   [agda#4060], evaluation by need whose sharing is lost when the
+   machine hands back a term.  With `--call-by-name` in the probe
+   module's pragma alone, every probe at a group given by its table, at
+   ℤ/n and at their subgroups took 10 ms or less, and SL_n(F)'s 37 to
+   298 ms; a re-tabulated Sym(m) still gave no answer in two minutes.
+   It is no remedy: it is an option of the module that compares, and
+   the options check allows a module one pragma.
++  **What a module over a group takes** (`Scratch.Parameter`): [#59]
+   reported a copy of `asGroup`, over a group, a predicate and a proof,
+   that took 33.9 s for (ab)c where the library's took 1.8 s.  The cause
+   is the parameter: the machine shares it, and writes the evaluated
+   group out wherever it occurs, while a `FiniteGroup` defined by a
+   record expression does not reduce on its own.  Each copy in a module
+   of its own, at `cf8c969`: the issue's copy 34.3 s, the library's
+   `asGroup` 2.4 s, the library's given a finite group that reduces to
+   a constructor 59.4 s, and the issue's copy given the group behind
+   copatterns 1.2 s; at `f3088d8`, 24, 13, 43 and 10 ms.  With
+   `--no-fast-reduce` or `--call-by-name` in the probe module every copy
+   took 12 ms or less.
++  **The guard on a runner**: two runs of the full check on GitHub's
+   runners (an EPYC 7763; runs 50752625773 and 50753709814, 2026-12-21)
+   took 1.66 and 1.68 times the laptop's time at the median over the
+   112 probes of 20 ms or more (0.90 to 3.31 times), and agreed with
+   each other (median ratio 1.00, 0.64 to 1.32).  No probe passed its
+   bound; the nearest came to 0.65 of it, so to a third of it with the
+   bounds doubled.  One pass over the 16 modules took 111 s there
+   against 65 s on the laptop.  `Scratch.Copies`, which imports nothing
+   of this library and could serve as a control, ran 2.3 to 2.4 times
+   slower there, so bounds scaled by a control would loosen by about
+   40%.
++  **The guard's cases**: 56 cases that need no Agda (a stand-in prints
+   the profile), and one that reads a real profile with every bound
+   scaled to zero.  A battery of 37 mutations of the script, each the
+   smallest break of one rule, fails a case every time; five of them
+   passed at first, and each got a case that fails it.
++  **The guard on battery power** (the same laptop, 2026-12-21, 23:02
+   and 23:15): the probes took 1.93 times their time on mains power at
+   the median (1.45 to 2.66 times), and the guard passes with the bounds
+   as written, the nearest probe at 0.72 of its bound.
++  **The isomorphism GL₂(2) ≅ S₃**, the one example that pays for [#64]:
+   alone and alternated with the revision before it, twice, its table
+   check (`k∘h-table`) took 105 and 105 ms before and 186 and 184 ms
+   after, and `k∘h` 141 and 141 ms against 276 and 336 ms.  Neither part
+   costs alone (Sym(3)'s `rank (unrank i)` under 10 ms, GL₂(2)'s index
+   map 12 ms, before and after); the two composed took 103 ms before and
+   162 ms after.  The cause was not found.
 
 **Status**.  Decided by William on 2026-12-20.  The session that measured
 this first recommended the irrelevant proofs alone; William, leaning
@@ -891,14 +1000,20 @@ Open, as follows:
 +  the membership proof that an element of a subgroup taken as a group
    carries, kept relevant (decision 18), with the options it could take
    and several interfaces to choose from, [#63];
-+  the other concrete groups (the quotients, the groups on `Fin n`, the
-   small groups, the units of ℤ/p) under the same probes, and a guard on
-   their times in the check, [#59]; the general linear groups of [#62]
-   hold their laws as irrelevant fields already, and whether their
-   operations become opaque too is [#59]'s question;
-+  agda-algebras' sealed views ([agda-algebras#658], open on 2026-12-20),
++  agda-algebras' sealed views ([agda-algebras#658], open on 2026-12-21),
    which give any group a view with its operations behind `opaque`:
-   [#59] and [#63] weigh them once they are released and pinned here.
+   decision 19 adopts them for applying lemmas at a concrete group once
+   they are released and pinned here, and [#63] weighs them among its
+   interfaces.
+
+For the other constructions and the guard, decided by William on
+2026-12-21, on [#59]'s measurements: the sealed views at the pin, over
+opaque operations for each construction now, a view of this library's
+own, or stated reasons alone (decision 19); and absolute bounds with CI
+at twice them, over CI at the bounds as written, bounds relative to a
+control, or a guard on his machine alone (decision 20).  [#59]'s pull
+request adds the probes, the table, the guard and its cases, and the
+step in CI.
 
 ---
 
@@ -924,21 +1039,24 @@ Open, as follows:
 | 16 | Sym(n)'s operations are opaque (`_∙ₛ_`, `εₛ`, `_⁻¹ₛ`) and a permutation's two proofs are irrelevant fields; whatever computes through the operations unfolds them in an `opaque` block (§ 10) | Decided by William, 2026-12-20 ("both"); [#58] | Five factors in a subgroup of Sym(m): 28.4 s as it was, 171 ms with the proofs irrelevant, 52 ms with both; inside a block that unfolds the operations, 20.7 s with opaque operations alone and 174 ms with both; `make check` unchanged; 57 blocks in nine examples modules, 53 after the review of [#64]; one in the examples of [#62] and 33 in those of [#61] |
 | 17 | The probes live in `probes/`, outside `src/`, on `main`, checked by `make probes`, which CI runs after `make check`, with the options check over `probes/` in both tiers; the prototypes are cited at [`83977c0`] and removed (§ 10) | Decided by William, 2026-12-20; [#58]; CI added on the review of [#64] | `Scratch.Baseline` checks in 2.3 s after the change, against 65.6 and 67.8 s at `main`, in one sitting |
 | 18 | The proof of membership that an element of a subgroup taken as a group carries stays relevant; [#63] weighs it irrelevant, the subgroup's operations opaque, and several interfaces to choose from (§ 10) | Decided by William, 2026-12-20; [#63] | Five factors, the copy of `asGroup` as written against the copy with the membership irrelevant: 179 and 30 ms with the proofs irrelevant and the operations transparent, 42 ms and under 10 ms with both |
+| 19 | No construction but Sym(n) is changed: a lemma is applied at a concrete group through agda-algebras' sealed view of it, once released and pinned; until then it is given its elements, and each row over 200 ms has its reason in the table (§ 10) | Decided by William, 2026-12-21; [#59]; the view waits for [agda-algebras#658] | Five factors: 0.3 to 2.2 s in a subgroup of a small group given by its table, 1.4 s in A₅, a 4 GB heap exhausted in a subgroup of A₅; every probe under 10 ms at a prototype of the view |
+| 20 | The probes' times are held to absolute bounds written beside them, 100 ms and four times the laptop's time for a probe of 25 ms or more, by `make probe-times`, which CI runs in the full check with the bounds doubled (§ 10) | Decided by William, 2026-12-21; [#59] | Two runs on a runner: 1.66 and 1.68 times the laptop's time at the median, 0.90 to 3.31 times, the nearest probe at 0.65 of its bound; 37 mutations of the script each fail a case |
 
 ## References
 
 +  **Issues**: [#5] (M2-1, this record, and William's comment of
    2026-11-26 on the main reference); [#2] (M1-1); [#6], [#7], [#8]
    (M2-2 to M2-4); [#10] (M3-2); [#12] (M3-4); [#14] (M3-6); [#19]
-   (M4-5); [#20] (M4-6); [#25] (M6-1); [#58] (M2-6, § 10); [#59] (M1-6);
-   [#63] (M2-7); agda-algebras' [agda-algebras#653] and
-   [agda-algebras#654].
+   (M4-5); [#20] (M4-6); [#25] (M6-1); [#58] (M2-6, § 10); [#59] (M1-6,
+   § 10); [#63] (M2-7); agda-algebras' [agda-algebras#653] and
+   [agda-algebras#654]; Agda's [agda#4060].
 +  **Pull requests**: [#1] (the setup, which brought the plan); [#28]
    (M1-1); [#34] (M2-3, which added the barrels of § 8); [#62] (M5-8,
    whose ADR 0003 follows § 10).
 +  **Docs**: the companion note [`finite-groups.md`]; the plan,
-   [`GITHUB_PROJECT.md`]; agda-algebras' [ADR 008]; the probes,
-   [`probes/README.md`], with the prototypes at [`83977c0`].
+   [`GITHUB_PROJECT.md`]; agda-algebras' [ADR 008]; [ADR 0003], on the
+   groups of matrices; the probes, [`probes/README.md`], with the
+   prototypes at [`83977c0`].
 +  **The spike**: `spike/` at [`c86d93e`] and at [`1996be2`], each with
    its `README.md`.
 +  **Code** (agda-algebras at `66c324f8`): [`Setoid.Algebras.Finite`]
@@ -990,6 +1108,8 @@ Open, as follows:
 [agda-algebras#653]: https://github.com/ualib/agda-algebras/issues/653
 [agda-algebras#654]: https://github.com/ualib/agda-algebras/issues/654
 [agda-algebras#658]: https://github.com/ualib/agda-algebras/pull/658
+[agda#4060]: https://github.com/agda/agda/issues/4060
+[ADR 0003]: 0003-matrix-groups.md
 [`probes/README.md`]: ../../probes/README.md
 [`83977c0`]: https://github.com/ualib/agda-groups/tree/83977c0577a242dc80e48bd8f033c23358dd1389/probes
 [`finite-groups.md`]: ../notes/finite-groups.md

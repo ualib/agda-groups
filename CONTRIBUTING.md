@@ -114,15 +114,20 @@ Agda's `--profile=definitions` and fails when a definition took more
 than the bound written beside it in the module (`-- bound: 100 ms`), or
 when the profile lists a definition that no bound reaches; `make
 probe-report` prints the times and fails only where Agda does.  Both
-take about a minute.  Run `make probe-times` when you change how a group
-is built, or the modules its operations are defined in: a comparison
-that has become slow shows nowhere else but in a module's time.
+take about a minute.  The bounds are four times what the maintainer's
+laptop took, 100 ms at least, so they hold on battery power, and on a
+slower machine `make probe-times PROBE_SCALE=2` doubles them, as CI
+does.  Run `make probe-times` when you change how a group is built, or
+the modules its operations are defined in: a comparison that has become
+slow shows nowhere else but in a module's time.
 
 ### CI
 
-CI runs the plan's lint on every pull request.  The full `make check` and
-`make check-lean` join it on every pull request and on `main` with M1-2
-of the plan; until then, run both yourself before you open a pull
+CI runs `make check-lean` on every pull request and on `main`, and the
+full check beside it: `make check`, then `make probes`, then `make
+probe-times` with every bound doubled.  A pull request that changes only
+Markdown that no check reads skips the full check.  Run `make check`,
+`make probes` and `make check-lean` yourself before you open a pull
 request.
 
 ## How a module joins the library
