@@ -895,7 +895,9 @@ of the slowest rows is under 10 ms: A₅, a subgroup of it, a subgroup of
 S₃ and of ℤ/6, and Sym(3) re-tabulated.  Neither is a remedy as it
 stands: the first is an option of the module that compares, slows a
 module that computes, and is refused by the options check; the second is
-what agda-algebras' sealed views are to give ([agda-algebras#658]).
+what agda-algebras' sealed views are to give ([agda-algebras#658]), and
+what William chose on 2026-12-21: no construction is changed, and issue
+[#66] adopts the view once it is pinned (ADR 0001, decision 19).
 
 The implicit lemmas fail for a reason of their own.  To apply `∼-sym`
 with its elements left out, Agda must read a and b off the statement
@@ -933,12 +935,16 @@ takes 12 ms or less.  The gap is 14 times at `cf8c969`, 14 times with
 the permutations' proofs irrelevant, and 1.8 times with Sym(n)'s
 operations opaque too.
 
-So the library's modules already have the right shape, and it is worth
-keeping on purpose: a module over a group takes a `FiniteGroup`, and a
-finite group is defined by a record expression or by copatterns, so
-that it does not reduce on its own.  agda-algebras' modules take a
-`Group` (`Group-Op 𝒢`, `Coset 𝒢 K isK`) and are given `FiniteGroup.group
-𝔾`, which is what the probes above pay for.
+So the library's modules already have the cheaper shape: a module over
+a group takes a `FiniteGroup`, since it needs the enumeration, and a
+finite group is defined by a record expression, which does not reduce
+on its own.  agda-algebras' modules take a `Group` (`Group-Op 𝒢`,
+`Coset 𝒢 K isK`) and are given `FiniteGroup.group 𝔾`, which is part of
+what the probes above pay for.  This is a finding and no rule (ADR 0001,
+decision 21): the cost shows only where a module is applied at a
+concrete group and compared there, it is 24 ms against 13 ms now that
+Sym(n)'s operations are opaque, it vanishes at a sealed view, and a
+lemma that needs no enumeration is rightly stated over a group.
 
 ## References
 
@@ -969,6 +975,7 @@ that it does not reduce on its own.  agda-algebras' modules take a
 [ADR 0001]: ../adr/0001-finite-groups.md
 [#58]: https://github.com/ualib/agda-groups/issues/58
 [#59]: https://github.com/ualib/agda-groups/issues/59
+[#66]: https://github.com/ualib/agda-groups/issues/66
 [`probes/README.md`]: ../../probes/README.md
 [agda#4060]: https://github.com/agda/agda/issues/4060
 [agda-algebras#658]: https://github.com/ualib/agda-algebras/pull/658

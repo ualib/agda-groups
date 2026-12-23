@@ -441,6 +441,27 @@ The rules, each with its reason, are as follows.
    `make check`; and a definition that lacks the clause it needs can take
    minutes to fail, so suspect the clause first when the check of an
    examples module stalls.
++  **A lemma is stated for an arbitrary group, and a concrete group
+   comes with its probes**.  A lemma about groups is stated and proved
+   in a module over an arbitrary finite group (`module M (𝔾 :
+   FiniteGroup α ρ)`), never at a concrete one; a concrete group meets
+   it only where an example applies it, with the lemma's elements given.
+   The reason: in an arbitrary group the operations are variables, and
+   Agda compares two spellings of a product at once; at a concrete group
+   it evaluates both, which costs nothing where the operations are
+   opaque and seconds where they compute, and there Agda does not find a
+   lemma's implicit elements (ADR 0001, § 10; the table in
+   [`probes/README.md`](probes/README.md)).  So a pull request that adds
+   a way of building a group, or a concrete group, adds the following:
+   +  a section of a probe module under `probes/Scratch/` for the group,
+      and one for a subgroup of it taken as a group, with the eight
+      probes;
+   +  a bound above each probe that the profile lists at 25 ms or more,
+      four times its time (`-- bound: N ms`; `make probe-times` holds
+      it, and 100 ms covers the rest);
+   +  the group's row in the table of `probes/README.md`, with the
+      machine and its state, and, for a probe over 200 ms, the reason or
+      the issue that has it.
 
 ## What happens to a pull request
 

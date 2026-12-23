@@ -219,13 +219,14 @@ The view is a prototype: the library has none, and agda-algebras' pull
 request 658 adds one for every structure (`Classical.Sealed.Group`), not
 yet at this library's pin.  William decided on 2026-12-21 to change no
 construction and to apply lemmas at a concrete group through that view
-once it is released and pinned (ADR 0001, § 10, decision 19).
+once it is released and pinned (ADR 0001, § 10, decision 19); issue 66
+is to adopt it.
 
 ### The rows over 200 ms
 
 Issue 58 set 200 ms as the bound of a probe, on this machine on mains
 power.  Each group with a probe over it, and the reason it stays as it
-is, are as follows:
+is until issue 66 gives it a view, are as follows:
 
 +  **A subgroup of a group given by its table** (V₄, S₃, A₅, ℤ/2, ℤ/3,
    ℤ/6) **or of ℤ/n**: an element is a pair of an element and its proof
@@ -412,11 +413,13 @@ figure with another's.
 ## Adding a group
 
 A new construction of a group comes with a section here for the group
-and one for a subgroup of it taken as a group.  Copy a section of
+and one for a subgroup of it taken as a group (`CONTRIBUTING.md`, "A
+lemma is stated for an arbitrary group").  Copy a section of
 `Scratch.Tables` (the eight probes and the two openings), write the
 group as `FiniteGroup.group (...)` in the three places, and give the
 section's parameters in the module's telescope.  Then run `make
 probe-report`, leave as a comment any probe that does not check or takes
 more than four seconds, write a bound of four times its time above each
 probe the report lists at 25 ms or more, and add the group's row to the
-table above with the machine and its state.
+table above with the machine and its state, and, for a probe over
+200 ms, the reason or the issue that has it.
