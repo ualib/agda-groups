@@ -5,6 +5,7 @@
 -- names in full, and with names that the module defines.  The group is the
 -- permutations of the standard library, made a group by setoidEqsToGroup.
 
+-- bound: 100 ms
 module Scratch.Copies where
 
 open import Data.Fin.Permutation         using  ( Permutation′ ; _⟨$⟩ʳ_ ; _⟨$⟩ˡ_ ; _∘ₚ_ ; flip
@@ -48,6 +49,7 @@ module Probes {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
   open Group-Op    using  () renaming ( _∙_ to mul )
 
   -- Opened names in the type, opened names in the term.
+  -- bound: 400 ms
   opened-opened₆ : (a b c d e f : C) → ((((a ∙ b) ∙ c) ∙ d) ∙ e) ∙ f ∈ K → Σ[ x ∈ C ] x ∈ K
   opened-opened₆ a b c d e f p = ((((a ∙ b) ∙ c) ∙ d) ∙ e) ∙ f , p
 
@@ -56,6 +58,7 @@ module Probes {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
   opened-left₆ a b c d e f p = _ , p
 
   -- Opened names in the type, full names in the term.
+  -- bound: 450 ms
   opened-full₆ : (a b c d e f : C) → ((((a ∙ b) ∙ c) ∙ d) ∙ e) ∙ f ∈ K → Σ[ x ∈ C ] x ∈ K
   opened-full₆ a b c d e f p = mul 𝒢 (mul 𝒢 (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e) f , p
 
@@ -70,6 +73,7 @@ module Probes {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
   full-full₆ a b c d e f p = mul 𝒢 (mul 𝒢 (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e) f , p
 
   -- Opened names in the type, opened names in the term.
+  -- bound: 2,900 ms
   opened-opened₈ : (a b c d e f g h : C) → ((((((a ∙ b) ∙ c) ∙ d) ∙ e) ∙ f) ∙ g) ∙ h ∈ K → Σ[ x ∈ C ] x ∈ K
   opened-opened₈ a b c d e f g h p = ((((((a ∙ b) ∙ c) ∙ d) ∙ e) ∙ f) ∙ g) ∙ h , p
 
@@ -78,6 +82,7 @@ module Probes {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
   opened-left₈ a b c d e f g h p = _ , p
 
   -- Opened names in the type, full names in the term.
+  -- bound: 2,800 ms
   opened-full₈ : (a b c d e f g h : C) → ((((((a ∙ b) ∙ c) ∙ d) ∙ e) ∙ f) ∙ g) ∙ h ∈ K → Σ[ x ∈ C ] x ∈ K
   opened-full₈ a b c d e f g h p = mul 𝒢 (mul 𝒢 (mul 𝒢 (mul 𝒢 (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e) f) g) h , p
 

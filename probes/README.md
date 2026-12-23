@@ -10,22 +10,67 @@ probes` checks that they still check (the options check over this
 directory, then Agda on each module under a 4 GB heap limit and a
 timeout).  CI runs `make probes` after `make check`, and the options
 check of `make safety`, in both tiers, reads this directory too.  Issue
-58 measured with them, and ADR 0001, § 10, records what was decided;
-issue 59's guard is to read their times.
+58 measured Sym(n) and its subgroups with them, and ADR 0001, § 10,
+records what was decided; issue 59 ran the same probes over every other
+group the library builds (the table below), and `make probe-times` holds
+each probe to the bound written beside it.
+
+## The probes
+
+Each section of a module is one group, and holds the eight probes of
+issue 58, which are the following:
+
++  **Four products**, a⁻¹b, (ab)c, ((ab)c)d and (((ab)c)d)e (`two` to
+   `five`): the product written through one opening of the group's
+   operations (`module O₁ = Group-Op 𝒢`), given where the same product
+   through another opening (`O₂`) is expected.  The two are one term
+   written twice, and Agda compares them by evaluating both.
++  **Four applications** of agda-algebras' lemmas on left cosets
+   (`Classical.Structures.Group.Cosets`), between memberships a⁻¹b ∈ K:
+   `∼-sym` given its two elements (`sym-given`), and `∼-sym`, `∼-trans`
+   and `∼-congˡ` with their elements left to Agda (`sym-implicit`,
+   `trans-implicit`, `cong-implicit`).
+
+A group is written `FiniteGroup.group (...)`, as a module that uses the
+library writes it, and a subgroup of it taken as a group is
+`AsGroup.asFiniteGroup` of a decidable subgroup that is a parameter of
+the section.
 
 ## The modules
 
 The modules are the following:
 
-+  `Scratch.Baseline`: issue 58's probes.  A product of two to five
-   factors written through one opening of a group's operations
-   (`Group-Op`), given where the same product through another opening is
-   expected, and agda-algebras' lemmas on cosets applied between such
-   memberships; in an arbitrary group, in Sym(m) and in a subgroup of
-   Sym(m) taken as a group (`AsGroup.asFiniteGroup`).  It is the
++  `Scratch.Baseline`: issue 58's probes, in an arbitrary group, in
+   Sym(m) and in a subgroup of Sym(m) taken as a group.  It is the
    issue's module as written, and its comments describe the library at
    `cf8c969`: the implicit lemmas it leaves out in Sym(m) check now
    (`Scratch.Implicit`).
++  `Scratch.Tables`: the groups on `Fin n` of `Groups.Tables`, with
+   their operations as parameters: a `FinGroup` record, a group from its
+   laws (`fromEqs`), a table group of agda-algebras
+   (`TableGroup.Build`), and a subgroup of the first.
++  `Scratch.Small`: the six small groups of `Groups.Examples.Small` (V₄,
+   S₃, A₅, ℤ/2, ℤ/3 and ℤ/6, each by its table), and a subgroup of each.
++  `Scratch.Cyclic`: ℤ/n of `Groups.Tables.Cyclic`, addition modulo n,
+   for any n and at n = 6, and a subgroup of each.
++  `Scratch.Retabulation`: the group on `Fin |G|` that
+   `Groups.Tables.Retabulation` makes of a finite group G through its
+   enumeration, for an arbitrary G, for Sym(m) and for Sym(3), and a
+   subgroup of the second.
++  `Scratch.Quotients`: the quotient group of
+   `Groups.Homomorphisms.Quotients`, of an arbitrary finite group, of
+   Sym(m), of a subgroup of Sym(m), of S₃ and of ℤ/6 by their tables,
+   and a subgroup of Sym(m)/N.
++  `Scratch.Units`: the units of ℤ/p of `Groups.Tables.Units`, the units
+   of a finite field of `Fields.Basic`, and a subgroup of each.
++  `Scratch.Linear`: GL_n(F) of `Groups.Linear.Basic` over any finite
+   field, over ℤ/p and at GL₂(2); SL_n(F) of `Groups.Linear.SL`, a
+   subgroup of GL_n(F) taken as a group; and any subgroup taken so.
++  `Scratch.Parameter`: why a copy of `AsGroup.asGroup` that issue 59
+   reported cost many times the original (below).
++  `Scratch.Sealed`: a prototype, and evidence only: a view of a group
+   on the same setoid with its three operations behind `opaque`, and the
+   probes at the view of the slowest constructions (below).
 +  `Scratch.Copies` and `Scratch.CopiesSym`: from agda-algebras' issue
    654.  A product in the type of a hypothesis against the same product
    written again in the term, with the names opened, in full or left to
@@ -44,6 +89,11 @@ The modules are the following:
 +  `Scratch.Implicit`: agda-algebras' lemmas on cosets with their
    elements implicit, in Sym(m) itself.
 
+A probe that does not check, or that took more than four seconds when it
+was measured, is left in its section as a comment that says which, so
+that `make probes` takes about a minute on the machine below; the table
+gives its outcome.
+
 Four more modules were evidence for issue 58's decision alone, each a
 variant of Sym(n) built beside the library: `Scratch.Opaque` (its
 operations opaque), `Scratch.Irrelevant` (its two proofs irrelevant),
@@ -53,6 +103,293 @@ request that added them removed them once the library had the remedy;
 they are at commit
 [`83977c0`](https://github.com/ualib/agda-groups/tree/83977c0577a242dc80e48bd8f033c23358dd1389/probes),
 which ADR 0001, § 10, cites.
+
+## Every group against every probe
+
+Measured on 2026-12-21, between 00:18 and 00:20 local time, on an
+i9-12900H laptop on mains power with a load average of 0.8 to 1.0: one
+pass of `make probe-report` pinned to one core (`taskset -c 2`), each
+module under a 4 GB heap, with Agda 2.9.0, agda-stdlib 2.4.1 and
+agda-algebras 3.0.0, the library at `f3088d8`.  A second pass four
+minutes later agreed with it: over the 112 probes of 20 ms or more the
+median ratio was 1.00, and the extremes, 0.76 and 1.40, were both at A₅.
+
+The entries read as follows:
+
++  a number is a time in milliseconds, and `<10` says that the profile
+   did not list the probe, so that it took under about 10 ms;
++  `no` says that the probe does not check: Agda does not find the
+   lemma's elements, and leaves them, or constraints on them, unsolved;
++  an entry marked † is of a probe left out of its module.  It was
+   measured alone, one probe to a module, between 23:56 and 00:14 of the
+   same night, under a timeout of 60 s, while other runs of the same
+   session loaded up to three more cores (a load average of up to 5):
+   `>60 s` says that Agda gave no answer in that time, and `heap, 21 s`
+   that it exhausted the 4 GB heap after 21 s.
+
+| Group | a⁻¹b | (ab)c | ((ab)c)d | (((ab)c)d)e | `∼-sym {a} {b}` | `∼-sym` | `∼-trans` | `∼-congˡ` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| An arbitrary group | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| Sym(m) | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of Sym(m) | <10 | 11 | 24 | 40 | 10 | 11 | 16 | 29 |
+| A group on `Fin n`, as a record (`FinGroup`) | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of it | <10 | 11 | 22 | 39 | 10 | 10 | 15 | 29 |
+| A group on `Fin n` from its laws (`fromEqs`) | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| A table group of agda-algebras (`TableGroup`) | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| V₄, by its table | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
+| a subgroup of V₄ | <10 | 27 | 151 | 910 | <10 | 10 | 15 | 66 |
+| S₃, by its table | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
+| a subgroup of S₃ | <10 | 59 | 435 | 2,133 | <10 | 10 | 16 | 182 |
+| A₅, by its table | 59 | 176 | 480 | 1,446 | 119 | >60 s † | >60 s † | 764 |
+| a subgroup of A₅ | 64 | heap, 21 s † | heap, 21 s † | heap, 20 s † | 127 | 679 | 753 | heap, 21 s † |
+| ℤ/2, by its table | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
+| a subgroup of ℤ/2 | <10 | 11 | 60 | 293 | <10 | <10 | 15 | 34 |
+| ℤ/3, by its table | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
+| a subgroup of ℤ/3 | <10 | 20 | 93 | 578 | <10 | 10 | 15 | 49 |
+| ℤ/6, by its table | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
+| a subgroup of ℤ/6 | <10 | 62 | 355 | 2,097 | <10 | 11 | 15 | 164 |
+| ℤ/n, addition modulo n (`ℤ/ n`) | <10 | <10 | <10 | <10 | <10 | <10 | no | <10 |
+| a subgroup of ℤ/n | <10 | 40 | 154 | 241 | 14 | 16 | 25 | 166 |
+| ℤ/6, addition modulo 6 (`ℤ/ 6`) | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
+| a subgroup of it | <10 | 32 | 273 | 2,236 | 14 | 17 | 23 | 158 |
+| An arbitrary finite group, re-tabulated | 14 | 16 | 28 | 44 | 20 | 21 | 33 | 30 |
+| Sym(m), re-tabulated | 2,431 | 2,916 | >60 s † | >60 s † | 5.4 s † | 5.5 s † | 7.7 s † | 37.2 s † |
+| a subgroup of it | 4.9 s † | 54.6 s † | >60 s † | >60 s † | 10.2 s † | 10.6 s † | 15.3 s † | >60 s † |
+| Sym(3), re-tabulated | heap, 35 s † | >60 s † | >60 s † | >60 s † | heap, 36 s † | >60 s † | >60 s † | >60 s † |
+| G/N, G an arbitrary finite group | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| Sym(m)/N | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of Sym(m)/N | 11 | 20 | 48 | 76 | 19 | 22 | 31 | 54 |
+| H/N, H a subgroup of Sym(m) | <10 | 12 | 23 | 39 | 11 | 10 | 16 | 29 |
+| S₃/A₃, S₃ by its table | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
+| (ℤ/6)/⟨3⟩, ℤ/6 by its table | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
+| The units of ℤ/p (`Units.U`) | <10 | <10 | 16 | 67 | <10 | <10 | <10 | 86 |
+| a subgroup of them | 14 | 289 | 2,301 | 12.0 s † | 27 | 26 | 59 | >60 s † |
+| The units of ℤ/7 | <10 | <10 | <10 | <10 | <10 | no | no | no |
+| The units of a finite field (`FinField.units`) | <10 | <10 | <10 | <10 | <10 | no | no | no |
+| a subgroup of them | 10 | 24 | 45 | 74 | 15 | 55 | 86 | 83 |
+| The units of the field ℤ/p | <10 | <10 | <10 | <10 | <10 | no | no | no |
+| The units of the field ℤ/7 | <10 | <10 | <10 | 41 | <10 | no | no | >60 s † |
+| GL_n(F), F a finite field | <10 | <10 | <10 | 23 | <10 | no | no | no |
+| a subgroup of GL_n(F) | 11 | 26 | 68 | 402 | 17 | 18 | 28 | 56 |
+| SL_n(F) | 615 | 2,029 | >60 s † | >60 s † | 1,089 | 1,164 | no | >60 s † |
+| GL_n(p) | <10 | <10 | <10 | 26 | <10 | no | no | no |
+| GL₂(2) | <10 | <10 | <10 | 19 | <10 | no | no | no |
+| SL₂(2) | >60 s † | >60 s † | heap, 31 s † | heap, 26 s † | >60 s † | >60 s † | >60 s † | >60 s † |
+
+What the table says is the following:
+
++  **A group whose operations are variables or opaque names costs
+   nothing**: an arbitrary group, a `FinGroup` record, a group from its
+   laws, a table group with its table a parameter, Sym(m), and a
+   quotient of any of them (whose operations are the group's own).
++  **A subgroup taken as a group costs tens of milliseconds there**,
+   for the proofs of membership its elements carry (issue 63), and far
+   more over a group whose operations compute: 0.3 to 2.2 s for five
+   factors in a subgroup of a small group given by its table or of ℤ/6,
+   where the group itself costs nothing, and a subgroup of A₅ exhausts
+   the heap at three factors.
++  **A group whose operations compute pays by the size of what a
+   product is stuck on**: nothing over a table of 36 entries, 1.4 s for
+   five factors over A₅'s table of 3,600, and no answer in a minute
+   where the product is an index map applied to a product (a
+   re-tabulated Sym(m)) or carries proofs that are compared (SL_n(F),
+   whose elements carry det g = 1).
++  **The implicit lemmas do not check at a group whose operations
+   compute**: Agda cannot read a and b off a⁻¹b once the product
+   unfolds, so `∼-sym` and `∼-trans` want their elements given at every
+   group given by a table, at ℤ/n, at the units and at GL_n(F), as they
+   did in Sym(m) before its operations were opaque.
+
+### The same probes at a sealed view
+
+`Scratch.Sealed` builds, for any group, the group on the same setoid
+with its three operations as `opaque` names, and repeats the probes at
+the view of the slowest rows above.  Every probe is under 10 ms, the
+implicit lemmas included, in the same pass:
+
+| Group, through the view | a⁻¹b | (ab)c | ((ab)c)d | (((ab)c)d)e | `∼-sym {a} {b}` | `∼-sym` | `∼-trans` | `∼-congˡ` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A₅ | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of A₅ | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of S₃ | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of ℤ/6 (`ℤ/ 6`) | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| Sym(3), re-tabulated | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+
+The view is a prototype: the library has none.  agda-algebras' pull
+request 658 adds one for any algebra (`Setoid.Algebras.Sealed`) and, for
+a group, `Classical.Sealed.Group`'s, with the lemmas that move a product,
+a subgroup and a decidable subgroup between a group and its view, which
+the prototype lacks; it is not yet at this library's pin.  William
+decided on 2026-12-21 to change no construction and to apply lemmas at a
+concrete group through that view once it is released and pinned (ADR
+0001, § 10, decision 19); issue 66 is to adopt it.
+
+### The rows over 200 ms
+
+Issue 58 set 200 ms as the bound of a probe, on this machine on mains
+power.  Each group with a probe over it, and the reason it stays as it
+is until issue 66 gives it a view, are as follows:
+
++  **A subgroup of a group given by its table** (V₄, S₃, A₅, ℤ/2, ℤ/3,
+   ℤ/6) **or of ℤ/n**: an element is a pair of an element and its proof
+   of membership, a product's proof names both factors, and the
+   reduction machine writes each out wherever it occurs.  With
+   call-by-name, and at the sealed view, every probe is 10 ms or less.
+   The group is where the examples compute, so its operations stay
+   transparent; a lemma is applied in the view once it is pinned, and
+   until then is given its elements.  Whether the proof of membership
+   stays relevant is issue 63's.
++  **A₅ by its table**: a product of two variables is stuck on a table
+   of 3,600 entries, copied with each factor.  The same remedy, and
+   under 10 ms at the view.
++  **A re-tabulated Sym(m)**: a product is the index map applied to a
+   product of two enumerated permutations, which costs seconds to
+   evaluate at variables whatever the machine shares.  Re-tabulation is
+   a way to compute in a group by its table and to state that it is
+   isomorphic to one on `Fin n` (ADR 0001, § 1), not a group to apply
+   lemmas in; at the view of Sym(3) re-tabulated every probe is under
+   10 ms.
++  **A subgroup of the units of ℤ/p, and the implicit lemmas at the
+   units of the field ℤ/p**: a product carries the proofs that its
+   remainder is positive and below p, and they are compared.  The same
+   remedy.
++  **A subgroup of GL_n(F), and SL_n(F)**: GL_n(F) itself costs 23 ms at
+   five factors, its two proofs being irrelevant fields (ADR 0003), so
+   its operations stay transparent; a member of SL_n(F) carries its
+   proof that the determinant is 1.  The same remedy.
++  **The implicit lemmas that do not check**: Agda reads a and b off
+   a⁻¹b only where the product does not unfold, so at a group whose
+   operations compute `∼-sym` and `∼-trans` are given their elements,
+   as `sym-given` does, until the view is pinned.
+
+### With call-by-name in the probe module
+
+The cost in most rows is Agda's fast reduction machine, which shares
+each evaluated factor and writes it out again in every place it occurs
+(Agda's issue 4060; ADR 0001, § 10).  With `--call-by-name` added to the
+`OPTIONS` pragma of the probe module alone (a section to a module, all
+eight probes, between 00:02 and 00:15 of the same night, under the same
+load as the entries marked †), every probe of `Scratch.Small`,
+`Scratch.Tables`, `Scratch.Cyclic` and `Scratch.Quotients` took 10 ms or
+less or did not check, A₅ and its subgroup included, and the probes of
+SL_n(F) took 37 to 298 ms each, where three of them gave no answer in a
+minute.  It does not reach everything: the sections of a re-tabulated
+Sym(m), of the units of the field ℤ/7 and of SL₂(2) still did not finish
+in two minutes; the implicit lemmas at the units of the field ℤ/p took
+2.7 to 8.9 s before failing (2.1 to 6.9 s without it); and `∼-congˡ` in
+a subgroup of the units of ℤ/p took 2.1 s.  Nor does it find an element
+that the default does not: every section whose implicit lemmas do not
+check without it does not check with it.  The options check allows no
+module that pragma, so this is a measurement, not a remedy in use.
+
+### Why a copy of `asGroup` cost more
+
+Issue 59 reported that a copy of `AsGroup.asGroup` whose module takes a
+group, a predicate and a proof, where the library's takes a finite group
+and a decidable subgroup, took 33.9 s for (ab)c in a subgroup of Sym(m)
+where the library's took 1.8 s.  The cause is the module's parameter.
+Agda's reduction machine shares a module's parameter among its uses: once
+a product has evaluated the group, the machine writes the evaluated
+group out wherever the parameter occurs in the result (in the type of
+every element and of every proof of membership).  The library's
+`AsGroup` takes a `FiniteGroup`, and `Sym m` is defined by a record
+expression, which Agda reads as a definition by copatterns: it does not
+reduce until a field is asked for, so it is written out as `Sym m`, and
+each use projects the group afresh.
+
+`Scratch.Parameter` holds the copies, which differ in one thing each.
+The times of (ab)c, each copy in a module of its own, at three
+revisions (2026-12-21, 00:00 to 00:04, mains power, load average 3.2 to
+4.9; the memory is the peak at `cf8c969`), are as follows:
+
+| The module takes, and is given | `cf8c969` | `0352c59` | `f3088d8` |
+| --- | --- | --- | --- |
+| a group, a predicate, a proof; `symGroup m` (the issue's copy) | 34.3 s, 6.8 GB | 557 ms | 24 ms |
+| the same; `FiniteGroup.group (Sym m)` | 33.0 s, 6.7 GB | 634 ms | 28 ms |
+| a group, a decidable subgroup; `symGroup m` | 55.1 s, 11.8 GB | 981 ms | 39 ms |
+| the library's `asGroup`; a finite group that reduces to a constructor | 59.4 s, 9.7 GB | 1,082 ms | 43 ms |
+| a finite group, a predicate, a proof; `Sym m` | 3.4 s, 1.4 GB | 53 ms | 20 ms |
+| the library's `asGroup`; `Sym m` | 2.4 s, 1.4 GB | 41 ms | 13 ms |
+| the issue's copy; `symGroup m` behind copatterns | 1.2 s, 1.0 GB | 20 ms | 10 ms |
+
+So the library's own `asGroup` is as slow as the copy when its finite
+group reduces to a constructor, and the copy is faster than the library
+when its group does not reduce.  With `--no-fast-reduce` or
+`--call-by-name` in the probe module's pragma, every copy took 12 ms or
+less at `0352c59` and at `f3088d8` (2026-12-20, 23:29 to 23:31).  The
+issue's copy takes 14 times the library's `asGroup` at `cf8c969`, 14
+times at `0352c59` (the proofs of a permutation irrelevant) and 1.8
+times at `f3088d8` (the operations opaque too); the library's `asGroup`
+at a constructor takes 25, 26 and 3.3 times.
+
+### What the isomorphism GL₂(2) ≅ S₃ pays since pull request 64
+
+`Groups.Linear.Examples.Isomorphism` checks the table of its isomorphism
+by deciding, at the six indices i, that the index in GL₂(2) of the
+element that the table gives for Sym(3)'s `rank (unrank i)` is i
+(`k∘h-table`, and `k∘h` after it).  Alone and alternated with the
+revision before pull request 64, twice (2026-12-20, 23:41, mains power,
+load average 2.4 to 2.6), `k∘h-table` took 105 and 105 ms before and 186
+and 184 ms after, and `k∘h` 141 and 141 ms before and 276 and 336 ms
+after.  Neither part costs alone, before or after: Sym(3)'s
+`rank (unrank i)` at the six indices is under 10 ms, and over the 120 of
+Sym(5) it took 79 and 79 ms before and 85 and 84 ms after; GL₂(2)'s
+index of its own r-th element took 12 ms at both.  The two composed took
+103 and 103 ms before and 163 and 161 ms after.  The cause of the rise
+was not found; it is about a quarter of a second in one examples
+module.
+
+## The guard
+
+`make probe-times` (`scripts/check-probe-times.sh`) checks each module
+here with `--profile=definitions`, its interface file removed first, and
+fails when a definition took more than the bound written beside it.  A
+bound is a comment directly above what it bounds, as follows:
+
+    -- bound: 100 ms
+
+Above a definition's type signature it bounds that definition; above a
+`module` it bounds every definition in it that has none nearer, so the
+bound above a file's own `module ... where` line is the file's.  The
+bounds are absolute (William's decision of 2026-12-21; ADR 0001, § 10,
+decision 20): 100 ms for every definition of every module, and, for a
+definition that took 25 ms or more in the pass above, four times its
+time, rounded up.  The rules that keep the guard from passing by
+accident are the following:
+
++  a definition that the profile does not list took under about 10 ms,
+   is within any bound, and is not missing;
++  a definition of the module that the profile lists and that no bound
+   reaches fails, so a new probe cannot go unguarded;
++  a bound with no declaration after it fails, and so does a module that
+   Agda does not check or checks without printing a profile.
+
+`make probe-report` prints every listed time beside its bound and fails
+only where Agda does; `make probe-times PROBE_SCALE=2` doubles every
+bound, for a slower machine, and `PROBE_PRINT=1` has the guard print the
+times it read; and `make probe-times-test` runs the guard's cases,
+which need no Agda (`make check-lean` runs them).
+
+What the margin of four allows, as measured, is the following:
+
++  **A runner of CI**.  Two runs of the full check on GitHub's runners
+   (an EPYC 7763; runs 50752625773 and 50753709814, 2026-12-21) took
+   1.66 and 1.68 times the laptop's time at the median over the 112
+   probes of 20 ms or more, 0.90 to 3.31 times, and agreed with each
+   other (median ratio 1.00, 0.64 to 1.32).  No probe passed its bound;
+   the nearest came to 0.65 of it.  CI runs the guard with every bound
+   doubled (`PROBE_SCALE=2`), after `make probes`; a pass over the 16
+   modules takes about two minutes there.
++  **Battery power**.  On the same laptop on battery (2026-12-21, 23:02
+   and 23:15, load average 0.9 to 1.5), a pass took 131 and 150 s
+   against 69 s, and in the first the probes took 1.93 times their time
+   on mains power at the median (1.45 to 2.66 times).  The guard passes
+   there with the bounds as written, the nearest probe at 0.72 of its
+   bound.
++  **A control would not do better**.  `Scratch.Copies`, which imports
+   nothing of this library, ran 2.3 to 2.4 times slower on the runner,
+   where the median probe ran 1.66 times slower: bounds scaled by it
+   would be about 40% looser than the machine warrants.
 
 ## Measuring
 
@@ -65,5 +402,26 @@ root of a checkout after one `nix develop`:
       --profile=definitions -i probes probes/Scratch/Baseline.agda
 
 The profile lists each definition that took about 10 ms or more; a probe
-it does not list took under 10 ms.  Compare a change with its baseline in
-one sitting, and compare ratios, never one day's figure with another's.
+it does not list took under 10 ms.  For every module at once, in the dev
+shell:
+
+    taskset -c 2 make probe-report
+
+Read `cat /sys/class/power_supply/AC*/online` (1 on mains power) and
+`uptime` before a run and record both with the times.  Compare a change
+with its baseline in one sitting, and compare ratios, never one day's
+figure with another's.
+
+## Adding a group
+
+A new construction of a group comes with a section here for the group
+and one for a subgroup of it taken as a group (`CONTRIBUTING.md`, "A
+lemma is stated for an arbitrary group").  Copy a section of
+`Scratch.Tables` (the eight probes and the two openings), write the
+group as `FiniteGroup.group (...)` in the three places, and give the
+section's parameters in the module's telescope.  Then run `make
+probe-report`, leave as a comment any probe that does not check or takes
+more than four seconds, write a bound of four times its time above each
+probe the report lists at 25 ms or more, and add the group's row to the
+table above with the machine and its state, and, for a probe over
+200 ms, the reason or the issue that has it.

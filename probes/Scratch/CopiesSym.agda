@@ -4,6 +4,7 @@
 -- product in the type of a hypothesis and the same product in the term, and
 -- a lemma of one module used from another.
 
+-- bound: 100 ms
 module Scratch.CopiesSym where
 
 open import Data.Nat.Base                using  ( ℕ )

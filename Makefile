@@ -20,6 +20,15 @@
 #                      the pinned agda-algebras, $(ALGEBRAS)/src, which
 #                      both shells set.
 #   make barrels-test  scripts/test-check-barrels.sh, the check's cases.
+#   make probes        The options check over probes/, then Agda on each
+#                      probe module, under a heap limit and a timeout.
+#   make probe-times   scripts/check-probe-times.sh: each probe module
+#                      under Agda's profile, each definition's time against
+#                      the bound written beside it.
+#   make probe-report  The same, printing every listed time and failing
+#                      only where Agda does.
+#   make probe-times-test
+#                      scripts/test-check-probe-times.sh, the guard's cases.
 #   make clean         Remove this library's interface files and the
 #                      aggregator (agda-algebras' are in its package, in
 #                      the Nix store).
@@ -48,6 +57,9 @@
 # Variables:
 #   AGDA           the agda to run      (default: the one on PATH)
 #   AGDA_OPTS      extra agda flags
+#   PROBE_TIME     the timeout of one probe module, in seconds (default 900)
+#   PROBE_SCALE    a factor on every bound of a probe's time (default 1)
+#   PROBE_PRINT    set to 1 to have make probe-times print each listed time
 #   ALGEBRAS       a directory holding the pinned agda-algebras' src/
 #                  (set by both shells)
 #   PLAN           plan file            (default: docs/GITHUB_PROJECT.md)
@@ -99,7 +111,7 @@ else
 endif
 
 .PHONY: help check check-lean safety safety-test barrels barrels-test \
-        probes clean $(AGGREGATOR) \
+        probes probe-times probe-report probe-times-test clean $(AGGREGATOR) \
         populate-dry populate update update-check lint test init \
         guard-gh guard-engine engine-mode
 .DEFAULT_GOAL := help
@@ -125,7 +137,7 @@ check: safety barrels $(AGGREGATOR) ## Check the options and the barrels, type-c
 	$(AGDA) $(RTS_OPTS) $(AGDA_OPTS) $(AGGREGATOR)
 	@$(MAKE) --no-print-directory lint
 
-check-lean: safety safety-test barrels barrels-test lint ## The options and barrel checks, their cases and the plan's lint, with no Agda
+check-lean: safety safety-test barrels barrels-test probe-times-test lint ## The options and barrel checks, their cases, the cases of the probes' guard and the plan's lint, with no Agda
 
 safety: ## Every module of src/ and probes/ has the one pragma, no postulate and no unsafe pragma
 	bash scripts/check-safety.sh $(SRCDIR) agda-groups.agda-lib
@@ -156,6 +168,27 @@ probes: ## Check the probe modules of probes/: the options check, then Agda on e
 	  echo "timeout $(PROBE_TIME) $(AGDA) +RTS -M4G -RTS -i probes $$f"; \
 	  timeout $(PROBE_TIME) $(AGDA) +RTS -M4G -RTS -i probes $$f || exit 1; \
 	done
+
+# The guard on the probes' times (issue 59): each probe module under
+# --profile=definitions, its interface removed first, and each definition's
+# time against the bound written beside it in the module (`-- bound: N
+# ms`).  A definition that the profile does not list took under 10 ms and
+# is within any bound; one that it lists with no bound fails.  The cases
+# need no Agda, and read the bounds of probes/ as written.
+PROBE_SCALE ?= 1
+
+PROBE_PRINT ?= 0
+
+probe-times: ## Check each probe's time, read from Agda's profile, against the bound beside it
+	AGDA="$(AGDA)" PROBE_TIME=$(PROBE_TIME) PROBE_SCALE=$(PROBE_SCALE) \
+	  PROBE_PRINT=$(PROBE_PRINT) bash scripts/check-probe-times.sh probes
+
+probe-report: ## Print every probe's time beside its bound, failing only where Agda does
+	AGDA="$(AGDA)" PROBE_TIME=$(PROBE_TIME) PROBE_SCALE=$(PROBE_SCALE) \
+	  bash scripts/check-probe-times.sh --report probes
+
+probe-times-test: ## Run the cases of the guard on the probes' times
+	AGDA="$(AGDA)" bash scripts/test-check-probe-times.sh
 
 # `--exact-split` is absent from the aggregator's pragma: it constrains
 # definitions, and the aggregator holds nothing but imports.  Each module

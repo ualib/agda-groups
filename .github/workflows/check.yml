@@ -7,10 +7,11 @@
 #  the options check, the barrel check, Agda on every module, then the
 #  plan's lint; then `make probes`, the probe modules of probes/ (outside
 #  src/, so make check leaves them out), each under a heap limit and a
-#  timeout; then it builds this library's package and checks a
-#  downstream module against it.  The second, on a push to main alone and
-#  after the first passes, pushes the package to the Cachix cache
-#  `formalverification`.  The lean check, with no Agda, is lean.yml.
+#  timeout; then `make probe-times`, the guard on the probes' times,
+#  with every bound doubled; then it builds this library's package and
+#  checks a downstream module against it.  The second, on a push to main
+#  alone and after the first passes, pushes the package to the Cachix
+#  cache `formalverification`.  The lean check, with no Agda, is lean.yml.
 #
 #  Design notes, as follows:
 #
@@ -40,6 +41,15 @@
 #      the one store path the build printed is that path alone, and runs
 #      `cachix push` on it.  So nothing else of this repository reaches the
 #      cache, and no step that runs make holds the token.
+#    + The guard on the probes' times.  Each probe module is checked
+#      under Agda's profile, and a definition that took more than the
+#      bound written beside it fails the job (scripts/check-probe-times.sh).
+#      The bounds are four times what a laptop took (probes/README.md),
+#      and on this runner the probes took 1.66 and 1.68 times the
+#      laptop's time at the median in two runs of 2026-12-21 (0.9 to 3.3
+#      times over 112 probes), so the job doubles every bound
+#      (PROBE_SCALE=2), and prints the times it read (PROBE_PRINT=1), so
+#      that each run's log keeps them.
 #    + `nix develop -i --keep HOME`: the runner's own git, gh and bash are
 #      off the PATH, so the job proves the shell holds every tool it uses.
 #    + The actions/cache entry holds _build/ (this library's interfaces)
@@ -106,6 +116,7 @@ jobs:
       - name: The runner
         run: |
           nproc
+          grep -m1 'model name' /proc/cpuinfo || true
           free -m
           df -h / || true
           grep -E '^(NAME|VERSION)=' /etc/os-release
@@ -184,6 +195,15 @@ jobs:
         run: |
           set -euxo pipefail
           nix develop -i --keep HOME --command make probes
+
+      # The bounds were measured on a laptop, and are doubled here (see the
+      # header).
+      - name: Hold the probes' times to the bounds beside them
+        if: steps.scope.outputs.agda == 'true'
+        run: |
+          set -euxo pipefail
+          nix develop -i --keep HOME --command \
+            make probe-times PROBE_SCALE=2 PROBE_PRINT=1
 
       - name: Build this library's package, and check a downstream module against it
         if: steps.scope.outputs.agda == 'true'

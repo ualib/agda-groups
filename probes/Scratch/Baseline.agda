@@ -4,6 +4,7 @@
 -- where the same product through another opening is expected; and
 -- agda-algebras' lemmas on cosets, applied between such memberships.
 
+-- bound: 100 ms
 module Scratch.Baseline where
 
 open import Data.Nat.Base                using  ( ℕ )
@@ -109,6 +110,7 @@ module InSubgroup {m : ℕ} (G : DecSubgroup (symGroup m) 0ℓ)
   four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
   four a b c d p = p
 
+  -- bound: 200 ms
   five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
     → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
   five a b c d e p = p
@@ -126,6 +128,7 @@ module InSubgroup {m : ℕ} (G : DecSubgroup (symGroup m) 0ℓ)
     → (a O₁.⁻¹) O₁.∙ c ∈ K
   trans-implicit a b c = ∼-trans
 
+  -- bound: 150 ms
   cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
     → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
   cong-implicit g a b = ∼-congˡ g

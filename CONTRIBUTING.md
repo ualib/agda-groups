@@ -71,7 +71,7 @@ with 0 errors and 0 warnings:
     bash scripts/check-safety.sh src agda-groups.agda-lib
     safety: 113 modules, each with the pragma and no postulate or unsafe pragma
     bash scripts/check-safety.sh probes agda-groups.agda-lib
-    safety: 7 modules, each with the pragma and no postulate or unsafe pragma
+    safety: 16 modules, each with the pragma and no postulate or unsafe pragma
     bash scripts/check-barrels.sh src "$ALGEBRAS/src"
     barrels: 113 modules, 21 of them barrels; no other module imports a barrel
     wrote src/EverythingGroups.agda (113 modules)
@@ -95,17 +95,39 @@ again and fail writing their interfaces into the store
 
 `make check-lean` runs the options check, the barrel check, their cases
 (`make safety-test`, `scripts/test-check-safety.sh`, and
-`make barrels-test`, `scripts/test-check-barrels.sh`) and the plan's
-lint, with no Agda, in a few seconds; `nix develop .#lean --command make
-check-lean` runs it in a shell that fetches no Agda at all.  Run it
-whenever you change either check: a new rule of a check comes with a case
-that passes, a case that fails, and the message the failure prints.
+`make barrels-test`, `scripts/test-check-barrels.sh`), the cases of the
+guard on the probes' times (`make probe-times-test`,
+`scripts/test-check-probe-times.sh`, below) and the plan's lint, with no
+Agda, in a few seconds; `nix develop .#lean --command make check-lean`
+runs it in a shell that fetches no Agda at all.  Run it whenever you
+change a check: a new rule of a check comes with a case that passes, a
+case that fails, and the message the failure prints.
+
+### `make probes` and `make probe-times`
+
+The modules of `probes/` are not part of the library: each times how
+long Agda takes to compare two spellings of one term at a concrete group
+([`probes/README.md`](probes/README.md) has the table).  `make probes`
+checks that they still check, each under a 4 GB heap and a timeout.
+`make probe-times` (`scripts/check-probe-times.sh`) checks each with
+Agda's `--profile=definitions` and fails when a definition took more
+than the bound written beside it in the module (`-- bound: 100 ms`), or
+when the profile lists a definition that no bound reaches; `make
+probe-report` prints the times and fails only where Agda does.  Both
+take about a minute.  The bounds are four times what the maintainer's
+laptop took, 100 ms at least, so they hold on battery power, and on a
+slower machine `make probe-times PROBE_SCALE=2` doubles them, as CI
+does.  Run `make probe-times` when you change how a group is built, or
+the modules its operations are defined in: a comparison that has become
+slow shows nowhere else but in a module's time.
 
 ### CI
 
-CI runs the plan's lint on every pull request.  The full `make check` and
-`make check-lean` join it on every pull request and on `main` with M1-2
-of the plan; until then, run both yourself before you open a pull
+CI runs `make check-lean` on every pull request and on `main`, and the
+full check beside it: `make check`, then `make probes`, then `make
+probe-times` with every bound doubled.  A pull request that changes only
+Markdown that no check reads skips the full check.  Run `make check`,
+`make probes` and `make check-lean` yourself before you open a pull
 request.
 
 ## How a module joins the library
@@ -419,6 +441,27 @@ The rules, each with its reason, are as follows.
    `make check`; and a definition that lacks the clause it needs can take
    minutes to fail, so suspect the clause first when the check of an
    examples module stalls.
++  **A lemma is stated for an arbitrary group, and a concrete group
+   comes with its probes**.  A lemma about groups is stated and proved
+   in a module over an arbitrary finite group (`module M (𝔾 :
+   FiniteGroup α ρ)`), never at a concrete one; a concrete group meets
+   it only where an example applies it, with the lemma's elements given.
+   The reason: in an arbitrary group the operations are variables, and
+   Agda compares two spellings of a product at once; at a concrete group
+   it evaluates both, which costs nothing where the operations are
+   opaque and seconds where they compute, and there Agda does not find a
+   lemma's implicit elements (ADR 0001, § 10; the table in
+   [`probes/README.md`](probes/README.md)).  So a pull request that adds
+   a way of building a group, or a concrete group, adds the following:
+   +  a section of a probe module under `probes/Scratch/` for the group,
+      and one for a subgroup of it taken as a group, with the eight
+      probes;
+   +  a bound above each probe that the profile lists at 25 ms or more,
+      four times its time (`-- bound: N ms`; `make probe-times` holds
+      it, and 100 ms covers the rest);
+   +  the group's row in the table of `probes/README.md`, with the
+      machine and its state, and, for a probe over 200 ms, the reason or
+      the issue that has it.
 
 ## What happens to a pull request
 

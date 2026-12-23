@@ -6,6 +6,7 @@
 -- irrelevant field.  The probes of Scratch.Baseline at a subgroup of Sym(m)
 -- through each, beside the library's own.
 
+-- bound: 100 ms
 module Scratch.Membership where
 
 open import Data.Nat.Base                using  ( ℕ )
@@ -95,6 +96,7 @@ module Library {m : ℕ} (G : DecSubgroup (symGroup m) 0ℓ)
   four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
   four a b c d p = p
 
+  -- bound: 200 ms
   five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
     → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
   five a b c d e p = p
@@ -116,6 +118,7 @@ module Relevant {m : ℕ} (G : DecSubgroup (symGroup m) 0ℓ)
   four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
   four a b c d p = p
 
+  -- bound: 150 ms
   five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
     → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
   five a b c d e p = p

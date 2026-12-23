@@ -838,6 +838,114 @@ signature, and so does a helper in its `where` clause; and a name in an
 block unfolds the clause's other names alone.  `CONTRIBUTING.md` states
 the rule that follows.
 
+### 10.1 The other constructions
+
+Issue [#59] ran the same probes over every other group the library
+builds: the groups on `Fin n`, the small groups given by their tables,
+ℤ/n, the re-tabulated groups, the quotients, the units of ℤ/p and of a
+finite field, and GL_n(F) and SL_n(F), each at the group and at a
+subgroup of it taken as a group.  [`probes/README.md`] has the table, 46
+groups against eight probes; this section says how to read it.
+
+The doubling has one mechanism everywhere.  Agda's fast reduction
+machine evaluates by need: a factor that occurs in several places is
+evaluated once and shared.  When the machine hands its result back as a
+term the sharing is lost, the evaluated factor is written out in every
+place it occurs, and the conversion check walks every copy.  The same
+blowup is Agda's issue [agda#4060], open since 2019, where it was traced
+to evaluation by need and the option `--call-by-name` was added, which
+turns the sharing off.  So a comparison costs the number of copies,
+which doubles with each factor, times the size of what a product is
+stuck on at the construction.  The sizes are as follows:
+
++  **Nothing, where the operations are variables or opaque names**: an
+   arbitrary group, a `FinGroup` record, a group from its laws, a table
+   group with its table a parameter, Sym(m), and a quotient of any of
+   these, whose operations are the group's own.  Every probe is under
+   10 ms.
++  **The table, where a group is given by one**.  A product of two
+   variables is a lookup that cannot proceed.  Over a table of 36
+   entries or fewer every product is under 10 ms; over A₅'s table of
+   3,600 two factors take 59 ms and five 1.4 s.
++  **The proofs of membership, in a subgroup taken as a group**.  An
+   element is a pair, and the proof in a product names both factors, so
+   a subgroup multiplies what its group costs: tens of milliseconds
+   where the group costs nothing (40 ms for five factors in a subgroup
+   of Sym(m)), 0.3 to 2.2 s for five factors in a subgroup of a small
+   group given by its table, and a heap of 4 GB at three factors in a
+   subgroup of A₅.
++  **The construction's own computation**, where a product is more than
+   a lookup: the index map applied to a product of two enumerated
+   elements (a re-tabulated Sym(m): 2.4 s for two factors, no answer in
+   a minute for four); a remainder carried with the proofs of its bounds
+   (the units of ℤ/p, cheap themselves, 12 s at five factors in a
+   subgroup); a proof about determinants (SL_n(F), the subgroup of
+   GL_n(F) whose members carry det g = 1: 0.6 s at two factors, no
+   answer in a minute at four).  GL_n(F) itself is cheap, 23 ms at five
+   factors: its two proofs are irrelevant fields (ADR 0003).
+
+Two controls bear this out.  With `--call-by-name` in the probe module's
+own pragma, every probe at a group given by its table, at ℤ/n and at
+their subgroups took 10 ms or less, A₅ and its subgroup included, and
+those of SL_n(F) 37 to 298 ms; what is left is the construction's own
+computation (a re-tabulated Sym(m) still gave no answer in two
+minutes).  And at a view of the group on the same setoid with its three
+operations behind `opaque` (`Scratch.Sealed`, a prototype), every probe
+of the slowest rows is under 10 ms: A₅, a subgroup of it, a subgroup of
+S₃ and of ℤ/6, and Sym(3) re-tabulated.  Neither is a remedy as it
+stands: the first is an option of the module that compares, slows a
+module that computes, and is refused by the options check; the second is
+what agda-algebras' sealed views are to give ([agda-algebras#658]), and
+what William chose on 2026-12-21: no construction is changed, and issue
+[#66] adopts the view once it is pinned (ADR 0001, decision 19).
+
+The implicit lemmas fail for a reason of their own.  To apply `∼-sym`
+with its elements left out, Agda must read a and b off the statement
+a⁻¹b ∈ K.  Where the product is a variable or an opaque name it can;
+where the product unfolds it cannot, and it leaves the elements, or
+constraints on them, unsolved.  So `∼-sym` and `∼-trans` do not check
+with their elements implicit at any group given by a table, at ℤ/n, at
+the units or at GL_n(F), and do at the sealed view of each.
+
+### 10.2 What a module over a group takes
+
+Issue [#59] also reported a copy of `AsGroup.asGroup` that took 33.9 s
+where the library's own took 1.8 s, with the same carrier, operations
+and laws: its module took a group, a predicate and a proof, where
+`AsGroup` takes a finite group and a decidable subgroup.  The cause is
+the parameter, and it is the same sharing.  A module's parameter is one
+shared value among its uses.  A group is a pair, the algebra and its
+laws, so a product through the module evaluates the parameter, and the
+machine then writes the evaluated group out wherever the parameter
+occurs in the result: in the type of every element and of every proof
+of membership.  A `FiniteGroup` such as `Sym m` is defined by a record
+expression, which Agda reads as a definition by copatterns: it does not
+reduce until one of its fields is asked for.  So it is written out as
+`Sym m`, and each use inside the module projects the group afresh, with
+nothing shared to copy.
+
+`Scratch.Parameter` shows it from both sides, with copies that differ
+in one thing each.  The library's own `asGroup`, given a finite group
+that reduces to its constructor, is as slow as the issue's copy (59.4 s
+against 34.3 s at `cf8c969`, where the library's as it is takes 2.4 s);
+and the issue's copy, given Sym(m)'s group behind a definition by
+copatterns, is faster than the library's (1.2 s).  With
+`--no-fast-reduce` or `--call-by-name` in the probe module every copy
+takes 12 ms or less.  The gap is 14 times at `cf8c969`, 14 times with
+the permutations' proofs irrelevant, and 1.8 times with Sym(n)'s
+operations opaque too.
+
+So the library's modules already have the cheaper shape: a module over
+a group takes a `FiniteGroup`, since it needs the enumeration, and a
+finite group is defined by a record expression, which does not reduce
+on its own.  agda-algebras' modules take a `Group` (`Group-Op 𝒢`,
+`Coset 𝒢 K isK`) and are given `FiniteGroup.group 𝔾`, which is part of
+what the probes above pay for.  This is a finding and no rule (ADR 0001,
+decision 21): the cost shows only where a module is applied at a
+concrete group and compared there, it is 24 ms against 13 ms now that
+Sym(n)'s operations are opaque, it vanishes at a sealed view, and a
+lemma that needs no enumeration is rightly stated over a group.
+
 ## References
 
 +  [Aschbacher]: M. Aschbacher, *Finite Group Theory*, 2nd ed., Cambridge
@@ -866,6 +974,11 @@ the rule that follows.
 
 [ADR 0001]: ../adr/0001-finite-groups.md
 [#58]: https://github.com/ualib/agda-groups/issues/58
+[#59]: https://github.com/ualib/agda-groups/issues/59
+[#66]: https://github.com/ualib/agda-groups/issues/66
+[`probes/README.md`]: ../../probes/README.md
+[agda#4060]: https://github.com/agda/agda/issues/4060
+[agda-algebras#658]: https://github.com/ualib/agda-algebras/pull/658
 [#63]: https://github.com/ualib/agda-groups/issues/63
 [agda-algebras#654]: https://github.com/ualib/agda-algebras/issues/654
 [`GITHUB_PROJECT.md`]: ../GITHUB_PROJECT.md
