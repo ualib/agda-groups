@@ -62,6 +62,8 @@ group is Sym(n) of `Groups.Permutations.Symmetric`, on the positions
 
 `Groups.Permutations.Cayley` is the case of G acting on itself by left
 translations, with an image decided without a search.
+`Groups.Permutations.Induced` compares the action of G on X with the
+natural action of the image.
 
 <!--
 ```agda
