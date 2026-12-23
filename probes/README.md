@@ -61,6 +61,12 @@ The modules are the following:
    `Groups.Homomorphisms.Quotients`, of an arbitrary finite group, of
    Sym(m), of a subgroup of Sym(m), of S₃ and of ℤ/6 by their tables,
    and a subgroup of Sym(m)/N.
++  `Scratch.Induced`: the induced group of
+   `Groups.Permutations.Induced`, the image of the permutation
+   representation of an action taken as a group: of an arbitrary action
+   of an arbitrary finite group, a subgroup of that image, and the image
+   of D₄ on the cosets of a point stabilizer (issue 55; its rows were
+   measured on 2026-12-23, below).
 +  `Scratch.Units`: the units of ℤ/p of `Groups.Tables.Units`, the units
    of a finite field of `Fields.Basic`, and a subgroup of each.
 +  `Scratch.Linear`: GL_n(F) of `Groups.Linear.Basic` over any finite
@@ -175,6 +181,17 @@ The entries read as follows:
 | GL_n(p) | <10 | <10 | <10 | 26 | <10 | no | no | no |
 | GL₂(2) | <10 | <10 | <10 | 19 | <10 | no | no | no |
 | SL₂(2) | >60 s † | >60 s † | heap, 31 s † | heap, 26 s † | >60 s † | >60 s † | >60 s † | >60 s † |
+| The induced group of an action, group and action arbitrary ‡ | 108 | 583 | 2,026 | 3,987 | 176 | 180 | 306 | 2,779 |
+| a subgroup of it ‡ | 437 | 5.4 s † | 36.6 s † | >60 s † | 729 | 785 | 1,159 | 52.1 s † |
+| The induced group of D₄ on the cosets of a point stabilizer ‡ | >60 s † | >60 s † | heap, 60 s † | >60 s † | >60 s † | >60 s † | >60 s † | >60 s † |
+
+The rows marked ‡ are issue 55's, measured on 2026-12-23 on the same
+laptop on mains power, at the revision that added `Scratch.Induced`:
+the numbers in one pass of `make probe-report` over that module at 02:22
+local time, pinned to one core, with a load average of 1.5 to 2.0, and
+the entries marked † alone, one probe to a module, between 02:15 and
+02:19, four at a time (a load average of about 4), under a timeout of
+60 s and a 4 GB heap.
 
 What the table says is the following:
 
@@ -261,6 +278,35 @@ is until issue 66 gives it a view, are as follows:
    a⁻¹b only where the product does not unfold, so at a group whose
    operations compute `∼-sym` and `∼-trans` are given their elements,
    as `sym-given` does, until the view is pinned.
++  **The induced group of an action, a subgroup of it, and the image of
+   D₄ on its cosets** (issue 55): an element of the image is a
+   permutation with an element g of the group that it is the image of
+   and the equation φ(g) = σ, and a product's element carries the
+   product of the witnesses and the equation of the product.  A single
+   product or a single inverse compares at once; nested, the witnesses
+   and the equations are compared too.  With the equation of a product
+   written out, a chain of `trans` and `cong` through `∙ₛ≡∘ₚ`, a⁻¹b gave
+   no answer in a minute at an arbitrary action.  The library states the
+   three laws as opaque lemmas instead
+   (`Groups.Permutations.Representations`, above `inImage-isSubgroup`),
+   which gives the first row; with the equations recomputed from the
+   decided equality of permutations as well, five factors took 2.6 s,
+   and a subgroup's 60 s, but Agda no longer found the elements of
+   `∼-sym`, `∼-trans` and `∼-congˡ`, so that was not kept.  At a concrete
+   action nothing nested answers: the coset space is enumerated by
+   first members, the witnesses are elements of a subgroup of Sym(4)
+   taken as a group, and the section for Sym(3) on the cosets of ⟨(0 1)⟩
+   exhausted the heap in 40 s as well.  The same remedy as for a
+   subgroup, a sealed view; and whether the equation that an element of
+   an image carries stays relevant is issue 63's question, as it is for
+   a subgroup's proof of membership.  The examples apply each lemma of
+   `Groups.Permutations.Induced` at D₄ with the lemma's own type, where
+   nothing is compared, in milliseconds.
++  **Cayley's image** (`Groups.Permutations.Cayley`), which is built as
+   the induced group was first, with the equations written out, has no
+   section yet: measured alone on 2026-12-23, for an arbitrary finite
+   group, a⁻¹b took 4.4 s there and (ab)c exhausted the 4 GB heap after
+   59 s.
 
 ### With call-by-name in the probe module
 

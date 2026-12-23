@@ -66,7 +66,7 @@ open import Agda.Primitive using () renaming ( Set to Type )
 open import Data.Fin.Base                using  ( Fin )
 open import Data.Fin.Properties          using  () renaming ( _≟_ to _≟ᶠ_ )
 open import Data.Product.Base            using  ( Σ-syntax ; _,_ ; proj₁
-                                                ; proj₂ ; _×_ ; ∃-syntax )
+                                                ; _×_ ; ∃-syntax )
 open import Data.Sum.Base                using  ( inj₁ ; inj₂ )
 open import Function.Bundles             using  ( Func ; Inverse ; _⇔_ ; mk⇔
                                                 ; Equivalence )

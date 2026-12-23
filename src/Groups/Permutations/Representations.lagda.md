@@ -140,8 +140,7 @@ open import Groups.Permutations.Orbits     using  ( module Stabilizers )
 open import Groups.Permutations.Symmetric  using  ( Perm ; perm ; images
                                                   ; _∘ₚ_ ; idₚ ; symGroup
                                                   ; Sym ; ι ; _⟨$⟩_ ; _∙ₛ_
-                                                  ; εₛ ; ∙ₛ≡∘ₚ ; εₛ≡idₚ
-                                                  ; ⁻¹ₛ≡⁻¹ )
+                                                  ; εₛ ; _⁻¹ₛ ; εₛ≡idₚ )
                                            renaming ( setoid to permSetoid
                                                     ; _≈_ to _≈ₚ_
                                                     ; _≟_ to _≟ₚ_
@@ -153,7 +152,7 @@ open import Groups.Subgroups.Group         using  ( module AsGroup )
 
 private variable α ρ ξ ℓ : Level
 
-open FiniteSetoid using ( size ; enum ; idx ; enum-idx ; idx-cong ; idx-enum )
+open FiniteSetoid using ( size ; enum ; idx ; enum-idx ; idx-cong )
 open Func using () renaming ( to to _⟨$⟩ᶠ_ )
 ```
 -->
@@ -380,9 +379,16 @@ in blocks of their own, as `Groups.Permutations.Cayley`'s do.
 
 The image of φ is the set of the permutations φ(g), g in G: the
 textbook's predicate.  It is a subgroup of Sym(n), since φ preserves
-products, the identity and inverses; its proof steps through `∙ₛ≡∘ₚ`,
-`εₛ≡idₚ` and `⁻¹ₛ≡⁻¹` and stays transparent, since its witnesses are
-read below.  Its decider searches G for a g with φ(g) = σ, comparing
+products, the identity and inverses.  A member of the image is a pair
+of a witness g and the equation φ(g) = σ, and the image is taken as a
+group below, whose elements carry those pairs: so the witness of a
+product is the product of the witnesses, transparent, since it is read
+below, and the equation of a product is one opaque lemma applied to the
+equations of the factors.  With the equations written out (a chain of
+`trans` and `cong` through `∙ₛ≡∘ₚ`), Agda compared two spellings of
+a⁻¹b in the image by the chains, and gave no answer in a minute
+(`probes/README.md`); with a name for each law it compares the
+elements.  Its decider searches G for a g with φ(g) = σ, comparing
 vectors of images: only for a regular action can g be read off σ at one
 point, as `Groups.Permutations.Cayley`'s decider reads it.
 
@@ -391,18 +397,31 @@ point, as `Groups.Permutations.Cayley`'s decider reads it.
   InImage : Pred (Perm (size F)) α
   InImage σ = Σ[ g ∈ G ] (represent g ≈ₚ σ)
 
+  private opaque
+    unfolding _∙ₛ_
+    -- The image's three laws, in the operations of the group Sym(n): the
+    -- equation of a product ...
+    image-∙ : (σ τ : Perm (size F)) (g h : G)
+      → represent g ≈ₚ σ → represent h ≈ₚ τ → represent (g ∙ h) ≈ₚ σ ∙ₛ τ
+    image-∙ σ τ g h p q = trans (represent-∙ g h) (cong₂ _⨁_ p q)
+
+    -- ... of the identity ...
+    image-ε : represent ε ≈ₚ εₛ
+    image-ε = represent-ε
+
+    -- ... and of an inverse.
+    image-⁻¹ : (σ : Perm (size F)) (g : G)
+      → represent g ≈ₚ σ → represent (g ⁻¹) ≈ₚ σ ⁻¹ₛ
+    image-⁻¹ σ g p =
+      trans (permutation-cong (⁻¹-involutive g)) (⁻¹ₚ-cong (represent g) σ p)
+
   -- It is a subgroup of Sym(n).
   inImage-isSubgroup : IsSubgroup (symGroup (size F)) InImage
   inImage-isSubgroup = mkIsSubgroup (symGroup (size F))
     (λ σ≈τ (g , p) → g , trans p σ≈τ)
-    (λ {σ} {τ} (g , p) (h , q) → g ∙ h
-      , trans (represent-∙ g h)
-              (trans (cong₂ _⨁_ p q) (sym (cong images (∙ₛ≡∘ₚ σ τ)))))
-    (ε , trans represent-ε (sym (cong images εₛ≡idₚ)))
-    (λ {σ} (g , p) → g ⁻¹
-      , trans (permutation-cong (⁻¹-involutive g))
-              (trans (⁻¹ₚ-cong (represent g) σ p)
-                     (sym (cong images (⁻¹ₛ≡⁻¹ σ)))))
+    (λ {σ} {τ} (g , p) (h , q) → g ∙ h , image-∙ σ τ g h p q)
+    (ε , image-ε)
+    (λ {σ} (g , p) → g ⁻¹ , image-⁻¹ σ g p)
 
   -- Membership in the image, decided by a search of G.
   inImage? : (σ : Perm (size F)) → Dec (InImage σ)
