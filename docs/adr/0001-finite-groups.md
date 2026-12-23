@@ -757,13 +757,13 @@ The decision's parts are as follows:
    GL_n(F) and SL_n(F) among them.  A lemma is to be applied at such a
    group through a sealed view of it, which agda-algebras'
    [agda-algebras#658] gives a group (`Classical.Sealed.Group`, over a
-   view of any algebra) and which is not yet at this library's pin; the group itself, where the examples compute,
-   stays as it is, and [#66] is to adopt the view.  Until it is pinned,
-   a lemma applied at one of these groups is given its elements, and
-   each row over 200 ms has its reason in the table of
-   [`probes/README.md`].  GL_n(F)'s operations stay transparent, which
-   [ADR 0003] left to [#59]: the group itself costs 23 ms at five
-   factors, its two proofs being irrelevant fields.
+   view of any algebra) and which is not yet at this library's pin; the
+   group itself, where the examples compute, stays as it is, and [#66]
+   is to adopt the view.  Until it is pinned, a lemma applied at one of
+   these groups is given its elements, and each row over 200 ms has its
+   reason in the table of [`probes/README.md`].  GL_n(F)'s operations
+   stay transparent, which [ADR 0003] left to [#59]: the group itself
+   costs 23 ms at five factors, its two proofs being irrelevant fields.
 +  **The guard** (decision 20): `make probe-times` checks each probe
    module under the profile and fails when a definition took more than
    the bound written beside it (`-- bound: N ms`, above a definition or
@@ -1020,11 +1020,11 @@ Open, as follows:
 +  the membership proof that an element of a subgroup taken as a group
    carries, kept relevant (decision 18), with the options it could take
    and several interfaces to choose from, [#63];
-+  agda-algebras' sealed views ([agda-algebras#658], open on 2026-12-21),
-   which give any group a view with its operations behind `opaque`:
-   decision 19 adopts them for applying lemmas at a concrete group once
-   they are released and pinned here ([#66]), and [#63] weighs them
-   among its interfaces.
++  agda-algebras' sealed views ([agda-algebras#658], merged on
+   2026-12-22 and not yet released), which give any group a view with
+   its operations behind `opaque`: decision 19 adopts them for applying
+   lemmas at a concrete group once they are released and pinned here
+   ([#66]), and [#63] weighs them among its interfaces.
 
 For the other constructions and the guard, decided by William on
 2026-12-21, on [#59]'s measurements: the sealed views at the pin, over
