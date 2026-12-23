@@ -8,7 +8,8 @@
 # that a change that makes a lemma slow to apply at a concrete group fails
 # the check instead of showing only in a module's time.
 #
-#   bash scripts/check-probe-times.sh [--report | --bounds] [probes [module.agda ...]]
+#   bash scripts/check-probe-times.sh [--report | --bounds] \
+#     [probes [module.agda ...]]
 #
 # A bound is a line comment of the following form, directly above the
 # declaration it bounds, with only other line comments between them:
@@ -20,12 +21,13 @@
 # nearer (so above the file's own `module ... where` line it is the
 # file's).  The nearest bound wins.  A definition with no type signature
 # takes the bound of the module it is in, unless it is written on one
-# line with `private` (`private 𝒢 = ...`), which a bound may sit above.  The time read is the one Agda's
-# profile prints for the definition's qualified name, which the script
-# derives from the source: the file's module name, the modules around the
-# definition by their indentation (an anonymous one is `_`, as Agda prints
-# it), and the definition's name.  `private`, `opaque`, `abstract` and
-# `instance` blocks add nothing to a name.
+# line with `private` (`private 𝒢 = ...`), which a bound may sit above.
+# The time read is the one Agda's profile prints for the definition's
+# qualified name, which the script derives from the source: the file's
+# module name, the modules around the definition by their indentation (an
+# anonymous one is `_`, as Agda prints it), and the definition's name.
+# `private`, `opaque`, `abstract` and `instance` blocks add nothing to a
+# name.
 #
 # The rules, each of which prints the file it concerns, as follows:
 #
@@ -54,9 +56,10 @@
 # where Agda does; --bounds reads the bounds and runs no Agda, so the
 # check without Agda can refuse a malformed or dangling one.  With
 # PROBE_PRINT=1 the guard prints the listed times as a report does and
-# still holds each to its bound, so that a run's log keeps them.  Variables: AGDA (default agda), PROBE_TIME (the
-# timeout of one module in seconds, default 900), PROBE_HEAP (default 4G),
-# PROBE_BUILD (the directory of the interface files, default _build).
+# still holds each to its bound, so that a run's log keeps them.
+# Variables: AGDA (default agda), PROBE_TIME (the timeout of one module in
+# seconds, default 900), PROBE_HEAP (default 4G), PROBE_BUILD (the
+# directory of the interface files, default _build).
 #
 # scripts/test-check-probe-times.sh holds the cases.  It prints each
 # failure and exits 1, or prints a one-line summary and exits 0; a
