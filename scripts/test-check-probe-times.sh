@@ -207,6 +207,16 @@ module bound-in-telescope "${NOFILE[@]}" "module A (X : Set)" "  -- bound: 100 m
 profile bound-in-telescope
 judge bound-in-telescope "line 6: a bound with no declaration after it"
 
+# A name may begin with any character: one whose first byte is the first
+# byte of an arrow is a definition all the same.
+module name-of-several-bytes "${NOFILE[@]}" "module A (X : Set) where" "  -- bound: 250 ms" "  ∙ˢ-cong : X → X" "  ∙ˢ-cong a = a" "  f : X" "    → X" "  f a = a"
+profile name-of-several-bytes "Scratch.M.A.∙ˢ-cong  134ms "
+judge name-of-several-bytes pass
+
+module name-of-several-bytes-over "${NOFILE[@]}" "module A (X : Set) where" "  -- bound: 100 ms" "  ⁻¹ˢ-cong : X → X" "  ⁻¹ˢ-cong a = a"
+profile name-of-several-bytes-over "Scratch.M.A.⁻¹ˢ-cong  134ms "
+judge name-of-several-bytes-over "Scratch.M.A.⁻¹ˢ-cong: 134 ms, over its bound of 100 ms"
+
 # A module ends where a line begins at its indentation or to its left: the
 # module after it is its sibling, and a block after a nested module is the
 # outer module's.

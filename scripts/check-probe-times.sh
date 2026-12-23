@@ -83,9 +83,11 @@ show=$report
 # being `none` where no bound reaches the definition; "M NAME MS" for the
 # file's module and each module in it, with the bound that reaches its
 # definitions; and "E LINE MESSAGE" for a bound that is malformed or
-# dangling.
+# dangling.  The program reads bytes (LC_ALL=C), so that every awk reads a
+# module alike, whatever the locale: a bracket expression that held a
+# character of several bytes would match its first byte under some.
 bounds() {
-  awk '
+  LC_ALL=C awk '
     function indent(s) { match(s, /^ */); return RLENGTH }
     function flush_pending(    ) {
       if (pending != "") { print "E", pline, "a bound with no declaration after it"; pending = "" }
@@ -136,7 +138,7 @@ bounds() {
       }
       if (line ~ /^[^ ]+ +: / || line ~ /^[^ ]+ +:$/) {
         split(line, w, / +/); name = w[1]
-        if (name !~ /^(open|import|field|private|opaque|abstract|instance|infix|infixl|infixr|variable|unfolding|constructor|syntax|data|pattern)$/ && name !~ /^[({.→]/) {
+        if (name !~ /^(open|import|field|private|opaque|abstract|instance|infix|infixl|infixr|variable|unfolding|constructor|syntax|data|pattern)$/ && name !~ /^[({.]/ && name != "→") {
           b = pending != "" ? pending : inherited(k)
           print "B", qualified(k, name), (b == "" ? "none" : b), NR
           pending = ""
