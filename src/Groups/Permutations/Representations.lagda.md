@@ -43,7 +43,25 @@ group is Sym(n) of `Groups.Permutations.Symmetric`, on the positions
    Sym(n) on `Fin n` is i · σ = σ⁻¹(i), for the same reason, so that
    i · φ(g) is π(g) at i: the action of G on the positions;
 +  **the image**, the set of the φ(g), a decidable subgroup of Sym(n),
-   decided by a search of G that compares vectors of images.
+   decided by a search of G that compares vectors of images;
++  **the kernel**, a normal decidable subgroup of G, decided at the
+   enumerated points; it is the intersection of the point stabilizers
+   (Rose, *A Course on Group Theory*, 4.9), and it is the kernel of φ;
++  **the order of the image**: g and h have one image exactly when they
+   lie in one right coset of the kernel K, so the right cosets of K are
+   in bijection with the image, |image| = |G : K|, and by Lagrange's
+   theorem |G| = |image| |K|;
++  **the first isomorphism theorem for φ**: G/K is isomorphic to the
+   image (Kurzweil and Stellmacher, § 3.1, p. 56; Dixon and Mortimer,
+   § 1.6, for the action on an invariant subset), with G/K the quotient
+   group of `Groups.Homomorphisms.Quotients`;
++  **faithful actions**: faithfulness is decided, it is the Agda
+   Universal Algebra Library's `Faithful` for the action on the
+   positions, and for a faithful action φ is one-to-one, G is isomorphic
+   to the image, and the image has the order of G.
+
+`Groups.Permutations.Cayley` is the case of G acting on itself by left
+translations, with an image decided without a search.
 
 <!--
 ```agda
@@ -141,7 +159,9 @@ setoid X with a decision procedure `_≟_` for its equality, the
 parameters of the module `RepresentationBy`, as they are of
 `Groups.Permutations.Orbits`' `OrbitsBy`.  The module `Representation A
 F`, at the end, is `RepresentationBy` with the equality that X's
-enumeration decides.
+enumeration decides.  Only the kernel's decider asks `_≟_`; for a coset
+space a cheaper one than the enumeration's is at hand
+(`Groups.Permutations.Actions`' `sameRightCoset?`).
 
 <!--
 ```agda
@@ -329,9 +349,9 @@ since (g h)⁻¹ = h⁻¹ g⁻¹ and π reverses products.
 
 So φ is a homomorphism of G into Sym(n), in the Agda Universal Algebra
 Library's sense.  The product of the group Sym(n) is opaque
-(`Groups.Permutations.Symmetric`, `_∙ₛ_`), so the proof that φ preserves
-it unfolds it in a block of its own, as `Groups.Permutations.Cayley`'s
-does.
+(`Groups.Permutations.Symmetric`, `_∙ₛ_`), so the two proofs that read
+it (φ preserves it, and g ↦ φ(g) preserves the image's, below) unfold it
+in blocks of their own, as `Groups.Permutations.Cayley`'s do.
 
 ```agda
   -- φ as a map of setoids.
@@ -357,9 +377,8 @@ does.
 The image of φ is the set of the permutations φ(g), g in G: the
 textbook's predicate.  It is a subgroup of Sym(n), since φ preserves
 products, the identity and inverses; its proof steps through `∙ₛ≡∘ₚ`,
-`εₛ≡idₚ` and `⁻¹ₛ≡⁻¹` and stays transparent, as
-`Groups.Permutations.Cayley`'s does, so that its witnesses can be read.
-Its decider searches G for a g with φ(g) = σ, comparing
+`εₛ≡idₚ` and `⁻¹ₛ≡⁻¹` and stays transparent, since its witnesses are
+read below.  Its decider searches G for a g with φ(g) = σ, comparing
 vectors of images: only for a regular action can g be read off σ at one
 point, as `Groups.Permutations.Cayley`'s decider reads it.
 
@@ -390,6 +409,289 @@ point, as `Groups.Permutations.Cayley`'s decider reads it.
   -- that the action induces.
   image : DecSubgroup (symGroup (size F)) α
   image = (InImage , inImage-isSubgroup) , inImage?
+```
+
+#### The kernel
+
+The kernel of the action is the set of the g that fix every point
+(Isaacs, p. 2: "the set of elements g ∈ G that act trivially on Ω").  It
+is a subgroup by the action's laws, decided at the enumerated points by
+X's equality, and it is the intersection of the point stabilizers (Rose
+4.9), by definition: g is in G_x when x · g ≈ x.
+
+```agda
+  -- g fixes every point.
+  Fixes : Pred G (ξ ⊔ ℓ)
+  Fixes g = ∀ x → x · g ≈ x
+
+  -- The elements that fix every point form a subgroup.
+  fixes-isSubgroup : IsSubgroup 𝒢 Fixes
+  fixes-isSubgroup = mkIsSubgroup 𝒢
+    (λ g≈h f x → ≈trans (·-cong ≈refl (≈ᴳsym g≈h)) (f x))
+    (λ {g} {h} p q x → ≈trans (·-∙ x g h) (≈trans (·-cong (p x) ≈ᴳrefl) (q x)))
+    ·-ε
+    (λ {g} p x → ≈trans (·-cong (≈sym (p x)) ≈ᴳrefl) (·-⁻¹ x g))
+
+  -- Whether g fixes every point, decided at the enumerated points.
+  fixes? : (g : G) → Dec (Fixes g)
+  fixes? g = allˣ?  (λ x≈y p → ≈trans (·-cong (≈sym x≈y) ≈ᴳrefl) (≈trans p x≈y))
+                    (λ x → (x · g) ≟ x)
+
+  -- The kernel of the action.
+  kernel : DecSubgroup 𝒢 (ξ ⊔ ℓ)
+  kernel = (Fixes , fixes-isSubgroup) , fixes?
+
+  -- It is the intersection of the point stabilizers (Rose 4.9).
+  kernel⇔stabilizers : (g : G)
+    → g ∈ set kernel ⇔ (∀ x → g ∈ set (stabilizer x))
+  kernel⇔stabilizers g = mk⇔ id id
+```
+
+The kernel is normal: (x · g) · k = x · g for k in the kernel, so g k g⁻¹
+fixes x.  And it is the kernel of φ, the set of the g with φ(g) the
+identity of Sym(n), since φ(g) is the identity exactly when g⁻¹ acts as 1
+does.
+
+```agda
+  -- The kernel is normal.
+  kernel-normal : IsNormal (set kernel)
+  kernel-normal g {k} f x =
+    ≈trans  (·-∙ x (g ∙ k) (g ⁻¹))
+            (≈trans  (·-cong (≈trans (·-∙ x g k) (f (x · g))) ≈ᴳrefl)
+                     (·-⁻¹ x g))
+
+  private
+    open IsSubgroup fixes-isSubgroup
+      using () renaming  ( respects to K-respects ; ε-closed to K-ε
+                         ; ⁻¹-closed to K-⁻¹ )
+
+    -- g acts as 1 does exactly when g fixes every point.
+    ε-step : ∀ {g} → (∀ x → x · g ≈ x · ε) ⇔ Fixes g
+    ε-step = mk⇔  (λ h x → ≈trans (h x) (·-ε x))
+                  (λ f x → ≈trans (f x) (≈sym (·-ε x)))
+
+    -- g fixes every point exactly when g⁻¹ does.
+    ⁻¹-step : ∀ {g} → Fixes (g ⁻¹) ⇔ Fixes g
+    ⁻¹-step {g} = mk⇔  (λ f → K-respects (⁻¹-involutive g) (K-⁻¹ f)) K-⁻¹
+
+  -- The kernel of the action is the kernel of φ: g fixes every point
+  -- exactly when φ(g) is the identity of Sym(n).
+  kernel⇔represent : (g : G) → g ∈ set kernel ⇔ represent g ≈ₚ εₛ
+  kernel⇔represent g = mk⇔ to from
+    where
+    to : Fixes g → represent g ≈ₚ εₛ
+    to f = trans
+      (Equivalence.from (permutation≈⇔ (g ⁻¹) ε)
+        (Equivalence.from ε-step (Equivalence.from ⁻¹-step f)))
+      (trans permutation-ε (sym (cong images εₛ≡idₚ)))
+
+    from : represent g ≈ₚ εₛ → Fixes g
+    from e = Equivalence.to ⁻¹-step (Equivalence.to ε-step
+      (Equivalence.to (permutation≈⇔ (g ⁻¹) ε)
+        (trans e (trans (cong images εₛ≡idₚ) (sym permutation-ε)))))
+```
+
+φ(g) = φ(h) exactly when g and h lie in one right coset of the kernel,
+that is, when g h⁻¹ fixes every point: x · g⁻¹ ≈ x · h⁻¹ for every x
+says that (x · g) · h⁻¹ ≈ x for every x.
+
+```agda
+  -- g and h have one image exactly when they lie in one right coset of
+  -- the kernel.
+  represent≈⇔ : (g h : G)
+    → represent g ≈ₚ represent h ⇔ g ∙ h ⁻¹ ∈ set kernel
+  represent≈⇔ g h = mk⇔ (λ e → to (Equivalence.to (permutation≈⇔ _ _) e))
+                        (λ f → Equivalence.from (permutation≈⇔ _ _) (from f))
+    where
+    to : (∀ x → x · g ⁻¹ ≈ x · h ⁻¹) → Fixes (g ∙ h ⁻¹)
+    to e x = begin
+      x · (g ∙ h ⁻¹)    ≈⟨ ·-∙ x g (h ⁻¹) ⟩
+      x · g · h ⁻¹      ≈⟨ e (x · g) ⟨
+      x · g · g ⁻¹      ≈⟨ ·-⁻¹ x g ⟩
+      x                 ∎
+
+    from : Fixes (g ∙ h ⁻¹) → ∀ x → x · g ⁻¹ ≈ x · h ⁻¹
+    from f x = begin
+      x · g ⁻¹                  ≈⟨ f (x · g ⁻¹) ⟨
+      x · g ⁻¹ · (g ∙ h ⁻¹)     ≈⟨ ·-∙ (x · g ⁻¹) g (h ⁻¹) ⟩
+      x · g ⁻¹ · g · h ⁻¹       ≈⟨ ·-cong (⁻¹-· x g) ≈ᴳrefl ⟩
+      x · h ⁻¹                  ∎
+```
+
+#### The order of the image
+
+So K g ↦ φ(g) is a bijection of the right coset space of the kernel K
+with the image; its inverse sends a member (σ, g, p) of the image, with
+its witness g, to the coset of g.  The image has as many elements as K
+has right cosets, |image| = |G : K|, and by Lagrange's theorem
+|G| = |image| |K|: the order of the image is |G| divided by the order of
+the kernel, stated without the division.
+
+```agda
+  -- K g ↦ φ(g), a bijection of the right cosets of the kernel with the
+  -- image.
+  cosets↔image : Inverse (rightCosetSetoid kernel) (subsetoid (subsetˢ image))
+  cosets↔image = record
+    { to         = λ g → represent g , g , refl
+    ; from       = λ u → proj₁ (proj₂ u)
+    ; to-cong    = λ {g} {h} → Equivalence.from (represent≈⇔ g h)
+    ; from-cong  = λ {u} {v} e
+                   → Equivalence.to (represent≈⇔ _ _)
+                       (trans  (proj₂ (proj₂ u))
+                               (trans e (sym (proj₂ (proj₂ v)))))
+    ; inverse    =
+        (λ {u} {g} g∼ → trans  (Equivalence.from (represent≈⇔ g _) g∼)
+                               (proj₂ (proj₂ u))) ,
+        (λ {g} {u} e → Equivalence.to (represent≈⇔ _ g)
+                         (trans (proj₂ (proj₂ u)) e))
+    }
+
+  -- The image has as many elements as the kernel has right cosets ...
+  ∣image∣≡indexʳ : ∣ image ∣ˢ ≡ indexʳ kernel
+  ∣image∣≡indexʳ =
+    sym (inverse⇒≡ (rightCosets kernel) (finiteˢ (subsetˢ image)) cosets↔image)
+
+  -- ... which is the index of the kernel ...
+  ∣image∣≡index : ∣ image ∣ˢ ≡ index kernel
+  ∣image∣≡index = trans ∣image∣≡indexʳ (sym (index≡indexʳ kernel))
+
+  -- ... so |G| = |image| |kernel| ...
+  ∣G∣≡∣image∣*∣kernel∣ : order ≡ ∣ image ∣ˢ * ∣ kernel ∣
+  ∣G∣≡∣image∣*∣kernel∣ =
+    trans (lagrangeʳ kernel) (cong (_* ∣ kernel ∣) (sym ∣image∣≡indexʳ))
+
+  -- ... and the order of the image divides the order of G.
+  ∣image∣∣∣G∣ : ∣ image ∣ˢ ∣ order
+  ∣image∣∣∣G∣ = divides ∣ kernel ∣
+    (trans ∣G∣≡∣image∣*∣kernel∣ (*-comm ∣ image ∣ˢ ∣ kernel ∣))
+```
+
+#### G modulo the kernel is isomorphic to the image
+
+The image is a group (`Groups.Subgroups.Group`), and g ↦ φ(g) is a
+homomorphism of G onto it.  It respects the congruence of the kernel,
+and an element (σ, g, p) of the image goes back to the coset of g; so
+the quotient group G/K of `Groups.Homomorphisms.Quotients` is isomorphic
+to the image: the first isomorphism theorem for φ (Kurzweil and
+Stellmacher, § 3.1, p. 56: "G/Ker π is isomorphic to a subgroup of
+S_Ω").
+
+```agda
+  private
+    -- The algebra of the image, as a group.
+    𝑰 : Algebra α 0ℓ
+    𝑰 = proj₁ (asGroup image)
+
+  -- g goes to φ(g), an element of the image.
+  toImage : Func (FiniteGroup.setoid 𝔾) 𝔻[ 𝑰 ]
+  toImage = record  { to = λ g → represent g , g , refl
+                    ; cong = represent-cong }
+
+  opaque
+    unfolding _∙ₛ_
+    -- g ↦ φ(g) preserves the product of the image, taken as a group.
+    toImage-∙ : Homomorphisms.PreservesProduct 𝒢 (asGroup image) toImage
+    toImage-∙ = represent-∙
+
+  -- It is onto the image ...
+  toImage-onto : IsSurjective toImage
+  toImage-onto {u} = eq (proj₁ (proj₂ u)) (sym (proj₂ (proj₂ u)))
+
+  -- ... so it is a homomorphism of G onto the image.
+  toImage-epi : epi (FiniteGroup.algebra 𝔾) 𝑰
+  toImage-epi = toImage , record
+    { isHom         = proj₂ (Homomorphisms.groupHom  𝒢 (asGroup image) toImage
+                                                     toImage-∙)
+    ; isSurjective  = λ {u} → toImage-onto {u}
+    }
+
+  private
+    module Q = Quotients 𝔾 kernel kernel-normal
+
+  -- The first isomorphism theorem for φ: G/K is isomorphic to the image,
+  -- K the kernel.
+  quotient≅image :
+    Quotients.quotientAlgebra 𝔾 kernel kernel-normal ≅ 𝑰
+  quotient≅image = Isomorphisms.groupIso Q.quotientGroup (asGroup image)
+    (record  { to = toImage ⟨$⟩ᶠ_
+             ; cong = λ {g} {h} → Equivalence.from (represent≈⇔ g h) })
+    (record  { to = λ u → proj₁ (proj₂ u)
+             ; cong = λ {u} {v} → Inverse.from-cong cosets↔image {u} {v} })
+    toImage-∙
+    (λ u → proj₂ (proj₂ u))
+    (λ g → Setoid.refl (rightCosetSetoid kernel) {g})
+```
+
+#### Faithful actions
+
+The action is *faithful* when its kernel is trivial: an element that
+fixes every point is 1 (Dixon and Mortimer, § 1.3; Cameron, § 1.2;
+Isaacs, p. 2).  It is decided as an inclusion of subgroups, and it is
+the Agda Universal Algebra Library's `Faithful` for the action on the
+positions, since an element fixes every point exactly when it fixes
+every position.
+
+```agda
+  -- The action is faithful: its kernel is trivial.
+  Faithful : Type (α ⊔ ρ ⊔ ξ ⊔ ℓ)
+  Faithful = set kernel ⊆ set trivial
+
+  -- Faithfulness is decidable.
+  faithful? : Dec Faithful
+  faithful? = kernel ⊆? trivial
+
+  -- It is agda-algebras' faithfulness of the action on the positions.
+  faithful⇔ : Faithful ⇔ RightAction.Faithful (toRightAction A F)
+  faithful⇔ = mk⇔
+    (λ f {g} h → f {g} (Equivalence.to ε-step (act⇒·≈ (λ i →
+                   trans (h i) (sym (act-ε i))))))
+    (λ f {g} p → f {g} (λ i → trans (·≈⇒act (Equivalence.from ε-step p) i)
+                                    (act-ε i)))
+```
+
+For a faithful action φ is one-to-one, since φ(g) = φ(h) puts g h⁻¹ in
+the kernel; so φ is a monomorphism, G is isomorphic to its image
+(Dixon and Mortimer, § 1.3: "when the action is faithful, the image Im ρ
+is isomorphic to G"; Aschbacher, § 4), g going to φ(g) and (σ, g, p)
+back to g, and the image has the order of G.
+
+```agda
+  module _ (faithful : Faithful) where
+
+    -- φ is one-to-one ...
+    represent-injective : IsInjective representᶠ
+    represent-injective {g} {h} e =
+      x∙y⁻¹≈ε⇒x≈y g h (faithful (Equivalence.to (represent≈⇔ g h) e))
+
+    -- ... so the representation is a monomorphism ...
+    representation-mon : mon (FiniteGroup.algebra 𝔾) (proj₁ (symGroup (size F)))
+    representation-mon =
+      Homomorphisms.groupMon  𝒢 (symGroup (size F)) representᶠ represent-∙ₛ
+                              represent-injective
+
+    -- ... G is isomorphic to the image ...
+    faithful⇒≅ : FiniteGroup.algebra 𝔾 ≅ 𝑰
+    faithful⇒≅ = Isomorphisms.groupIso 𝒢 (asGroup image) toImage
+      (record  { to = λ u → proj₁ (proj₂ u)
+               ; cong = λ {u} {v} e → represent-injective
+                   (trans  (proj₂ (proj₂ u))
+                           (trans e (sym (proj₂ (proj₂ v))))) })
+      toImage-∙
+      (λ u → proj₂ (proj₂ u))
+      (λ _ → ≈ᴳrefl)
+
+    -- ... and the image has the order of G.
+    faithful⇒∣image∣≡∣G∣ : ∣ image ∣ˢ ≡ order
+    faithful⇒∣image∣≡∣G∣ =
+      trans  (sym (*-identityʳ ∣ image ∣ˢ))
+             (trans (cong (∣ image ∣ˢ *_) (sym ∣kernel∣≡1))
+                    (sym ∣G∣≡∣image∣*∣kernel∣))
+      where
+      ∣kernel∣≡1 : ∣ kernel ∣ ≡ 1
+      ∣kernel∣≡1 =
+        trans  (H≐K⇒∣H∣≡∣K∣ kernel trivial
+                 (faithful , λ g≈ε → K-respects (≈ᴳsym g≈ε) K-ε))
+               ∣trivial∣≡1
 ```
 
 The representation of A on the finite setoid X, with the equality that
