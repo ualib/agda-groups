@@ -74,9 +74,11 @@ its finite structure and its decider by the library's own names
 modules opened without their parameters), abbreviated by a `let`, which
 Agda expands in place.  Written through names opened at 𝔾, the
 isomorphism of G modulo the core with the image took 11 s to check, and
-the transitivity of the image exhausted a 3 GB heap; so written, each
-takes milliseconds.  A statement of these results at a concrete group
-writes the same names.
+the three statements after it (the transitivity of the image, its point
+stabilizer, and the isomorphism for a core-free subgroup) exhausted a
+3 GB heap between them; so written, the slowest takes a third of a
+second.  A statement of these results at a concrete group writes the
+same names, or takes the lemma's own type.
 
 <!--
 ```agda
