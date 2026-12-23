@@ -219,10 +219,10 @@ The view is a prototype: the library has none.  agda-algebras' pull
 request 658 adds one for any algebra (`Setoid.Algebras.Sealed`) and, for
 a group, `Classical.Sealed.Group`'s, with the lemmas that move a product,
 a subgroup and a decidable subgroup between a group and its view, which
-the prototype lacks; it is not yet at this library's pin.  William decided on 2026-12-21 to change no
-construction and to apply lemmas at a concrete group through that view
-once it is released and pinned (ADR 0001, § 10, decision 19); issue 66
-is to adopt it.
+the prototype lacks; it is not yet at this library's pin.  William
+decided on 2026-12-21 to change no construction and to apply lemmas at a
+concrete group through that view once it is released and pinned (ADR
+0001, § 10, decision 19); issue 66 is to adopt it.
 
 ### The rows over 200 ms
 
