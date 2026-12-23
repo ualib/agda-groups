@@ -30,7 +30,8 @@ re-exports the modules of its directory, as follows:
    theorem;
 +  `Groups.Sylow`: the divisors of a power of a prime, p-groups and
    p-subgroups, the count of the fixed points of a p-group acting on a
-   finite setoid modulo p, and the center of a p-group;
+   finite setoid modulo p, the center of a p-group, and Cauchy's
+   theorem;
 +  `Groups.Factorization`: a finite group G = AB as the product of two
    subgroups: the order criterion, the conjugates and the overgroups of
    the factors, the transitive actions of one factor on the cosets of

@@ -136,13 +136,18 @@ groups of matrices are built over are the barrels `Fields` and
    `Groups.Permutations.Examples.Bipartition`;
 +  p-groups: `Groups.Sylow.PrimePowers` (the divisors of a power of a
    prime, powers of a prime decided, and a test that a number is not
-   one) and `Groups.Sylow.PGroups`
+   one), `Groups.Sylow.PGroups`
    (p-groups and p-subgroups, decided; subgroups and quotients of
    p-groups; the orbits of a p-group; |X| ≡ |Fix(P)| (mod p) for a
    p-group P acting on a finite setoid X, and its forms for a p-group and
    a p-subgroup; and a nontrivial normal subgroup of a p-group meets its
-   center), with the evaluations in `Groups.Sylow.Examples.PrimePowers`
-   and `Groups.Sylow.Examples.PGroups`;
+   center) and `Groups.Sylow.Cauchy` (Cauchy's theorem, by McKay's proof:
+   ℤ/p rotating the p-tuples whose product is 1; a finite group is a
+   p-group exactly when the order of each of its elements is a power of
+   p; an elementary abelian subgroup is a p-subgroup; and an element
+   whose order is a primitive prime divisor of aⁿ − 1 that divides
+   |G|), with the evaluations in `Groups.Sylow.Examples.PrimePowers`,
+   `Groups.Sylow.Examples.PGroups` and `Groups.Sylow.Examples.Cauchy`;
 +  factorizations of a finite group G = AB by two subgroups:
    `Groups.Factorization.Basic` (G = AB decided; the order criterion;
    the conjugates of the factors, and no factorization by a proper
