@@ -756,8 +756,8 @@ The decision's parts are as follows:
    re-tabulated Sym(m), a subgroup of the units of ℤ/p, a subgroup of
    GL_n(F) and SL_n(F) among them.  A lemma is to be applied at such a
    group through a sealed view of it, which agda-algebras'
-   [agda-algebras#658] gives every structure and which is not yet at
-   this library's pin; the group itself, where the examples compute,
+   [agda-algebras#658] gives a group (`Classical.Sealed.Group`, over a
+   view of any algebra) and which is not yet at this library's pin; the group itself, where the examples compute,
    stays as it is, and [#66] is to adopt the view.  Until it is pinned,
    a lemma applied at one of these groups is given its elements, and
    each row over 200 ms has its reason in the table of
