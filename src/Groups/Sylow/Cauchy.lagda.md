@@ -57,7 +57,10 @@ Its corollaries are the following:
    `ElementaryAbelian p H` (`Groups.Subgroups.Notions`) asks that H be
    abelian with xᵖ = 1 for every x in H, and Aschbacher's definition
    (§ 1) that H be an abelian p-group of exponent p; the order of each
-   element of H divides p, so it is 1 or p, and H is a p-group.
+   element of H divides p, so it is 1 or p, and H is a p-group;
++  **an element of order r**, for a primitive prime divisor r of aⁿ − 1
+   (`Groups.Arithmetic.PrimitiveDivisors`) that divides |G|: Cauchy's
+   theorem at the prime r.
 
 <!--
 ```agda
@@ -112,6 +115,8 @@ open import Classical.Structures.Group.Subgroups
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Arithmetic.Basic      using  ( ∃prime≢∣ )
+open import Groups.Arithmetic.PrimitiveDivisors
+                                         using  ( PrimitivePrimeDivisor )
 open import Groups.Finite.Group          using  ( FiniteGroup )
 open import Groups.Finite.Setoid         using  ( FiniteSetoid ; transport
                                                 ; size-unique )
@@ -558,6 +563,20 @@ order a power of p (Rotman, Corollary 4.3).
       let  q , pr-q , q≢p , q∣  = ∃prime≢∣ pr 0<order ¬pg
            g , ord≡q            = cauchy pr-q q∣
       in   q≢p (prime-powerOf pr pr-q (subst (PowerOf p) ord≡q (h g)))
+```
+
+#### An element of order a primitive prime divisor
+
+A primitive prime divisor r of aⁿ − 1
+(`Groups.Arithmetic.PrimitiveDivisors`) is a prime, so a finite group
+whose order r divides has an element of order r.
+
+```agda
+  -- A finite group whose order a primitive prime divisor r of aⁿ − 1 divides
+  -- has an element of order r.
+  ppd⇒element : ∀ {a n r} → PrimitivePrimeDivisor a n r → r ∣ order
+    → ∃[ g ] ord g ≡ r
+  ppd⇒element (pr , _) = cauchy pr
 ```
 
 #### Elementary abelian subgroups
