@@ -61,7 +61,9 @@ group is Sym(n) of `Groups.Permutations.Symmetric`, on the positions
    to the image, and the image has the order of G.
 
 `Groups.Permutations.Cayley` is the case of G acting on itself by left
-translations, with an image decided without a search.
+translations, with an image decided without a search;
+`Groups.Permutations.CosetRepresentations` relates the two, and applies
+this module to G acting on the cosets of a subgroup.
 `Groups.Permutations.Induced` compares the action of G on X with the
 natural action of the image.
 
