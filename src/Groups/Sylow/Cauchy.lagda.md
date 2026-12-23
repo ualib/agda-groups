@@ -10,14 +10,14 @@ author: "the agda-groups development team"
 
 This is the `Groups.Sylow.Cauchy` module of the agda-groups library.
 
-It builds the set and the action of J. H. McKay's proof of **Cauchy's
-theorem** (Kurzweil and Stellmacher 3.2.1; Isaacs 1.9; Rotman 4.2;
-Aschbacher, Exercise 2.3): if a prime p divides the order of a finite
-group G, then G has an element of order p.  Kurzweil and Stellmacher
-give the proof for 3.2.1 (p. 63), Rotman gives it after his proof of 4.2
-by the class equation (p. 74), and Isaacs sets it in Problem 1A.8 (he
-proves 1.9 from Sylow's theorem).  It needs neither quotients nor the
-class equation, and it runs as follows:
+**Cauchy's theorem** (Kurzweil and Stellmacher 3.2.1; Isaacs 1.9; Rotman
+4.2; Aschbacher, Exercise 2.3): if a prime p divides the order of a
+finite group G, then G has an element of order p.  The proof is
+J. H. McKay's, as Kurzweil and Stellmacher give it for 3.2.1 (p. 63), as
+Rotman gives it after his proof of 4.2 by the class equation (p. 74), and
+as Isaacs sets it in Problem 1A.8 (he proves 1.9 from Sylow's theorem).
+It needs neither quotients nor the class equation, and it runs as
+follows:
 
 +  **The set Ω** of the p-tuples (x₀, ..., xₚ₋₁) of elements of G with
    x₀ ⋯ xₚ₋₁ = 1.  The entries x₁, ..., xₚ₋₁ can be chosen freely, and
@@ -36,11 +36,23 @@ class equation, and it runs as follows:
    and x has order p (`Groups.Subgroups.Cyclic`'s `ord≡prime`).
 
 The module states the set and its action for the n-tuples of every
-n ≥ 1, as Isaacs' Problem 1A.8(a) does; the theorem takes n prime.  Ω is
-a decidable subset of the n-tuples, acted on as an invariant subset; as
-a finite setoid it is enumerated by the (n − 1)-tuples, along the
-bijection that counts it, so that a search of Ω at a concrete group
-walks |G|ⁿ⁻¹ tuples, and never the table of Ω over all |G|ⁿ.
+n ≥ 1, as Isaacs' Problem 1A.8(a) does, and takes n prime only in the
+theorem.  Ω is a decidable subset of the n-tuples, acted on as an
+invariant subset; as a finite setoid it is enumerated by the
+(n − 1)-tuples, along the bijection that counts it, so that the search
+for a fixed point at a concrete group walks |G|ⁿ⁻¹ tuples, and never the
+table of Ω over all |G|ⁿ.
+
+Its corollaries are the following:
+
++  **a subgroup of order p**, the one the element generates (the second
+   clause of Kurzweil and Stellmacher 3.2.1);
++  **the two definitions of a p-group agree** (Rotman, Corollary 4.3;
+   Kurzweil and Stellmacher, § 1.1, p. 9, and Isaacs, § 1B, p. 8, without
+   a number): a finite group has a power of p as its order exactly when
+   the order of each of its elements is a power of p.  One direction is
+   Lagrange's theorem; in the other, a prime q ≠ p that divided |G| would
+   be the order of an element.
 
 <!--
 ```agda
@@ -52,22 +64,33 @@ module Groups.Sylow.Cauchy where
 open import Data.Fin.Base                using  ( Fin ; zero ; suc ; toℕ
                                                 ; inject₁ ; fromℕ )
 open import Data.Fin.Properties          using  ( toℕ-injective ; toℕ<n
-                                                ; toℕ-inject₁ ; toℕ-fromℕ )
+                                                ; toℕ-inject₁ ; toℕ-fromℕ
+                                                ; nonZeroIndex )
 open import Data.Nat.Base                using  ( ℕ ; zero ; suc ; _+_ ; _^_
-                                                ; _%_ ; s<s ; nonZero )
+                                                ; _%_ ; _<_ ; s<s ; nonZero
+                                                ; >-nonZero⁻¹ ; nonTrivial⇒≢1 )
+open import Data.Nat.Divisibility        using  ( _∣_ ; ∣m⇒∣m*n )
 open import Data.Nat.DivMod              using  ( m<n⇒m%n≡m ; n%n≡0 )
-open import Data.Nat.Properties          using  ( +-comm )
-open import Data.Product.Base            using  ( Σ ; _,_ ; proj₁ ; proj₂ )
+open import Data.Nat.Primality           using  ( Prime ; ¬prime[0] ; ¬prime[1]
+                                                ; prime⇒irreducible
+                                                ; prime⇒nonTrivial )
+open import Data.Nat.Properties          using  ( +-comm ; *-identityʳ )
+open import Data.Product.Base            using  ( Σ ; _,_ ; proj₁ ; proj₂
+                                                ; ∃-syntax ; _×_ ; map₂ )
+open import Data.Sum.Base                using  ( inj₁ ; inj₂ )
 open import Data.Vec.Functional          using  ( Vector ; head ; tail ; _∷_
                                                 ; replicate )
 open import Function.Base                using  ( _∘_ )
-open import Function.Bundles             using  ( Inverse ; _⇔_ ; mk⇔ )
+open import Function.Bundles             using  ( Inverse ; _⇔_ ; mk⇔
+                                                ; Equivalence )
 open import Level                        using  ( Level )
 open import Relation.Binary.Bundles      using  ( Setoid )
 open import Relation.Binary.Definitions  using  ( Decidable )
 open import Relation.Binary.PropositionalEquality
                                          using  ( _≡_ ; refl ; sym ; trans
                                                 ; cong ; subst )
+open import Relation.Nullary.Decidable   using  ( decidable-stable )
+open import Relation.Nullary.Negation    using  ( ¬_ ; contradiction )
 open import Relation.Unary               using  ( _∈_ )
 
 import Algebra.Bundles                as Std
@@ -81,6 +104,7 @@ open import Classical.Structures.Group.Basic
                                      using  ( Group ; module Group-Op )
 
 -- Imports from agda-groups ----------------------------------------------------
+open import Groups.Arithmetic.Basic      using  ( ∃prime≢∣ )
 open import Groups.Finite.Group          using  ( FiniteGroup )
 open import Groups.Finite.Setoid         using  ( FiniteSetoid ; transport
                                                 ; size-unique )
@@ -89,7 +113,13 @@ open import Groups.Finite.Subset         using  ( DecSubset ; subsetoid
 open import Groups.Finite.Sum            using  ( _^ᶠ_ ; size-^ᶠ )
 open import Groups.Permutations.Actions  using  ( Action ; onInvariant )
 open import Groups.Permutations.Orbits   using  ( module OrbitsBy )
+open import Groups.Subgroups.Basic       using  ( module Subgroups )
+open import Groups.Subgroups.Cyclic      using  ( module Cyclic )
 open import Groups.Subgroups.Notions     using  ( module Notions )
+open import Groups.Sylow.PGroups         using  ( IsPGroup
+                                                ; module PGroupAction )
+open import Groups.Sylow.PrimePowers     using  ( PowerOf ; powerOf? ; ∣-powerOf
+                                                ; powerOf∧≢1⇒p∣ )
 open import Groups.Tables.Cyclic         using  ( ℤ/_ ; _+ₘ_ ; 0ₘ ; 1ₘ ; toℕ-mod
                                                 ; %-+ʳ ; +ₘ-assoc ; +ₘ-comm
                                                 ; +ₘ-identityˡ ; +ₘ-identityʳ
@@ -360,4 +390,164 @@ product is xⁿ (agda-stdlib's `sum-replicate`).
   replicate∈Ω⇔ : (x : Carrier) → replicate (suc k) x ∈ set Ω ⇔ x ^ⁿ suc k ≈ ε
   replicate∈Ω⇔ x = mk⇔  (≈trans (≈sym (sum-replicate (suc k))))
                         (≈trans (sum-replicate (suc k)))
+```
+
+#### Cauchy's theorem
+
+Everything in this part is about one finite group 𝔾, the parameter of
+the module `Cauchy`.
+
+<!--
+```agda
+module Cauchy (𝔾 : FiniteGroup α ρ) where
+  private
+    -- The underlying group of 𝔾.
+    𝒢 : Group α ρ
+    𝒢 = FiniteGroup.group 𝔾
+
+  open FiniteGroup 𝔾  using  ( Carrier ; setoid ; order ; idx )
+  open Setoid setoid  using  ( _≈_ )
+                      renaming ( refl to ≈refl ; trans to ≈trans )
+  open Group-Op 𝒢     using  ( ε )
+  open Subgroups 𝔾    using  ( ∣_∣ )
+  open Cyclic 𝔾       using  ( ord ; cyclic ; ord≡prime ; ord∣∣G∣
+                             ; ∣cyclic∣≡ord )
+  open Notions 𝔾      using  ( _^ⁿ_ )
+```
+-->
+
+Let p = k + 2 be a prime that divides |G|, and take the tuples of p
+entries, `Rotation 𝔾 (suc k)`.  ℤ/p has order p = p¹, so it is a
+p-group, and p divides |Ω| = |G| |G|ᵏ.  The tuple (1, ..., 1) lies in Ω
+and is fixed, so the count of fixed points (`Groups.Sylow.PGroups`'
+`p∣size⇒fixed≉`) finds a fixed member of Ω other than (1, ..., 1), by a
+search of Ω's enumeration.  It is constant, (g, ..., g), and lies in Ω,
+so gᵖ = 1; and g ≠ 1, since the tuple is not (1, ..., 1).  So g has
+order p.
+
+```agda
+  private
+    module McKay {k : ℕ} (pr : Prime (suc (suc k))) (p∣ : suc (suc k) ∣ order)
+      where
+      open Rotation 𝔾 (suc k)
+        using  ( tuples ; Ω ; Ωᶠ ; ∣Ωᶠ∣≡∣G∣^k ; rotationΩ ; _≟Ω_
+               ; fixed⇔constant ; replicate∈Ω⇔ )
+      open Setoid tuples  using  () renaming ( Carrier to Tuple ; _≈_ to _≋_ )
+      open Sum (Std.Group.monoid ⟨ 𝒢 ⟩ᵍᵖ)  using  ( sum-replicate-zero )
+      open OrbitsBy rotationΩ Ωᶠ _≟Ω_  using  ( fixedPoints )
+      open DecSubset      using  ( set ; respects )
+
+      -- The prime.
+      p : ℕ
+      p = suc (suc k)
+
+      -- ℤ/p is a p-group, of order p¹.
+      ℤ/p-pGroup : IsPGroup p (ℤ/ p)
+      ℤ/p-pGroup = 1 , sym (*-identityʳ p)
+
+      open PGroupAction pr {ℤ/ p} ℤ/p-pGroup rotationΩ Ωᶠ _≟Ω_
+        using  ( p∣size⇒fixed≉ )
+
+      -- p divides |Ω| = |G| |G|ᵏ.
+      p∣∣Ω∣ : p ∣ size Ωᶠ
+      p∣∣Ω∣ = subst (p ∣_) (sym ∣Ωᶠ∣≡∣G∣^k) (∣m⇒∣m*n (order ^ k) p∣)
+
+      -- (1, ..., 1), a member of Ω ...
+      one : Σ Tuple (set Ω)
+      one = replicate p ε , sum-replicate-zero p
+
+      -- ... fixed by every rotation.
+      one-fixed : one ∈ set fixedPoints
+      one-fixed j i = ≈refl
+
+      -- A fixed member of Ω other than (1, ..., 1), found by a search.
+      found : ∃[ u ] (u ∈ set fixedPoints × ¬ (u .proj₁ ≋ one .proj₁))
+      found = p∣size⇒fixed≉ p∣∣Ω∣ {one} one-fixed
+
+      -- Its first entry ...
+      g : Carrier
+      g = head (found .proj₁ .proj₁)
+
+      -- ... is each of its entries ...
+      constant : ∀ i → found .proj₁ .proj₁ i ≈ g
+      constant =
+        Equivalence.to (fixed⇔constant (found .proj₁)) (found .proj₂ .proj₁)
+
+      -- ... so gᵖ = 1, since the tuple lies in Ω ...
+      g^p≈ε : g ^ⁿ p ≈ ε
+      g^p≈ε = Equivalence.to  (replicate∈Ω⇔ g)
+                              (respects Ω constant (found .proj₁ .proj₂))
+
+      -- ... and g ≠ 1, since the tuple is not (1, ..., 1).
+      g≉ε : ¬ g ≈ ε
+      g≉ε g≈ε = found .proj₂ .proj₂ λ i → ≈trans (constant i) g≈ε
+
+      -- So g has order p.
+      ord-g : ord g ≡ p
+      ord-g = ord≡prime g pr g^p≈ε g≉ε
+
+  -- Cauchy's theorem (Kurzweil and Stellmacher 3.2.1; Isaacs 1.9; Rotman 4.2;
+  -- Aschbacher, Exercise 2.3): if a prime p divides |G|, then G has an element
+  -- of order p.
+  cauchy : ∀ {p} → Prime p → p ∣ order → ∃[ g ] ord g ≡ p
+  cauchy {zero}         pr _   = contradiction pr ¬prime[0]
+  cauchy {suc zero}     pr _   = contradiction pr ¬prime[1]
+  cauchy {suc (suc k)}  pr p∣  = McKay.g pr p∣ , McKay.ord-g pr p∣
+```
+
+The element generates a subgroup of order p, since the order of an
+element is the order of the cyclic subgroup it generates
+(`Groups.Subgroups.Cyclic`'s `∣cyclic∣≡ord`).
+
+```agda
+  -- In particular G has a subgroup of order p (Kurzweil and Stellmacher
+  -- 3.2.1).
+  cauchy-subgroup : ∀ {p} → Prime p → p ∣ order → ∃[ g ] ∣ cyclic g ∣ ≡ p
+  cauchy-subgroup pr p∣ =
+    map₂ (λ {g} e → trans (∣cyclic∣≡ord g) e) (cauchy pr p∣)
+```
+
+#### The two definitions of a p-group
+
+In a p-group the order of every element is a power of p, since it
+divides the order of the group (Lagrange's theorem,
+`Groups.Subgroups.Cyclic`'s `ord∣∣G∣`).  Conversely, let the order of
+every element of G be a power of p.  Whether |G| is a power of p is
+decided (`Groups.Sylow.PrimePowers`' `powerOf?`); if it is not, then
+some prime q ≠ p divides |G| (`Groups.Arithmetic.Basic`'s `∃prime≢∣`),
+and Cauchy's theorem gives an element of order q, a prime that is a
+power of p and so is p.  So Rotman's p-groups, the groups in which
+every element has a power of p as its order, are the finite groups of
+order a power of p (Rotman, Corollary 4.3).
+
+```agda
+  private
+    -- A prime q that is a power of a prime p is p.
+    prime-powerOf : ∀ {p q} → Prime p → Prime q → PowerOf p q → q ≡ p
+    prime-powerOf pr pr-q pow
+      with prime⇒irreducible pr-q
+             (powerOf∧≢1⇒p∣ pr pow (nonTrivial⇒≢1 ⦃ prime⇒nonTrivial pr-q ⦄))
+    ... | inj₁ p≡1  =
+      contradiction p≡1 (nonTrivial⇒≢1 ⦃ prime⇒nonTrivial pr ⦄)
+    ... | inj₂ p≡q  = sym p≡q
+
+    -- |G| ≥ 1.
+    0<order : 0 < order
+    0<order = >-nonZero⁻¹ order ⦃ nonZeroIndex (idx ε) ⦄
+
+  -- In a p-group the order of every element is a power of p ...
+  ord-powerOf : ∀ {p} → Prime p → IsPGroup p 𝔾 → ∀ g → PowerOf p (ord g)
+  ord-powerOf pr pg g = ∣-powerOf pr pg (ord∣∣G∣ g)
+
+  -- ... and a finite group is a p-group exactly when that holds (Rotman,
+  -- Corollary 4.3).
+  pGroup⇔ord-powerOf : ∀ {p} → Prime p
+    → IsPGroup p 𝔾 ⇔ (∀ g → PowerOf p (ord g))
+  pGroup⇔ord-powerOf {p} pr = mk⇔ (ord-powerOf pr) from
+    where
+    from : (∀ g → PowerOf p (ord g)) → IsPGroup p 𝔾
+    from h = decidable-stable (powerOf? pr order) λ ¬pg →
+      let  q , pr-q , q≢p , q∣  = ∃prime≢∣ pr 0<order ¬pg
+           g , ord≡q            = cauchy pr-q q∣
+      in   q≢p (prime-powerOf pr pr-q (subst (PowerOf p) ord≡q (h g)))
 ```
