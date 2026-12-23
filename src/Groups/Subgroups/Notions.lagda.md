@@ -232,8 +232,10 @@ For a prime p, a group is **elementary abelian** when it is abelian and
 xᵖ = 1 for every x.  Aschbacher (§ 1) defines an elementary abelian
 p-group as an abelian p-group of exponent p; with p prime, xᵖ = 1 for
 every x makes the order of each element 1 or p, so the group is a p-group
-by Cauchy's theorem (M4-2), and the two definitions agree.  A subgroup is
-elementary abelian when it is so as a group, stated on its elements.
+by Cauchy's theorem, and the two definitions agree:
+`Groups.Sylow.Cauchy`, which builds on this module, proves it as
+`elementaryAbelian⇒pSubgroup`.  A subgroup is elementary abelian when it
+is so as a group, stated on its elements.
 
 ```agda
   -- H is elementary abelian for the prime p.

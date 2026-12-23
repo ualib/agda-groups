@@ -52,7 +52,12 @@ Its corollaries are the following:
    a number): a finite group has a power of p as its order exactly when
    the order of each of its elements is a power of p.  One direction is
    Lagrange's theorem; in the other, a prime q ≠ p that divided |G| would
-   be the order of an element.
+   be the order of an element;
++  **an elementary abelian subgroup is a p-subgroup**: the library's
+   `ElementaryAbelian p H` (`Groups.Subgroups.Notions`) asks that H be
+   abelian with xᵖ = 1 for every x in H, and Aschbacher's definition
+   (§ 1) that H be an abelian p-group of exponent p; the order of each
+   element of H divides p, so it is 1 or p, and H is a p-group.
 
 <!--
 ```agda
@@ -102,6 +107,8 @@ import Data.Vec.Functional.Relation.Binary.Pointwise.Properties as PW
 open import Classical.Bundles.Group  using  ( ⟨_⟩ᵍᵖ )
 open import Classical.Structures.Group.Basic
                                      using  ( Group ; module Group-Op )
+open import Classical.Structures.Group.Subgroups
+                                     using  ( DecSubgroup )
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Arithmetic.Basic      using  ( ∃prime≢∣ )
@@ -115,8 +122,9 @@ open import Groups.Permutations.Actions  using  ( Action ; onInvariant )
 open import Groups.Permutations.Orbits   using  ( module OrbitsBy )
 open import Groups.Subgroups.Basic       using  ( module Subgroups )
 open import Groups.Subgroups.Cyclic      using  ( module Cyclic )
+open import Groups.Subgroups.Group       using  ( module AsGroup )
 open import Groups.Subgroups.Notions     using  ( module Notions )
-open import Groups.Sylow.PGroups         using  ( IsPGroup
+open import Groups.Sylow.PGroups         using  ( IsPGroup ; IsPSubgroup
                                                 ; module PGroupAction )
 open import Groups.Sylow.PrimePowers     using  ( PowerOf ; powerOf? ; ∣-powerOf
                                                 ; powerOf∧≢1⇒p∣ )
@@ -125,7 +133,7 @@ open import Groups.Tables.Cyclic         using  ( ℤ/_ ; _+ₘ_ ; 0ₘ ; 1ₘ ;
                                                 ; +ₘ-identityˡ ; +ₘ-identityʳ
                                                 ; 1^ⁿ-toℕ )
 
-private variable α ρ : Level
+private variable α ρ ℓ : Level
 
 open FiniteSetoid using ( size )
 ```
@@ -550,4 +558,69 @@ order a power of p (Rotman, Corollary 4.3).
       let  q , pr-q , q≢p , q∣  = ∃prime≢∣ pr 0<order ¬pg
            g , ord≡q            = cauchy pr-q q∣
       in   q≢p (prime-powerOf pr pr-q (subst (PowerOf p) ord≡q (h g)))
+```
+
+#### Elementary abelian subgroups
+
+Everything in this part is about one finite group 𝔾, the parameter of
+the module `PSubgroups`, which applies the module `Cauchy` to a
+subgroup taken as a group, and so comes after it.
+
+<!--
+```agda
+module PSubgroups (𝔾 : FiniteGroup α ρ) where
+  private
+    -- The underlying group of 𝔾.
+    𝒢 : Group α ρ
+    𝒢 = FiniteGroup.group 𝔾
+
+  open FiniteGroup 𝔾  using  ( setoid )
+  open Setoid setoid  using  ( _≈_ )
+                      renaming ( refl to ≈refl ; trans to ≈trans )
+  open Group-Op 𝒢     using  ( ∙-cong )
+  open Notions 𝔾      using  ( _^ⁿ_ ; ElementaryAbelian )
+  open AsGroup 𝔾      using  ( asFiniteGroup )
+```
+-->
+
+`Groups.Subgroups.Notions`' `ElementaryAbelian p H` says that p is
+prime, H is abelian, and xᵖ = 1 for every x in H.  Take H as a group
+(`Groups.Subgroups.Group`'s `asFiniteGroup`): a power in it is the power
+in G, so the p-th power of each of its elements is 1, the order of each
+divides p (`Groups.Subgroups.Cyclic`'s `^≈ε⇔ord∣`), and that order is 1
+or p, a power of p.  So H is a p-group, by the corollary above, which is
+to say that H is a p-subgroup of G: an elementary abelian subgroup in
+the library's sense is one in Aschbacher's (§ 1), an abelian p-group of
+exponent p.  The proof does not use that H is abelian.
+
+```agda
+  module _ {p : ℕ} (H : DecSubgroup 𝒢 ℓ) (E : ElementaryAbelian p H) where
+    open ElementaryAbelian E  using  ( prime ; exponent )
+
+    private
+      -- H as a group.
+      ℍ : FiniteGroup _ _
+      ℍ = asFiniteGroup H
+
+      open Notions ℍ  using  () renaming ( _^ⁿ_ to _^ᴴ_ )
+      open Cyclic ℍ   using  () renaming ( ord to ordᴴ ; ^≈ε⇔ord∣ to ^≈ε⇔ordᴴ∣ )
+
+      -- A power in H is the power in G.
+      power : (x : FiniteGroup.Carrier ℍ) (n : ℕ)
+        → (x ^ᴴ n) .proj₁ ≈ x .proj₁ ^ⁿ n
+      power x zero     = ≈refl
+      power x (suc n)  = ∙-cong ≈refl (power x n)
+
+      -- The order of each element of H divides p = p¹, so it is a power of
+      -- p.
+      ordᴴ-powerOf : ∀ x → PowerOf p (ordᴴ x)
+      ordᴴ-powerOf x =
+        ∣-powerOf  prime (1 , sym (*-identityʳ p))
+                   (Equivalence.to  (^≈ε⇔ordᴴ∣ x p)
+                                    (≈trans (power x p) (exponent (x .proj₂))))
+
+    -- An elementary abelian subgroup for the prime p is a p-subgroup.
+    elementaryAbelian⇒pSubgroup : IsPSubgroup p 𝔾 H
+    elementaryAbelian⇒pSubgroup =
+      Equivalence.from (Cauchy.pGroup⇔ord-powerOf ℍ prime) ordᴴ-powerOf
 ```
