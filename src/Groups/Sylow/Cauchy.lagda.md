@@ -1,0 +1,363 @@
+---
+layout: default
+file: "src/Groups/Sylow/Cauchy.lagda.md"
+title: "Groups.Sylow.Cauchy module"
+date: "2026-12-22"
+author: "the agda-groups development team"
+---
+
+### Cauchy's theorem
+
+This is the `Groups.Sylow.Cauchy` module of the agda-groups library.
+
+It builds the set and the action of J. H. McKay's proof of **Cauchy's
+theorem** (Kurzweil and Stellmacher 3.2.1; Isaacs 1.9; Rotman 4.2;
+Aschbacher, Exercise 2.3): if a prime p divides the order of a finite
+group G, then G has an element of order p.  Kurzweil and Stellmacher
+give the proof for 3.2.1 (p. 63), Rotman gives it after his proof of 4.2
+by the class equation (p. 74), and Isaacs sets it in Problem 1A.8 (he
+proves 1.9 from Sylow's theorem).  It needs neither quotients nor the
+class equation, and it runs as follows:
+
++  **The set Ω** of the p-tuples (x₀, ..., xₚ₋₁) of elements of G with
+   x₀ ⋯ xₚ₋₁ = 1.  The entries x₁, ..., xₚ₋₁ can be chosen freely, and
+   they determine x₀, so |Ω| = |G|ᵖ⁻¹, which p divides, since p divides
+   |G| and p − 1 ≥ 1.  (The books let the first p − 1 entries determine
+   the last; `Groups.Finite.Sum` builds a tuple from its first entry and
+   the rest, so here the last p − 1 determine the first.)
++  **The cyclic group ℤ/p acts on Ω by rotation**: j sends
+   (x₀, ..., xₚ₋₁) to (xⱼ, ..., xₚ₋₁, x₀, ..., xⱼ₋₁), whose product is a
+   conjugate of x₀ ⋯ xₚ₋₁ and so is 1.
++  **The fixed points are the constant tuples** (x, ..., x) with xᵖ = 1,
+   and (1, ..., 1) is one of them.  ℤ/p is a p-group, so the number of
+   fixed points is congruent to |Ω| modulo p
+   (`Groups.Sylow.PGroups`), and p divides it; so there is a fixed point
+   other than (1, ..., 1), a tuple (x, ..., x) with xᵖ = 1 and x ≠ 1,
+   and x has order p (`Groups.Subgroups.Cyclic`'s `ord≡prime`).
+
+The module states the set and its action for the n-tuples of every
+n ≥ 1, as Isaacs' Problem 1A.8(a) does; the theorem takes n prime.  Ω is
+a decidable subset of the n-tuples, acted on as an invariant subset; as
+a finite setoid it is enumerated by the (n − 1)-tuples, along the
+bijection that counts it, so that a search of Ω at a concrete group
+walks |G|ⁿ⁻¹ tuples, and never the table of Ω over all |G|ⁿ.
+
+<!--
+```agda
+{-# OPTIONS --without-K --exact-split --safe #-}
+
+module Groups.Sylow.Cauchy where
+
+-- Imports from agda-stdlib ----------------------------------------------------
+open import Data.Fin.Base                using  ( Fin ; zero ; suc ; toℕ
+                                                ; inject₁ ; fromℕ )
+open import Data.Fin.Properties          using  ( toℕ-injective ; toℕ<n
+                                                ; toℕ-inject₁ ; toℕ-fromℕ )
+open import Data.Nat.Base                using  ( ℕ ; zero ; suc ; _+_ ; _^_
+                                                ; _%_ ; s<s ; nonZero )
+open import Data.Nat.DivMod              using  ( m<n⇒m%n≡m ; n%n≡0 )
+open import Data.Nat.Properties          using  ( +-comm )
+open import Data.Product.Base            using  ( Σ ; _,_ ; proj₁ ; proj₂ )
+open import Data.Vec.Functional          using  ( Vector ; head ; tail ; _∷_
+                                                ; replicate )
+open import Function.Base                using  ( _∘_ )
+open import Function.Bundles             using  ( Inverse ; _⇔_ ; mk⇔ )
+open import Level                        using  ( Level )
+open import Relation.Binary.Bundles      using  ( Setoid )
+open import Relation.Binary.Definitions  using  ( Decidable )
+open import Relation.Binary.PropositionalEquality
+                                         using  ( _≡_ ; refl ; sym ; trans
+                                                ; cong ; subst )
+open import Relation.Unary               using  ( _∈_ )
+
+import Algebra.Bundles                as Std
+import Algebra.Properties.Group       as GroupProperties
+import Algebra.Properties.Monoid.Sum  as Sum
+import Data.Vec.Functional.Relation.Binary.Pointwise.Properties as PW
+
+-- Imports from agda-algebras --------------------------------------------------
+open import Classical.Bundles.Group  using  ( ⟨_⟩ᵍᵖ )
+open import Classical.Structures.Group.Basic
+                                     using  ( Group ; module Group-Op )
+
+-- Imports from agda-groups ----------------------------------------------------
+open import Groups.Finite.Group          using  ( FiniteGroup )
+open import Groups.Finite.Setoid         using  ( FiniteSetoid ; transport
+                                                ; size-unique )
+open import Groups.Finite.Subset         using  ( DecSubset ; subsetoid
+                                                ; module Counting )
+open import Groups.Finite.Sum            using  ( _^ᶠ_ ; size-^ᶠ )
+open import Groups.Permutations.Actions  using  ( Action ; onInvariant )
+open import Groups.Permutations.Orbits   using  ( module OrbitsBy )
+open import Groups.Subgroups.Notions     using  ( module Notions )
+open import Groups.Tables.Cyclic         using  ( ℤ/_ ; _+ₘ_ ; 0ₘ ; 1ₘ ; toℕ-mod
+                                                ; %-+ʳ ; +ₘ-assoc ; +ₘ-comm
+                                                ; +ₘ-identityˡ ; +ₘ-identityʳ
+                                                ; 1^ⁿ-toℕ )
+
+private variable α ρ : Level
+
+open FiniteSetoid using ( size )
+```
+-->
+
+#### Adding 1 in ℤ/n
+
+The rotation by one step moves the entry at i + 1 to the place i, and
+the entry at 0 to the last place.  In ℤ/n, for n = k + 1, these are two
+facts about adding 1 (`Groups.Tables.Cyclic`'s `_+ₘ_`): i + 1 is the
+successor of i for an i < k, and k + 1 is 0.  Both follow from the value
+of a + 1, which is the remainder of `suc (toℕ a)`.
+
+```agda
+private
+  module _ {k : ℕ} where
+
+    -- The value of a + 1 in ℤ/n, n = k + 1, is the remainder of suc (toℕ a).
+    toℕ-+1 : (a : Fin (suc k)) → toℕ (a +ₘ 1ₘ) ≡ suc (toℕ a) % suc k
+    toℕ-+1 a =
+      trans  (toℕ-mod (toℕ a + toℕ (1ₘ {suc k})))
+             (trans  (cong (λ z → (toℕ a + z) % suc k) (toℕ-mod 1))
+                     (trans  (%-+ʳ (toℕ a) 1)
+                             (cong (_% suc k) (+-comm (toℕ a) 1))))
+
+    -- For i < k, i + 1 is the successor of i ...
+    inject₁-+1 : (i : Fin k) → inject₁ i +ₘ 1ₘ ≡ suc i
+    inject₁-+1 i =
+      toℕ-injective
+        (trans  (toℕ-+1 (inject₁ i))
+                (trans  (cong (λ z → suc z % suc k) (toℕ-inject₁ i))
+                        (m<n⇒m%n≡m (s<s (toℕ<n i)))))
+
+    -- ... and k + 1 is 0.
+    fromℕ-+1 : fromℕ k +ₘ 1ₘ ≡ zero
+    fromℕ-+1 =
+      toℕ-injective
+        (trans  (toℕ-+1 (fromℕ k))
+                (trans  (cong (λ z → suc z % suc k) (toℕ-fromℕ k))
+                        (n%n≡0 (suc k))))
+```
+
+#### The tuples whose product is 1
+
+Everything in this part is about one finite group 𝔾 and one number k,
+the parameters of the module `Rotation`: the tuples have n = k + 1
+entries, so that n ≥ 1, and a tuple is its first entry and a k-tuple.
+An n-tuple is a function from `Fin n` (agda-stdlib's
+`Data.Vec.Functional`), two tuples are equal when their entries are, and
+the product of a tuple is agda-stdlib's `sum` in the group's monoid,
+written `∏` here: the product of (x₀, x₁, ..., xₖ) is x₀ times the
+product of (x₁, ..., xₖ), by definition.
+
+<!--
+```agda
+module Rotation (𝔾 : FiniteGroup α ρ) (k : ℕ) where
+  private
+    -- The underlying group of 𝔾.
+    𝒢 : Group α ρ
+    𝒢 = FiniteGroup.group 𝔾
+
+  open FiniteGroup 𝔾  using  ( Carrier ; setoid ; finite ; order ; _≟_ )
+  open Setoid setoid  using  ( _≈_ ; reflexive )
+                      renaming  ( refl to ≈refl ; sym to ≈sym
+                                ; trans to ≈trans )
+  open Group-Op 𝒢     using  ( _∙_ ; ε ; _⁻¹ ; ∙-cong ; ⁻¹-cong ; invˡ-law
+                             ; invʳ-law )
+  open GroupProperties ⟨ 𝒢 ⟩ᵍᵖ  using  ( inverseˡ-unique )
+  open Notions 𝔾      using  ( _^ⁿ_ )
+  open Notions (ℤ/ suc k)  using  () renaming ( _^ⁿ_ to _^ᶻ_ )
+  open Sum (Std.Group.monoid ⟨ 𝒢 ⟩ᵍᵖ)
+    using  ( sum-cong-≋ ; sum-replicate ; sum-init-last )
+    renaming ( sum to ∏ )
+  open DecSubset      using  ( set )
+```
+-->
+
+```agda
+  -- The n-tuples of elements of G, for n = k + 1, under entrywise equality.
+  tuples : Setoid α ρ
+  tuples = PW.setoid setoid (suc k)
+
+  open Setoid tuples  using  () renaming ( Carrier to Tuple ; _≈_ to _≋_ )
+
+  -- Ω: the n-tuples (x₀, ..., xₖ) with x₀ ⋯ xₖ = 1, a decidable subset.
+  Ω : DecSubset tuples ρ
+  Ω = record
+    { set       = λ w → ∏ w ≈ ε
+    ; respects  = λ w≋w′ e → ≈trans (≈sym (sum-cong-≋ w≋w′)) e
+    ; decide    = λ w → ∏ w ≟ ε
+    }
+```
+
+A k-tuple v is *completed* to a member of Ω by putting the inverse of
+its product in front: the product of ((∏ v)⁻¹, v₀, ..., vₖ₋₁) is
+(∏ v)⁻¹ (∏ v) = 1.  Dropping the first entry undoes it, and a member w
+of Ω is the completion of its tail, since w₀ times the product of the
+tail is 1.  So Ω corresponds to the k-tuples (`tuples↔Ω`), which is how
+the books count it.
+
+```agda
+  private
+    -- The k-tuple v with the inverse of its product in front.
+    complete : Vector Carrier k → Tuple
+    complete v = (∏ v) ⁻¹ ∷ v
+
+    -- The completion of v lies in Ω.
+    complete∈Ω : (v : Vector Carrier k) → complete v ∈ set Ω
+    complete∈Ω v = invˡ-law (∏ v)
+
+    -- Completion respects entrywise equality.
+    complete-cong : {v v′ : Vector Carrier k} → (∀ i → v i ≈ v′ i)
+      → complete v ≋ complete v′
+    complete-cong e zero     = ⁻¹-cong (sum-cong-≋ e)
+    complete-cong e (suc i)  = e i
+
+    -- A member of Ω is the completion of its tail.
+    complete-tail : (w : Tuple) → w ∈ set Ω → {v : Vector Carrier k}
+      → (∀ i → v i ≈ tail w i) → complete v ≋ w
+    complete-tail w w∈Ω e zero     =
+      ≈trans  (⁻¹-cong (sum-cong-≋ e))
+              (≈sym (inverseˡ-unique (head w) (∏ (tail w)) w∈Ω))
+    complete-tail w w∈Ω e (suc i)  = e i
+
+  -- v ↦ ((∏ v)⁻¹, v₀, ..., vₖ₋₁) and the tail are inverse: Ω corresponds to
+  -- the k-tuples.
+  tuples↔Ω : Inverse (PW.setoid setoid k) (subsetoid Ω)
+  tuples↔Ω = record
+    { to         = λ v → complete v , complete∈Ω v
+    ; from       = tail ∘ proj₁
+    ; to-cong    = complete-cong
+    ; from-cong  = λ e i → e (suc i)
+    ; inverse    =  (λ {u} → complete-tail (u .proj₁) (u .proj₂)) ,
+                    (λ e i → e (suc i))
+    }
+```
+
+So Ω is a finite setoid, enumerated by the k-tuples
+(`Groups.Finite.Sum`'s `_^ᶠ_`) along that correspondence, and
+|Ω| = |G|ᵏ.  The size of a finite setoid does not depend on its
+enumeration, so Ω counted as a decidable subset of the n-tuples, by its
+table over all |G|ⁿ of them (`Groups.Finite.Subset`'s `∣_∣`), has |G|ᵏ
+elements too.  The first form is the one to compute with: its k-th
+element is the completion of the k-th k-tuple, and no table is built.
+
+```agda
+  -- Ω as a finite setoid, enumerated by the k-tuples.
+  Ωᶠ : FiniteSetoid (subsetoid Ω)
+  Ωᶠ = transport tuples↔Ω (finite ^ᶠ k)
+
+  -- |Ω| = |G|ᵏ, for the enumeration by the k-tuples ...
+  ∣Ωᶠ∣≡∣G∣^k : size Ωᶠ ≡ order ^ k
+  ∣Ωᶠ∣≡∣G∣^k = size-^ᶠ finite k
+
+  -- ... and for Ω counted as a subset of the n-tuples.
+  ∣Ω∣≡∣G∣^k : Counting.∣_∣ (finite ^ᶠ suc k) Ω ≡ order ^ k
+  ∣Ω∣≡∣G∣^k =
+    trans  (size-unique (Counting.finite (finite ^ᶠ suc k) Ω) Ωᶠ) ∣Ωᶠ∣≡∣G∣^k
+```
+
+#### The rotations
+
+ℤ/n acts on the n-tuples by rotation: j sends w to the tuple whose i-th
+entry is w's entry at i + j, the sum taken in ℤ/n.  It is a right
+action, since (i + l) + j = i + (j + l).
+
+```agda
+  private
+    -- i + (j + l) = (i + l) + j in ℤ/n.
+    shift : (i j l : Fin (suc k)) → i +ₘ (j +ₘ l) ≡ (i +ₘ l) +ₘ j
+    shift i j l = trans (cong (i +ₘ_) (+ₘ-comm j l)) (sym (+ₘ-assoc i l j))
+
+  -- ℤ/n acting on the n-tuples by rotation: j sends (x₀, ..., xₖ) to
+  -- (xⱼ, ..., xₖ, x₀, ..., xⱼ₋₁).
+  rotation : Action (ℤ/ suc k) tuples
+  rotation = record
+    { _·_     = λ w j i → w (i +ₘ j)
+    ; ·-cong  = λ { w≋w′ refl i → w≋w′ _ }
+    ; ·-ε     = λ w i → reflexive (cong w (+ₘ-identityʳ i))
+    ; ·-∙     = λ w j l i → reflexive (cong w (shift i j l))
+    }
+
+  open Action rotation using ( _·_ ; ·-ε ; ·-∙ )
+```
+
+A rotation of a tuple with product 1 has product 1.  For the rotation by
+one step, the rotated tuple is (x₁, ..., xₖ, x₀), whose product is
+(x₁ ⋯ xₖ) x₀ (agda-stdlib's `sum-init-last`), and x₀ (x₁ ⋯ xₖ) = 1 gives
+(x₁ ⋯ xₖ) x₀ = 1, in any group.  Every j in ℤ/n is a sum of copies of 1
+(`Groups.Tables.Cyclic`'s `1^ⁿ-toℕ`), so the rotation by j is the
+rotation by one step, repeated, and it keeps the product 1 as well.  This
+route asks for the product of one rotated tuple only; splitting the
+product of (xⱼ, ..., xₖ, x₀, ..., xⱼ₋₁) at an arbitrary j would need the
+arithmetic of both halves.
+
+```agda
+  private
+    -- x y = 1 gives y x = 1.
+    swap : ∀ x y → x ∙ y ≈ ε → y ∙ x ≈ ε
+    swap x y e =
+      ≈trans (∙-cong ≈refl (inverseˡ-unique x y e)) (invʳ-law y)
+
+    -- The rotation by one step keeps the product 1 ...
+    step∈Ω : (w : Tuple) → w ∈ set Ω → w · 1ₘ ∈ set Ω
+    step∈Ω w w∈Ω =
+      ≈trans  (sum-init-last (w · 1ₘ))
+              (≈trans  (∙-cong  (sum-cong-≋ λ i → reflexive
+                                                   (cong w (inject₁-+1 i)))
+                                (reflexive (cong w fromℕ-+1)))
+                       (swap (head w) (∏ (tail w)) w∈Ω))
+
+    -- ... and so does the rotation by a sum of m copies of 1.
+    steps∈Ω : (m : ℕ) (w : Tuple) → w ∈ set Ω → w · (1ₘ ^ᶻ m) ∈ set Ω
+    steps∈Ω zero     w w∈Ω = ≈trans (sum-cong-≋ (·-ε w)) w∈Ω
+    steps∈Ω (suc m)  w w∈Ω =
+      ≈trans  (sum-cong-≋ (·-∙ w 1ₘ (1ₘ ^ᶻ m)))
+              (steps∈Ω m (w · 1ₘ) (step∈Ω w w∈Ω))
+
+  -- A rotation of a tuple with product 1 has product 1.
+  rotate∈Ω : ∀ {w} j → w ∈ set Ω → w · j ∈ set Ω
+  rotate∈Ω {w} j w∈Ω =
+    subst (λ l → w · l ∈ set Ω) (1^ⁿ-toℕ j) (steps∈Ω (toℕ j) w w∈Ω)
+
+  -- ℤ/n acting on Ω by rotation.
+  rotationΩ : Action (ℤ/ suc k) (subsetoid Ω)
+  rotationΩ = onInvariant rotation Ω (λ {w} → rotate∈Ω {w})
+```
+
+#### The fixed points
+
+The equality of Ω is the tuples', decided entry by entry with the
+group's decider, which costs n comparisons in G; the decider that Ω's
+enumeration gives would compare the positions of two tuples among all
+|G|ᵏ.  The orbits and the fixed points below are
+`Groups.Permutations.Orbits`' for that decider.
+
+A member of Ω is fixed by every rotation exactly when it is constant:
+if w · j = w for every j, then the entry of w at i = 0 + i is its entry
+at 0; and a rotation of a constant tuple is the same tuple.  And the
+constant tuple (x, ..., x) lies in Ω exactly when xⁿ = 1, since its
+product is xⁿ (agda-stdlib's `sum-replicate`).
+
+```agda
+  -- The equality of Ω, decided entry by entry.
+  _≟Ω_ : Decidable (Setoid._≈_ (subsetoid Ω))
+  u ≟Ω v = PW.decidable _≟_ (u .proj₁) (v .proj₁)
+
+  open OrbitsBy rotationΩ Ωᶠ _≟Ω_ using ( fixedPoints )
+
+  -- The fixed points of the rotations are the constant tuples ...
+  fixed⇔constant : (u : Σ Tuple (set Ω))
+    → u ∈ set fixedPoints ⇔ (∀ i → u .proj₁ i ≈ head (u .proj₁))
+  fixed⇔constant (w , _) = mk⇔ to from
+    where
+    to : (∀ j → w · j ≋ w) → ∀ i → w i ≈ head w
+    to fix i = ≈trans (reflexive (cong w (sym (+ₘ-identityˡ i)))) (fix i 0ₘ)
+
+    from : (∀ i → w i ≈ head w) → ∀ j → w · j ≋ w
+    from const j i = ≈trans (const (i +ₘ j)) (≈sym (const i))
+
+  -- ... and the constant tuple (x, ..., x) lies in Ω exactly when xⁿ = 1.
+  replicate∈Ω⇔ : (x : Carrier) → replicate (suc k) x ∈ set Ω ⇔ x ^ⁿ suc k ≈ ε
+  replicate∈Ω⇔ x = mk⇔  (≈trans (≈sym (sum-replicate (suc k))))
+                        (≈trans (sum-replicate (suc k)))
+```
