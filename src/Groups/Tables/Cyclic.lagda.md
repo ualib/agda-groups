@@ -20,6 +20,14 @@ Aschbacher, § 1, a group is cyclic when one element generates it, and,
 after (1.10), the integers modulo n form the unique cyclic group of order
 n, up to isomorphism.)  Cauchy's theorem (M4-2) acts with ℤ/p.
 
+`Fin n` has a product as well, multiplication modulo n: the product of a
+and b is the remainder of a b on division by n.  The module defines it
+beside the addition and proves of the two the laws of a commutative ring,
+for every n ≥ 1.  For a prime p, `Fields.PrimeField` builds the field ℤ/p
+from them, and `Groups.Tables.Units` proves the laws of the group of units
+U(ℤ/p) by the same two rules for the remainder of a product, `%-*ˡ` and
+`%-*ʳ`.
+
 The hypothesis n ≥ 1 is agda-stdlib's instance `NonZero n`, the one its
 division and remainder take, and which its primes supply.
 
@@ -32,11 +40,14 @@ module Groups.Tables.Cyclic where
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Fin.Base        using  ( Fin ; toℕ )
 open import Data.Fin.Properties  using  ( toℕ-injective ; toℕ<n ; toℕ-fromℕ< )
-open import Data.Nat.Base        using  ( ℕ ; suc ; _+_ ; _∸_ ; _%_ ; NonZero
-                                        ; >-nonZero⁻¹ )
+open import Data.Nat.Base        using  ( ℕ ; suc ; _+_ ; _*_ ; _∸_ ; _%_
+                                        ; NonZero ; >-nonZero⁻¹ )
 open import Data.Nat.DivMod      using  ( _mod_ ; m%n<n ; m%n%n≡m%n ; n%n≡0
-                                        ; %-distribˡ-+ ; m<n⇒m%n≡m )
-open import Data.Nat.Properties  using  ( +-assoc ; +-comm ; m∸n+n≡m ; <⇒≤ )
+                                        ; %-distribˡ-+ ; %-distribˡ-*
+                                        ; m<n⇒m%n≡m )
+open import Data.Nat.Properties  using  ( +-assoc ; +-comm ; m∸n+n≡m ; <⇒≤
+                                        ; *-assoc ; *-comm ; *-identityˡ
+                                        ; *-distribˡ-+ )
 open import Level                using  ( 0ℓ )
 open import Relation.Binary.PropositionalEquality
                                  using  ( _≡_ ; refl ; sym ; trans ; cong
@@ -160,6 +171,95 @@ the values of the two sides modulo n.
   -- ... and on the right.
   +ₘ-inverseʳ : ∀ a → a +ₘ -ₘ a ≡ 0ₘ
   +ₘ-inverseʳ a = trans (+ₘ-comm a (-ₘ a)) (+ₘ-inverseˡ a)
+```
+
+#### Multiplication modulo n
+
+The product of a and b is the remainder of the product of their values,
+and a remainder may be taken inside a product or outside it.  With the
+laws of addition above, the laws proved here are those of a commutative
+ring: the product is associative and commutative, it distributes over
+addition, and 1 is an identity for it.  They hold for every n ≥ 1; for
+n = 1, where 1 = 0, the ring has one element.
+
+```agda
+module _ {n : ℕ} .{{_ : NonZero n}} where
+
+  infixl 7 _*ₘ_
+
+  -- The product modulo n.
+  _*ₘ_ : Fin n → Fin n → Fin n
+  a *ₘ b = (toℕ a * toℕ b) mod n
+
+  -- A remainder may be taken inside a product, on the left ...
+  %-*ˡ : ∀ x y → (x % n * y) % n ≡ (x * y) % n
+  %-*ˡ x y = begin
+    (x % n * y) % n                ≡⟨ %-distribˡ-* (x % n) y n ⟩
+    ((x % n) % n * (y % n)) % n
+      ≡⟨ cong (λ z → (z * (y % n)) % n) (m%n%n≡m%n x n) ⟩
+    (x % n * (y % n)) % n          ≡⟨ %-distribˡ-* x y n ⟨
+    (x * y) % n                    ∎
+
+  -- ... and on the right.
+  %-*ʳ : ∀ x y → (x * (y % n)) % n ≡ (x * y) % n
+  %-*ʳ x y = trans  (cong (_% n) (*-comm x (y % n)))
+                    (trans (%-*ˡ y x) (cong (_% n) (*-comm y x)))
+
+  -- The product is associative ...
+  *ₘ-assoc : ∀ a b c → (a *ₘ b) *ₘ c ≡ a *ₘ (b *ₘ c)
+  *ₘ-assoc a b c = mod-≡ (begin
+    (toℕ (a *ₘ b) * c′) % n   ≡⟨ cong (λ z → (z * c′) % n) (toℕ-mod (a′ * b′)) ⟩
+    ((a′ * b′) % n * c′) % n  ≡⟨ %-*ˡ (a′ * b′) c′ ⟩
+    (a′ * b′ * c′) % n        ≡⟨ cong (_% n) (*-assoc a′ b′ c′) ⟩
+    (a′ * (b′ * c′)) % n      ≡⟨ %-*ʳ a′ (b′ * c′) ⟨
+    (a′ * ((b′ * c′) % n)) % n
+      ≡⟨ cong (λ z → (a′ * z) % n) (toℕ-mod (b′ * c′)) ⟨
+    (a′ * toℕ (b *ₘ c)) % n   ∎)
+    where
+    a′ = toℕ a
+    b′ = toℕ b
+    c′ = toℕ c
+
+  -- ... commutative ...
+  *ₘ-comm : ∀ a b → a *ₘ b ≡ b *ₘ a
+  *ₘ-comm a b = cong (_mod n) (*-comm (toℕ a) (toℕ b))
+
+  -- ... and distributes over addition, on the left ...
+  *ₘ-distribˡ : ∀ a b c → a *ₘ (b +ₘ c) ≡ a *ₘ b +ₘ a *ₘ c
+  *ₘ-distribˡ a b c = mod-≡ (begin
+    (a′ * toℕ (b +ₘ c)) % n
+      ≡⟨ cong (λ z → (a′ * z) % n) (toℕ-mod (b′ + c′)) ⟩
+    (a′ * ((b′ + c′) % n)) % n          ≡⟨ %-*ʳ a′ (b′ + c′) ⟩
+    (a′ * (b′ + c′)) % n                ≡⟨ cong (_% n) (*-distribˡ-+ a′ b′ c′) ⟩
+    (a′ * b′ + a′ * c′) % n             ≡⟨ %-distribˡ-+ (a′ * b′) (a′ * c′) n ⟩
+    ((a′ * b′) % n + (a′ * c′) % n) % n
+      ≡⟨ cong₂ (λ u v → (u + v) % n) (toℕ-mod (a′ * b′)) (toℕ-mod (a′ * c′)) ⟨
+    (toℕ (a *ₘ b) + toℕ (a *ₘ c)) % n   ∎)
+    where
+    a′ = toℕ a
+    b′ = toℕ b
+    c′ = toℕ c
+
+  -- ... and on the right.
+  *ₘ-distribʳ : ∀ a b c → (b +ₘ c) *ₘ a ≡ b *ₘ a +ₘ c *ₘ a
+  *ₘ-distribʳ a b c =
+    trans  (*ₘ-comm (b +ₘ c) a)
+           (trans  (*ₘ-distribˡ a b c)
+                   (cong₂ _+ₘ_ (*ₘ-comm a b) (*ₘ-comm a c)))
+
+  -- A product with 0 is 0.
+  *ₘ-zeroˡ : ∀ a → 0ₘ *ₘ a ≡ 0ₘ
+  *ₘ-zeroˡ a = mod-≡ (cong (λ z → (z * toℕ a) % n) toℕ-0ₘ)
+
+  -- One is an identity for the product, on the left.
+  *ₘ-identityˡ : ∀ a → 1ₘ *ₘ a ≡ a
+  *ₘ-identityˡ a = toℕ-injective (begin
+    toℕ (1ₘ *ₘ a)               ≡⟨ toℕ-mod (toℕ (1ₘ {n}) * toℕ a) ⟩
+    (toℕ (1ₘ {n}) * toℕ a) % n  ≡⟨ cong (λ z → (z * toℕ a) % n) (toℕ-mod 1) ⟩
+    (1 % n * toℕ a) % n         ≡⟨ %-*ˡ 1 (toℕ a) ⟩
+    (1 * toℕ a) % n             ≡⟨ cong (_% n) (*-identityˡ (toℕ a)) ⟩
+    toℕ a % n                   ≡⟨ toℕ-% a ⟩
+    toℕ a                       ∎)
 ```
 
 #### The group ℤ/n

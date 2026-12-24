@@ -20,9 +20,9 @@ following:
    field, the field as agda-stdlib's and the Agda Universal Algebra
    Library's commutative ring, and its multiplicative group F^× of order
    q − 1;
-+  `Fields.PrimeField`: the field ℤ/p for a prime p, with the product
-   modulo p and the inverse found by a search, which succeeds by Euclid's
-   lemma.
++  `Fields.PrimeField`: the field ℤ/p for a prime p, with the operations
+   modulo p of `Groups.Tables.Cyclic` and the inverse found by a search,
+   which succeeds by Euclid's lemma.
 
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
