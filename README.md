@@ -94,8 +94,10 @@ groups of matrices are built over are the barrels `Fields` and
 +  groups on `Fin n`: `Groups.Tables.Basic` (groups given by tables),
    `Groups.Tables.Retabulation` (every finite group as one),
    `Groups.Tables.TableGroup` (the Agda Universal Algebra Library's table
-   groups), `Groups.Tables.Cyclic` (ℤ/n) and `Groups.Tables.Units` (the
-   group of units U(ℤ/p) for a prime p), with that library's example
+   groups), `Groups.Tables.Cyclic` (ℤ/n, and multiplication modulo n),
+   `Groups.Tables.Units` (the group of units U(ℤ/p) for a prime p) and
+   `Groups.Tables.PrimeFieldUnits` (U(ℤ/p) isomorphic to the
+   multiplicative group of the field ℤ/p), with that library's example
    groups (V₄, ℤ/2, ℤ/3, ℤ/6, S₃ and A₅) as finite groups, one module for
    each under `Groups.Examples.Small`, and the evaluations in
    `Groups.Tables.Examples`;

@@ -16,8 +16,9 @@ It evaluates the constructions of `Groups.Tables.Basic`,
 Library's example groups as finite groups (`Groups.Examples.Small`); S₃
 built by that library's `TableGroupBuilder` from its action on three
 points, with the rotations A₃ as a Boolean subgroup; the cyclic groups
-ℤ/n, against that library's tables of ℤ/3 and ℤ/6; and A₃ inside S₃,
-re-tabulated, which is ℤ/3 table for table.  Each check is a named
+ℤ/n, against that library's tables of ℤ/3 and ℤ/6; multiplication modulo
+n, at n = 7, 6 and 1; and A₃ inside S₃, re-tabulated, which is ℤ/3 table
+for table.  Each check is a named
 definition proved by `refl`, so that Agda computes both sides while it
 checks the module and `--profile=definitions` reports the time of each; a
 decision is checked by its Boolean, `does`.
@@ -31,9 +32,10 @@ module Groups.Tables.Examples where
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Bool.Base              using  ( Bool ; true ; false )
 open import Data.Fin.Base               using  ( Fin )
-open import Data.Fin.Patterns           using  ( 0F ; 1F ; 2F ; 3F ; 4F ; 5F )
+open import Data.Fin.Patterns           using  ( 0F ; 1F ; 2F ; 3F ; 4F ; 5F
+                                               ; 6F )
 open import Data.List.Base              using  ( [] ; _∷_ )
-open import Data.Nat.Base               using  ( nonZero )
+open import Data.Nat.Base               using  ( _*_ ; _%_ ; nonZero )
 open import Data.Vec.Base               using  ( Vec ; lookup ; tabulate )
                                         renaming ( [] to []ᵛ
                                                  ; _∷_ to infixr 5 _∷ᵛ_ )
@@ -67,7 +69,12 @@ open import Groups.Subgroups.Generated          using  ( module Generated )
 open import Groups.Subgroups.Group              using  ( module AsGroup )
 open import Groups.Subgroups.Notions            using  ( module Notions )
 open import Groups.Tables.Basic                 using  ( FinGroup )
-open import Groups.Tables.Cyclic                using  ( ℤ/_ ; _+ₘ_ ; -ₘ_ ; 1ₘ )
+open import Groups.Tables.Cyclic                using  ( ℤ/_ ; _+ₘ_ ; -ₘ_ ; 0ₘ
+                                                       ; 1ₘ ; _*ₘ_ ; %-*ˡ
+                                                       ; %-*ʳ ; *ₘ-assoc
+                                                       ; *ₘ-comm ; *ₘ-distribˡ
+                                                       ; *ₘ-distribʳ ; *ₘ-zeroˡ
+                                                       ; *ₘ-identityˡ )
 open import Groups.Tables.Retabulation          using  ( module Retabulation )
 open import Groups.Tables.TableGroup            using  ( module TableGroup )
 
@@ -235,6 +242,75 @@ module Cyclic where
   -- ℤ/6 is abelian.
   abelian : does isAbelian? ≡ true
   abelian = refl
+```
+
+#### Multiplication modulo n
+
+The table of multiplication modulo 7, in which every row but that of 0
+is a permutation of 0, ..., 6, since 7 is prime; in ℤ/6, where 6 is not,
+2 · 3 = 0.  The laws of the product are applied at 3, 4 and 5 modulo 7,
+and the identity law at n = 1 as well, where 1 = 0.
+
+```agda
+module Multiplication where
+  -- The products a b modulo 7, a the row and b the column.
+  table₇ : tabulate (λ (a : Fin 7) → tabulate (a *ₘ_))
+         ≡    (0F ∷ᵛ 0F ∷ᵛ 0F ∷ᵛ 0F ∷ᵛ 0F ∷ᵛ 0F ∷ᵛ 0F ∷ᵛ []ᵛ)
+           ∷ᵛ (0F ∷ᵛ 1F ∷ᵛ 2F ∷ᵛ 3F ∷ᵛ 4F ∷ᵛ 5F ∷ᵛ 6F ∷ᵛ []ᵛ)
+           ∷ᵛ (0F ∷ᵛ 2F ∷ᵛ 4F ∷ᵛ 6F ∷ᵛ 1F ∷ᵛ 3F ∷ᵛ 5F ∷ᵛ []ᵛ)
+           ∷ᵛ (0F ∷ᵛ 3F ∷ᵛ 6F ∷ᵛ 2F ∷ᵛ 5F ∷ᵛ 1F ∷ᵛ 4F ∷ᵛ []ᵛ)
+           ∷ᵛ (0F ∷ᵛ 4F ∷ᵛ 1F ∷ᵛ 5F ∷ᵛ 2F ∷ᵛ 6F ∷ᵛ 3F ∷ᵛ []ᵛ)
+           ∷ᵛ (0F ∷ᵛ 5F ∷ᵛ 3F ∷ᵛ 1F ∷ᵛ 6F ∷ᵛ 4F ∷ᵛ 2F ∷ᵛ []ᵛ)
+           ∷ᵛ (0F ∷ᵛ 6F ∷ᵛ 5F ∷ᵛ 4F ∷ᵛ 3F ∷ᵛ 2F ∷ᵛ 1F ∷ᵛ []ᵛ)
+           ∷ᵛ []ᵛ
+  table₇ = refl
+
+  -- In ℤ/6, 2 · 3 = 0.
+  zero-divisors₆ : _*ₘ_ {6} 2F 3F ≡ 0F
+  zero-divisors₆ = refl
+
+  -- The remainder of 10 modulo 7 may be taken inside 10 · 4 ...
+  %-*ˡ-10-4 : (10 % 7 * 4) % 7 ≡ (10 * 4) % 7
+  %-*ˡ-10-4 = %-*ˡ {7} 10 4
+
+  -- ... and inside 4 · 10.
+  %-*ʳ-4-10 : (4 * (10 % 7)) % 7 ≡ (4 * 10) % 7
+  %-*ʳ-4-10 = %-*ʳ {7} 4 10
+
+  private
+    -- The elements 3, 4 and 5 of ℤ/7.
+    a b c : Fin 7
+    a = 3F
+    b = 4F
+    c = 5F
+
+  -- (3 · 4) · 5 = 3 · (4 · 5) ...
+  assoc₇ : (a *ₘ b) *ₘ c ≡ a *ₘ (b *ₘ c)
+  assoc₇ = *ₘ-assoc a b c
+
+  -- ... 3 · 4 = 4 · 3 ...
+  comm₇ : a *ₘ b ≡ b *ₘ a
+  comm₇ = *ₘ-comm a b
+
+  -- ... 3 (4 + 5) = 3 · 4 + 3 · 5 ...
+  distribˡ₇ : a *ₘ (b +ₘ c) ≡ a *ₘ b +ₘ a *ₘ c
+  distribˡ₇ = *ₘ-distribˡ a b c
+
+  -- ... (4 + 5) 3 = 4 · 3 + 5 · 3 ...
+  distribʳ₇ : (b +ₘ c) *ₘ a ≡ b *ₘ a +ₘ c *ₘ a
+  distribʳ₇ = *ₘ-distribʳ a b c
+
+  -- ... 0 · 3 = 0 ...
+  zeroˡ₇ : 0ₘ *ₘ a ≡ 0ₘ
+  zeroˡ₇ = *ₘ-zeroˡ a
+
+  -- ... and 1 · 3 = 3.
+  identityˡ₇ : 1ₘ *ₘ a ≡ a
+  identityˡ₇ = *ₘ-identityˡ a
+
+  -- In ℤ/1, where 1 = 0, 1 · 0 = 0.
+  identityˡ₁ : 1ₘ *ₘ 0F ≡ 0F
+  identityˡ₁ = *ₘ-identityˡ {1} 0F
 ```
 
 #### Re-tabulation

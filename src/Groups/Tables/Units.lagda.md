@@ -26,7 +26,8 @@ element i stands for the residue i + 1, as follows:
    1 + u x = v p, so that (p − 1) u is one, since
    (p − 1) u x + v p = 1 + u x p.
 +  **The group laws** are proved by comparing residues, which determine
-   the elements, as `Groups.Tables.Cyclic` proves those of ℤ/n.
+   the elements, as `Groups.Tables.Cyclic` proves the laws of ℤ/n, and by
+   its rules for the remainder of a product.
 
 The class [a] of a number a that p does not divide is the element whose
 residue is the remainder of a, and the residue of its power [a]ᵏ is the
@@ -38,8 +39,7 @@ The field ℤ/p of `Fields.PrimeField` has U(ℤ/p) as its multiplicative
 group too, `FinField.units (primeField p pr)`, on the nonzero elements of
 `Fin p`, which the general linear groups use.  This one, on `Fin (p −
 1)`, is the one the arithmetic of `Groups.Arithmetic` uses.  The two are
-not yet related: issue 65 shares the product modulo p between the two
-modules and proves the groups isomorphic.
+isomorphic, by i ↦ i + 1 (`Groups.Tables.PrimeFieldUnits`' `U≅units`).
 
 <!--
 ```agda
@@ -60,8 +60,7 @@ open import Data.Nat.Divisibility       using  ( _∤_ ; ∣⇒≤
                                                ; m%n≡0⇒n∣m ; ∣m⇒∣m*n
                                                ; n∣m⇒m%n≡0 )
 open import Data.Nat.DivMod             using  ( m%n<n ; %-distribˡ-*
-                                               ; m%n%n≡m%n ; [m+kn]%n≡m%n
-                                               ; m<n⇒m%n≡m )
+                                               ; [m+kn]%n≡m%n ; m<n⇒m%n≡m )
 open import Data.Nat.GCD                using  ( module Bézout )
 open import Data.Nat.Primality          using  ( Prime ; euclidsLemma
                                                ; prime⇒nonZero
@@ -86,6 +85,7 @@ open import Groups.Finite.Group       using  ( FiniteGroup )
 open import Groups.Subgroups.Notions  using  ( module Notions )
 open import Groups.Sylow.PrimePowers  using  ( ∤⇒coprime )
 open import Groups.Tables.Basic       using  ( FinGroup ; fromEqs )
+open import Groups.Tables.Cyclic      using  ( %-*ˡ ; %-*ʳ )
 
 open Bézout.Identity using ( +- ; -+ )
 open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; step-≡-⟨ ; _∎ )
@@ -190,20 +190,6 @@ residues, which p does not divide, by Euclid's lemma.
     ∤* {x} {y} p∤x p∤y p∣xy with euclidsLemma x y pr p∣xy
     ... | inj₁ p∣x  = p∤x p∣x
     ... | inj₂ p∣y  = p∤y p∣y
-
-    -- A remainder may be taken inside a product, on the left ...
-    %-*ˡ : ∀ x y → ((x % p) * y) % p ≡ (x * y) % p
-    %-*ˡ x y =
-      trans  (%-distribˡ-* (x % p) y p)
-             (trans  (cong (λ z → (z * (y % p)) % p) (m%n%n≡m%n x p))
-                     (sym (%-distribˡ-* x y p)))
-
-    -- ... and on the right.
-    %-*ʳ : ∀ x y → (x * (y % p)) % p ≡ (x * y) % p
-    %-*ʳ x y =
-      trans  (%-distribˡ-* x (y % p) p)
-             (trans  (cong (λ z → ((x % p) * z) % p) (m%n%n≡m%n y p))
-                     (sym (%-distribˡ-* x y p)))
 ```
 -->
 

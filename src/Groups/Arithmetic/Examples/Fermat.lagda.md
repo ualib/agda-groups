@@ -11,17 +11,19 @@ author: "the agda-groups development team"
 This is the `Groups.Arithmetic.Examples.Fermat` module of the agda-groups
 library.
 
-It evaluates `Groups.Arithmetic.Basic`, `Groups.Tables.Units` and
-`Groups.Arithmetic.Fermat`: the prime divisors of 91 and of 12 that the
+It evaluates `Groups.Arithmetic.Basic`, `Groups.Tables.Units`,
+`Groups.Tables.PrimeFieldUnits` and `Groups.Arithmetic.Fermat`: the prime
+divisors of 91 and of 12 that the
 proofs find; the identity for 2⁵ − 1 and the divisor 2² − 1 of 2⁶ − 1;
 the order of 2 modulo 7, given and found by the search; the group of
 units U(ℤ/7), of order 6, with the residues and products of its elements, the
 inverse of 3, which Bézout's identity gives, the group laws at 3 and 4,
-and the powers of 3, which run through U(ℤ/7); and Fermat's little
-theorem for 7, with the orders of 3 and 2 modulo 7, and the order of 3
-modulo 7 as the order of [3] in U(ℤ/7).  Each evaluation is a named
-definition proved by `refl`, so that `--profile=definitions` reports its
-time.
+and the powers of 3, which run through U(ℤ/7); Fermat's little theorem
+for 7, with the orders of 3 and 2 modulo 7, and the order of 3 modulo 7
+as the order of [3] in U(ℤ/7); and the isomorphism of U(ℤ/7) with the
+units of the field ℤ/7, at its six elements and at products of them.
+Each evaluation is a named definition proved by `refl`, so that
+`--profile=definitions` reports its time.
 
 <!--
 ```agda
@@ -30,20 +32,26 @@ time.
 module Groups.Arithmetic.Examples.Fermat where
 
 -- Imports from agda-stdlib ----------------------------------------------------
-open import Data.Fin.Base               using  ( Fin )
-open import Data.List.Base              using  ( [] ; _∷_ ; map )
+open import Data.Fin.Base               using  ( Fin ; toℕ )
+open import Data.Fin.Patterns           using  ( 1F ; 2F ; 3F ; 4F ; 5F ; 6F )
+open import Data.List.Base              using  ( [] ; _∷_ ; map ; allFin )
 open import Data.Nat.Base               using  ( suc ; _+_ ; _*_ ; _∸_ ; _^_
                                                ; _%_ ; _<_ ; z≤n ; s≤s ; z<s )
 open import Data.Nat.Divisibility       using  ( _∣_ ; _∤_ ; divides ; _∣?_ )
 open import Data.Nat.Primality          using  ( Prime ; prime? )
 open import Data.Nat.Properties         using  ( _<?_ )
-open import Data.Product.Base           using  ( proj₁ ; proj₂ )
+open import Data.Product.Base           using  ( _,_ ; proj₁ ; proj₂ )
 open import Function.Bundles            using  ( _⇔_ ; Equivalence )
 open import Relation.Binary.PropositionalEquality
                                         using  ( _≡_ ; refl )
 open import Relation.Nullary.Decidable  using  ( from-yes ; from-no )
 
+-- Imports from agda-algebras --------------------------------------------------
+open import Setoid.Homomorphisms.Isomorphisms  using  ( _≅_ )
+
 -- Imports from agda-groups ----------------------------------------------------
+open import Fields.Basic              using  ( FinField )
+open import Fields.PrimeField         using  ( primeField )
 open import Groups.Arithmetic.Basic   using  ( ∃prime∣ ; ∃prime≢∣ ; ^∸1-+
                                              ; ^∸1∣^∸1 ; ∣^∸1-+⇔ ; OrderModulo
                                              ; order-∣⇔ ; order-unique
@@ -55,6 +63,12 @@ open import Groups.Subgroups.Cyclic   using  ( module Cyclic )
 open import Groups.Subgroups.Notions  using  ( module Notions )
 open import Groups.Sylow.PrimePowers  using  ( powerOf? )
 open import Groups.Tables.Basic       using  ( FinGroup )
+open import Groups.Tables.Cyclic      using  ( _*ₘ_ )
+open import Groups.Tables.PrimeFieldUnits
+                                      using  ( toUnit ; fromUnit ; toℕ-toUnit
+                                             ; residue-fromUnit ; toUnit-∙
+                                             ; toUnit-fromUnit ; fromUnit-toUnit
+                                             ; U≅units )
 open import Groups.Tables.Units       using  ( module Units )
 
 open Equivalence using ( from )
@@ -252,3 +266,61 @@ ord[3]≡6 : ord [3] ≡ 6
 ord[3]≡6 = order-unique ord[3] (∃order prime[7] (from-no (7 ∣? 3)) .proj₂)
 ```
 
+#### U(ℤ/7) and the units of the field ℤ/7
+
+The element i of U(ℤ/7) goes to the element i + 1 of the field ℤ/7, so
+[3] goes to 3, and [3] [3], whose residue is 9 % 7 = 2, goes to 2, the
+product of 3 and 3 in the field.
+
+```agda
+private
+  -- The field ℤ/7.
+  𝔽₇ : FinField
+  𝔽₇ = primeField 7 prime[7]
+
+-- The six elements of U(ℤ/7) go to 1, 2, 3, 4, 5 and 6 ...
+toUnit-table : map (λ i → proj₁ (toUnit prime[7] i)) (allFin 6)
+             ≡ 1F ∷ 2F ∷ 3F ∷ 4F ∷ 5F ∷ 6F ∷ []
+toUnit-table = refl
+
+-- ... so [3] goes to 3 ...
+toUnit-[3] : proj₁ (toUnit prime[7] [3]) ≡ 3F
+toUnit-[3] = refl
+
+-- ... and [3] [3] to 2 ...
+toUnit-[3][3] : proj₁ (toUnit prime[7] ([3] ·ᵤ [3])) ≡ 2F
+toUnit-[3][3] = refl
+
+-- ... which is 3 · 3 in the field, as the product law says.
+toUnit-∙-[3][3] : proj₁ (toUnit prime[7] ([3] ·ᵤ [3])) ≡ 3F *ₘ 3F
+toUnit-∙-[3][3] = toUnit-∙ prime[7] [3] [3]
+
+-- The value of the image of [4] is the residue 4.
+toℕ-toUnit-[4] : toℕ (proj₁ (toUnit prime[7] [4])) ≡ 4
+toℕ-toUnit-[4] = toℕ-toUnit prime[7] [4]
+
+-- From [3] to the field and back is [3] ...
+fromUnit-toUnit-[3] : fromUnit prime[7] (toUnit prime[7] [3]) ≡ [3]
+fromUnit-toUnit-[3] = refl
+
+-- ... as it is at every element.
+fromUnit-toUnit₇ : ∀ i → fromUnit prime[7] (toUnit prime[7] i) ≡ i
+fromUnit-toUnit₇ = fromUnit-toUnit prime[7]
+
+private
+  -- 5 as a unit of the field.
+  5ᶠ : FinField.Unit 𝔽₇
+  5ᶠ = 5F , λ ()
+
+-- 5 in the field comes back as the element of residue 5 ...
+residue-fromUnit-5 : residue (fromUnit prime[7] 5ᶠ) ≡ 5
+residue-fromUnit-5 = residue-fromUnit prime[7] 5ᶠ
+
+-- ... which goes to 5 again.
+toUnit-fromUnit-5 : proj₁ (toUnit prime[7] (fromUnit prime[7] 5ᶠ)) ≡ 5F
+toUnit-fromUnit-5 = toUnit-fromUnit prime[7] 5ᶠ
+
+-- U(ℤ/7) is isomorphic to the multiplicative group of the field ℤ/7.
+U₇≅units : FiniteGroup.algebra U ≅ FiniteGroup.algebra (FinField.units 𝔽₇)
+U₇≅units = U≅units prime[7]
+```
