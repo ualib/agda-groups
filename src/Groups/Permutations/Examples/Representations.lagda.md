@@ -44,6 +44,7 @@ open import Data.Fin.Base                using  ( Fin ; toℕ )
 open import Data.List.Base               using  ( List ; [] ; _∷_ )
 open import Data.Nat.Base                using  ( ℕ )
 open import Data.Product.Base            using  ( _,_ ; proj₁ )
+open import Function.Base                using  ( id )
 open import Data.Vec.Base                using  ( Vec ; toList )
                                          renaming ( map to mapᵛ )
 open import Function.Bundles             using  ( Func ; Inverse ; Equivalence )
@@ -69,17 +70,23 @@ open import Setoid.Functions.Surjective
                                      using  ( IsSurjective )
 open import Setoid.Homomorphisms.Basic
                                      using  ( hom ; mon ; epi )
+open import Setoid.Homomorphisms.Isomorphisms
+                                     using  ( _≅_ )
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Finite.Group            using  ( FiniteGroup )
 open import Groups.Finite.Setoid           using  ( FiniteSetoid )
+open import Groups.Homomorphisms.Quotients
+                                           using  ( module Quotients )
 open import Groups.Permutations.Actions    using  ( Action ; toRightAction
                                                   ; module Actions )
 open import Groups.Permutations.Examples.Actions
                                            using  ( module Sym₃-on-points )
+open import Groups.Permutations.Induced    using  ( module InducedBy )
 open import Groups.Permutations.Orbits     using  ( module Stabilizers )
 open import Groups.Permutations.Representations
-                                           using  ( module RepresentationBy
+                                           using  ( module RepresentationOf
+                                                  ; module RepresentationBy
                                                   ; module Representation )
 open import Groups.Permutations.Symmetric  using  ( images ; symGroup ; Sym
                                                   ; _∙ₛ_ )
@@ -102,9 +109,10 @@ open RepresentationBy
          ; fixes? ; kernel ; kernel⇔stabilizers ; kernel-normal
          ; kernel⇔represent ; represent≈⇔ ; cosets↔image ; ∣image∣≡indexʳ
          ; ∣image∣≡index ; ∣G∣≡∣image∣*∣kernel∣ ; ∣image∣∣∣G∣ ; toImage
-         ; toImage-∙ ; toImage-onto ; toImage-epi ; quotient≅image ; Faithful
-         ; faithful? ; faithful⇔ ; represent-injective ; representation-mon
-         ; faithful⇒≅ ; faithful⇒∣image∣≡∣G∣ )
+         ; toImage-∙ ; toImage-onto ; toImage-epi ; ≐kernel⇒quotient≅image
+         ; quotient≅image ; Faithful ; faithful? ; faithful⇔
+         ; represent-injective ; representation-mon ; faithful⇒≅
+         ; faithful⇒∣image∣≡∣G∣ )
 ```
 -->
 
@@ -310,8 +318,17 @@ kernel are in bijection with the image, so |image| = |G : K| and
 faithful, φ is one-to-one, Sym(3) is isomorphic to the image, and the
 image has order |Sym(3)|.  The statements that name the quotient group,
 the image as a group, or an order or an index are heavy at a concrete
-group, so each takes the lemma's own type: stated again here, the first
-isomorphism theorem exhausted a 3 GB heap in seconds.
+group, so each takes the lemma's own type.  The first isomorphism
+theorem is stated three ways: at its own type; by its general form at
+the kernel, with the type written out; and by the theorem with the type
+written out and its two levels named.  Without the names of the levels
+the last exhausted a 3 GB heap in 7 s
+(`Groups.Permutations.CosetRepresentations`, "How the statements are
+spelled", has the reason).  The image as a group is written there as
+`Groups.Permutations.Induced`'s `inducedGroup`: with
+`Groups.Subgroups.Group`'s `asGroup` of the image written out in its
+place, the second statement gave no answer in 100 s, and the isomorphism
+of Sym(3) with the image exhausted a 3 GB heap in 17 s.
 
 ```agda
   -- The right cosets of the kernel, in bijection with the image.
@@ -350,9 +367,24 @@ isomorphism theorem exhausted a 3 GB heap in seconds.
   the-epi : epi (FiniteGroup.algebra (Sym 3)) _
   the-epi = toImage-epi C F d
 
-  -- G/K is isomorphic to the image.
+  -- G/K is isomorphic to the image: the theorem, at its own type ...
   first-isomorphism : _
   first-isomorphism = quotient≅image C F d
+
+  -- ... and its general form at the kernel, stated.
+  first-isomorphism′ :
+    Quotients.quotientAlgebra (Sym 3) (kernel C F d) (kernel-normal C F d)
+    ≅ FiniteGroup.algebra (InducedBy.inducedGroup C F d)
+  first-isomorphism′ =
+    ≐kernel⇒quotient≅image C F d (kernel C F d) (kernel-normal C F d) (id , id)
+
+  -- ... and the theorem, stated with its two levels named.
+  first-isomorphism″ :
+    _≅_ {ρᵃ = 0ℓ}
+      (Quotients.quotientAlgebra {ℓ = 0ℓ} (Sym 3) (kernel C F d)
+                                 (kernel-normal C F d))
+      (FiniteGroup.algebra (InducedBy.inducedGroup C F d))
+  first-isomorphism″ = quotient≅image C F d
 
   -- The action on the positions is faithful, in agda-algebras' sense ...
   faithful′ : RightAction.Faithful (toRightAction C F)
@@ -398,7 +430,8 @@ group decides.
 With the equality of the coset space decided by its enumeration, the
 kernel is the same subgroup: `Representation C F` is `RepresentationBy`
 at that decider, which finds the first member of a coset at each
-comparison.
+comparison.  The image asks no decider: at either one it is
+`RepresentationOf`'s image, the same term.
 
 ```agda
   -- The kernel, with the enumeration's decider.
@@ -410,4 +443,12 @@ comparison.
     -- It has order 1 as well.
     order-kernelᵉ : Subgroups.∣_∣ (Sym 3) kernelᵉ ≡ 1
     order-kernelᵉ = refl
+
+  -- The image at the coset space's decider is the image that asks none ...
+  same-image : image C F d ≡ RepresentationOf.image C F
+  same-image = refl
+
+  -- ... and so is the image at the enumeration's.
+  same-imageᵉ : Representation.image C F ≡ RepresentationOf.image C F
+  same-imageᵉ = refl
 ```
