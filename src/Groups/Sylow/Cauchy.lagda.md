@@ -281,8 +281,8 @@ So Ω is a finite setoid, enumerated by the k-tuples
 |Ω| = |G|ᵏ.  The size of a finite setoid does not depend on its
 enumeration, so Ω counted as a decidable subset of the n-tuples, by its
 table over all |G|ⁿ of them (`Groups.Finite.Subset`'s `∣_∣`), has |G|ᵏ
-elements too.  The first form is the one to compute with: its k-th
-element is the completion of the k-th k-tuple, and no table is built.
+elements too.  The first form is the one to compute with: its i-th
+element is the completion of the i-th k-tuple, and no table is built.
 
 ```agda
   -- Ω as a finite setoid, enumerated by the k-tuples.
@@ -529,9 +529,10 @@ every element of G be a power of p.  Whether |G| is a power of p is
 decided (`Groups.Sylow.PrimePowers`' `powerOf?`); if it is not, then
 some prime q ≠ p divides |G| (`Groups.Arithmetic.Basic`'s `∃prime≢∣`),
 and Cauchy's theorem gives an element of order q, a prime that is a
-power of p and so is p.  So Rotman's p-groups, the groups in which
-every element has a power of p as its order, are the finite groups of
-order a power of p (Rotman, Corollary 4.3).
+power of p and so is p.  Rotman's p-groups are the groups in which
+every element has a power of p as its order, finite or not; so the
+finite ones among them are the groups of order a power of p (Rotman,
+Corollary 4.3).
 
 ```agda
   private
@@ -608,9 +609,11 @@ prime, H is abelian, and xᵖ = 1 for every x in H.  Take H as a group
 in G, so the p-th power of each of its elements is 1, the order of each
 divides p (`Groups.Subgroups.Cyclic`'s `^≈ε⇔ord∣`), and that order is 1
 or p, a power of p.  So H is a p-group, by the corollary above, which is
-to say that H is a p-subgroup of G: an elementary abelian subgroup in
-the library's sense is one in Aschbacher's (§ 1), an abelian p-group of
-exponent p.  The proof does not use that H is abelian.
+to say that H is a p-subgroup of G, and that is all the lemma below
+states.  The exponent of H then divides p, so the elementary abelian
+subgroups in the library's sense are Aschbacher's (§ 1), the abelian
+p-groups of exponent p, and the trivial subgroup, whose exponent is 1.
+The proof does not use that H is abelian.
 
 ```agda
   module _ {p : ℕ} (H : DecSubgroup 𝒢 ℓ) (E : ElementaryAbelian p H) where

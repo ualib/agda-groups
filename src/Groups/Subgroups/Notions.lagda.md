@@ -230,11 +230,15 @@ xⁿ, and (xⁿ)ᵐ = xᵐⁿ.
 
 For a prime p, a group is **elementary abelian** when it is abelian and
 xᵖ = 1 for every x.  Aschbacher (§ 1) defines an elementary abelian
-p-group as an abelian p-group of exponent p; with p prime, xᵖ = 1 for
-every x makes the order of each element 1 or p, so the group is a p-group
-by Cauchy's theorem, and the two definitions agree:
-`Groups.Sylow.Cauchy`, which builds on this module, proves it as
-`elementaryAbelian⇒pSubgroup`.  A subgroup is elementary abelian when it
+p-group as an abelian p-group of exponent p, the exponent of a group
+being the least common multiple of the orders of its elements.  With p
+prime, xᵖ = 1 for every x makes the order of each element 1 or p, so the
+group is a p-group by Cauchy's theorem (`Groups.Sylow.Cauchy`, which
+builds on this module, proves that much as
+`elementaryAbelian⇒pSubgroup`), and its exponent divides p.  So the
+groups of this definition are Aschbacher's elementary abelian p-groups
+and the trivial group, whose exponent is 1 and which is elementary
+abelian here for every prime.  A subgroup is elementary abelian when it
 is so as a group, stated on its elements.
 
 ```agda
