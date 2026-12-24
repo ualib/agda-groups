@@ -42,16 +42,17 @@ group and its subgroups are represented), ADR 0003 (how a group of
 matrices is one) and its first modules.  The module `Groups` re-exports
 the groups, through a barrel module for each directory under
 `src/Groups/` (`Groups.Finite`, `Groups.Subgroups`,
-`Groups.Homomorphisms`, `Groups.Tables`, `Groups.Permutations`,
-`Groups.Sylow`, `Groups.Factorization`, `Groups.Arithmetic`,
-`Groups.Linear` and `Groups.Examples`), which lists its modules and
-re-exports them; the finite fields and the linear algebra that the
-groups of matrices are built over are the barrels `Fields` and
-`LinearAlgebra`, beside `Groups`.  They are the following:
+`Groups.Homomorphisms`, `Groups.Products`, `Groups.Tables`,
+`Groups.Permutations`, `Groups.Sylow`, `Groups.Factorization`,
+`Groups.Arithmetic`, `Groups.Linear` and `Groups.Examples`), which
+lists its modules and re-exports them; the finite fields and the linear
+algebra that the groups of matrices are built over are the barrels
+`Fields` and `LinearAlgebra`, beside `Groups`.  They are the following:
 
 +  the counting of finite setoids that later modules use:
-   `Groups.Finite.Setoid`, `Groups.Finite.Subset` and `Groups.Finite.Sum`,
-   with their evaluations in `Groups.Finite.Examples`;
+   `Groups.Finite.Setoid`, `Groups.Finite.Subset` and `Groups.Finite.Sum`
+   (sums, products, and the functions and dependent functions on a
+   finite set), with their evaluations in `Groups.Finite.Examples`;
 +  finite groups and their subgroups, the types every later issue states
    its theorems over: `Groups.Finite.Group` (finite groups and their
    orders), `Groups.Subgroups.Basic` (decidable subgroups, their orders,
@@ -91,6 +92,16 @@ groups of matrices are built over are the barrels `Fields` and
    isomorphism theorem), with the evaluations in
    `Groups.Homomorphisms.Examples.Quotients` and
    `Groups.Homomorphisms.Examples.SecondIsomorphism`;
++  direct products and powers: `Groups.Products.Direct` (the direct
+   product G × K of two finite groups, of order |G| |K|, its projections
+   and inclusions, its factors as subgroups, G × K as the internal
+   direct product of its factors, and G × K abelian exactly when G and K
+   are) and `Groups.Products.Powers` (the product of a family of finite
+   groups, the power Gᵏ and the power Gᴵ over a finite set, of orders
+   the product of the orders, |G|ᵏ and |G|^|I|, with their coordinates
+   and factors), with the evaluations in
+   `Groups.Products.Examples.Direct` and
+   `Groups.Products.Examples.Powers`;
 +  groups on `Fin n`: `Groups.Tables.Basic` (groups given by tables),
    `Groups.Tables.Retabulation` (every finite group as one),
    `Groups.Tables.TableGroup` (the Agda Universal Algebra Library's table
