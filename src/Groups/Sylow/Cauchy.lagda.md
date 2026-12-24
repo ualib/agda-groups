@@ -519,6 +519,14 @@ order p.
   cauchy {suc (suc k)}  pr p∣  = McKay.g pr p∣ , McKay.ord-g pr p∣
 ```
 
+The element is taken from the pair by `proj₁`, by a `let` or by a
+function that matches the pair, and not by a `with`.  A `with` over the
+pair exhausted a heap of 4 GB at S₃, in about half a minute; for an
+arbitrary finite group it took about 2 s with the prime a variable, and
+exhausted the heap at the prime 3 (`cauchy prime[3] 3∣`).  Each of the
+other three took about 10 ms or less in every case (measured on
+2026-12-23; the examples module says more of S₃).
+
 The element generates a subgroup of order p, since the order of an
 element is the order of the cyclic subgroup it generates
 (`Groups.Subgroups.Cyclic`'s `∣cyclic∣≡ord`).

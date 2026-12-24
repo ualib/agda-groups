@@ -25,6 +25,21 @@ a theorem whose instance Agda reduces to numbers), so that
 returns is computed, by the search of the tuples, and a decision that a
 theorem needs is supplied by `from-yes` or `from-no`.
 
+Cauchy's theorem returns a pair, an element g and a proof that its
+order is p, and the element is taken from the pair by `proj₁`, by a
+`let` or by a function that matches the pair (each about 10 ms or
+less), and never by a `with`.  At S₃ a `with` over a pair of type
+`∃[ g ] ord g ≡ 3` exhausted a heap of 4 GB in about half a minute
+(measured on 2026-12-23), also when the pair was a variable, so the
+cost is in that type, which names the order of an element not yet
+chosen.  What costs there is the search as `ord` writes it,
+agda-stdlib's `search-least⟨_⟩` over the group's decider: the same
+`with` over that search with no proof of existence in it exhausted the
+heap again, and over a plain recursion that asks the decider only for
+yes or no (`does`) it took 32 ms.  `Groups.Subgroups.Cyclic` says of its
+own theorems that Agda would unfold the search wherever a type names
+`ord g`, and proves each of them for a variable in its place.
+
 <!--
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
