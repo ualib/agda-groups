@@ -39,8 +39,7 @@ The field ℤ/p of `Fields.PrimeField` has U(ℤ/p) as its multiplicative
 group too, `FinField.units (primeField p pr)`, on the nonzero elements of
 `Fin p`, which the general linear groups use.  This one, on `Fin (p −
 1)`, is the one the arithmetic of `Groups.Arithmetic` uses.  The two are
-not yet related: issue 65 shares the product modulo p between the two
-modules and proves the groups isomorphic.
+isomorphic, by i ↦ i + 1 (`Groups.Tables.PrimeFieldUnits`' `U≅units`).
 
 <!--
 ```agda
