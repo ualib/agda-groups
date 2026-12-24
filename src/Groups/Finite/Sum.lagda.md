@@ -13,8 +13,10 @@ This is the `Groups.Finite.Sum` module of the agda-groups library.
 It counts the finite setoids that later modules build: the disjoint union
 and the product of two finite setoids, of sizes m + n and mn; the
 functions from `Fin k` to a finite setoid of size n, under pointwise
-equality, of size nᵏ (the p-tuples of Cauchy's theorem); and the classes
-of a decidable equivalence relation.  The last is the step that
+equality, of size nᵏ (the p-tuples of Cauchy's theorem), and from a
+finite set I, of size n^|I|; the dependent functions on `Fin k` to a
+family of finite setoids S₀, ..., Sₖ₋₁, of size |S₀| ⋯ |Sₖ₋₁|; and the
+classes of a decidable equivalence relation.  The last is the step that
 Lagrange's theorem, the orbit-stabilizer theorem and the class equation
 share: the classes form a finite setoid, counted by their first members,
 and the size of the setoid is the sum of the sizes of its classes, or k
@@ -54,7 +56,8 @@ open import Data.Nat.Divisibility       using  ( _∣_ ; divides ; _∣0
 open import Data.Nat.DivMod             using  ( [m+kn]%n≡m%n )
 open import Data.Nat.Properties         using  ( +-identityʳ ; *-identityʳ
                                                ; *-zeroʳ ; +-comm
-                                               ; +-0-commutativeMonoid )
+                                               ; +-0-commutativeMonoid
+                                               ; *-1-commutativeMonoid )
 open import Data.Product.Base           using  ( _,_ ; proj₁ ; proj₂
                                                ; _×_ ; ∃-syntax )
                                         renaming ( map to map× )
@@ -87,9 +90,12 @@ import Relation.Unary as U
 
 open import Algebra.Properties.CommutativeMonoid.Sum +-0-commutativeMonoid
   using ( sum ; sum-syntax ; sum-cong-≗ ; ∑-comm ; ∑-distrib-+ )
+open import Algebra.Properties.CommutativeMonoid.Sum *-1-commutativeMonoid
+  using () renaming ( sum to ∏ )
 
 -- Imports from agda-algebras --------------------------------------------------
 open import Overture.Relations          using ( Equivalence )
+open import Setoid.Relations.Continuous using ( ⨅ˢ )
 open import Setoid.Relations.Quotients  using ( _/_ )
 
 -- Imports from agda-groups ----------------------------------------------------
@@ -225,6 +231,100 @@ module _ {S : Setoid a ℓ} where
   size-^ᶠ : (F : FiniteSetoid S) → ∀ k → size (F ^ᶠ k) ≡ size F ^ k
   size-^ᶠ F zero     = refl
   size-^ᶠ F (suc k)  = cong (size F *_) (size-^ᶠ F k)
+```
+
+#### Functions from a finite set
+
+A *finite set* here is a type I with a finite structure E under
+propositional equality, a bijection with `Fin n`.  The functions from I
+to a setoid S, compared pointwise, form the Agda Universal Algebra
+Library's setoid `⨅ˢ (λ _ → S)` (`Setoid.Relations.Continuous`), the
+domain of its power of an algebra by I.  They correspond to the functions
+from `Fin n` through the enumeration of I: v ↦ v ∘ idx and f ↦ f ∘ enum,
+inverse to each other since `enum (idx i) ≡ i` and `idx (enum j) ≡ j`.
+So for S finite of size m they form a finite setoid of size mⁿ, the one
+of the last section carried along that bijection.
+
+The equality of I must be `≡` here.  For a setoid whose equality is
+coarser, the setoid `⨅ˢ (λ _ → S)` still holds every function on the
+carrier, those that do not respect that equality included, so it is not
+in bijection with the functions from `Fin n`: over `Fin 2` with every
+two elements equal, a set of size 1, the functions to a setoid of size m
+are m² in number, not m.
+
+```agda
+module _ {S : Setoid a ℓ} {I : Type b} (E : FiniteSetoid (≡.setoid I)) where
+  open Setoid S using ( reflexive ) renaming ( trans to ≈trans )
+  open FiniteSetoid E using () renaming ( enum to enumᴵ ; idx to idxᴵ
+                                        ; enum-idx to enum-idxᴵ
+                                        ; idx-enum to idx-enumᴵ )
+
+  -- The functions on I are the functions on Fin |I|, through the enumeration.
+  reindex : Inverse (PW.setoid S (size E)) (⨅ˢ {I = I} (λ _ → S))
+  reindex = record
+    { to         = λ v i → v (idxᴵ i)
+    ; from       = λ f j → f (enumᴵ j)
+    ; to-cong    = λ e i → e (idxᴵ i)
+    ; from-cong  = λ e j → e (enumᴵ j)
+    ; inverse    =  (λ {f} e i → ≈trans (e (idxᴵ i))
+                                        (reflexive (cong f (enum-idxᴵ i)))) ,
+                    (λ {v} e j → ≈trans (e (enumᴵ j))
+                                        (reflexive (cong v (idx-enumᴵ j))))
+    }
+
+-- The functions from a finite set I to a finite setoid: |S^I| = |S|^|I|.
+infixr 8 _^ᶠ[_]
+_^ᶠ[_] : {S : Setoid a ℓ} {I : Type b} → FiniteSetoid S
+  → FiniteSetoid (≡.setoid I) → FiniteSetoid (⨅ˢ {I = I} (λ _ → S))
+_^ᶠ[_] {S = S} F E = transport (reindex {S = S} E) (F ^ᶠ size E)
+
+-- Its size is |S|^|I|.
+size-^ᶠ[] : {S : Setoid a ℓ} {I : Type b} (F : FiniteSetoid S)
+  (E : FiniteSetoid (≡.setoid I)) → size (F ^ᶠ[ E ]) ≡ size F ^ size E
+size-^ᶠ[] F E = size-^ᶠ F (size E)
+```
+
+#### Dependent functions from `Fin k`
+
+The dependent functions x on `Fin k`, with x i in a setoid Sᵢ, compared
+pointwise, form the setoid `⨅ˢ S`, the domain of the Agda Universal
+Algebra Library's product `⨅` of a family of algebras.  For each Sᵢ
+finite it is finite of size |S₀| ⋯ |Sₖ₋₁|, the product `∏` of the sizes
+(agda-stdlib's `sum` for the monoid of the natural numbers under
+multiplication), as the functions from `Fin k` are: there is one function
+from `Fin 0`, and a function from `Fin (suc k)` is its value at `zero`
+with a function on the rest, so the structure is the product's, carried
+along that bijection.  The size is the product of the sizes by the same
+recursion, since `∏` too splits off its first term.
+
+```agda
+-- A dependent function from Fin (suc k) is its head and its tail.
+∷-inverseᵈ : ∀ {k} (S : Fin (suc k) → Setoid a ℓ)
+  → Inverse (S zero ×ₛ ⨅ˢ (S ∘ suc)) (⨅ˢ S)
+∷-inverseᵈ S = record
+  { to         = λ (x , v) → λ { zero → x ; (suc i) → v i }
+  ; from       = λ w → w zero , w ∘ suc
+  ; to-cong    = λ (e , es) → λ { zero → e ; (suc i) → es i }
+  ; from-cong  = λ es → es zero , es ∘ suc
+  ; inverse    =  (λ (e , es) → λ { zero → e ; (suc i) → es i }) ,
+                  (λ es → es zero , es ∘ suc)
+  }
+
+-- The dependent functions on Fin k to finite setoids: |⨅ Sᵢ| = ∏ |Sᵢ|.
+⨅ᶠ : ∀ {k} {S : Fin k → Setoid a ℓ} → (∀ i → FiniteSetoid (S i))
+  → FiniteSetoid (⨅ˢ S)
+⨅ᶠ {k = zero}  F = record
+  { size = 1
+  ; enum = λ _ ()
+  ; enum-sur = λ _ → zero , λ ()
+  ; enum-inj = λ { {zero} {zero} _ → refl } }
+⨅ᶠ {k = suc k} {S} F = transport (∷-inverseᵈ S) (F zero ×ᶠ ⨅ᶠ (F ∘ suc))
+
+-- Its size is the product of the sizes.
+size-⨅ᶠ : ∀ {k} {S : Fin k → Setoid a ℓ} (F : ∀ i → FiniteSetoid (S i))
+  → size (⨅ᶠ F) ≡ ∏ (λ i → size (F i))
+size-⨅ᶠ {k = zero}  F = refl
+size-⨅ᶠ {k = suc k} F = cong (size (F zero) *_) (size-⨅ᶠ (F ∘ suc))
 ```
 
 #### Sizes as sums
