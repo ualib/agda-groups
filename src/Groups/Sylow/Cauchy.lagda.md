@@ -85,7 +85,7 @@ open import Data.Nat.Primality           using  ( Prime ; ¬prime[0] ; ¬prime[1
                                                 ; prime⇒nonTrivial )
 open import Data.Nat.Properties          using  ( +-comm ; *-identityʳ )
 open import Data.Product.Base            using  ( Σ ; _,_ ; proj₁ ; proj₂
-                                                ; ∃-syntax ; _×_ ; map₂ )
+                                                ; Σ-syntax ; ∃-syntax ; _×_ )
 open import Data.Sum.Base                using  ( inj₁ ; inj₂ )
 open import Data.Vec.Functional          using  ( Vector ; head ; tail ; _∷_
                                                 ; replicate )
@@ -529,14 +529,25 @@ other three took about 10 ms or less in every case (measured on
 
 The element generates a subgroup of order p, since the order of an
 element is the order of the cyclic subgroup it generates
-(`Groups.Subgroups.Cyclic`'s `∣cyclic∣≡ord`).
+(`Groups.Subgroups.Cyclic`'s `∣cyclic∣≡ord`).  The corollary is stated
+as Kurzweil and Stellmacher state it, with the subgroup as its witness,
+so that its type names the order of a subgroup not yet chosen.  Stated
+with the element as its witness, as `∃[ g ] ∣ cyclic g ∣ ≡ p`, its type
+named the order of ⟨g⟩ for an element g not yet chosen, and that type
+written as a signature at S₃ exhausted a heap of 4 GB, where this one
+costs nothing (measured on 2026-12-23).  The type no longer names the
+generator: H is ⟨g⟩ for the element g that `cauchy` returns, and
+`cauchy` with `∣cyclic∣≡ord` gives the statement about g in one line.
+As with `cauchy`, the pair is not to be taken apart by a `with`, which
+took about half a minute at S₃.
 
 ```agda
   -- In particular G has a subgroup of order p (Kurzweil and Stellmacher
-  -- 3.2.1).
-  cauchy-subgroup : ∀ {p} → Prime p → p ∣ order → ∃[ g ] ∣ cyclic g ∣ ≡ p
+  -- 3.2.1): the one that the element of order p generates.
+  cauchy-subgroup : ∀ {p} → Prime p → p ∣ order
+    → Σ[ H ∈ DecSubgroup 𝒢 ρ ] ∣ H ∣ ≡ p
   cauchy-subgroup pr p∣ =
-    map₂ (λ {g} e → trans (∣cyclic∣≡ord g) e) (cauchy pr p∣)
+    let g , e = cauchy pr p∣ in cyclic g , trans (∣cyclic∣≡ord g) e
 ```
 
 #### The two definitions of a p-group

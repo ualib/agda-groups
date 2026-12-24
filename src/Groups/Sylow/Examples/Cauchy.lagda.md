@@ -49,11 +49,12 @@ module Groups.Sylow.Examples.Cauchy where
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Bool.Base              using  ( true ; false )
 open import Data.Fin.Base               using  ( Fin )
-open import Data.Fin.Patterns           using  ( 0F ; 1F ; 2F ; 3F ; 4F )
+open import Data.Fin.Patterns           using  ( 0F ; 1F ; 2F ; 3F ; 4F ; 5F )
 open import Data.List.Base              using  ( [] ; _∷_ )
 open import Data.Nat.Divisibility       using  ( divides )
 open import Data.Nat.Primality          using  ( Prime ; prime? ; prime[2] )
-open import Data.Product.Base           using  ( Σ ; _,_ ; proj₁ ; proj₂ )
+open import Data.Product.Base           using  ( Σ ; Σ-syntax ; _,_ ; proj₁
+                                               ; proj₂ )
 open import Data.Vec.Functional         using  ( toList ; replicate )
                                         renaming ( [] to ⟨⟩ ; _∷_ to _∷ᵛ_ )
 open import Function.Bundles            using  ( Inverse ; Equivalence )
@@ -64,6 +65,10 @@ open import Relation.Binary.PropositionalEquality
 open import Relation.Nullary.Decidable  using  ( does ; from-yes ; from-no )
 open import Relation.Nullary.Negation   using  ( ¬_ )
 open import Relation.Unary              using  ( _∈_ )
+
+-- Imports from agda-algebras --------------------------------------------------
+open import Classical.Structures.Group.Subgroups
+                                        using  ( DecSubgroup )
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Arithmetic.PrimitiveDivisors
@@ -191,15 +196,17 @@ module S₃-triples where
 |S₃| = 6, which 2 and 3 divide.  For p = 2 the search walks the 6
 members of Ω, the pairs (x⁻¹, x), and finds the first constant one after
 (e, e), which is (s, s): so Cauchy's theorem returns s, of order 2.  For
-p = 3 it searches the 36 triples of Ω and returns r, of order 3, which
-generates a subgroup of order 3.  S₃ is not a 2-group, since the order
+p = 3 it searches the 36 triples of Ω and returns r, of order 3; the
+corollary returns a subgroup of order 3, written here under its type,
+whose members are e, r and r², so it is ⟨r⟩.  S₃ is not a 2-group,
+since the order
 of r is 3, not a power of 2; and 3 is a primitive prime divisor of
 2² − 1 that divides 6, so it is the order of an element, again r.
 
 ```agda
 module S₃-elements where
-  open Subgroups s3  using  ( ∣_∣ )
-  open Cyclic s3     using  ( ord ; cyclic )
+  open Subgroups s3  using  ( ∣_∣ ; _∈?_ )
+  open Cyclic s3     using  ( ord )
   open Cauchy s3     using  ( cauchy ; cauchy-subgroup ; ord-powerOf
                             ; ppd⇒element )
 
@@ -219,9 +226,21 @@ module S₃-elements where
   ord-r : ord 1F ≡ 3
   ord-r = proj₂ (cauchy prime[3] (divides 2 refl))
 
-  -- ... and generates a subgroup of order 3.
-  ∣⟨r⟩∣≡3 : ∣ cyclic 1F ∣ ≡ 3
-  ∣⟨r⟩∣≡3 = proj₂ (cauchy-subgroup prime[3] (divides 2 refl))
+  -- ... and the corollary returns a subgroup of order 3 ...
+  subgroup-3 : Σ[ H ∈ DecSubgroup (FiniteGroup.group s3) 0ℓ ] ∣ H ∣ ≡ 3
+  subgroup-3 = cauchy-subgroup prime[3] (divides 2 refl)
+
+  -- ... its order read from the pair ...
+  subgroup-3-order : ∣ proj₁ subgroup-3 ∣ ≡ 3
+  subgroup-3-order = proj₂ subgroup-3
+
+  -- ... whose members are e, r and r², and not s, rs or r²s: it is ⟨r⟩.
+  subgroup-3-members :
+    does (0F ∈? proj₁ subgroup-3) ∷ does (1F ∈? proj₁ subgroup-3)
+    ∷ does (2F ∈? proj₁ subgroup-3) ∷ does (3F ∈? proj₁ subgroup-3)
+    ∷ does (4F ∈? proj₁ subgroup-3) ∷ does (5F ∈? proj₁ subgroup-3) ∷ []
+    ≡ true ∷ true ∷ true ∷ false ∷ false ∷ false ∷ []
+  subgroup-3-members = refl
 
   -- S₃ is not a 2-group: the order of r, 3, is not a power of 2.
   ¬2-group : ¬ IsPGroup 2 s3
