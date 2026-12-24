@@ -227,15 +227,18 @@ module S₃-elements where
 element of order 2.  The elements of V₄ have orders 1, 2, 2 and 2, each
 a power of 2, so V₄ is a 2-group, by the corollary, and its order is 2².
 V₄ is elementary abelian for the prime 2 (it is abelian and x² = 1 for
-every x), so it is a 2-subgroup of itself, of order 2².
+every x), so it is a 2-subgroup of itself, of order 2²; and the squares
+alone give the same, by the lemma that does not ask for an abelian
+subgroup.
 
 ```agda
 module V₄-elements where
   open Subgroups v4  using  ( whole )
   open Cyclic v4     using  ( ord )
-  open Notions v4    using  ( ElementaryAbelian ; elementaryAbelian? )
+  open Notions v4    using  ( _^ⁿ_ ; ElementaryAbelian ; elementaryAbelian? )
   open Cauchy v4     using  ( cauchy ; pGroup⇔ord-powerOf )
-  open PSubgroups v4  using  ( elementaryAbelian⇒pSubgroup )
+  open PSubgroups v4  using  ( exponent⇒pSubgroup
+                             ; elementaryAbelian⇒pSubgroup )
 
   -- 2 divides 4: Cauchy's theorem returns 1.
   order-2 : proj₁ (cauchy prime[2] (divides 2 refl)) ≡ 1F
@@ -269,6 +272,18 @@ module V₄-elements where
   2-subgroup :
     proj₁ (elementaryAbelian⇒pSubgroup (whole 0ℓ) V₄-elementary) ≡ 2
   2-subgroup = refl
+
+  -- x² = 1 for every x of V₄ ...
+  squares : (x : Fin 4) → x ^ⁿ 2 ≡ 0F
+  squares 0F  = refl
+  squares 1F  = refl
+  squares 2F  = refl
+  squares 3F  = refl
+
+  -- ... which alone makes V₄ a 2-subgroup of itself, of order 2².
+  2-subgroup-by-squares :
+    proj₁ (exponent⇒pSubgroup (whole 0ℓ) prime[2] (λ {x} _ → squares x)) ≡ 2
+  2-subgroup-by-squares = refl
 ```
 
 #### Elements of prime order in ℤ/6

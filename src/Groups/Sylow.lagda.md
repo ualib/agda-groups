@@ -35,9 +35,10 @@ actions (Aschbacher, §§ 5 and 6; Kurzweil and Stellmacher, §§ 3.1 and
    p-tuples whose product is 1, a set of |G|ᵖ⁻¹ elements whose fixed
    points are the constant tuples (x, ..., x) with xᵖ = 1.  Its
    corollaries: a finite group is a p-group exactly when the order of
-   each of its elements is a power of p; an elementary abelian subgroup
-   is a p-subgroup; and a primitive prime divisor of aⁿ − 1 that divides
-   |G| is the order of an element.
+   each of its elements is a power of p; a subgroup with xᵖ = 1 for
+   every x, and so an elementary abelian subgroup, is a p-subgroup; and
+   a primitive prime divisor of aⁿ − 1 that divides |G| is the order of
+   an element.
 
 The modules under `Groups/Sylow/Examples/` evaluate these:
 `Groups.Sylow.Examples.PrimePowers` the powers of 2 and 3 and their

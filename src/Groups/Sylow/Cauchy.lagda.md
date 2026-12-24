@@ -57,7 +57,8 @@ Its corollaries are the following:
    `ElementaryAbelian p H` (`Groups.Subgroups.Notions`) asks that H be
    abelian with xᵖ = 1 for every x in H, and Aschbacher's definition
    (§ 1) that H be an abelian p-group of exponent p; the order of each
-   element of H divides p, so it is 1 or p, and H is a p-group;
+   element of H divides p, so it is 1 or p, and H is a p-group.  That
+   holds of every subgroup with xᵖ = 1 for every x, abelian or not;
 +  **an element of order r**, for a primitive prime divisor r of aⁿ − 1
    (`Groups.Arithmetic.PrimitiveDivisors`) that divides |G|: Cauchy's
    theorem at the prime r.
@@ -407,6 +408,16 @@ product is xⁿ (agda-stdlib's `sum-replicate`).
 
 #### Cauchy's theorem
 
+A number p is its own first power, which this part uses for the order
+of ℤ/p and the last part for a divisor of p.
+
+```agda
+private
+  -- p is the power p¹ of p.
+  powerOf¹ : (p : ℕ) → PowerOf p p
+  powerOf¹ p = 1 , sym (*-identityʳ p)
+```
+
 Everything in this part is about one finite group 𝔾, the parameter of
 the module `Cauchy`.
 
@@ -456,7 +467,7 @@ order p.
 
       -- ℤ/p is a p-group, of order p¹.
       ℤ/p-pGroup : IsPGroup p (ℤ/ p)
-      ℤ/p-pGroup = 1 , sym (*-identityʳ p)
+      ℤ/p-pGroup = powerOf¹ p
 
       open PGroupAction pr {ℤ/ p} ℤ/p-pGroup rotationΩ Ωᶠ _≟Ω_
         using  ( p∣size⇒fixed≉ )
@@ -597,28 +608,31 @@ module PSubgroups (𝔾 : FiniteGroup α ρ) where
   open FiniteGroup 𝔾  using  ( setoid )
   open Setoid setoid  using  ( _≈_ )
                       renaming ( refl to ≈refl ; trans to ≈trans )
-  open Group-Op 𝒢     using  ( ∙-cong )
+  open Group-Op 𝒢     using  ( ε ; ∙-cong )
+  open Subgroups 𝔾    using  ( set )
   open Notions 𝔾      using  ( _^ⁿ_ ; ElementaryAbelian )
   open AsGroup 𝔾      using  ( asFiniteGroup )
 ```
 -->
 
+Let p be a prime and H a subgroup with xᵖ = 1 for every x in H.  Take H
+as a group (`Groups.Subgroups.Group`'s `asFiniteGroup`): a power in it
+is the power in G, so the p-th power of each of its elements is 1, the
+order of each divides p (`Groups.Subgroups.Cyclic`'s `^≈ε⇔ord∣`), and
+that order is 1 or p, a power of p.  So H is a p-group, by the corollary
+above, which is to say that H is a p-subgroup of G.  H need not be
+abelian.
+
 `Groups.Subgroups.Notions`' `ElementaryAbelian p H` says that p is
-prime, H is abelian, and xᵖ = 1 for every x in H.  Take H as a group
-(`Groups.Subgroups.Group`'s `asFiniteGroup`): a power in it is the power
-in G, so the p-th power of each of its elements is 1, the order of each
-divides p (`Groups.Subgroups.Cyclic`'s `^≈ε⇔ord∣`), and that order is 1
-or p, a power of p.  So H is a p-group, by the corollary above, which is
-to say that H is a p-subgroup of G, and that is all the lemma below
-states.  The exponent of H then divides p, so the elementary abelian
-subgroups in the library's sense are Aschbacher's (§ 1), the abelian
-p-groups of exponent p, and the trivial subgroup, whose exponent is 1.
-The proof does not use that H is abelian.
+prime, H is abelian, and xᵖ = 1 for every x in H, so an elementary
+abelian subgroup is a p-subgroup, and that is all the second lemma below
+states.  The exponent of such an H then divides p, so the elementary
+abelian subgroups in the library's sense are Aschbacher's (§ 1), the
+abelian p-groups of exponent p, and the trivial subgroup, whose exponent
+is 1.
 
 ```agda
-  module _ {p : ℕ} (H : DecSubgroup 𝒢 ℓ) (E : ElementaryAbelian p H) where
-    open ElementaryAbelian E  using  ( prime ; exponent )
-
+  module _ {p : ℕ} (H : DecSubgroup 𝒢 ℓ) where
     private
       -- H as a group.
       ℍ : FiniteGroup _ _
@@ -633,16 +647,22 @@ The proof does not use that H is abelian.
       power x zero     = ≈refl
       power x (suc n)  = ∙-cong ≈refl (power x n)
 
+    -- A subgroup with xᵖ = 1 for every x, for a prime p, is a p-subgroup.
+    exponent⇒pSubgroup : Prime p → (∀ {x} → x ∈ set H → x ^ⁿ p ≈ ε)
+      → IsPSubgroup p 𝔾 H
+    exponent⇒pSubgroup pr ex =
+      Equivalence.from (Cauchy.pGroup⇔ord-powerOf ℍ pr) ordᴴ-powerOf
+      where
       -- The order of each element of H divides p = p¹, so it is a power of
       -- p.
       ordᴴ-powerOf : ∀ x → PowerOf p (ordᴴ x)
       ordᴴ-powerOf x =
-        ∣-powerOf  prime (1 , sym (*-identityʳ p))
+        ∣-powerOf  pr (powerOf¹ p)
                    (Equivalence.to  (^≈ε⇔ordᴴ∣ x p)
-                                    (≈trans (power x p) (exponent (x .proj₂))))
+                                    (≈trans (power x p) (ex (x .proj₂))))
 
     -- An elementary abelian subgroup for the prime p is a p-subgroup.
-    elementaryAbelian⇒pSubgroup : IsPSubgroup p 𝔾 H
-    elementaryAbelian⇒pSubgroup =
-      Equivalence.from (Cauchy.pGroup⇔ord-powerOf ℍ prime) ordᴴ-powerOf
+    elementaryAbelian⇒pSubgroup : ElementaryAbelian p H → IsPSubgroup p 𝔾 H
+    elementaryAbelian⇒pSubgroup E = exponent⇒pSubgroup prime exponent
+      where open ElementaryAbelian E  using  ( prime ; exponent )
 ```
