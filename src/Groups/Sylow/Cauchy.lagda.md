@@ -106,6 +106,7 @@ import Algebra.Bundles                as Std
 import Algebra.Properties.Group       as GroupProperties
 import Algebra.Properties.Monoid.Sum  as Sum
 import Data.Vec.Functional.Relation.Binary.Pointwise.Properties as PW
+import Relation.Binary.Construct.On   as On
 
 -- Imports from agda-algebras --------------------------------------------------
 open import Classical.Bundles.Group  using  ( ⟨_⟩ᵍᵖ )
@@ -373,8 +374,11 @@ arithmetic of both halves.
 The equality of Ω is the tuples', decided entry by entry with the
 group's decider, which costs n comparisons in G; the decider that Ω's
 enumeration gives would compare the positions of two tuples among all
-|G|ᵏ.  The orbits and the fixed points below are
-`Groups.Permutations.Orbits`' for that decider.
+|G|ᵏ.  A subsetoid's equality is its setoid's, taken along the first
+projection, so the decider is agda-stdlib's for a relation taken along a
+function (`Relation.Binary.Construct.On`'s `decidable`).  The orbits and
+the fixed points below are `Groups.Permutations.Orbits`' for that
+decider.
 
 A member of Ω is fixed by every rotation exactly when it is constant:
 if w · j = w for every j, then the entry of w at i = 0 + i is its entry
@@ -385,7 +389,7 @@ product is xⁿ (agda-stdlib's `sum-replicate`).
 ```agda
   -- The equality of Ω, decided entry by entry.
   _≟Ω_ : Decidable (Setoid._≈_ (subsetoid Ω))
-  u ≟Ω v = PW.decidable _≟_ (u .proj₁) (v .proj₁)
+  _≟Ω_ = On.decidable proj₁ _≋_ (PW.decidable _≟_)
 
   open OrbitsBy rotationΩ Ωᶠ _≟Ω_ using ( fixedPoints )
 
@@ -646,9 +650,9 @@ abelian.
 prime, H is abelian, and xᵖ = 1 for every x in H, so an elementary
 abelian subgroup is a p-subgroup, and that is all the second lemma below
 states.  The exponent of such an H then divides p, so the elementary
-abelian subgroups in the library's sense are Aschbacher's (§ 1), the
-abelian p-groups of exponent p, and the trivial subgroup, whose exponent
-is 1.
+abelian subgroups in the library's sense are the abelian p-groups of
+exponent p, which are Aschbacher's (§ 1), together with the trivial
+subgroup, whose exponent is 1.
 
 ```agda
   module _ {p : ℕ} (H : DecSubgroup 𝒢 ℓ) where

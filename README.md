@@ -144,10 +144,11 @@ groups of matrices are built over are the barrels `Fields` and
    center) and `Groups.Sylow.Cauchy` (Cauchy's theorem, by McKay's proof:
    ℤ/p rotating the p-tuples whose product is 1; a finite group is a
    p-group exactly when the order of each of its elements is a power of
-   p; an elementary abelian subgroup is a p-subgroup; and an element
-   whose order is a primitive prime divisor of aⁿ − 1 that divides
-   |G|), with the evaluations in `Groups.Sylow.Examples.PrimePowers`,
-   `Groups.Sylow.Examples.PGroups` and `Groups.Sylow.Examples.Cauchy`;
+   p; a subgroup with xᵖ = 1 for every x, and so an elementary abelian
+   subgroup, is a p-subgroup; and an element whose order is a primitive
+   prime divisor of aⁿ − 1 that divides |G|), with the evaluations in
+   `Groups.Sylow.Examples.PrimePowers`, `Groups.Sylow.Examples.PGroups`
+   and `Groups.Sylow.Examples.Cauchy`;
 +  factorizations of a finite group G = AB by two subgroups:
    `Groups.Factorization.Basic` (G = AB decided; the order criterion;
    the conjugates of the factors, and no factorization by a proper

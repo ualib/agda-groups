@@ -13,8 +13,8 @@ library.
 
 It evaluates `Groups.Sylow.Cauchy` on the small groups given by their
 tables: S₃ (`Groups.Examples.Small.Symmetric3`, e, r, r², s, rs, r²s on
-0 to 5), V₄ (`Groups.Examples.Small.KleinFour`, the identity 0 and 1, 2,
-3) and ℤ/6 (`Groups.Examples.Small.Cyclic6`).  It shows the triples of
+0 to 5), V₄ (`Groups.Examples.Small.KleinFour`, the identity 0 and 1,
+2, 3) and ℤ/6 (`Groups.Examples.Small.Cyclic6`).  It shows the triples of
 S₃ whose product is 1, with their count and their rotations; the element
 of order p that Cauchy's theorem returns, for each prime p that divides
 the order of each group; and the corollaries: S₃ is not a 2-group, since
@@ -323,8 +323,8 @@ module V₄-elements where
 #### Elements of prime order in ℤ/6
 
 |ℤ/6| = 6.  For p = 2 Cauchy's theorem returns 3, the element of order
-2, and for p = 3 it returns 2, the first of the two elements of order
-3.
+2, and for p = 3 it returns 2, the first of the two elements of
+order 3.
 
 ```agda
 module ℤ/6-elements where
