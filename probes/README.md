@@ -237,7 +237,9 @@ implicit lemmas included, in the same pass:
 The two rows marked ‡ are issue 55's (`Scratch.Sealed`'s `InducedSub`
 and `InducedD₄`), measured on 2026-12-23 in one pass over the module,
 under a load average of 4 to 6: the profile listed none of their sixteen
-probes.
+probes.  At the view no probe unfolds the group, here or in the rows
+above it, so these rows hold the view at these groups: they would read
+the same at any group.
 
 The view is a prototype: the library has none.  agda-algebras' pull
 request 658 adds one for any algebra (`Setoid.Algebras.Sealed`) and, for

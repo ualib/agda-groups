@@ -43,8 +43,11 @@ module gives the following:
    fixes x exactly when ψ(g) fixes the image of x; and a congruence of H
    on Y (`Groups.Permutations.Primitivity`) is carried back to one of G
    on X, so H is primitive if G is.  The inclusion of a subgroup is such
-   a map: a group with a transitive subgroup is transitive, and one with
-   a primitive subgroup is primitive;
+   a map, with the identity of the points as the bijection: so a group
+   with a transitive subgroup is transitive, and one with a primitive
+   subgroup is primitive.  The module does not state those two as
+   lemmas; `Groups.Permutations.Examples.Induced` builds the equivalence
+   for one subgroup;
 +  **what it carries along a map onto H**: the converses.  Points lie in
    one orbit of G exactly when their images lie in one orbit of H, so G
    is transitive exactly when H is; the stabilizer of the image of x is

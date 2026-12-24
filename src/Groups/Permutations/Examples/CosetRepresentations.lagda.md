@@ -34,8 +34,8 @@ those names the order of the image, the isomorphism with D₄, the
 transitivity and the quotient by the core are stated here with their
 types written out; the other lemmas take their own type, `_`
 (`Groups.Permutations.Examples.Representations` says why).  The quotient
-is stated three ways, since `quotient≅cosetImage` takes no written type
-at a group over the levels 0ℓ unless the type names those levels
+is stated three ways, since `quotient≅cosetImage` takes a written type
+at D₄ only if the type gives the level of the quotient
 (`Groups.Permutations.CosetRepresentations`, "How the statements are
 spelled").  D₄ is a subgroup of Sym(4) taken as a group, whose
 enumeration walks the 24 permutations, and its coset space finds first
@@ -243,11 +243,9 @@ D₄ modulo the core is isomorphic to the image, three ways.  The theorem
 at its own type; its general form at the decided core
 (`Groups.Permutations.Representations`' `≐kernel⇒quotient≅image`), with
 the type written out; and the theorem again with the type written out,
-which checks only because the two levels that hold the level of the
-core are named, 0ℓ, as the theorem's instance at D₄ names them.  Left
-for Agda to solve, they are the same level in another spelling, and the
-comparison of the two quotients that follows exhausted a 3 GB heap in
-4 s.
+which checks because the level of the quotient is given, `{ℓ = 0ℓ}`, as
+D₄'s type spells its levels.  With that level left for Agda to solve,
+the comparison of the two quotients exhausted a 3 GB heap in 4 to 5 s.
 
 ```agda
   -- D₄ modulo the core is isomorphic to the image: the theorem, at its
@@ -266,13 +264,11 @@ comparison of the two quotients that follows exhausted a 3 GB heap in
                             (sameRightCoset? D₄ G₀) (coreᵈ D₄ G₀)
                             (coreᵈ-normal D₄ G₀) (id , id)
 
-  -- ... and the theorem, stated with its two levels named.
-  quotient-levels :
+  -- ... and the theorem, stated with the level of the quotient given.
+  quotient-level :
     let C = cosetAction D₄ G₀ ; F = rightCosets D₄ G₀
         d = sameRightCoset? D₄ G₀
-    in _≅_ {ρᵃ = 0ℓ}
-         (Quotients.quotientAlgebra {ℓ = 0ℓ} D₄ (coreᵈ D₄ G₀)
-                                    (coreᵈ-normal D₄ G₀))
-         (FiniteGroup.algebra (inducedGroup C F d))
-  quotient-levels = quotient≅cosetImage D₄ G₀
+    in Quotients.quotientAlgebra {ℓ = 0ℓ} D₄ (coreᵈ D₄ G₀) (coreᵈ-normal D₄ G₀)
+       ≅ FiniteGroup.algebra (inducedGroup C F d)
+  quotient-level = quotient≅cosetImage D₄ G₀
 ```

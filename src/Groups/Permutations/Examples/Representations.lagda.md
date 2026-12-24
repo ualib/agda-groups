@@ -321,14 +321,14 @@ the image as a group, or an order or an index are heavy at a concrete
 group, so each takes the lemma's own type.  The first isomorphism
 theorem is stated three ways: at its own type; by its general form at
 the kernel, with the type written out; and by the theorem with the type
-written out and its two levels named.  Without the names of the levels
-the last exhausted a 3 GB heap in 7 s
+written out and the level of the quotient given.  Without that level
+the last exhausted a 3 GB heap in 6 to 7 s
 (`Groups.Permutations.CosetRepresentations`, "How the statements are
-spelled", has the reason).  The image as a group is written there as
-`Groups.Permutations.Induced`'s `inducedGroup`: with
+spelled", has the measurements).  The image as a group is written there
+as `Groups.Permutations.Induced`'s `inducedGroup`: with
 `Groups.Subgroups.Group`'s `asGroup` of the image written out in its
-place, the second statement gave no answer in 100 s, and the isomorphism
-of Sym(3) with the image exhausted a 3 GB heap in 17 s.
+place, the second statement, and the isomorphism of Sym(3) with the
+image, each exhausted a 3 GB heap in 6 s.
 
 ```agda
   -- The right cosets of the kernel, in bijection with the image.
@@ -378,12 +378,11 @@ of Sym(3) with the image exhausted a 3 GB heap in 17 s.
   first-isomorphism′ =
     ≐kernel⇒quotient≅image C F d (kernel C F d) (kernel-normal C F d) (id , id)
 
-  -- ... and the theorem, stated with its two levels named.
+  -- ... and the theorem, stated with the level of the quotient given.
   first-isomorphism″ :
-    _≅_ {ρᵃ = 0ℓ}
-      (Quotients.quotientAlgebra {ℓ = 0ℓ} (Sym 3) (kernel C F d)
-                                 (kernel-normal C F d))
-      (FiniteGroup.algebra (InducedBy.inducedGroup C F d))
+    Quotients.quotientAlgebra {ℓ = 0ℓ} (Sym 3) (kernel C F d)
+                              (kernel-normal C F d)
+    ≅ FiniteGroup.algebra (InducedBy.inducedGroup C F d)
   first-isomorphism″ = quotient≅image C F d
 
   -- The action on the positions is faithful, in agda-algebras' sense ...

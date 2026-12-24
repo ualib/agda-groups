@@ -61,8 +61,8 @@ group is Sym(n) of `Groups.Permutations.Symmetric`, on the positions
    image (Kurzweil and Stellmacher, § 3.1, p. 56; Dixon and Mortimer,
    § 1.6, for the action on an invariant subset), with G/K the quotient
    group of `Groups.Homomorphisms.Quotients`; and so is G/N for every
-   normal decidable subgroup N with the elements of K, the form that a
-   statement at a concrete group can write;
+   normal decidable subgroup N with the elements of K, the form to state
+   at a concrete group;
 +  **faithful actions**: faithfulness is decided, it is the Agda
    Universal Algebra Library's `Faithful` for the action on the
    positions, and for a faithful action φ is one-to-one, G is isomorphic
@@ -506,7 +506,7 @@ module RepresentationBy
   open FiniteSetoid F using () renaming ( all? to allˣ? )
   open RightAction (toRightAction A F)
                       using ( act-ε )
-  open Stabilizers A _≟_  using ( stabilizer )
+  open Stabilizers A _≟_  using ( stabilizer ; stabilizer-· )
   open Subgroups (Sym (size F))
                       using () renaming ( subset to subsetˢ ; ∣_∣ to ∣_∣ˢ )
   open Counting (FiniteGroup.finite (Sym (size F)))
@@ -555,18 +555,17 @@ X's equality, and it is the intersection of the point stabilizers (Rose
   kernel⇔stabilizers g = mk⇔ id id
 ```
 
-The kernel is normal: (x · g) · k = x · g for k in the kernel, so g k g⁻¹
-fixes x.  And it is the kernel of φ, the set of the g with φ(g) the
-identity of Sym(n), since φ(g) is the identity exactly when g⁻¹ acts as 1
-does.
+The kernel is normal: an element k of the kernel fixes x · g, so
+g k g⁻¹ fixes x, which is `Groups.Permutations.Orbits`' `stabilizer-·`
+(the stabilizer of x · g is the conjugate of the stabilizer of x;
+Aschbacher (5.6)) at each point.  And it is the kernel of φ, the set of
+the g with φ(g) the identity of Sym(n), since φ(g) is the identity
+exactly when g⁻¹ acts as 1 does.
 
 ```agda
   -- The kernel is normal.
   kernel-normal : IsNormal (set kernel)
-  kernel-normal g {k} f x =
-    ≈trans  (·-∙ x (g ∙ k) (g ⁻¹))
-            (≈trans  (·-cong (≈trans (·-∙ x g k) (f (x · g))) ≈ᴳrefl)
-                     (·-⁻¹ x g))
+  kernel-normal g {k} f x = proj₁ (stabilizer-· x g) {k} (f (x · g))
 
   private
     open IsSubgroup fixes-isSubgroup
@@ -694,10 +693,12 @@ isomorphism here is proved for the quotient group, not taken from there.
 
 It is proved for every normal decidable subgroup N with the elements of
 the kernel (`≐kernel⇒quotient≅image`), and `quotient≅image` is the case
-N = K.  The general form is the one to state at a concrete group: there
-`quotient≅image` takes the type `_`, or a written type that names two
-levels, and no other.  `Groups.Permutations.CosetRepresentations` ("How
-the statements are spelled") says why, with the measurements.
+N = K.  The general form is the one to state at a concrete group: at
+Sym(3) on the cosets of a subgroup, `quotient≅image` took the type `_`,
+or a written type that gives the level of the kernel at the quotient,
+and the general form took a written type as it stands.
+`Groups.Permutations.CosetRepresentations` ("How the statements are
+spelled") has the measurements.
 
 ```agda
   private

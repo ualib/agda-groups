@@ -14,10 +14,10 @@ library.
 It is a barrel module: it declares nothing of its own and re-exports the
 examples modules under `Groups/Permutations/Examples/`, which evaluate
 the modules of `Groups.Permutations`.  They are eighteen modules, rather
-than one, each under three seconds but three: the one on the induced
-group, which takes a little over three, and the two on the cosets of the
-dihedral group of order 8, which take three and a half to four, as
-follows:
+than one, each under three seconds on a quiet machine but three: the
+one on the induced group, which takes a little over three, and the two
+on the cosets of the dihedral group of order 8, which take three and a
+half to four, as follows:
 
 +  `Groups.Permutations.Examples.Symmetric`: the orders of Sym(3), Sym(4)
    and Sym(5), the factorial numbering, and groups of permutations given

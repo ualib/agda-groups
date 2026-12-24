@@ -62,16 +62,17 @@ to that action, and gives the following:
    `Groups.Permutations.Cayley`, and the image is the image there.  The
    two images are conjugate in Sym(|G|) by the inversion x ↦ x⁻¹ of the
    points (Cameron, § 1.6: "the map x ↦ x⁻¹ is an isomorphism" of the
-   two regular actions; Dixon and Mortimer, Exercise 4.2.2; Rotman,
-   Exercise 3.27 (ii), for S₃), and they are equal exactly when G is
-   abelian.  The regular actions are the coset actions of the trivial
-   subgroup, up to equivalence.
+   two regular actions; that the images are conjugate, with no element
+   named, is Dixon and Mortimer's Exercise 4.2.2 and, for S₃, Rotman's
+   Exercise 3.27 (ii)), and they are equal exactly when G is abelian.
+   The regular actions are the coset actions of the trivial subgroup, up
+   to equivalence.
 
 **How the statements are spelled**.  A coset space is a concrete finite
 setoid, enumerated by first members, and Agda compares a statement about
 it with the lemma it instantiates as the two are written: where they
 differ as written, it evaluates both, through the enumeration (ADR 0001,
-§ 10; ADR 0003, § 6).  Two things made them differ, measured on
+§ 10; ADR 0003, § 6).  Three things made them differ, measured on
 2026-12-23 under a 3 GB heap, as follows:
 
 +  **In this module's own proofs, modules opened at the coset action**.
@@ -88,39 +89,48 @@ differ as written, it evaluates both, through the enumeration (ADR 0001,
    abbreviated by a `let`, which Agda expands in place; the slowest
    statement then takes a third of a second.
 +  **In a restatement, the quotient by the core**.  With the group still
-   a variable, every theorem here restated through names opened at 𝔾
-   takes 20 ms or less, but for one: `quotient≅cosetImage` with `coreᵈ`
-   and `coreᵈ-normal` from `open CosetRepresentations 𝔾` takes 12 to
-   18 s, and with `CosetRepresentations.coreᵈ 𝔾 H` in full under 10 ms.
-   At a group over the levels `0ℓ`, such as a group of permutations, the
-   names in full do not suffice for that theorem.  The level of
-   `coreᵈ H` is α ⊔ ℓ₀, from the levels of G and of H, and it stands
-   twice in the type: as the level of the subgroup that the quotient is
-   taken by, and as the level of the quotient's equality.  The theorem's
-   instance at such a group holds agda-stdlib's name `0ℓ` in those two
-   places, and the same type written out holds `Level.zero` there, the
-   level as Agda solves it.  `0ℓ` is a definition, so the two types
-   differ as written (printed with `--show-implicit`, in those two
-   arguments alone), and Agda compares the two quotients by evaluating
-   them: 12.6 s for an arbitrary group over the levels `0ℓ`, and a heap
-   exhausted in 4 s at the dihedral group of order 8 on the cosets of a
-   point stabilizer.  Two statements avoid it.
-   `Groups.Permutations.Representations`' `≐kernel⇒quotient≅image` takes
-   the subgroup that the statement writes, whose level is solved alike
-   on both sides: 30 ms at the same written type.  And
-   `quotient≅cosetImage` itself takes a written type that names the two
-   levels (`{ℓ = 0ℓ}` at the quotient, `{ρᵃ = 0ℓ}` at the isomorphism):
-   19 ms.
+   a variable, five theorems were restated through names opened at 𝔾:
+   the quotient, the transitivity of the image, the isomorphism for a
+   core-free subgroup, the order, and faithful exactly when core-free.
+   Each takes 20 ms or less, but for the quotient: a statement whose
+   quotient is by `coreᵈ` and `coreᵈ-normal` from `open
+   CosetRepresentations 𝔾` takes 12 to 18 s, and one that writes
+   `CosetRepresentations.coreᵈ 𝔾 H` in full under 20 ms, whether it
+   applies `quotient≅cosetImage` or
+   `Groups.Permutations.Representations`' general form,
+   `≐kernel⇒quotient≅image`.
++  **At a concrete group, the level of the core**.  The level of
+   `coreᵈ H` is α ⊔ ℓ₀, from the levels of G and of H, and it is the
+   level that `Quotients.quotientAlgebra` takes as an implicit argument.
+   At a group over the levels `0ℓ`, as a group of permutations is,
+   `quotient≅cosetImage` took a written type only when the type gave
+   that argument, spelled as the group's own type spells its levels
+   (`Quotients.quotientAlgebra {ℓ = 0ℓ} …`): 16 ms at the dihedral group
+   of order 8 on the cosets of a point stabilizer.
+   Left for Agda to solve, the level is not the one of the theorem's
+   instance as far as the comparison goes, and Agda compares the two
+   quotients by evaluating them: 12 to 13 s for an arbitrary group over
+   such levels, and a heap exhausted in 4 to 5 s at that group.  What
+   the two types print does not tell: with `--show-implicit` they show
+   `0ℓ` against `Level.zero` at a group over `0ℓ`, and the same level at
+   a group over `Level.zero`, where the cost is the same.  The level in
+   the other spelling does not do (13 s), and where the level of H is a
+   variable no spelling that was tried did.  The general form takes the
+   subgroup that the statement writes, with its level: 30 to 40 ms at
+   the same written type, in every case tried.  The same difference of
+   levels is cheap outside a quotient: `∣G∣≡∣image∣*∣core∣` takes a
+   written type at that group in 30 ms.
 
 So a statement of these results at a concrete group writes the library's
-own names; and for G modulo the core it applies
-`≐kernel⇒quotient≅image` at `coreᵈ H`, or names the two levels, or gives
-`quotient≅cosetImage` the type `_`
+own names, in full; and for G modulo the core it applies
+`≐kernel⇒quotient≅image` at `coreᵈ H`, or gives the level of the
+quotient, or gives `quotient≅cosetImage` the type `_`
 (`Groups.Permutations.Examples.CosetRepresentations` does all three).
 The image as a group is written `FiniteGroup.algebra (inducedGroup A F
 d)` in every type below: with `Groups.Subgroups.Group`'s `asGroup` of
-the image written in its place, a statement at Sym(3) gave no answer in
-100 s (`Groups.Permutations.Examples.Representations`).
+the image written in its place, each of two statements at Sym(3)
+exhausted the heap in 6 s
+(`Groups.Permutations.Examples.Representations`).
 
 <!--
 ```agda
@@ -353,7 +363,8 @@ of `Groups.Permutations.Representations`, with the quotient taken by
 `coreᵈ H`: its general form, `≐kernel⇒quotient≅image`, at the subgroup
 `coreᵈ H`, which is the kernel.  The general form is applied, not
 `quotient≅image`, so that Agda never compares the quotient by `coreᵈ H`
-with the quotient by the kernel under its own name, which took 13 s.
+with the quotient by the kernel under its own name, which took 13 to
+16 s.
 
 ```agda
     -- G modulo the core of H is isomorphic to the image, a group of

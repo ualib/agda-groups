@@ -21,7 +21,7 @@ D₄.  The action of D₄ is equivalent to the natural action
 of the induced group along g ↦ φ(g), so the induced group is transitive,
 as D₄ is, and imprimitive, as D₄ is, with the diagonals carried across
 as a congruence; and (1 3), which fixes 0, goes to an element that fixes
-the position 0.  Two more equivalences show the halves of `Along` that
+the position 0.  Two more equivalences apply the halves of `Along` that
 ask nothing of the map: the action of D₄ is the natural action of
 Sym(4) along the inclusion of D₄, which is not onto, so Sym(4) is
 transitive because D₄ is; and Sym(4), which is primitive on four points
@@ -43,6 +43,7 @@ module Groups.Permutations.Examples.Induced where
 
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Bool.Base               using  ( true )
+open import Relation.Nullary.Negation    using  ( ¬_ )
 open import Data.Fin.Patterns            using  ( 0F ; 1F ; 2F )
 open import Data.Fin.Properties          using  () renaming ( _≟_ to _≟ᶠ_ )
 open import Data.Fin.Base                using  ( Fin )
@@ -51,12 +52,20 @@ open import Function.Base                using  ( id )
 open import Function.Bundles             using  ( Func ; Inverse ; Equivalence )
 open import Level                        using  ( 0ℓ )
 open import Relation.Binary.PropositionalEquality
-                                         using  ( _≡_ ; refl )
-open import Relation.Nullary.Decidable   using  ( does ; from-yes )
+                                         using  ( _≡_ ; refl ; sym )
+open import Relation.Nullary.Decidable   using  ( does ; from-yes ; from-no )
 open import Relation.Unary               using  ( _∈_ )
 
 import Function.Construct.Identity as Identity
 import Relation.Binary.PropositionalEquality as ≡
+
+-- Imports from agda-algebras --------------------------------------------------
+open import Classical.Structures.Group.Subgroups
+                                     using  ( IsSubgroup )
+open import Setoid.Functions.Inverses
+                                     using  ( eq )
+open import Setoid.Functions.Surjective
+                                     using  ( IsSurjective )
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Finite.Group            using  ( FiniteGroup )
@@ -78,7 +87,8 @@ open import Groups.Permutations.Primitivity
                                            using  ( module Primitivity )
 open import Groups.Permutations.Representations
                                            using  ( module RepresentationBy )
-open import Groups.Permutations.Symmetric  using  ( Sym ; _∙ₛ_ )
+open import Groups.Permutations.Symmetric  using  ( Perm ; Sym ; _∙ₛ_
+                                                  ; transposition )
 open import Groups.Subgroups.Basic         using  ( module Subgroups )
 open import Groups.Subgroups.Generated     using  ( module Generated )
 
@@ -255,10 +265,11 @@ Along a map that is not onto.  D₄ acts on the vertices by the natural
 action of Sym(4), restricted (`D₄-on-square`'s A), so that action and
 the natural action of Sym(4) are the same action along the inclusion of
 D₄ in Sym(4), with the identity of the vertices as the bijection.  The
-inclusion is not onto, and the half of `Along` that asks nothing of the
-map applies: 0 and 2 lie in one orbit of Sym(4), since they lie in one
-orbit of D₄, and Sym(4) is transitive on the four points, since its
-subgroup D₄ is.
+inclusion is not onto, since (0 1) is not in D₄, and the half of `Along`
+that asks nothing of the map applies: 0 and 2 lie in one orbit of
+Sym(4), since they lie in one orbit of D₄; Sym(4) is transitive on the
+four points, since its subgroup D₄ is; and (1 3) fixes 0 in Sym(4),
+since it does in D₄.
 
 ```agda
   -- The inclusion of D₄ in Sym(4).
@@ -271,6 +282,24 @@ subgroup D₄ is.
   restricted = record  { bijection    = Identity.inverse (≡.setoid (Fin 4))
                        ; equivariant  = λ _ _ → refl }
 
+  -- (0 1).
+  t₀₁ : Perm 4
+  t₀₁ = transposition 0F 1F
+
+  opaque
+    unfolding _∙ₛ_ faithful
+    -- It is not in D₄ ...
+    t₀₁∉ : ¬ (t₀₁ ∈ Subgroups.set (Sym 4) (Generated.⟨_⟩ (Sym 4) 𝔻₄))
+    t₀₁∉ = from-no (Subgroups._∈?_ (Sym 4) t₀₁ (Generated.⟨_⟩ (Sym 4) 𝔻₄))
+
+  -- ... so the inclusion is not onto.
+  not-onto : ¬ IsSurjective inclusion
+  not-onto onto′ with onto′ {t₀₁}
+  ... | eq (σ , σ∈) t≈σ =
+    t₀₁∉ (IsSubgroup.respects
+            (Subgroups.isSubgroup (Sym 4) (Generated.⟨_⟩ (Sym 4) 𝔻₄))
+            {σ} {t₀₁} (sym t≈σ) σ∈)
+
   private
     module R = Along restricted (Finᶠ 4) _≟ᶠ_ (Finᶠ 4) _≟ᶠ_
 
@@ -278,9 +307,13 @@ subgroup D₄ is.
   one-orbitˢ : _
   one-orbitˢ = R.sameOrbit⇒ 0F 2F (tr 0F 2F)
 
-  -- ... and Sym(4) is transitive on the four points, since D₄ is.
+  -- ... Sym(4) is transitive on the four points, since D₄ is ...
   transitiveˢ : OrbitsBy.Transitive (natural 4) (Finᶠ 4) _≟ᶠ_
   transitiveˢ = R.transitive⇒ tr
+
+  -- ... and (1 3) fixes 0 in Sym(4), since it does in D₄.
+  τ-fixesˢ : _
+  τ-fixesˢ = Equivalence.to (R.stabilizer⇔ 0F τ) τ-fixes
 ```
 
 An equivalence of two actions of one group is one along the identity,
@@ -313,8 +346,11 @@ the induced group with the equality that the enumeration decides is
 Sym(4) is primitive on `Fin 4`
 (`Groups.Permutations.Examples.Primitivity`'s `S₄-primitive`), so its
 induced group is primitive on the four positions: by `Along`'s
-`primitive⇒`, which asks nothing of the map, and by the equivalence
-`induced-primitive⇔`, which also gives the primitivity of Sym(4) back.
+`primitive⇒`, and by the equivalence `induced-primitive⇔`, which also
+gives the primitivity of Sym(4) back.  The lemma `primitive⇒` asks
+nothing of the map; the map it is applied along here, g ↦ φ(g), is onto
+all the same, and no example has a primitive group along a map that is
+not.
 
 ```agda
 module S₄-induced where
