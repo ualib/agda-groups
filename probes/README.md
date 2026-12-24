@@ -231,6 +231,13 @@ implicit lemmas included, in the same pass:
 | a subgroup of S₃ | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
 | a subgroup of ℤ/6 (`ℤ/ 6`) | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
 | Sym(3), re-tabulated | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of the induced group of an action, group and action arbitrary ‡ | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| The induced group of D₄ on the cosets of a point stabilizer ‡ | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+
+The two rows marked ‡ are issue 55's (`Scratch.Sealed`'s `InducedSub`
+and `InducedD₄`), measured on 2026-12-23 in one pass over the module,
+under a load average of 4 to 6: the profile listed none of their sixteen
+probes.
 
 The view is a prototype: the library has none.  agda-algebras' pull
 request 658 adds one for any algebra (`Setoid.Algebras.Sealed`) and, for
@@ -296,10 +303,12 @@ is until issue 66 gives it a view, are as follows:
    action nothing nested answers: the coset space is enumerated by
    first members, the witnesses are elements of a subgroup of Sym(4)
    taken as a group, and the section for Sym(3) on the cosets of ⟨(0 1)⟩
-   exhausted the heap in 40 s as well.  The same remedy as for a
-   subgroup, a sealed view; and whether the equation that an element of
-   an image carries stays relevant is issue 63's question, as it is for
-   a subgroup's proof of membership.  The examples apply each lemma of
+   exhausted the heap in 40 s as well.  The remedy is the one for a
+   subgroup, a sealed view: at the view, every probe of the image of D₄
+   on its cosets, and of a subgroup of the image of an arbitrary action,
+   is under 10 ms (the table above).  Whether the equation that an
+   element of an image carries stays relevant is issue 63's question, as
+   it is for a subgroup's proof of membership.  The examples apply each lemma of
    `Groups.Permutations.Induced` at D₄ with the lemma's own type, where
    nothing is compared, in milliseconds.
 +  **Cayley's image** (`Groups.Permutations.Cayley`), which is built as
@@ -327,6 +336,15 @@ a subgroup of the units of ℤ/p took 2.1 s.  Nor does it find an element
 that the default does not: every section whose implicit lemmas do not
 check without it does not check with it.  The options check allows no
 module that pragma, so this is a measurement, not a remedy in use.
+
+Issue 55's rows were measured the same way on 2026-12-23 (a section to a
+module, all eight probes, four modules at a time under a load average of
+4 to 5).  With call-by-name every probe of the induced group of an
+arbitrary action took 34 ms or less, where five factors take 4.0 s
+without it; and every probe of a subgroup of it checked, in 122 ms or
+less, the four that are left out of the module included.  It does not
+reach the concrete action: a⁻¹b in the image of D₄ on its cosets gave no
+answer in 150 s with it, as without it.
 
 ### Why a copy of `asGroup` cost more
 
