@@ -6,7 +6,8 @@ File: `agda-groups/docs/adr/0003-matrix-groups.md`
 
 +  **Status**: Accepted (William, 2026-12-19).  He chose the option of each
    decision area in the session of [#53]; the record writes his choices
-   down.  § 6 was revised on 2026-12-20, after the review of [#62].
+   down.  § 6 was revised on 2026-12-20, after the review of [#62], and
+   § 2 on 2026-12-24, for [#65].
 +  **Date**: 2026-12-19.
 +  **Tracking**: [#53] (M5-8, the general linear groups over a prime
    field); [#54] (M5-9, ADR 0002, groups given by generators, which meets
@@ -97,7 +98,7 @@ evaluated once and shared.  This is ADR 0001's finding about enumerations
 
 ## 2.  The field: a field on Fin q
 
-(See also [`matrix-groups.md`] §§ 1 and 4.)
+(See also [#65] and [`matrix-groups.md`] §§ 1 and 4.)
 
 **Decision**.  A field of q elements is a record on `Fin q` under `≡`,
 `FinField`, as `FinGroup` is a group on `Fin n`: its operations, the laws
@@ -110,9 +111,17 @@ of a commutative ring, 0 ≠ 1, and an inverse map with a⁻¹ a = 1 for a ≠
 +  **The two libraries' rings**: agda-algebras' `CommutativeRing` is
    derived by its `eqsToCommutativeRing`, and agda-stdlib's, whose sums the
    linear algebra uses, is built from the same laws.
-+  **ℤ/p**: the operations of `Groups.Tables.Cyclic` and the product
-   modulo p; the inverse is found by a search, which succeeds since x ↦ x
-   a is one to one on `Fin p` for a ≠ 0 (Euclid's lemma) and so onto.
++  **ℤ/p**: the operations modulo p of `Groups.Tables.Cyclic`, addition,
+   negation and multiplication, whose laws are proved there for every n ≥
+   1; the inverse is found by a search, which succeeds since x ↦ x a is
+   one to one on `Fin p` for a ≠ 0 (Euclid's lemma) and so onto.
++  **The units of ℤ/p**: the field's multiplicative group is isomorphic
+   to the group U(ℤ/p) of `Groups.Tables.Units`, on `Fin (p − 1)`, in
+   which Fermat's little theorem is proved, by i ↦ i + 1 (`U≅units` in
+   `Groups.Tables.PrimeFieldUnits`, which imports both, so that neither
+   imports the other).  U(ℤ/p) keeps its own product, the class of the
+   product of two residues; that the isomorphism preserves products says
+   that it is the field's.
 
 **Evidence**.  No library offers ℤ/p as a ring or a field: agda-stdlib
 2.4.1 has no ℤ/n ring and only `HeytingField`, with an apartness;
@@ -129,8 +138,22 @@ b², (ab)(cd) = (ac)(bd) and 1 · a · 1 = a over an arbitrary field (the
 review of [#62], and again on 2026-12-20).  The identities of the
 modules are proved by hand.
 
+The product of U(ℤ/p) defined through the field's `_*ₘ_` instead was
+built in a scratch copy and measured on 2026-12-23 with the probes of
+`Scratch.Units`, each alone, under `--profile=definitions` and a 4 GB
+heap, five at a time: two spellings of a product of five elements then
+compare in 21.3 s, and of three elements of a subgroup in 7.9 s, against
+94 ms and 401 ms in the same setting with the product as it is, and four
+in a subgroup gave no answer in 45 s, against 3.1 s.  A product in U(ℤ/p)
+carries the proofs that its remainder is positive and below p, which the
+comparison reads ([`probes/README.md`]), and the definition through
+`_*ₘ_` makes the first of them longer; how much of the time is that
+proof's was not measured.
+
 **Status**.  Adopted 2026-12-19; `Fields.Basic` and `Fields.PrimeField`.
-A field of prime power order is not added here ([#53]).
+The product's home and the isomorphism, 2026-12-24 ([#65]);
+`Groups.Tables.Cyclic` and `Groups.Tables.PrimeFieldUnits`.  A field of
+prime power order is not added here ([#53]).
 
 ## 3.  GL_n(F): elements with their inverses, enumerated by ordered bases
 
@@ -343,12 +366,13 @@ their opens' copies (`Cosets`, `OrbitsBy`), are [#59]'s to measure.
 | 4 | The determinant: the expansion along the first row, Hungerford's characterization, multiplicativity by uniqueness (§ 4) | Adopted 2026-12-19 (William) | The module checks in 1.1 s |
 | 5 | `Fields`, `LinearAlgebra` and `Groups.Linear`; Rotman leads, Hungerford for the field and the determinant (§ 5) | Adopted 2026-12-19 (William) | Rotman numbers every result for every n |
 | 6 | A counting theorem's type names the originals, over n with `NonZero n`; a statement at a concrete group writes those names and the theorem's expressions (§ 6) | Adopted 2026-12-20 (the review of [#62]) | Under 10 ms, against 1.0 to 3.2 s through copies or values |
+| 7 | One multiplication modulo n, in `Groups.Tables.Cyclic`; U(ℤ/p) keeps its product and is isomorphic to the units of the field ℤ/p, in a module that imports both (§ 2) | Adopted 2026-12-24 (William, [#65]) | Five factors in U(ℤ/p) compare in 94 ms, against 21.3 s through the field's product |
 
 ## References
 
 +  **Issues and pull requests**: [#53] (M5-8); [#54] (M5-9, ADR 0002);
    [#58] (M2-6); [#59] (M1-6); [#62] (the pull request of [#53]); [#63]
-   (M2-7); [#64] (the pull request of [#58]);
+   (M2-7); [#64] (the pull request of [#58]); [#65] (M5-13);
    [agda-algebras#654].
 +  **Docs**: the note [`matrix-groups.md`]; ADR 0001
    [`0001-finite-groups.md`].
@@ -357,6 +381,7 @@ their opens' copies (`Cosets`, `OrbitsBy`), are [#59]'s to measure.
    `LinearAlgebra.Determinant`, `Groups.Linear.Basic`, `Groups.Linear.GL`,
    `Groups.Linear.SL`, `Groups.Linear.Examples.Orders`,
    `Groups.Linear.Examples.Isomorphism`, `LinearAlgebra.Examples`;
+   `Groups.Tables.Cyclic`, `Groups.Tables.PrimeFieldUnits`;
    `transitive⇒order` in `Groups.Permutations.Orbits`.
 +  **Books**: J. J. Rotman, *An Introduction to the Theory of Groups*, 4th
    ed., Graduate Texts in Mathematics 148, Springer, 1995; T. W.
@@ -375,6 +400,8 @@ their opens' copies (`Cosets`, `OrbitsBy`), are [#59]'s to measure.
 [#62]: https://github.com/ualib/agda-groups/pull/62
 [#63]: https://github.com/ualib/agda-groups/issues/63
 [#64]: https://github.com/ualib/agda-groups/pull/64
+[#65]: https://github.com/ualib/agda-groups/issues/65
 [agda-algebras#654]: https://github.com/ualib/agda-algebras/issues/654
 [`matrix-groups.md`]: ../notes/matrix-groups.md
+[`probes/README.md`]: ../../probes/README.md
 [`0001-finite-groups.md`]: 0001-finite-groups.md
