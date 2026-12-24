@@ -358,13 +358,13 @@ arithmetic of both halves.
               (steps∈Ω m (w · 1ₘ) (step∈Ω w w∈Ω))
 
   -- A rotation of a tuple with product 1 has product 1.
-  rotate∈Ω : ∀ {w} j → w ∈ set Ω → w · j ∈ set Ω
-  rotate∈Ω {w} j w∈Ω =
+  rotate∈Ω : ∀ w j → w ∈ set Ω → w · j ∈ set Ω
+  rotate∈Ω w j w∈Ω =
     subst (λ l → w · l ∈ set Ω) (1^ⁿ-toℕ j) (steps∈Ω (toℕ j) w w∈Ω)
 
   -- ℤ/n acting on Ω by rotation.
   rotationΩ : Action (ℤ/ suc k) (subsetoid Ω)
-  rotationΩ = onInvariant rotation Ω (λ {w} → rotate∈Ω {w})
+  rotationΩ = onInvariant rotation Ω (λ {w} → rotate∈Ω w)
 ```
 
 #### The fixed points

@@ -139,7 +139,7 @@ module S₃-triples where
 
   -- ... the first of which lies in Ω, by the lemma ...
   rotated∈Ω : proj₁ u · 1F ∈ set Ω
-  rotated∈Ω = rotate∈Ω {proj₁ u} 1F (proj₂ u)
+  rotated∈Ω = rotate∈Ω (proj₁ u) 1F (proj₂ u)
 
   -- ... and the second of which is its image under the action on Ω.
   rotatedΩ : toList (proj₁ (Action._·_ rotationΩ u 2F)) ≡ 4F ∷ 1F ∷ 3F ∷ []
