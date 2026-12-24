@@ -85,8 +85,6 @@ open import Agda.Primitive using () renaming ( Set to Type )
 
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Fin.Base                using  ( Fin )
-open import Data.Fin.Permutation         using  ()
-                                         renaming ( permutation to mkPerm )
 open import Data.Nat.Base                using  ( _*_ )
 open import Data.Nat.Divisibility        using  ( _∣_ ; divides )
 open import Data.Nat.Properties          using  ( *-comm ; *-identityʳ )
@@ -147,10 +145,10 @@ open import Groups.Homomorphisms.Quotients
 open import Groups.Permutations.Actions    using  ( Action ; toRightAction
                                                   ; natural )
 open import Groups.Permutations.Orbits     using  ( module Stabilizers )
-open import Groups.Permutations.Symmetric  using  ( Perm ; images ; _∘ₚ_
-                                                  ; idₚ ; symGroup ; Sym
-                                                  ; _⟨$⟩_ ; _∙ₛ_ ; εₛ ; _⁻¹ₛ
-                                                  ; εₛ≡idₚ ; tabulateₚ )
+open import Groups.Permutations.Symmetric  using  ( Perm ; perm ; images
+                                                  ; _∘ₚ_ ; idₚ ; symGroup
+                                                  ; Sym ; ι ; _⟨$⟩_ ; _∙ₛ_
+                                                  ; εₛ ; _⁻¹ₛ ; εₛ≡idₚ )
                                            renaming ( setoid to permSetoid
                                                     ; _≈_ to _≈ₚ_
                                                     ; _≟_ to _≟ₚ_
@@ -217,19 +215,32 @@ module RepresentationOf
 #### The permutation of an element
 
 `toRightAction A F` reads the action on the positions of X's
-enumeration: `act g i` is the position of e(i) · g.  That map and
-`act (g ⁻¹)` are inverse to each other, by the Agda Universal Algebra
-Library's `act-invʳ` and `act-invˡ`, so they are a bijection of `Fin n`
-with itself; π(g) is that bijection stored as two vectors
-(`Groups.Permutations.Symmetric`'s `tabulateₚ`): its images are
-`act g`, and the images of its inverse are `act (g ⁻¹)`.
+enumeration: `act g i` is the position of e(i) · g.  π(g) is that map,
+stored as a permutation of `Fin n`: its images are `act g`, and the
+images of its inverse are `act (g ⁻¹)`, the two composing to the
+identity by the Agda Universal Algebra Library's `act-invʳ` and
+`act-invˡ`.  It is `Groups.Permutations.Symmetric`'s `tabulateₚ` of the
+bijection that the two maps give, by `refl`, and it is written out here
+for what the other spelling costs: defined through `tabulateₚ` and
+agda-stdlib's `permutation`, the probes at the induced group
+(`probes/Scratch/Induced.agda`) took up to 40% longer (a⁻¹b 116 ms
+against 83, `∼-congˡ` 3.0 s against 2.6; 2026-12-23, the least of three
+passes each).
 
 ```agda
+  private
+    -- Maps a and b of the positions with a ∘ b the identity compose to ι.
+    cancel : (a b : Fin (size F) → Fin (size F)) → (∀ p → a (b p) ≡ p)
+      → tabulate a ⨁ tabulate b ≡ ι
+    cancel a b ab = tabulate-cong λ p →
+      trans (lookup∘tabulate a _) (trans (cong a (lookup∘tabulate b p)) (ab p))
+
   -- The permutation π(g) of the positions that g gives: i ↦ the position
   -- of e(i) · g, with the one that g⁻¹ gives as its inverse.
   permutation : G → Perm (size F)
-  permutation g =
-    tabulateₚ (mkPerm (act g) (act (g ⁻¹)) (act-invʳ g) (act-invˡ g))
+  permutation g = perm  (tabulate (act g)) (tabulate (act (g ⁻¹)))
+                        (cancel (act g) (act (g ⁻¹)) (act-invʳ g))
+                        (cancel (act (g ⁻¹)) (act g) (act-invˡ g))
 
   -- π(g) sends the position of x to the position of x · g.
   permutation-⟨$⟩ : (g : G) (x : Carrier)
