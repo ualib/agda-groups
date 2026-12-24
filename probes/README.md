@@ -61,6 +61,12 @@ The modules are the following:
    `Groups.Homomorphisms.Quotients`, of an arbitrary finite group, of
    Sym(m), of a subgroup of Sym(m), of S₃ and of ℤ/6 by their tables,
    and a subgroup of Sym(m)/N.
++  `Scratch.Induced`: the induced group of
+   `Groups.Permutations.Induced`, the image of the permutation
+   representation of an action taken as a group: of an arbitrary action
+   of an arbitrary finite group, a subgroup of that image, and the image
+   of D₄ on the cosets of a point stabilizer (issue 55; its rows were
+   measured on 2026-12-23, below).
 +  `Scratch.Units`: the units of ℤ/p of `Groups.Tables.Units`, the units
    of a finite field of `Fields.Basic`, and a subgroup of each.
 +  `Scratch.Linear`: GL_n(F) of `Groups.Linear.Basic` over any finite
@@ -175,6 +181,17 @@ The entries read as follows:
 | GL_n(p) | <10 | <10 | <10 | 26 | <10 | no | no | no |
 | GL₂(2) | <10 | <10 | <10 | 19 | <10 | no | no | no |
 | SL₂(2) | >60 s † | >60 s † | heap, 31 s † | heap, 26 s † | >60 s † | >60 s † | >60 s † | >60 s † |
+| The induced group of an action, group and action arbitrary ‡ | 108 | 583 | 2,026 | 3,987 | 176 | 180 | 306 | 2,779 |
+| a subgroup of it ‡ | 437 | 5.4 s † | 36.6 s † | >60 s † | 729 | 785 | 1,159 | 52.1 s † |
+| The induced group of D₄ on the cosets of a point stabilizer ‡ | >60 s † | >60 s † | heap, 60 s † | >60 s † | >60 s † | >60 s † | >60 s † | >60 s † |
+
+The rows marked ‡ are issue 55's, measured on 2026-12-23 on the same
+laptop on mains power, at the revision that added `Scratch.Induced`:
+the numbers in one pass of `make probe-report` over that module at 02:22
+local time, pinned to one core, with a load average of 1.5 to 2.0, and
+the entries marked † alone, one probe to a module, between 02:15 and
+02:19, four at a time (a load average of about 4), under a timeout of
+60 s and a 4 GB heap.
 
 What the table says is the following:
 
@@ -214,6 +231,15 @@ implicit lemmas included, in the same pass:
 | a subgroup of S₃ | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
 | a subgroup of ℤ/6 (`ℤ/ 6`) | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
 | Sym(3), re-tabulated | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of the induced group of an action, group and action arbitrary ‡ | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| The induced group of D₄ on the cosets of a point stabilizer ‡ | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+
+The two rows marked ‡ are issue 55's (`Scratch.Sealed`'s `InducedSub`
+and `InducedD₄`), measured on 2026-12-23 in one pass over the module,
+under a load average of 4 to 6: the profile listed none of their sixteen
+probes.  At the view no probe unfolds the group, here or in the rows
+above it, so these rows hold the view at these groups: they would read
+the same at any group.
 
 The view is a prototype: the library has none.  agda-algebras' pull
 request 658 adds one for any algebra (`Setoid.Algebras.Sealed`) and, for
@@ -261,6 +287,37 @@ is until issue 66 gives it a view, are as follows:
    a⁻¹b only where the product does not unfold, so at a group whose
    operations compute `∼-sym` and `∼-trans` are given their elements,
    as `sym-given` does, until the view is pinned.
++  **The induced group of an action, a subgroup of it, and the image of
+   D₄ on its cosets** (issue 55): an element of the image is a
+   permutation with an element g of the group that it is the image of
+   and the equation φ(g) = σ, and a product's element carries the
+   product of the witnesses and the equation of the product.  A single
+   product or a single inverse compares at once; nested, the witnesses
+   and the equations are compared too.  With the equation of a product
+   written out, a chain of `trans` and `cong` through `∙ₛ≡∘ₚ`, a⁻¹b gave
+   no answer in a minute at an arbitrary action.  The library states the
+   three laws as opaque lemmas instead
+   (`Groups.Permutations.Representations`, above `inImage-isSubgroup`),
+   which gives the first row; with the equations recomputed from the
+   decided equality of permutations as well, five factors took 2.6 s,
+   and a subgroup's 60 s, but Agda no longer found the elements of
+   `∼-sym`, `∼-trans` and `∼-congˡ`, so that was not kept.  At a concrete
+   action nothing nested answers: the coset space is enumerated by
+   first members, the witnesses are elements of a subgroup of Sym(4)
+   taken as a group, and the section for Sym(3) on the cosets of ⟨(0 1)⟩
+   exhausted the heap in 40 s as well.  The remedy is the one for a
+   subgroup, a sealed view: at the view, every probe of the image of D₄
+   on its cosets, and of a subgroup of the image of an arbitrary action,
+   is under 10 ms (the table above).  Whether the equation that an
+   element of an image carries stays relevant is issue 63's question, as
+   it is for a subgroup's proof of membership.  The examples apply each lemma of
+   `Groups.Permutations.Induced` at D₄ with the lemma's own type, where
+   nothing is compared, in milliseconds.
++  **Cayley's image** (`Groups.Permutations.Cayley`), which is built as
+   the induced group was first, with the equations written out, has no
+   section yet: measured alone on 2026-12-23, for an arbitrary finite
+   group, a⁻¹b took 4.4 s there and (ab)c exhausted the 4 GB heap after
+   59 s.
 
 ### With call-by-name in the probe module
 
@@ -281,6 +338,15 @@ a subgroup of the units of ℤ/p took 2.1 s.  Nor does it find an element
 that the default does not: every section whose implicit lemmas do not
 check without it does not check with it.  The options check allows no
 module that pragma, so this is a measurement, not a remedy in use.
+
+Issue 55's rows were measured the same way on 2026-12-23 (a section to a
+module, all eight probes, four modules at a time under a load average of
+4 to 5).  With call-by-name every probe of the induced group of an
+arbitrary action took 34 ms or less, where five factors take 4.0 s
+without it; and every probe of a subgroup of it checked, in 122 ms or
+less, the four that are left out of the module included.  It does not
+reach the concrete action: a⁻¹b in the image of D₄ on its cosets gave no
+answer in 150 s with it, as without it.
 
 ### Why a copy of `asGroup` cost more
 

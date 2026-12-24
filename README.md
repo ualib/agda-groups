@@ -118,9 +118,19 @@ groups of matrices are built over are the barrels `Fields` and
    and unordered pairs of points, 2-transitivity and 2-homogeneity,
    decided, and the stabilizer of a pair),
    `Groups.Permutations.Primitivity` (congruences and blocks,
-   primitivity, Cameron's Theorem 1.7, and Aschbacher (5.18) to (5.20))
-   and `Groups.Permutations.Homogeneity` (a criterion for a primitive
-   group to be 2-homogeneous), with the evaluations in
+   primitivity, Cameron's Theorem 1.7, and Aschbacher (5.18) to (5.20)),
+   `Groups.Permutations.Homogeneity` (a criterion for a primitive
+   group to be 2-homogeneous), `Groups.Permutations.Representations`
+   (the permutation representation of an action on n points, its image
+   in Sym(n) and its kernel, with |G| = |image| |kernel| and G modulo
+   the kernel isomorphic to the image), `Groups.Permutations.Induced`
+   (the image as a group of permutations with its natural action, and
+   the equivalence of that action with the action it came from, which
+   carries transitivity, point stabilizers and primitivity) and
+   `Groups.Permutations.CosetRepresentations` (G on the cosets of a
+   subgroup: the kernel is the core, a core-free subgroup gives a
+   faithful transitive group isomorphic to G, and Cayley's theorem by
+   right and by left translations), with the evaluations in
    `Groups.Permutations.Examples.Symmetric`,
    `Groups.Permutations.Examples.Cayley`,
    `Groups.Permutations.Examples.Actions`,
@@ -132,8 +142,13 @@ groups of matrices are built over are the barrels `Fields` and
    `Groups.Permutations.Examples.Primitivity`,
    `Groups.Permutations.Examples.Blocks`,
    `Groups.Permutations.Examples.Homogeneity`,
-   `Groups.Permutations.Examples.Matching` and
-   `Groups.Permutations.Examples.Bipartition`;
+   `Groups.Permutations.Examples.Matching`,
+   `Groups.Permutations.Examples.Bipartition`,
+   `Groups.Permutations.Examples.Representations`,
+   `Groups.Permutations.Examples.Induced`,
+   `Groups.Permutations.Examples.CosetRepresentations`,
+   `Groups.Permutations.Examples.Cores` and
+   `Groups.Permutations.Examples.Regular`;
 +  p-groups: `Groups.Sylow.PrimePowers` (the divisors of a power of a
    prime, powers of a prime decided, and a test that a number is not
    one) and `Groups.Sylow.PGroups`
