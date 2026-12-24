@@ -66,6 +66,11 @@ The modules are the following:
 +  `Scratch.Linear`: GL_n(F) of `Groups.Linear.Basic` over any finite
    field, over ℤ/p and at GL₂(2); SL_n(F) of `Groups.Linear.SL`, a
    subgroup of GL_n(F) taken as a group; and any subgroup taken so.
++  `Scratch.Products`: the direct product G × K, the power Gᵏ, the
+   product of a family and the power Gᴵ over a finite set, of
+   `Groups.Products`, each over arbitrary finite groups and at one
+   example by tables (ℤ/2 × S₃, (ℤ/3)², the family ℤ/2, ℤ/3, and
+   (ℤ/3)^Bool), and a subgroup of each (issue 41; below).
 +  `Scratch.Parameter`: why a copy of `AsGroup.asGroup` that issue 59
    reported cost many times the original (below).
 +  `Scratch.Sealed`: a prototype, and evidence only: a view of a group
@@ -200,6 +205,68 @@ What the table says is the following:
    group given by a table, at ℤ/n, at the units and at GL_n(F), as they
    did in Sym(m) before its operations were opaque.
 
+### The direct products and powers
+
+Issue 41 added four ways of building a group (`Groups.Products`), and
+`Scratch.Products` holds their probes.  Measured on 2026-12-24, between
+09:49 and 09:54 local time, on the same laptop on mains power, with a
+load average of 1.7 to 2.0 while other sessions ran: two passes over the
+module pinned to one core (`taskset -c 2`), under a 4 GB heap, with
+agda-algebras 3.1.0, the modules of `Groups.Products` as at `d26c8d8`.
+The passes agreed (median ratio 1.00, 0.94 to
+1.07, over the 51 probes of 20 ms or more), and the table gives the
+first.  The last four rows are of `Scratch.Tables` and `Scratch.Small`,
+measured in the same sitting, for comparison; they agree with the table
+above (five factors in a subgroup of ℤ/3 took 603 ms against 578, and of
+S₃ 2,007 ms against 2,133).  The entry marked † is of a probe left out
+of its module, measured alone, one probe to a module, twice (4,694 and
+4,699 ms; 4,622 and 4,584 ms in the module).
+
+| Group | a⁻¹b | (ab)c | ((ab)c)d | (((ab)c)d)e | `∼-sym {a} {b}` | `∼-sym` | `∼-trans` | `∼-congˡ` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| G × K, G and K arbitrary finite groups | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of it | 16 | 37 | 108 | 276 | 32 | 34 | 49 | 115 |
+| ℤ/2 × S₃, both by their tables | <10 | <10 | <10 | 22 | <10 | no | no | <10 |
+| a subgroup of it | 16 | 70 | 543 | 4.7 s † | 27 | 65 | 52 | 249 |
+| Gᵏ, G an arbitrary finite group | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of it | 11 | 17 | 36 | 61 | 19 | 18 | 29 | 51 |
+| (ℤ/3)², ℤ/3 by its table | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
+| a subgroup of it | <10 | 45 | 217 | 1,143 | 16 | 20 | 29 | 111 |
+| The product of a family Gᵢ, i ∈ `Fin k`, of arbitrary finite groups | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of it | <10 | 16 | 35 | 61 | 20 | 21 | 29 | 50 |
+| The product of the family ℤ/2, ℤ/3, by their tables | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of it | 10 | 17 | 35 | 62 | 20 | 20 | 30 | 52 |
+| Gᴵ, G an arbitrary finite group and I a finite set | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of it | 18 | 27 | 59 | 99 | 35 | 34 | 51 | 92 |
+| (ℤ/3)^Bool, ℤ/3 by its table | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
+| a subgroup of it | 15 | 54 | 314 | 1,160 | 29 | 35 | 50 | 139 |
+| a subgroup of a group on `Fin n`, as a record (`Scratch.Tables`) | <10 | 10 | 21 | 35 | <10 | <10 | 15 | 27 |
+| a subgroup of ℤ/2, by its table (`Scratch.Small`) | <10 | 12 | 63 | 306 | <10 | 10 | 15 | 36 |
+| a subgroup of ℤ/3, by its table | <10 | 21 | 98 | 603 | <10 | 10 | 15 | 50 |
+| a subgroup of S₃, by its table | <10 | 61 | 364 | 2,007 | <10 | 10 | 15 | 179 |
+
+What the table says is the following:
+
++  **The constructions cost nothing over arbitrary factors**: every
+   probe is under 10 ms at G × K, Gᵏ, the product of a family and Gᴵ
+   over arbitrary finite groups.  So is every probe at the product of
+   the family ℤ/2, ℤ/3, the implicit lemmas included, though its
+   factors compute by their tables: a coordinate's product there is
+   stuck on its index, a variable, as in an arbitrary group.
++  **At a product or a power by tables** the group itself costs at most
+   22 ms, and the implicit `∼-sym` and `∼-trans` do not check, as at
+   any group whose operations compute.
++  **A subgroup of a product of two groups costs most**: five factors
+   take 276 ms in a subgroup of an arbitrary G × K, against 61 to 99 ms
+   over the arbitrary power, family and power over a set, and 35 ms
+   over a group on `Fin n`; and 4.7 s in a subgroup of ℤ/2 × S₃,
+   against 2.0 s for S₃ alone, where a subgroup of (ℤ/3)² or of
+   (ℤ/3)^Bool takes 1.1 to 1.2 s, against 0.6 s for ℤ/3.  The cost is
+   the reduction machine's: with `--call-by-name` in the pragma of a
+   scratch copy of the sections of a subgroup of an arbitrary G × K and
+   of a subgroup of (ℤ/3)² (2026-12-24, 09:52), five factors took 12 ms
+   in the first, and every probe of the second under 10 ms.
+
 ### The same probes at a sealed view
 
 `Scratch.Sealed` builds, for any group, the group on the same setoid
@@ -257,6 +324,13 @@ is until issue 66 gives it a view, are as follows:
    five factors, its two proofs being irrelevant fields (ADR 0003), so
    its operations stay transparent; a member of SL_n(F) carries its
    proof that the determinant is 1.  The same remedy.
++  **A subgroup of a direct product or a power** (of arbitrary groups,
+   G × K at five factors; by tables, ℤ/2 × S₃, (ℤ/3)² and (ℤ/3)^Bool):
+   the reason of a subgroup of a group given by its table, an element
+   that is a pair of an element and its proof of membership, here over
+   a product that is itself a pair or a family of products; with
+   call-by-name it vanishes (above).  The same remedy, issue 66's view,
+   and until then a lemma applied there is given its elements.
 +  **The implicit lemmas that do not check**: Agda reads a and b off
    a⁻¹b only where the product does not unfold, so at a group whose
    operations compute `∼-sym` and `∼-trans` are given their elements,

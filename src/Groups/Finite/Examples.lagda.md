@@ -45,7 +45,7 @@ open import Function.Base                using  ( _∘_ ; id )
 open import Data.Vec.Functional          using  ()
                                          renaming ( [] to []ᶠ ; _∷_ to _∷ᶠ_ )
 open import Function.Bundles             using  ( Equivalence ; Inverse )
-open import Function.Properties.Inverse  using  ( Inverse⇒Bijection )
+open import Function.Properties.Inverse  using  ( Inverse⇒Bijection ; ↔-sym )
 open import Level                        using  ( 0ℓ )
 open import Relation.Binary.Bundles      using  ( Setoid ; DecSetoid )
 open import Relation.Binary.Definitions  using  ( Decidable ; _Respects_ )
@@ -88,6 +88,8 @@ open import Groups.Finite.Subset  using  ( DecSubset ; set ; respects ; decide
                                          ; ∁ ; full ; empty ; subsetoid
                                          ; module Counting )
 open import Groups.Finite.Sum     using  ( _⊎ᶠ_ ; _×ᶠ_ ; ∷-inverse ; _^ᶠ_ ; size-^ᶠ
+                                         ; reindex ; _^ᶠ[_] ; size-^ᶠ[]
+                                         ; ∷-inverseᵈ ; ⨅ᶠ ; size-⨅ᶠ
                                          ; 𝟙 ; ∣tabulate∣≡∑ ; ∑-const ; ∑-δ
                                          ; ∣P∣≡∑ ; ∑-unique ; module Partition
                                          ; sumOn ; enumerable⇒finite ; ∣-sum
@@ -518,7 +520,8 @@ respect-needed = refl
 #### `Groups.Finite.Sum`
 
 The disjoint union and the product of `Fin 2` and Z₃, the functions from
-`Fin 2` to Z₃, sizes as sums, the partition of `Fin 6` into the classes
+`Fin 2` and from `Bool` to Z₃, the dependent functions on `Fin 2` to
+`Fin 2` and Z₃, sizes as sums, the partition of `Fin 6` into the classes
 modulo 3 (each of size 2) and into {0, 1, 2, 3} and {4, 5}, and a sum
 modulo 3.
 
@@ -542,6 +545,39 @@ modulo 3.
 -- Their number is 3², by size-^ᶠ.
 size-^ᶠ-Z₃-2 : size (Z₃ ^ᶠ 2) ≡ 3 ^ 2
 size-^ᶠ-Z₃-2 = size-^ᶠ Z₃ 2
+
+-- Bool, a finite set: false at 0 and true at 1.
+Boolᶠ : FiniteSetoid (≡.setoid Bool)
+Boolᶠ = fromInverse (↔-sym Fin.2↔Bool)
+
+-- The functions from Bool to Z₃: 3² = 9 of them; false ↦ 4, true ↦ 2 sits
+-- at 1·3 + 2 = 5, as 0 ↦ 4, 1 ↦ 2 does among the functions from Fin 2.
+^ᶠ[]-Z₃-Bool :  size (Z₃ ^ᶠ[ Boolᶠ ]) ≡ 9 ×
+                idx (Z₃ ^ᶠ[ Boolᶠ ]) (λ { false → 4F ; true → 2F }) ≡ 5F
+^ᶠ[]-Z₃-Bool = refl , refl
+
+-- Their number is 3², by size-^ᶠ[].
+size-^ᶠ[]-Z₃-Bool : size (Z₃ ^ᶠ[ Boolᶠ ]) ≡ 3 ^ 2
+size-^ᶠ[]-Z₃-Bool = size-^ᶠ[] Z₃ Boolᶠ
+
+-- The family of setoids Fin 2, Z₃ ...
+S₂₃ : Fin 2 → Setoid 0ℓ 0ℓ
+S₂₃ 0F = ≡.setoid (Fin 2)
+S₂₃ 1F = classSetoid
+
+-- ... and of their finite structures.
+F₂₃ : ∀ i → FiniteSetoid (S₂₃ i)
+F₂₃ 0F = Finᶠ 2
+F₂₃ 1F = Z₃
+
+-- The dependent functions on Fin 2 to Fin 2 and Z₃: 2 · 3 = 6 of them;
+-- 0 ↦ 1, 1 ↦ 4 sits at 1·3 + 1 = 4.
+⨅ᶠ-2-Z₃ : size (⨅ᶠ F₂₃) ≡ 6 × idx (⨅ᶠ F₂₃) (λ { 0F → 1F ; 1F → 4F }) ≡ 4F
+⨅ᶠ-2-Z₃ = refl , refl
+
+-- Their number is the product of the sizes, by size-⨅ᶠ.
+size-⨅ᶠ-2-Z₃ : size (⨅ᶠ F₂₃) ≡ 2 * (3 * 1)
+size-⨅ᶠ-2-Z₃ = size-⨅ᶠ F₂₃
 
 -- The size of M₃ as a sum of indicators.
 ∣P∣≡∑-M₃ : ∣ M₃ ∣ ≡ ∑[ i < 6 ] 𝟙 (does (decide M₃ i))
@@ -645,8 +681,9 @@ p∣sum⇔p∣sumOn-f₆ :
 p∣sum⇔p∣sumOn-f₆ = refl
 ```
 
-The remaining lemmas of `Groups.Finite.Sum`, applied: the bijection
-behind the functions from `Fin (suc k)`, the sums behind the sizes, the
+The remaining lemmas of `Groups.Finite.Sum`, applied: the bijections
+behind the functions and the dependent functions from `Fin (suc k)`, and
+behind the functions from a finite set, the sums behind the sizes, the
 least index of a class and its congruence, the number of classes, the
 two steps of the sums modulo p, and the sums over two deciders of one
 set of indices.
@@ -657,6 +694,19 @@ set of indices.
   Inverse.from (∷-inverse {S = classSetoid} 1) (4F ∷ᶠ (2F ∷ᶠ []ᶠ)) .proj₁ ≡ 4F ×
   Inverse.to (∷-inverse {S = classSetoid} 1) (4F , (2F ∷ᶠ []ᶠ)) 1F ≡ 2F
 ∷-inverse-Z₃ = refl , refl
+
+-- A dependent function from Fin 2 is its head and its tail.
+∷-inverseᵈ-2-Z₃ :
+  Inverse.from (∷-inverseᵈ S₂₃) (λ { 0F → 1F ; 1F → 4F }) .proj₁ ≡ 1F ×
+  Inverse.to (∷-inverseᵈ S₂₃) (1F , λ { 0F → 4F }) 1F ≡ 4F
+∷-inverseᵈ-2-Z₃ = refl , refl
+
+-- A function from Bool is the function from Fin 2 of its values.
+reindex-Z₃-Bool :
+  Inverse.to (reindex {S = classSetoid} Boolᶠ) (4F ∷ᶠ (2F ∷ᶠ []ᶠ)) true ≡ 2F ×
+  Inverse.from (reindex {S = classSetoid} Boolᶠ)
+    (λ { false → 4F ; true → 2F }) 0F ≡ 4F
+reindex-Z₃-Bool = refl , refl
 
 -- The size of a table as a sum of indicators.
 ∣tabulate∣≡∑-M₃ :
