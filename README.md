@@ -374,7 +374,7 @@ needs it is a decision to record first.
 `flake.lock` pins every input, as follows:
 
 +  the [Agda Universal Algebra Library][agda-algebras] at its release
-   [`v3.0.0`][algebras-pin], named by its tag in `flake.nix` itself as
+   [`v3.1.0`][algebras-pin], named by its tag in `flake.nix` itself as
    well;
 +  Agda 2.9.0 and the [Agda standard library][agda-stdlib] 2.4.1, both
    taken from that library's flake, so the one pin moves the library, the
@@ -427,7 +427,7 @@ responsibility for every definition, statement and proof.
 
 [Agda]: https://wiki.portal.chalmers.se/agda/
 [agda-algebras]: https://github.com/ualib/agda-algebras
-[algebras-pin]: https://github.com/ualib/agda-algebras/releases/tag/v3.0.0
+[algebras-pin]: https://github.com/ualib/agda-algebras/releases/tag/v3.1.0
 [Cachix]: https://www.cachix.org/
 [agda-lattices]: https://github.com/ualib/agda-lattices
 [agda-stdlib]: https://github.com/agda/agda-stdlib
