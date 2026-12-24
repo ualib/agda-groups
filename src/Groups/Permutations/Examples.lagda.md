@@ -14,8 +14,9 @@ library.
 It is a barrel module: it declares nothing of its own and re-exports the
 examples modules under `Groups/Permutations/Examples/`, which evaluate
 the modules of `Groups.Permutations`.  They are eighteen modules, rather
-than one, each under three seconds but the two on the cosets of the
-dihedral group of order 8, which take about three and a half, as
+than one, each under three seconds but three: the one on the induced
+group, which takes a little over three, and the two on the cosets of the
+dihedral group of order 8, which take three and a half to four, as
 follows:
 
 +  `Groups.Permutations.Examples.Symmetric`: the orders of Sym(3), Sym(4)
@@ -66,10 +67,13 @@ follows:
    with each lemma of `Groups.Permutations.Representations` applied;
 +  `Groups.Permutations.Examples.Induced`: D₄ on the square is its own
    induced group, transitive and imprimitive, with each lemma of
-   `Groups.Permutations.Induced` applied;
+   `Groups.Permutations.Induced` applied; Sym(4) is transitive on four
+   points because its subgroup D₄ is; and the induced group of Sym(4),
+   which is primitive, is primitive;
 +  `Groups.Permutations.Examples.CosetRepresentations`: D₄ on the four
    cosets of a point stabilizer, a core-free subgroup of order 2: a
-   faithful transitive group of order 8, isomorphic to D₄;
+   faithful action, whose image is a transitive group of order 8
+   isomorphic to D₄, with the quotient by the core stated three ways;
 +  `Groups.Permutations.Examples.Cores`: D₄ on the cosets of its center,
    where the kernel is the center and the image has order 4;
 +  `Groups.Permutations.Examples.Regular`: the right and the left regular

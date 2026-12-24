@@ -60,13 +60,16 @@ Groups*, Chapter 1).  The modules are the following:
    of an action on a finite setoid with n points, a homomorphism into
    Sym(n); its image, a decidable subgroup of Sym(n); its kernel, a
    normal decidable subgroup, the intersection of the point stabilizers;
-   |G| = |image| |kernel|; G modulo the kernel isomorphic to the image;
-   and faithful actions, for which G is isomorphic to the image;
+   |G| = |image| |kernel|; G modulo the kernel, or any normal decidable
+   subgroup with its elements, isomorphic to the image; and faithful
+   actions, for which G is isomorphic to the image;
 +  `Groups.Permutations.Induced`: the same action of two groups, an
    equivalence of two actions along a map of their groups, with the
    transitivity, the point stabilizers and the primitivity that it
-   carries; and the induced group, the image as a finite group with its
-   natural action, to which the action of G is so equivalent;
+   carries, from the first group to the second along any map and both
+   ways along a map onto; and the induced group, the image as a finite
+   group with its natural action, to which the action of G is so
+   equivalent;
 +  `Groups.Permutations.CosetRepresentations`: G on the cosets of a
    subgroup H: the kernel is the core of H, decided; the action is
    faithful exactly when H is core-free, and then G is isomorphic to a
