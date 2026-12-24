@@ -202,7 +202,8 @@ subgroup, the identity map being the equivalence.
 #### V₄ on itself
 
 V₄ is abelian, so the right translations are the left translations: the
-two images are equal.
+two images are equal.  The other half of the criterion gives that V₄ is
+abelian back, from the equality of the images.
 
 ```agda
 module V₄-regular where
@@ -211,4 +212,8 @@ module V₄-regular where
   equal : _
   equal = Equivalence.from  (leftImage≐rightImage⇔ v4)
                             (from-yes (Notions.isAbelian? v4))
+
+  -- And from the equality of the two images, V₄ is abelian again.
+  abelian : _
+  abelian = Equivalence.to (leftImage≐rightImage⇔ v4) equal
 ```

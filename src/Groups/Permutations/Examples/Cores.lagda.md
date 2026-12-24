@@ -24,9 +24,10 @@ the two inclusions of the decided core (it lies in Z, and it holds every
 normal subgroup inside Z), and so order 2.  The action is not faithful,
 since (0 2)(1 3) fixes every coset and is not 1; and |D₄| = |image|
 |kernel| gives the image order 4, with D₄ modulo Z isomorphic to it.
-Only the facts about Z are evaluated (its order, its normality, the
-membership of its generator); the kernel and the image are reached
-through the theorems.
+What is evaluated is about Z and D₄ themselves (the order of each,
+that Z is the center and is normal, and that its generator lies in it
+and is not 1); the kernel and the image are reached through the
+theorems.
 
 Each check is a named definition, so that `--profile=definitions`
 reports its time; what computes through the operations of Sym(4) sits in
@@ -155,7 +156,7 @@ image has order 4.
   -- The kernel of the action, the decided core of Z, is Z.
   kernel≐Z : Subgroups.set D₄ (coreᵈ D₄ Z) ≐ Subgroups.set D₄ Z
   kernel≐Z =  (λ {g} → coreᵈ⊆H D₄ Z {g})
-           ,  (λ {g} → coreᵈ-greatest D₄ Z Z Z-normal id {g})
+           ,  (λ {g} → coreᵈ-greatest D₄ Z (Subgroups.set D₄ Z) Z-normal id {g})
 
   -- So (0 2)(1 3) fixes every coset ...
   ρ²-fixes : ρ² ∈ Fixes  (cosetAction D₄ Z) (rightCosets D₄ Z)
