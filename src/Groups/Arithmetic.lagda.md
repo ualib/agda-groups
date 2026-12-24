@@ -31,11 +31,12 @@ agda-stdlib's natural numbers.  The modules are the following:
    exceptions.
 
 The modules under `Groups/Arithmetic/Examples/` evaluate these:
-`Groups.Arithmetic.Examples.Fermat` the orders modulo 7, U(ℤ/7) and
-Fermat's little theorem, and `Groups.Arithmetic.Examples.PrimitiveDivisors`
-the primitive prime divisors of 2ⁿ − 1 and 3ⁿ − 1 for small n and the
-small exponents.  No barrel imports them, so a module that imports this
-one neither checks the examples nor takes their names.
+`Groups.Arithmetic.Examples.Fermat` the orders modulo 7, U(ℤ/7), its
+isomorphism with the units of the field ℤ/7, and Fermat's little theorem,
+and `Groups.Arithmetic.Examples.PrimitiveDivisors` the primitive prime
+divisors of 2ⁿ − 1 and 3ⁿ − 1 for small n and the small exponents.  No
+barrel imports them, so a module that imports this one neither checks the
+examples nor takes their names.
 
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}

@@ -33,11 +33,12 @@ following:
 
 `Groups.Tables.Examples` evaluates the first four on the Agda Universal
 Algebra Library's example groups, on S₃ built from its action on three
-points, and on ℤ/3 and ℤ/6; `Groups.Arithmetic.Examples.Fermat`
-evaluates U(ℤ/7) beside Fermat's little theorem, which
-`Groups.Arithmetic.Fermat` proves in U(ℤ/p).
-No barrel imports either, so a module that imports this one neither
-checks the examples nor takes their names.
+points, and on ℤ/3 and ℤ/6, with the table of multiplication modulo 7;
+`Groups.Arithmetic.Examples.Fermat` evaluates U(ℤ/7) and its isomorphism
+with the units of the field ℤ/7, beside Fermat's little theorem, which
+`Groups.Arithmetic.Fermat` proves in U(ℤ/p).  No barrel imports either,
+so a module that imports this one neither checks the examples nor takes
+their names.
 
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
