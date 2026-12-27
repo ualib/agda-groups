@@ -10,58 +10,56 @@ author: "the agda-groups development team"
 
 This is the `Groups.Sylow.Cauchy` module of the agda-groups library.
 
-**Cauchy's theorem** (Kurzweil and Stellmacher 3.2.1; Isaacs 1.9; Rotman
-4.2; Aschbacher, Exercise 2.3): if a prime p divides the order of a
-finite group G, then G has an element of order p.  The proof is
-J. H. McKay's, as Kurzweil and Stellmacher give it for 3.2.1 (p. 63), as
-Rotman gives it after his proof of 4.2 by the class equation (p. 74), and
-as Isaacs sets it in Problem 1A.8 (he proves 1.9 from Sylow's theorem).
-It needs neither quotients nor the class equation, and it runs as
-follows:
+**Cauchy's theorem** (Kurzweil and Stellmacher 3.2.1; Isaacs 1.9; Rotman 4.2;
+Aschbacher, Exercise 2.3).  If a prime `p` divides the order of a finite group
+`G`, then `G` has an element of order `p`.
 
-+  **The set Ω** of the p-tuples (x₀, ..., xₚ₋₁) of elements of G with
-   x₀ ⋯ xₚ₋₁ = 1.  The entries x₁, ..., xₚ₋₁ can be chosen freely, and
-   they determine x₀, so |Ω| = |G|ᵖ⁻¹, which p divides, since p divides
-   |G| and p − 1 ≥ 1.  (The books let the first p − 1 entries determine
-   the last; `Groups.Finite.Sum` builds a tuple from its first entry and
-   the rest, so here the last p − 1 determine the first.)
-+  **The cyclic group ℤ/p acts on Ω by rotation**: j sends
-   (x₀, ..., xₚ₋₁) to (xⱼ, ..., xₚ₋₁, x₀, ..., xⱼ₋₁), whose product is a
-   conjugate of x₀ ⋯ xₚ₋₁ and so is 1.
-+  **The fixed points are the constant tuples** (x, ..., x) with xᵖ = 1,
-   and (1, ..., 1) is one of them.  ℤ/p is a p-group, so the number of
-   fixed points is congruent to |Ω| modulo p
-   (`Groups.Sylow.PGroups`), and p divides it; so there is a fixed point
-   other than (1, ..., 1), a tuple (x, ..., x) with xᵖ = 1 and x ≠ 1,
-   and x has order p (`Groups.Subgroups.Cyclic`'s `ord≡prime`).
+The proof is J. H. McKay's, as Kurzweil and Stellmacher give it for 3.2.1 (p. 63),
+as Rotman gives it after his proof of 4.2 by the class equation (p. 74), and as
+Isaacs sets it in Problem 1A.8 (he proves 1.9 from Sylow's theorem).  It needs
+neither quotients nor the class equation, and it runs as follows:
 
-The module states the set and its action for the n-tuples of every
-n ≥ 1, as Isaacs' Problem 1A.8(a) does, and takes n prime only in the
-theorem.  Ω is a decidable subset of the n-tuples, acted on as an
-invariant subset; as a finite setoid it is enumerated by the
-(n − 1)-tuples, along the bijection that counts it, so that the search
-for a fixed point at a concrete group walks |G|ⁿ⁻¹ tuples, and never the
-table of Ω over all |G|ⁿ.
++  **The set `Ω`** of the p-tuples `(x₀, ..., xₚ₋₁)` of elements of `G` with
+   `x₀ ⋯ xₚ₋₁ = 1`.  The entries `x₁`, ..., `xₚ₋₁` can be chosen freely, and
+   they determine `x₀`, so `|Ω| = |G|ᵖ⁻¹`, which `p` divides, since `p` divides
+   `|G|` and `p − 1 ≥ 1`.  (The books let the first `p − 1` entries determine
+   the last; `Groups.Finite.Sum` builds a tuple from its first entry and the
+   rest, so here the last `p − 1` determine the first.)
++  **The cyclic group `ℤ/p` acts on `Ω` by rotation**: `j` sends `(x₀, ..., xₚ₋₁)`
+   to `(xⱼ, ..., xₚ₋₁, x₀, ..., xⱼ₋₁)`, whose product is a conjugate of
+   `x₀ ⋯ xₚ₋₁` and so is 1.
++  **The fixed points are the constant tuples** `(x, ..., x)` with `xᵖ = 1`, and
+   `(1, ..., 1)` is one of them.  `ℤ/p` is a p-group, so the number of fixed
+   points is congruent to `|Ω|` modulo `p` (`Groups.Sylow.PGroups`), and `p`
+   divides it; so there is a fixed point other than `(1, ..., 1)`, a tuple
+   `(x, ..., x)` with `xᵖ = 1` and `x ≠ 1`, and `x` has order `p`
+   (`Groups.Subgroups.Cyclic`'s `ord≡prime`).
+
+The module states the set and its action for the n-tuples of every `n ≥ 1`, as
+Isaacs' Problem 1A.8(a) does, and takes `n` prime only in the theorem.  `Ω` is a
+decidable subset of the n-tuples, acted on as an invariant subset; as a finite
+setoid it is enumerated by the `(n − 1)`-tuples, along the bijection that counts
+it, so that the search for a fixed point at a concrete group walks `|G|ⁿ⁻¹`
+tuples, and never the table of `Ω` over all `|G|ⁿ`.
 
 Its corollaries are the following:
 
-+  **a subgroup of order p**, the one the element generates (the second
-   clause of Kurzweil and Stellmacher 3.2.1);
-+  **the two definitions of a p-group agree** (Rotman, Corollary 4.3;
-   Kurzweil and Stellmacher, § 1.1, p. 9, and Isaacs, § 1B, p. 8, without
-   a number): a finite group has a power of p as its order exactly when
-   the order of each of its elements is a power of p.  One direction is
-   Lagrange's theorem; in the other, a prime q ≠ p that divided |G| would
-   be the order of an element;
++  **a subgroup of order `p`**, the one the element generates (the second clause of
+   Kurzweil and Stellmacher 3.2.1);
++  **the two definitions of a p-group agree** (Rotman, Corollary 4.3; Kurzweil and
+   Stellmacher, § 1.1, p. 9, and Isaacs, § 1B, p. 8, without a number): a finite
+   group has a power of `p` as its order exactly when the order of each of its
+   elements is a power of `p`.  One direction is Lagrange's theorem; in the other,
+   a prime `q ≠ p` that divided `|G|` would be the order of an element;
 +  **an elementary abelian subgroup is a p-subgroup**: the library's
-   `ElementaryAbelian p H` (`Groups.Subgroups.Notions`) asks that H be
-   abelian with xᵖ = 1 for every x in H, and Aschbacher's definition
-   (§ 1) that H be an abelian p-group of exponent p; the order of each
-   element of H divides p, so it is 1 or p, and H is a p-group.  That
-   holds of every subgroup with xᵖ = 1 for every x, abelian or not;
-+  **an element of order r**, for a primitive prime divisor r of aⁿ − 1
-   (`Groups.Arithmetic.PrimitiveDivisors`) that divides |G|: Cauchy's
-   theorem at the prime r.
+   `ElementaryAbelian p H` (`Groups.Subgroups.Notions`) asks that `H` be abelian
+   with `xᵖ = 1` for every `x` in `H`, and Aschbacher's definition (§ 1) that `H`
+   be an abelian p-group of exponent `p`; the order of each element of `H` divides
+   `p`, so it is 1 or `p`, and `H` is a p-group.  That holds of every subgroup
+   with `xᵖ = 1` for every `x`, abelian or not;
++  **an element of order `r`**, for a primitive prime divisor `r` of `aⁿ − 1`
+   (`Groups.Arithmetic.PrimitiveDivisors`) that divides `|G|`: Cauchy's theorem at
+   the prime `r`.
 
 <!--
 ```agda
@@ -109,11 +107,9 @@ import Data.Vec.Functional.Relation.Binary.Pointwise.Properties as PW
 import Relation.Binary.Construct.On   as On
 
 -- Imports from agda-algebras --------------------------------------------------
-open import Classical.Bundles.Group  using  ( ⟨_⟩ᵍᵖ )
-open import Classical.Structures.Group.Basic
-                                     using  ( Group ; module Group-Op )
-open import Classical.Structures.Group.Subgroups
-                                     using  ( DecSubgroup )
+open import Classical.Bundles.Group               using  ( ⟨_⟩ᵍᵖ )
+open import Classical.Structures.Group.Basic      using  ( Group ; module Group-Op )
+open import Classical.Structures.Group.Subgroups  using  ( DecSubgroup )
 
 -- Imports from agda-groups ----------------------------------------------------
 open import Groups.Arithmetic.Basic      using  ( ∃prime≢∣ )
@@ -148,11 +144,11 @@ open FiniteSetoid using ( size )
 
 #### Adding 1 in ℤ/n
 
-The rotation by one step moves the entry at i + 1 to the place i, and
-the entry at 0 to the last place.  In ℤ/n, for n = k + 1, these are two
-facts about adding 1 (`Groups.Tables.Cyclic`'s `_+ₘ_`): i + 1 is the
-successor of i for an i < k, and k + 1 is 0.  Both follow from the value
-of a + 1, which is the remainder of `suc (toℕ a)`.
+The rotation by one step moves the entry at `i + 1` to the place `i`, and the
+entry at 0 to the last place.  In `ℤ/n`, for `n = k + 1`, these are two facts
+about adding 1 (`Groups.Tables.Cyclic`'s `_+ₘ_`): `i + 1` is the successor of
+`i` for an `i < k`, and `k + 1` is 0.  Both follow from the value of `a + 1`,
+which is the remainder of `suc (toℕ a)`.
 
 ```agda
 private
@@ -185,14 +181,13 @@ private
 
 #### The tuples whose product is 1
 
-Everything in this part is about one finite group 𝔾 and one number k,
-the parameters of the module `Rotation`: the tuples have n = k + 1
-entries, so that n ≥ 1, and a tuple is its first entry and a k-tuple.
-An n-tuple is a function from `Fin n` (agda-stdlib's
-`Data.Vec.Functional`), two tuples are equal when their entries are, and
-the product of a tuple is agda-stdlib's `sum` in the group's monoid,
-written `∏` here: the product of (x₀, x₁, ..., xₖ) is x₀ times the
-product of (x₁, ..., xₖ), by definition.
+Everything in this part is about one finite group `𝔾` and one number `k`, the
+parameters of the module `Rotation`: the tuples have `n = k + 1` entries, so that
+`n ≥ 1`, and a tuple is its first entry and a k-tuple.  An n-tuple is a function
+from `Fin n` (agda-stdlib's `Data.Vec.Functional`), two tuples are equal when
+their entries are, and the product of a tuple is agda-stdlib's `sum` in the
+group's monoid, written `∏` here: the product of `(x₀, x₁, ..., xₖ)` is `x₀` times
+the product of `(x₁, ..., xₖ)`, by definition.
 
 <!--
 ```agda
@@ -202,19 +197,20 @@ module Rotation (𝔾 : FiniteGroup α ρ) (k : ℕ) where
     𝒢 : Group α ρ
     𝒢 = FiniteGroup.group 𝔾
 
-  open FiniteGroup 𝔾  using  ( Carrier ; setoid ; finite ; order ; _≟_ )
-  open Setoid setoid  using  ( _≈_ ; reflexive )
-                      renaming  ( refl to ≈refl ; sym to ≈sym
-                                ; trans to ≈trans )
-  open Group-Op 𝒢     using  ( _∙_ ; ε ; _⁻¹ ; ∙-cong ; ⁻¹-cong ; invˡ-law
-                             ; invʳ-law )
+  open FiniteGroup 𝔾           using  ( Carrier ; setoid ; finite ; order ; _≟_ )
+  open Setoid setoid           using  ( _≈_ ; reflexive )
+                               renaming  ( refl to ≈refl
+                                         ; sym to ≈sym
+                                         ; trans to ≈trans )
+  open Group-Op 𝒢              using  ( _∙_ ; ε ; _⁻¹ ; ∙-cong ; ⁻¹-cong
+                                      ; invˡ-law ; invʳ-law )
   open GroupProperties ⟨ 𝒢 ⟩ᵍᵖ  using  ( inverseˡ-unique )
-  open Notions 𝔾      using  ( _^ⁿ_ )
-  open Notions (ℤ/ suc k)  using  () renaming ( _^ⁿ_ to _^ᶻ_ )
+  open Notions 𝔾               using  ( _^ⁿ_ )
+  open Notions (ℤ/ suc k)      using  () renaming ( _^ⁿ_ to _^ᶻ_ )
   open Sum (Std.Group.monoid ⟨ 𝒢 ⟩ᵍᵖ)
-    using  ( sum-cong-≋ ; sum-replicate ; sum-init-last )
-    renaming ( sum to ∏ )
-  open DecSubset      using  ( set )
+                               using  ( sum-cong-≋ ; sum-replicate ; sum-init-last )
+                               renaming ( sum to ∏ )
+  open DecSubset               using  ( set )
 ```
 -->
 
@@ -234,12 +230,11 @@ module Rotation (𝔾 : FiniteGroup α ρ) (k : ℕ) where
     }
 ```
 
-A k-tuple v is *completed* to a member of Ω by putting the inverse of
-its product in front: the product of ((∏ v)⁻¹, v₀, ..., vₖ₋₁) is
-(∏ v)⁻¹ (∏ v) = 1.  Dropping the first entry undoes it, and a member w
-of Ω is the completion of its tail, since w₀ times the product of the
-tail is 1.  So Ω corresponds to the k-tuples (`tuples↔Ω`), which is how
-the books count it.
+A k-tuple `v` is *completed* to a member of `Ω` by putting the inverse of its
+product in front: the product of `((∏ v)⁻¹, v₀, ..., vₖ₋₁)` is `(∏ v)⁻¹ (∏ v) = 1`.
+Dropping the first entry undoes it, and a member `w` of `Ω` is the completion of
+its tail, since `w₀` times the product of the tail is 1.  So `Ω` corresponds to
+the k-tuples (`tuples↔Ω`), which is how the books count it.
 
 ```agda
   private
@@ -278,13 +273,12 @@ the books count it.
     }
 ```
 
-So Ω is a finite setoid, enumerated by the k-tuples
-(`Groups.Finite.Sum`'s `_^ᶠ_`) along that correspondence, and
-|Ω| = |G|ᵏ.  The size of a finite setoid does not depend on its
-enumeration, so Ω counted as a decidable subset of the n-tuples, by its
-table over all |G|ⁿ of them (`Groups.Finite.Subset`'s `∣_∣`), has |G|ᵏ
-elements too.  The first form is the one to compute with: its i-th
-element is the completion of the i-th k-tuple, and no table is built.
+So `Ω` is a finite setoid, enumerated by the k-tuples (`Groups.Finite.Sum`'s
+`_^ᶠ_`) along that correspondence, and `|Ω| = |G|ᵏ`.  The size of a finite
+setoid does not depend on its enumeration, so `Ω` counted as a decidable subset
+of the n-tuples, by its table over all `|G|ⁿ` of them (`Groups.Finite.Subset`'s
+`∣_∣`), has `|G|ᵏ` elements too.  The first form is the one to compute with: its
+i-th element is the completion of the i-th k-tuple, and no table is built.
 
 ```agda
   -- Ω as a finite setoid, enumerated by the k-tuples.
@@ -303,9 +297,9 @@ element is the completion of the i-th k-tuple, and no table is built.
 
 #### The rotations
 
-ℤ/n acts on the n-tuples by rotation: j sends w to the tuple whose i-th
-entry is w's entry at i + j, the sum taken in ℤ/n.  It is a right
-action, since (i + l) + j = i + (j + l).
+`ℤ/n` acts on the n-tuples by rotation: `j` sends `w` to the tuple whose i-th
+entry is w's entry at `i + j`, the sum taken in `ℤ/n`.  It is a right action,
+since `(i + l) + j = i + (j + l)`.
 
 ```agda
   private
@@ -326,15 +320,15 @@ action, since (i + l) + j = i + (j + l).
   open Action rotation using ( _·_ ; ·-ε ; ·-∙ )
 ```
 
-A rotation of a tuple with product 1 has product 1.  For the rotation by
-one step, the rotated tuple is (x₁, ..., xₖ, x₀), whose product is
-(x₁ ⋯ xₖ) x₀ (agda-stdlib's `sum-init-last`), and x₀ (x₁ ⋯ xₖ) = 1 gives
-(x₁ ⋯ xₖ) x₀ = 1, in any group.  Every j in ℤ/n is a sum of copies of 1
-(`Groups.Tables.Cyclic`'s `1^ⁿ-toℕ`), so the rotation by j is the
-rotation by one step, repeated, and it keeps the product 1 as well.  This
-route asks for the product of one rotated tuple only; splitting the
-product of (xⱼ, ..., xₖ, x₀, ..., xⱼ₋₁) at an arbitrary j would need the
-arithmetic of both halves.
+A rotation of a tuple with product 1 has product 1.  For the rotation by one
+step, the rotated tuple is `(x₁, ..., xₖ, x₀)`, whose product is `(x₁ ⋯ xₖ) x₀`
+(agda-stdlib's `sum-init-last`), and `x₀ (x₁ ⋯ xₖ) = 1` gives
+`(x₁ ⋯ xₖ) x₀ = 1`, in any group.  Every `j` in `ℤ/n` is a sum of copies of 1
+(`Groups.Tables.Cyclic`'s `1^ⁿ-toℕ`), so the rotation by `j` is the rotation by
+one step, repeated, and it keeps the product 1 as well.  This route asks for the
+product of one rotated tuple only; splitting the product of
+`(xⱼ, ..., xₖ, x₀, ..., xⱼ₋₁)` at an arbitrary `j` would need the arithmetic of
+both halves.
 
 ```agda
   private
@@ -371,20 +365,19 @@ arithmetic of both halves.
 
 #### The fixed points
 
-The equality of Ω is the tuples', decided entry by entry with the
-group's decider, which costs n comparisons in G; the decider that Ω's
-enumeration gives would compare the positions of two tuples among all
-|G|ᵏ.  A subsetoid's equality is its setoid's, taken along the first
-projection, so the decider is agda-stdlib's for a relation taken along a
-function (`Relation.Binary.Construct.On`'s `decidable`).  The orbits and
-the fixed points below are `Groups.Permutations.Orbits`' for that
-decider.
+The equality of `Ω` is the tuples', decided entry by entry with the group's
+decider, which costs `n` comparisons in `G`; the decider that `Ω`'s enumeration
+gives would compare the positions of two tuples among all `|G|ᵏ`.  A subsetoid's
+equality is its setoid's, taken along the first projection, so the decider is
+agda-stdlib's for a relation taken along a function
+(`Relation.Binary.Construct.On`'s `decidable`).  The orbits and the fixed points
+below are `Groups.Permutations.Orbits`' for that decider.
 
-A member of Ω is fixed by every rotation exactly when it is constant:
-if w · j = w for every j, then the entry of w at i = 0 + i is its entry
-at 0; and a rotation of a constant tuple is the same tuple.  And the
-constant tuple (x, ..., x) lies in Ω exactly when xⁿ = 1, since its
-product is xⁿ (agda-stdlib's `sum-replicate`).
+A member of `Ω` is fixed by every rotation exactly when it is constant: if
+`w · j = w` for every `j`, then the entry of `w` at `i = 0 + i` is its entry at
+0; and a rotation of a constant tuple is the same tuple.  And the constant tuple
+`(x, ..., x)` lies in `Ω` exactly when `xⁿ = 1`, since its product is `xⁿ`
+(agda-stdlib's `sum-replicate`).
 
 ```agda
   -- The equality of Ω, decided entry by entry.
@@ -412,8 +405,8 @@ product is xⁿ (agda-stdlib's `sum-replicate`).
 
 #### Cauchy's theorem
 
-A number p is its own first power, which this part uses for the order
-of ℤ/p and the last part for a divisor of p.
+A number `p` is its own first power, which this part uses for the order of `ℤ/p`
+and the last part for a divisor of `p`.
 
 ```agda
 private
@@ -422,8 +415,8 @@ private
   powerOf¹ p = 1 , sym (*-identityʳ p)
 ```
 
-Everything in this part is about one finite group 𝔾, the parameter of
-the module `Cauchy`.
+Everything in this part is about one finite group `𝔾`, the parameter of the
+module `Cauchy`.
 
 <!--
 ```agda
@@ -444,14 +437,13 @@ module Cauchy (𝔾 : FiniteGroup α ρ) where
 ```
 -->
 
-Let p = k + 2 be a prime that divides |G|, and take the tuples of p
-entries, `Rotation 𝔾 (suc k)`.  ℤ/p has order p = p¹, so it is a
-p-group, and p divides |Ω| = |G| |G|ᵏ.  The tuple (1, ..., 1) lies in Ω
-and is fixed, so the count of fixed points (`Groups.Sylow.PGroups`'
-`p∣size⇒fixed≉`) finds a fixed member of Ω other than (1, ..., 1), by a
-search of Ω's enumeration.  It is constant, (g, ..., g), and lies in Ω,
-so gᵖ = 1; and g ≠ 1, since the tuple is not (1, ..., 1).  So g has
-order p.
+Let `p = k + 2` be a prime that divides `|G|`, and take the tuples of `p`
+entries, `Rotation 𝔾 (suc k)`.  `ℤ/p` has order `p = p¹`, so it is a p-group,
+and `p` divides `|Ω| = |G| |G|ᵏ`.  The tuple `(1, ..., 1)` lies in `Ω` and is
+fixed, so the count of fixed points (`Groups.Sylow.PGroups`' `p∣size⇒fixed≉`)
+finds a fixed member of `Ω` other than `(1, ..., 1)`, by a search of `Ω`'s
+enumeration.  It is constant, `(g, ..., g)`, and lies in `Ω`, so `gᵖ = 1`; and
+`g ≠ 1`, since the tuple is not `(1, ..., 1)`.  So `g` has order `p`.
 
 ```agda
   private
@@ -473,8 +465,7 @@ order p.
       ℤ/p-pGroup : IsPGroup p (ℤ/ p)
       ℤ/p-pGroup = powerOf¹ p
 
-      open PGroupAction pr {ℤ/ p} ℤ/p-pGroup rotationΩ Ωᶠ _≟Ω_
-        using  ( p∣size⇒fixed≉ )
+      open PGroupAction pr ℤ/p-pGroup rotationΩ Ωᶠ _≟Ω_ using ( p∣size⇒fixed≉ )
 
       -- p divides |Ω| = |G| |G|ᵏ.
       p∣∣Ω∣ : p ∣ size Ωᶠ
@@ -497,7 +488,7 @@ order p.
       g = head (found .proj₁ .proj₁)
 
       -- ... is each of its entries ...
-      constant : ∀ i → found .proj₁ .proj₁ i ≈ g
+      constant : (i : Fin (suc (suc k))) → found .proj₁ .proj₁ i ≈ g
       constant =
         Equivalence.to (fixed⇔constant (found .proj₁)) (found .proj₂ .proj₁)
 
@@ -523,27 +514,25 @@ order p.
   cauchy {suc (suc k)}  pr p∣  = McKay.g pr p∣ , McKay.ord-g pr p∣
 ```
 
-The element is taken from the pair by `proj₁`, by a `let` or by a
-function that matches the pair, and not by a `with`.  A `with` over the
-pair exhausted a heap of 4 GB at S₃, in about half a minute; for an
-arbitrary finite group it took about 2 s with the prime a variable, and
-exhausted the heap at the prime 3 (`cauchy prime[3] 3∣`).  Each of the
-other three took about 10 ms or less in every case (measured on
-2026-12-23; the examples module says more of S₃).
+The element is taken from the pair by `proj₁`, by a `let` or by a function that
+matches the pair, and not by a `with`.  A `with` over the pair exhausted a heap
+of 4 GB at `S₃`, in about half a minute; for an arbitrary finite group it took
+about 2 s with the prime a variable, and exhausted the heap at the prime 3
+(`cauchy prime[3] 3∣`).  Each of the other three took about 10 ms or less in
+every case (measured on 2026-12-23; the examples module says more of `S₃`).
 
-The element generates a subgroup of order p, since the order of an
-element is the order of the cyclic subgroup it generates
-(`Groups.Subgroups.Cyclic`'s `∣cyclic∣≡ord`).  The corollary is stated
-as Kurzweil and Stellmacher state it, with the subgroup as its witness,
-so that its type names the order of a subgroup not yet chosen.  Stated
-with the element as its witness, as `∃[ g ] ∣ cyclic g ∣ ≡ p`, its type
-named the order of ⟨g⟩ for an element g not yet chosen, and that type
-written as a signature at S₃ exhausted a heap of 4 GB, where this one
-costs nothing (measured on 2026-12-23).  The type no longer names the
-generator: H is ⟨g⟩ for the element g that `cauchy` returns, and
-`cauchy` with `∣cyclic∣≡ord` gives the statement about g in one line.
-As with `cauchy`, the pair is not to be taken apart by a `with`, which
-took about half a minute at S₃.
+The element generates a subgroup of order `p`, since the order of an element is
+the order of the cyclic subgroup it generates (`Groups.Subgroups.Cyclic`'s
+`∣cyclic∣≡ord`).  The corollary is stated as Kurzweil and Stellmacher state it,
+with the subgroup as its witness, so that its type names the order of a subgroup
+not yet chosen.  Stated with the element as its witness, as
+`∃[ g ] ∣ cyclic g ∣ ≡ p`, its type named the order of `⟨g⟩` for an element `g`
+not yet chosen, and that type written as a signature at `S₃` exhausted a heap of
+4 GB, where this one costs nothing (measured on 2026-12-23).  The type no longer
+names the generator: `H` is `⟨g⟩` for the element `g` that `cauchy` returns, and
+`cauchy` with `∣cyclic∣≡ord` gives the statement about `g` in one line.  As with
+`cauchy`, the pair is not to be taken apart by a `with`, which took about half a
+minute at `S₃`.
 
 ```agda
   -- In particular G has a subgroup of order p (Kurzweil and Stellmacher
@@ -556,17 +545,15 @@ took about half a minute at S₃.
 
 #### The two definitions of a p-group
 
-In a p-group the order of every element is a power of p, since it
-divides the order of the group (Lagrange's theorem,
-`Groups.Subgroups.Cyclic`'s `ord∣∣G∣`).  Conversely, let the order of
-every element of G be a power of p.  Whether |G| is a power of p is
-decided (`Groups.Sylow.PrimePowers`' `powerOf?`); if it is not, then
-some prime q ≠ p divides |G| (`Groups.Arithmetic.Basic`'s `∃prime≢∣`),
-and Cauchy's theorem gives an element of order q, a prime that is a
-power of p and so is p.  Rotman's p-groups are the groups in which
-every element has a power of p as its order, finite or not; so the
-finite ones among them are the groups of order a power of p (Rotman,
-Corollary 4.3).
+In a p-group the order of every element is a power of `p`, since it divides the
+order of the group (Lagrange's theorem, `Groups.Subgroups.Cyclic`'s `ord∣∣G∣`).
+Conversely, let the order of every element of `G` be a power of `p`.  Whether
+`|G|` is a power of `p` is decided (`Groups.Sylow.PrimePowers`' `powerOf?`); if
+it is not, then some prime `q ≠ p` divides `|G|` (`Groups.Arithmetic.Basic`'s
+`∃prime≢∣`), and Cauchy's theorem gives an element of order `q`, a prime that is
+a power of `p` and so is `p`.  Rotman's p-groups are the groups in which every
+element has a power of `p` as its order, finite or not; so the finite ones among
+them are the groups of order a power of `p` (Rotman, Corollary 4.3).
 
 ```agda
   private
@@ -602,9 +589,9 @@ Corollary 4.3).
 
 #### An element of order a primitive prime divisor
 
-A primitive prime divisor r of aⁿ − 1
-(`Groups.Arithmetic.PrimitiveDivisors`) is a prime, so a finite group
-whose order r divides has an element of order r.
+A primitive prime divisor `r` of `aⁿ − 1`
+(`Groups.Arithmetic.PrimitiveDivisors`) is a prime, so a finite group whose
+order `r` divides has an element of order `r`.
 
 ```agda
   -- A finite group whose order a primitive prime divisor r of aⁿ − 1 divides
@@ -616,9 +603,9 @@ whose order r divides has an element of order r.
 
 #### Elementary abelian subgroups
 
-Everything in this part is about one finite group 𝔾, the parameter of
-the module `PSubgroups`, which applies the module `Cauchy` to a
-subgroup taken as a group, and so comes after it.
+Everything in this part is about one finite group `𝔾`, the parameter of the
+module `PSubgroups`, which applies the module `Cauchy` to a subgroup taken as a
+group, and so comes after it.
 
 <!--
 ```agda
@@ -638,21 +625,19 @@ module PSubgroups (𝔾 : FiniteGroup α ρ) where
 ```
 -->
 
-Let p be a prime and H a subgroup with xᵖ = 1 for every x in H.  Take H
-as a group (`Groups.Subgroups.Group`'s `asFiniteGroup`): a power in it
-is the power in G, so the p-th power of each of its elements is 1, the
-order of each divides p (`Groups.Subgroups.Cyclic`'s `^≈ε⇔ord∣`), and
-that order is 1 or p, a power of p.  So H is a p-group, by the corollary
-above, which is to say that H is a p-subgroup of G.  H need not be
-abelian.
+Let `p` be a prime and `H` a subgroup with `xᵖ = 1` for every `x` in `H`.  Take
+`H` as a group (`Groups.Subgroups.Group`'s `asFiniteGroup`): a power in it is
+the power in `G`, so the p-th power of each of its elements is 1, the order of
+each divides `p` (`Groups.Subgroups.Cyclic`'s `^≈ε⇔ord∣`), and that order is 1
+or `p`, a power of `p`.  So `H` is a p-group, by the corollary above, which is
+to say that `H` is a p-subgroup of `G`.  `H` need not be abelian.
 
-`Groups.Subgroups.Notions`' `ElementaryAbelian p H` says that p is
-prime, H is abelian, and xᵖ = 1 for every x in H, so an elementary
-abelian subgroup is a p-subgroup, and that is all the second lemma below
-states.  The exponent of such an H then divides p, so the elementary
-abelian subgroups in the library's sense are the abelian p-groups of
-exponent p, which are Aschbacher's (§ 1), together with the trivial
-subgroup, whose exponent is 1.
+`Groups.Subgroups.Notions`' `ElementaryAbelian p H` says that `p` is prime, `H`
+is abelian, and `xᵖ = 1` for every `x` in `H`, so an elementary abelian subgroup
+is a p-subgroup, and that is all the second lemma below states.  The exponent of
+such an `H` then divides `p`, so the elementary abelian subgroups in the
+library's sense are the abelian p-groups of exponent `p`, which are Aschbacher's
+(§ 1), together with the trivial subgroup, whose exponent is 1.
 
 ```agda
   module _ {p : ℕ} (H : DecSubgroup 𝒢 ℓ) where

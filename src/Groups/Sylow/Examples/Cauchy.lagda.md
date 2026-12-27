@@ -11,34 +11,32 @@ author: "the agda-groups development team"
 This is the `Groups.Sylow.Examples.Cauchy` module of the agda-groups
 library.
 
-It evaluates `Groups.Sylow.Cauchy` on the small groups given by their
-tables: S₃ (`Groups.Examples.Small.Symmetric3`, e, r, r², s, rs, r²s on
-0 to 5), V₄ (`Groups.Examples.Small.KleinFour`, the identity 0 and 1,
-2, 3) and ℤ/6 (`Groups.Examples.Small.Cyclic6`).  It shows the triples of
-S₃ whose product is 1, with their count and their rotations; the element
-of order p that Cauchy's theorem returns, for each prime p that divides
-the order of each group; and the corollaries: S₃ is not a 2-group, since
-it has an element of order 3, and V₄ is one, since its elements have
-order 1 or 2.  Each check is a named definition proved by `refl` (or by
-a theorem whose instance Agda reduces to numbers), so that
-`--profile=definitions` reports its time; an element that a theorem
-returns is computed, by the search of the tuples, and a decision that a
+It evaluates `Groups.Sylow.Cauchy` on the small groups given by their tables:
+`S₃` (`Groups.Examples.Small.Symmetric3`, `e`, `r`, `r²`, `s`, `rs`, `r²s` on 0
+to 5), `V₄` (`Groups.Examples.Small.KleinFour`, the identity 0 and 1, 2, 3) and
+`ℤ/6` (`Groups.Examples.Small.Cyclic6`).  It shows the triples of `S₃` whose
+product is 1, with their count and their rotations; the element of order `p`
+that Cauchy's theorem returns, for each prime `p` that divides the order of each
+group; and the corollaries: `S₃` is not a 2-group, since it has an element of
+order 3, and `V₄` is one, since its elements have order 1 or 2.  Each check is a
+named definition proved by `refl` (or by a theorem whose instance Agda reduces
+to numbers), so that `--profile=definitions` reports its time; an element that a
+theorem returns is computed, by the search of the tuples, and a decision that a
 theorem needs is supplied by `from-yes` or `from-no`.
 
-Cauchy's theorem returns a pair, an element g and a proof that its
-order is p, and the element is taken from the pair by `proj₁`, by a
-`let` or by a function that matches the pair (each about 10 ms or
-less), and never by a `with`.  At S₃ a `with` over a pair of type
-`∃[ g ] ord g ≡ 3` exhausted a heap of 4 GB in about half a minute
-(measured on 2026-12-23), also when the pair was a variable, so the
-cost is in that type, which names the order of an element not yet
-chosen.  What costs there is the search as `ord` writes it,
-agda-stdlib's `search-least⟨_⟩` over the group's decider: the same
-`with` over that search with no proof of existence in it exhausted the
-heap again, and over a plain recursion that asks the decider only for
-yes or no (`does`) it took 32 ms.  `Groups.Subgroups.Cyclic` says of its
-own theorems that Agda would unfold the search wherever a type names
-`ord g`, and proves each of them for a variable in its place.
+Cauchy's theorem returns a pair, an element `g` and a proof that its order is
+`p`, and the element is taken from the pair by `proj₁`, by a `let` or by a
+function that matches the pair (each about 10 ms or less), and never by a
+`with`.  At `S₃` a `with` over a pair of type `∃[ g ] ord g ≡ 3` exhausted a
+heap of 4 GB in about half a minute (measured on 2026-12-23), also when the pair
+was a variable, so the cost is in that type, which names the order of an element
+not yet chosen.  What costs there is the search as `ord` writes it,
+agda-stdlib's `search-least⟨_⟩` over the group's decider: the same `with` over
+that search with no proof of existence in it exhausted the heap again, and over
+a plain recursion that asks the decider only for yes or no (`does`) it took 32
+ms.  `Groups.Subgroups.Cyclic` says of its own theorems that Agda would unfold
+the search wherever a type names `ord g`, and proves each of them for a variable
+in its place.
 
 <!--
 ```agda
@@ -105,19 +103,18 @@ private
 
 #### The triples of S₃ with product 1
 
-Ω is the set of the triples (x₀, x₁, x₂) of elements of S₃ with
-x₀ x₁ x₂ = e.  The pair (s, rs) is completed to the member (r, s, rs) of
-Ω, since s (rs) = r² and (r²)⁻¹ = r, and dropping the first entry gives
-the pair back.  Ω has 6² = 36 members, by its enumeration by the pairs.
-The count of Ω as a subset, by its table, is checked for the pairs with
-product 1 instead: 6 of the 36 pairs.  (For the triples it builds the
-table over the 216 triples twice, about 150 ms, since Agda compares the
-count as this module writes it with the count as the theorem writes it
-by evaluating both.)  The rotation by 1 of (r, s, rs) is (s, rs, r), and
-by 2 it is (rs, r, s); each lies in Ω.  The triple (r, s, rs) is not
-fixed by the rotations, and (r, r, r) is, being constant; it lies in Ω
-since r³ = e.  Each of the two equivalences is applied in both
-directions.
+`Ω` is the set of the triples `(x₀, x₁, x₂)` of elements of `S₃` with
+`x₀ x₁ x₂ = e`.  The pair `(s, rs)` is completed to the member `(r, s, rs)` of
+`Ω`, since `s (rs) = r²` and `(r²)⁻¹ = r`, and dropping the first entry gives
+the pair back.  `Ω` has `6² = 36` members, by its enumeration by the pairs.  The
+count of `Ω` as a subset, by its table, is checked for the pairs with product 1
+instead: 6 of the 36 pairs.  (For the triples it builds the table over the 216
+triples twice, about 150 ms, since Agda compares the count as this module writes
+it with the count as the theorem writes it by evaluating both.)  The rotation by
+1 of `(r, s, rs)` is `(s, rs, r)`, and by 2 it is `(rs, r, s)`; each lies in
+`Ω`.  The triple `(r, s, rs)` is not fixed by the rotations, and `(r, r, r)` is,
+being constant; it lies in `Ω` since `r³ = e`.  Each of the two equivalences is
+applied in both directions.
 
 ```agda
 module S₃-triples where
@@ -193,15 +190,14 @@ module S₃-triples where
 
 #### Elements of prime order in S₃
 
-|S₃| = 6, which 2 and 3 divide.  For p = 2 the search walks the 6
-members of Ω, the pairs (x⁻¹, x), and finds the first constant one after
-(e, e), which is (s, s): so Cauchy's theorem returns s, of order 2.  For
-p = 3 it searches the 36 triples of Ω and returns r, of order 3; the
-corollary returns a subgroup of order 3, written here under its type,
-whose members are e, r and r², so it is ⟨r⟩.  S₃ is not a 2-group,
-since the order
-of r is 3, not a power of 2; and 3 is a primitive prime divisor of
-2² − 1 that divides 6, so it is the order of an element, again r.
+`|S₃| = 6`, which 2 and 3 divide.  For `p = 2` the search walks the 6 members of
+`Ω`, the pairs `(x⁻¹, x)`, and finds the first constant one after `(e, e)`,
+which is `(s, s)`: so Cauchy's theorem returns `s`, of order 2.  For `p = 3` it
+searches the 36 triples of `Ω` and returns `r`, of order 3; the corollary
+returns a subgroup of order 3, written here under its type, whose members are
+`e`, `r` and `r²`, so it is `⟨r⟩`.  `S₃` is not a 2-group, since the order of
+`r` is 3, not a power of 2; and 3 is a primitive prime divisor of `2² − 1` that
+divides 6, so it is the order of an element, again `r`.
 
 ```agda
 module S₃-elements where
@@ -257,13 +253,12 @@ module S₃-elements where
 
 #### V₄, a 2-group by the orders of its elements
 
-|V₄| = 4, which 2 divides, and Cauchy's theorem returns 1, the first
-element of order 2.  The elements of V₄ have orders 1, 2, 2 and 2, each
-a power of 2, so V₄ is a 2-group, by the corollary, and its order is 2².
-V₄ is elementary abelian for the prime 2 (it is abelian and x² = 1 for
-every x), so it is a 2-subgroup of itself, of order 2²; and the squares
-alone give the same, by the lemma that does not ask for an abelian
-subgroup.
+`|V₄| = 4`, which 2 divides, and Cauchy's theorem returns 1, the first element
+of order 2.  The elements of `V₄` have orders 1, 2, 2 and 2, each a power of 2,
+so `V₄` is a 2-group, by the corollary, and its order is `2²`.  `V₄` is
+elementary abelian for the prime 2 (it is abelian and `x² = 1` for every `x`),
+so it is a 2-subgroup of itself, of order `2²`; and the squares alone give the
+same, by the lemma that does not ask for an abelian subgroup.
 
 ```agda
 module V₄-elements where
@@ -322,9 +317,8 @@ module V₄-elements where
 
 #### Elements of prime order in ℤ/6
 
-|ℤ/6| = 6.  For p = 2 Cauchy's theorem returns 3, the element of order
-2, and for p = 3 it returns 2, the first of the two elements of
-order 3.
+`|ℤ/6| = 6`.  For `p = 2` Cauchy's theorem returns 3, the element of order 2,
+and for `p = 3` it returns 2, the first of the two elements of order 3.
 
 ```agda
 module ℤ/6-elements where

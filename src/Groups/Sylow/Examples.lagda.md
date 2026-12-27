@@ -23,12 +23,12 @@ seconds, as follows:
    with |S₃| ≡ |Fix(⟨r⟩)| (mod 3), and the subgroup ⟨s⟩ of order 2
    acting on the three cosets of ⟨s⟩, with the coset that it fixes,
    with every theorem of `Groups.Sylow.PGroups` applied;
-+  `Groups.Sylow.Examples.Cauchy`: the triples of S₃ whose product is
-   1, counted and rotated; the element of order p that Cauchy's theorem
-   returns in S₃, V₄ and ℤ/6, for each prime p that divides the order;
-   S₃ shown not to be a 2-group by an element of order 3, and V₄ shown
-   to be one by the orders of its elements, with every theorem of
-   `Groups.Sylow.Cauchy` applied.
++  `Groups.Sylow.Examples.Cauchy`: the triples of `S₃` whose product is 1,
+   counted and rotated; the element of order `p` that Cauchy's theorem returns
+   in `S₃`, `V₄` and `ℤ/6`, for each prime `p` that divides the order; `S₃`
+   shown not to be a 2-group by an element of order 3, and `V₄` shown to be one
+   by the orders of its elements, with every theorem of `Groups.Sylow.Cauchy`
+   applied.
 
 Like the examples modules it re-exports, it is imported by no barrel.
 
