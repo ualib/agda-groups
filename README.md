@@ -151,13 +151,19 @@ groups of matrices are built over are the barrels `Fields` and
    `Groups.Permutations.Examples.Regular`;
 +  p-groups: `Groups.Sylow.PrimePowers` (the divisors of a power of a
    prime, powers of a prime decided, and a test that a number is not
-   one) and `Groups.Sylow.PGroups`
+   one), `Groups.Sylow.PGroups`
    (p-groups and p-subgroups, decided; subgroups and quotients of
    p-groups; the orbits of a p-group; |X| ≡ |Fix(P)| (mod p) for a
    p-group P acting on a finite setoid X, and its forms for a p-group and
    a p-subgroup; and a nontrivial normal subgroup of a p-group meets its
-   center), with the evaluations in `Groups.Sylow.Examples.PrimePowers`
-   and `Groups.Sylow.Examples.PGroups`;
+   center) and `Groups.Sylow.Cauchy` (Cauchy's theorem, by McKay's proof:
+   ℤ/p rotating the p-tuples whose product is 1; a finite group is a
+   p-group exactly when the order of each of its elements is a power of
+   p; a subgroup with xᵖ = 1 for every x, and so an elementary abelian
+   subgroup, is a p-subgroup; and an element whose order is a primitive
+   prime divisor of aⁿ − 1 that divides |G|), with the evaluations in
+   `Groups.Sylow.Examples.PrimePowers`, `Groups.Sylow.Examples.PGroups`
+   and `Groups.Sylow.Examples.Cauchy`;
 +  factorizations of a finite group G = AB by two subgroups:
    `Groups.Factorization.Basic` (G = AB decided; the order criterion;
    the conjugates of the factors, and no factorization by a proper
@@ -383,7 +389,7 @@ needs it is a decision to record first.
 `flake.lock` pins every input, as follows:
 
 +  the [Agda Universal Algebra Library][agda-algebras] at its release
-   [`v3.0.0`][algebras-pin], named by its tag in `flake.nix` itself as
+   [`v3.1.0`][algebras-pin], named by its tag in `flake.nix` itself as
    well;
 +  Agda 2.9.0 and the [Agda standard library][agda-stdlib] 2.4.1, both
    taken from that library's flake, so the one pin moves the library, the
@@ -436,7 +442,7 @@ responsibility for every definition, statement and proof.
 
 [Agda]: https://wiki.portal.chalmers.se/agda/
 [agda-algebras]: https://github.com/ualib/agda-algebras
-[algebras-pin]: https://github.com/ualib/agda-algebras/releases/tag/v3.0.0
+[algebras-pin]: https://github.com/ualib/agda-algebras/releases/tag/v3.1.0
 [Cachix]: https://www.cachix.org/
 [agda-lattices]: https://github.com/ualib/agda-lattices
 [agda-stdlib]: https://github.com/agda/agda-stdlib
