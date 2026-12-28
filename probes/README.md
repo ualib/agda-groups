@@ -76,7 +76,10 @@ The modules are the following:
    product of a family and the power Gᴵ over a finite set, of
    `Groups.Products`, each over arbitrary finite groups and at one
    example by tables (ℤ/2 × S₃, (ℤ/3)², the family ℤ/2, ℤ/3, and
-   (ℤ/3)^Bool), and a subgroup of each (issue 41; below).
+   (ℤ/3)^Bool), and a subgroup of each (issue 41; below); and the
+   isomorphism of an internal direct product with the direct product of
+   its factors, its type written out over any finite group and at
+   ℤ/2 × S₃.
 +  `Scratch.Parameter`: why a copy of `AsGroup.asGroup` that issue 59
    reported cost many times the original (below).
 +  `Scratch.Sealed`: a prototype, and evidence only: a view of a group
@@ -225,42 +228,48 @@ What the table says is the following:
 ### The direct products and powers
 
 Issue 41 added four ways of building a group (`Groups.Products`), and
-`Scratch.Products` holds their probes.  Measured on 2026-12-24, between
-09:49 and 09:54 local time, on the same laptop on mains power, with a
-load average of 1.7 to 2.0 while other sessions ran: two passes over the
-module pinned to one core (`taskset -c 2`), under a 4 GB heap, with
-agda-algebras 3.1.0, the modules of `Groups.Products` as at `d26c8d8`.
-The passes agreed (median ratio 1.00, 0.94 to
-1.07, over the 51 probes of 20 ms or more), and the table gives the
-first.  The last four rows are of `Scratch.Tables` and `Scratch.Small`,
-measured in the same sitting, for comparison; they agree with the table
-above (five factors in a subgroup of ℤ/3 took 603 ms against 578, and of
-S₃ 2,007 ms against 2,133).  The entry marked † is of a probe left out
-of its module, measured alone, one probe to a module, twice (4,694 and
-4,699 ms; 4,622 and 4,584 ms in the module).
+`Scratch.Products` holds their probes.  Measured on 2026-12-28, between
+12:19 and 12:21 local time, on the same laptop on mains power, with a
+load average of 1.5 to 2.8 while other sessions ran: one pass over the
+probe modules pinned to one core (`taskset -c 5`), under a 4 GB heap,
+with agda-algebras 3.1.0, after the review of the pull request, which
+made the functions from `Fin k` one enumeration with the dependent ones.
+A second pass, at a load of up to 4.4, took 1.09 times as long (median,
+1.00 to 1.21, over the 50 probes of 20 ms or more).  Against the first
+measurement (2026-12-24, before that change) the median ratio over the
+same probes is 0.98 (0.58 to 1.73): five factors in a subgroup of an
+arbitrary Gᴵ took 171 ms against 99, four in a subgroup of (ℤ/3)² 284
+ms against 217 and of (ℤ/3)^Bool 238 ms against 314, and `∼-sym` in a
+subgroup of ℤ/2 × S₃ 38 ms against 65, each within its bound.  The last four rows are of `Scratch.Tables` and
+`Scratch.Small`, measured in the same pass, for comparison; they agree
+with the table above (five factors in a subgroup of ℤ/3 took 608 ms
+against 578, and of S₃ 2,143 ms against 2,133).  The entry marked † is
+of a probe left out of its module, measured alone on 2026-12-24, one
+probe to a module, twice (4,694 and 4,699 ms; 4,622 and 4,584 ms in the
+module).
 
 | Group | a⁻¹b | (ab)c | ((ab)c)d | (((ab)c)d)e | `∼-sym {a} {b}` | `∼-sym` | `∼-trans` | `∼-congˡ` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | G × K, G and K arbitrary finite groups | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
-| a subgroup of it | 16 | 37 | 108 | 276 | 32 | 34 | 49 | 115 |
+| a subgroup of it | 16 | 30 | 113 | 293 | 34 | 33 | 50 | 116 |
 | ℤ/2 × S₃, both by their tables | <10 | <10 | <10 | 22 | <10 | no | no | <10 |
-| a subgroup of it | 16 | 70 | 543 | 4.7 s † | 27 | 65 | 52 | 249 |
+| a subgroup of it | 16 | 67 | 460 | 4.7 s † | 25 | 38 | 50 | 237 |
 | Gᵏ, G an arbitrary finite group | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
-| a subgroup of it | 11 | 17 | 36 | 61 | 19 | 18 | 29 | 51 |
+| a subgroup of it | 11 | 15 | 35 | 60 | 20 | 21 | 30 | 57 |
 | (ℤ/3)², ℤ/3 by its table | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
-| a subgroup of it | <10 | 45 | 217 | 1,143 | 16 | 20 | 29 | 111 |
+| a subgroup of it | 10 | 51 | 284 | 1,083 | 16 | 20 | 29 | 112 |
 | The product of a family Gᵢ, i ∈ `Fin k`, of arbitrary finite groups | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
-| a subgroup of it | <10 | 16 | 35 | 61 | 20 | 21 | 29 | 50 |
+| a subgroup of it | 10 | 16 | 37 | 60 | 19 | 20 | 30 | 53 |
 | The product of the family ℤ/2, ℤ/3, by their tables | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
-| a subgroup of it | 10 | 17 | 35 | 62 | 20 | 20 | 30 | 52 |
+| a subgroup of it | 10 | 17 | 35 | 59 | 18 | 19 | 29 | 50 |
 | Gᴵ, G an arbitrary finite group and I a finite set | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
-| a subgroup of it | 18 | 27 | 59 | 99 | 35 | 34 | 51 | 92 |
+| a subgroup of it | 17 | 27 | 58 | 171 | 34 | 34 | 52 | 82 |
 | (ℤ/3)^Bool, ℤ/3 by its table | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
-| a subgroup of it | 15 | 54 | 314 | 1,160 | 29 | 35 | 50 | 139 |
-| a subgroup of a group on `Fin n`, as a record (`Scratch.Tables`) | <10 | 10 | 21 | 35 | <10 | <10 | 15 | 27 |
-| a subgroup of ℤ/2, by its table (`Scratch.Small`) | <10 | 12 | 63 | 306 | <10 | 10 | 15 | 36 |
-| a subgroup of ℤ/3, by its table | <10 | 21 | 98 | 603 | <10 | 10 | 15 | 50 |
-| a subgroup of S₃, by its table | <10 | 61 | 364 | 2,007 | <10 | 10 | 15 | 179 |
+| a subgroup of it | 15 | 54 | 238 | 1,231 | 28 | 34 | 48 | 147 |
+| a subgroup of a group on `Fin n`, as a record (`Scratch.Tables`) | <10 | 10 | 21 | 34 | <10 | <10 | 15 | 28 |
+| a subgroup of ℤ/2, by its table (`Scratch.Small`) | <10 | 12 | 62 | 299 | <10 | 10 | 15 | 36 |
+| a subgroup of ℤ/3, by its table | <10 | 21 | 97 | 608 | <10 | 10 | 16 | 51 |
+| a subgroup of S₃, by its table | <10 | 75 | 455 | 2,143 | <10 | 11 | 16 | 176 |
 
 What the table says is the following:
 
@@ -274,8 +283,8 @@ What the table says is the following:
    22 ms, and the implicit `∼-sym` and `∼-trans` do not check, as at
    any group whose operations compute.
 +  **A subgroup of a product of two groups costs most**: five factors
-   take 276 ms in a subgroup of an arbitrary G × K, against 61 to 99 ms
-   over the arbitrary power, family and power over a set, and 35 ms
+   take 293 ms in a subgroup of an arbitrary G × K, against 60 to 171
+   ms over the arbitrary power, family and power over a set, and 34 ms
    over a group on `Fin n`; and 4.7 s in a subgroup of ℤ/2 × S₃,
    against 2.0 s for S₃ alone, where a subgroup of (ℤ/3)² or of
    (ℤ/3)^Bool takes 1.1 to 1.2 s, against 0.6 s for ℤ/3.  The cost is
