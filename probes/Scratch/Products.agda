@@ -4,7 +4,10 @@
 -- Groups.Products: the direct product G × K, the power Gᵏ, the product
 -- of a family and the power Gᴵ over a finite set, each for arbitrary
 -- factors, at one example by tables (ℤ/2 × S₃, (ℤ/3)², ℤ/2 and ℤ/3,
--- (ℤ/3)^Bool), and at a subgroup of each taken as a group.
+-- (ℤ/3)^Bool), and at a subgroup of each taken as a group.  At the end,
+-- the isomorphism of an internal direct product with the direct product
+-- of its factors, its type written out over any finite group and at
+-- ℤ/2 × S₃, which its opaque codomain allows.
 
 -- bound: 100 ms
 module Scratch.Products where
@@ -16,7 +19,7 @@ open import Data.Fin.Properties          using  ( 2↔Bool )
 open import Data.Nat.Base                using  ( ℕ )
 open import Data.Product.Base            using  ( proj₁ )
 open import Function.Properties.Inverse  using  ( ↔-sym )
-open import Level                        using  ( 0ℓ )
+open import Level                        using  ( Level ; 0ℓ )
 open import Relation.Unary               using  ( Pred ; _∈_ )
 
 import Relation.Binary.PropositionalEquality as ≡
@@ -26,6 +29,7 @@ open import Classical.Structures.Group.Cosets     using  ( module Coset )
 open import Classical.Structures.Group.Subgroups  using  ( DecSubgroup
                                                          ; IsSubgroup )
 open import Setoid.Algebras.Basic                 using  ( 𝕌[_] )
+open import Setoid.Homomorphisms.Isomorphisms     using  ( _≅_ )
 
 open import Groups.Examples.Small.Cyclic2     using  ( z2 )
 open import Groups.Examples.Small.Cyclic3     using  ( z3 )
@@ -33,9 +37,11 @@ open import Groups.Examples.Small.Symmetric3  using  ( s3 )
 open import Groups.Finite.Group               using  ( FiniteGroup )
 open import Groups.Finite.Setoid              using  ( FiniteSetoid
                                                      ; fromInverse )
-open import Groups.Products.Direct            using  ( _×ᴳ_ )
+open import Groups.Products.Direct            using  ( _×ᴳ_ ; module DirectProduct
+                                                     ; internal ; direct-≅ᴳ )
 open import Groups.Products.Powers            using  ( _^ᴳ_ ; ⨅ᴳ ; _^ᴳ[_] )
 open import Groups.Subgroups.Group            using  ( module AsGroup )
+open import Groups.Subgroups.Products         using  ( module Products )
 
 -- The family ℤ/2, ℤ/3.
 Z₂,Z₃ : Fin 2 → FiniteGroup 0ℓ 0ℓ
@@ -798,3 +804,25 @@ module Z3^BoolSub
   cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
     → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
   cong-implicit g a b = ∼-congˡ g
+
+-- The isomorphism of an internal direct product MN with M × N, restated
+-- over any finite group ...
+module AnyInternal {α ρ ℓ ℓ′ : Level} (𝔾 : FiniteGroup α ρ)
+  (M : DecSubgroup (FiniteGroup.group 𝔾) ℓ)
+  (N : DecSubgroup (FiniteGroup.group 𝔾) ℓ′)
+  (D : Products.IsDirect 𝔾 M N) where
+
+  iso : FiniteGroup.algebra  (AsGroup.asFiniteGroup 𝔾 M
+                             ×ᴳ AsGroup.asFiniteGroup 𝔾 N)
+        ≅ FiniteGroup.algebra (internal 𝔾 M N D)
+  iso = direct-≅ᴳ 𝔾 M N D
+
+-- ... and at ℤ/2 × S₃ and its two factors.
+module Z2×S3Internal where
+  iso : FiniteGroup.algebra
+          (AsGroup.asFiniteGroup (z2 ×ᴳ s3) (DirectProduct.G×1 z2 s3)
+          ×ᴳ AsGroup.asFiniteGroup (z2 ×ᴳ s3) (DirectProduct.1×K z2 s3))
+        ≅ FiniteGroup.algebra (internal (z2 ×ᴳ s3) (DirectProduct.G×1 z2 s3)
+            (DirectProduct.1×K z2 s3) (DirectProduct.direct z2 s3))
+  iso = direct-≅ᴳ (z2 ×ᴳ s3) (DirectProduct.G×1 z2 s3)
+          (DirectProduct.1×K z2 s3) (DirectProduct.direct z2 s3)

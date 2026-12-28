@@ -579,9 +579,9 @@ N`) with MN as a group (Isaacs X.23).  Its inverse reads off the factors
 that a member of MN carries, and respects equality by the uniqueness of
 the factors; the map preserves the product since n₁ and m₂ commute, so
 `Groups.Homomorphisms.Basic`'s `groupIso` makes the pair an isomorphism.
-The isomorphism is between groups, not finite groups: the direct product
-of two finite groups as a finite group is M2-5's, and the isomorphism
-can be restated between finite groups once it lands.
+The isomorphism is between groups, not finite groups:
+`Groups.Products.Direct`'s `direct-≅ᴳ` restates it between finite
+groups.
 
 ```agda
     private

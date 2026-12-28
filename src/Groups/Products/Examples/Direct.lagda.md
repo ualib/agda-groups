@@ -16,23 +16,25 @@ product ℤ/2 × S₃ of two small groups given by their tables, `z2` and
 product is abelian, decided by evaluation and read off the factors by
 the lemma, the coordinates, the factors as subgroups, and the internal
 direct product.  The times are those of `--profile=definitions` on the
-maintainer's laptop (an i9-12900H, on mains power): every definition
-took under 10 ms but those of the following table.
+maintainer's laptop (an i9-12900H, on mains power, one core, two
+passes, 2026-12-28): every definition took under 10 ms but those of the
+following table.
 
 | Definition | What it computes | Time |
 | --- | --- | --- |
-| `∣factors∣-Z₂×S₃`, `∣factors∣-Z₂×S₃′` | the orders of the two factors, by evaluation and by the lemmas | 63 and 65 ms |
-| `direct?-Z₂×S₃` | `isDirect?` at the two factors | 83 ms |
-| `direct-Z₂×S₃` | the lemma `direct`, at ℤ/2 × S₃ | 101 ms |
-| `≅ᴳ-1-s` | one value of `direct-≅ᴳ` at the two factors | 103 ms |
+| `∣factors∣-Z₂×S₃`, `∣factors∣-Z₂×S₃′` | the orders of the two factors, by evaluation and by the lemmas | 60 and 61 ms, and 60 and 65 ms |
+| `direct?-Z₂×S₃` | `isDirect?` at the two factors | 81 and 83 ms |
+| `direct-Z₂×S₃` | the lemma `direct`, at ℤ/2 × S₃ | 95 and 98 ms |
 
-The last two are comparisons, not computations: each meets a type the
-lemma states through its own opening of `Groups.Subgroups.Products`,
-and at a group whose operations compute Agda compares the two openings
-by evaluating them (ADR 0001, § 10).  Restating `direct-≅ᴳ`'s type at
-ℤ/2 × S₃, through this module's openings of
-`Groups.Subgroups.Group` and `Groups.Subgroups.Products`, exhausted a
-4 GB heap in 32 s, so its example applies it in place.
+`direct-Z₂×S₃` is a comparison, not a computation: it meets a type the
+lemma states through its own opening of `Groups.Subgroups.Products`, and
+at a group whose operations compute Agda compares the two openings by
+evaluating them (ADR 0001, § 10).  The isomorphism `≅ᴳ-Z₂×S₃` is stated
+with its type written out, which its opaque codomain `internal` allows
+(`Groups.Products.Direct`), and `≅ᴳ-1-s` evaluates it in a block that
+unfolds `internal`.  Both name the factors in full, `DirectProduct.G×1
+z2 s3`: through this module's `Z₂S₃`, a copy of `DirectProduct z2 s3`,
+they took 386 and 109 ms.
 
 <!--
 ```agda
@@ -65,12 +67,14 @@ open import Groups.Examples.Small.Symmetric3  using  ( s3 )
 open import Groups.Finite.Group               using  ( FiniteGroup )
 open import Groups.Products.Direct            using  ( _×ᴳ_ ; ∣G×K∣≡∣G∣*∣K∣
                                                      ; module DirectProduct
-                                                     ; direct-≅ᴳ )
+                                                     ; internal ; direct-≅ᴳ
+                                                     ; member )
 open import Groups.Subgroups.Basic            using  ( module Subgroups )
+open import Groups.Subgroups.Group            using  ( module AsGroup )
 open import Groups.Subgroups.Notions          using  ( module Notions )
 open import Groups.Subgroups.Products         using  ( module Products )
 
-open FiniteGroup using ( group ; setoid ; order )
+open FiniteGroup using ( group ; algebra ; setoid ; order )
 open Func using () renaming ( to to _⟨$⟩_ )
 ```
 -->
@@ -186,12 +190,25 @@ conj-Z₂×S₃ : Setoid._≈_ (setoid Z₂×S₃)
                (Conjugate.conj (group Z₂×S₃) (1F , 1F) (0F , 3F)) (0F , 5F)
 conj-Z₂×S₃ = Z₂S₃.conj-pointwise (1F , 1F) (0F , 3F)
 
--- The isomorphism of the direct product of the factors, as finite groups,
--- with their internal direct product takes ((1 , 0) , (0 , s)) to (1 , s).
-≅ᴳ-1-s :
-  (proj₁ (_≅_.to (direct-≅ᴳ Z₂×S₃ Z₂S₃.G×1 Z₂S₃.1×K Z₂S₃.direct))
-    ⟨$⟩ (((1F , 0F) , refl) , ((0F , 3F) , refl))) .proj₁
-  ≡ (1F , 3F)
-≅ᴳ-1-s = refl
+-- The direct product of the factors, as finite groups, is isomorphic to
+-- their internal direct product ...
+≅ᴳ-Z₂×S₃ :
+  algebra  (AsGroup.asFiniteGroup (z2 ×ᴳ s3) (DirectProduct.G×1 z2 s3)
+           ×ᴳ AsGroup.asFiniteGroup (z2 ×ᴳ s3) (DirectProduct.1×K z2 s3))
+  ≅ algebra (internal (z2 ×ᴳ s3) (DirectProduct.G×1 z2 s3)
+              (DirectProduct.1×K z2 s3) (DirectProduct.direct z2 s3))
+≅ᴳ-Z₂×S₃ = direct-≅ᴳ (z2 ×ᴳ s3) (DirectProduct.G×1 z2 s3)
+              (DirectProduct.1×K z2 s3) (DirectProduct.direct z2 s3)
+
+opaque
+  unfolding internal
+
+  -- ... by the isomorphism that takes ((1 , 0) , (0 , s)) to (1 , s).
+  ≅ᴳ-1-s :
+    member (z2 ×ᴳ s3) (DirectProduct.G×1 z2 s3) (DirectProduct.1×K z2 s3)
+      (DirectProduct.direct z2 s3)
+      (proj₁ (_≅_.to ≅ᴳ-Z₂×S₃) ⟨$⟩ (((1F , 0F) , refl) , ((0F , 3F) , refl)))
+    ≡ (1F , 3F)
+  ≅ᴳ-1-s = refl
 ```
 

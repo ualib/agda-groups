@@ -48,7 +48,8 @@ The results about G × K are the following:
    X.23; Kurzweil and Stellmacher 1.6.1), an internal direct product MN
    of two normal subgroups that meet trivially is isomorphic to M × N:
    `Groups.Subgroups.Products`' `direct-≅`, restated here between finite
-   groups as `direct-≅ᴳ`.  It is `direct-≅` itself, since the group of
+   groups as `direct-≅ᴳ`, with MN as a finite group behind the opaque
+   name `internal`.  Its proof is `direct-≅` itself, since the group of
    the finite group M × N is, by definition, the direct product of the
    groups of M and N.
 +  **Abelian groups** (Rotman, Exercise 2.61): G × K is abelian if and
@@ -103,7 +104,7 @@ open import Groups.Subgroups.Group      using  ( module AsGroup )
 open import Groups.Subgroups.Notions    using  ( module Notions )
 open import Groups.Subgroups.Products   using  ( module Products )
 
-open FiniteGroup using ( group ; algebra ; finite ; order )
+open FiniteGroup using ( group ; algebra ; finite ; order ; Carrier )
 
 private variable α ρ β σ ℓ ℓ′ : Level
 ```
@@ -381,18 +382,41 @@ abelian when it is so in each coordinate.
 product MN of two normal subgroups of a finite group that meet trivially
 is isomorphic to the direct product of M and N as groups.  Here it is
 between finite groups: the group of `asFiniteGroup M ×ᴳ asFiniteGroup N`
-is that direct product, by definition, so the statement is `direct-≅`'s
-own.
+is that direct product, by definition, so the proof is `direct-≅`'s.
+
+The finite group MN is `internal`, an opaque name, and the isomorphism
+and the accessor `member`, which reads a member of MN as an element of
+G, are opaque with it.  The reason is the cost of the type at a concrete
+group.  Written out at the Klein four-group V₄ and two of its subgroups
+of order 2, or at ℤ/2 × S₃ and its two factors, the type of `direct-≅`,
+whose codomain is `asFiniteGroup` of the product subgroup, exhausted a
+4 GB heap, and with that codomain behind `internal` it checks in under
+50 ms.  So a module states the isomorphism at its own groups, and
+evaluates it in a block that unfolds `internal`
+(`Groups.Products.Examples.Direct`).  The type names `AsGroup` and
+`Products` in full: through openings of the two modules, its check took
+3.3 s, and 18 ms in full names.
 
 ```agda
-module _ (𝔾 : FiniteGroup α ρ) where
-  open AsGroup 𝔾   using  ( asFiniteGroup )
-  open Products 𝔾  using  ( IsDirect ; product ; direct-permutes ; direct-≅ )
+opaque
+  -- The internal direct product MN of two subgroups, as a finite group.
+  internal : (𝔾 : FiniteGroup α ρ)
+    (M : DecSubgroup (group 𝔾) ℓ) (N : DecSubgroup (group 𝔾) ℓ′)
+    → Products.IsDirect 𝔾 M N → FiniteGroup (α ⊔ ρ ⊔ ℓ ⊔ ℓ′) ρ
+  internal 𝔾 M N D = AsGroup.asFiniteGroup 𝔾
+    (Products.product 𝔾 M N (Products.direct-permutes 𝔾 M N D))
 
   -- An internal direct product MN is isomorphic to M × N, as finite groups.
-  direct-≅ᴳ : (M : DecSubgroup (group 𝔾) ℓ) (N : DecSubgroup (group 𝔾) ℓ′)
-    (D : IsDirect M N)
-    → algebra (asFiniteGroup M ×ᴳ asFiniteGroup N)
-      ≅ algebra (asFiniteGroup (product M N (direct-permutes M N D)))
-  direct-≅ᴳ = direct-≅
+  direct-≅ᴳ : (𝔾 : FiniteGroup α ρ)
+    (M : DecSubgroup (group 𝔾) ℓ) (N : DecSubgroup (group 𝔾) ℓ′)
+    (D : Products.IsDirect 𝔾 M N)
+    → algebra (AsGroup.asFiniteGroup 𝔾 M ×ᴳ AsGroup.asFiniteGroup 𝔾 N)
+      ≅ algebra (internal 𝔾 M N D)
+  direct-≅ᴳ 𝔾 M N D = Products.direct-≅ 𝔾 M N D
+
+  -- A member of MN, as an element of G.
+  member : (𝔾 : FiniteGroup α ρ)
+    (M : DecSubgroup (group 𝔾) ℓ) (N : DecSubgroup (group 𝔾) ℓ′)
+    (D : Products.IsDirect 𝔾 M N) → Carrier (internal 𝔾 M N D) → Carrier 𝔾
+  member 𝔾 M N D = proj₁
 ```
