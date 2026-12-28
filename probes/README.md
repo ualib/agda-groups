@@ -629,3 +629,10 @@ more than four seconds, write a bound of four times its time above each
 probe the report lists at 25 ms or more, and add the group's row to the
 table above with the machine and its state, and, for a probe over
 200 ms, the reason or the issue that has it.
+
+A group with a probe over 200 ms, or a lemma that does not check, also
+gets its section at the view: in `Scratch.Views` the same section with
+the group written `Sealedᵍᵖ (FiniteGroup.group (...))`, in
+`Scratch.Moves` its three moves, and its row in the table at the view,
+from a pass that holds the group's own section too (`CONTRIBUTING.md`,
+"Compute in the group, apply lemmas in its sealed view").
