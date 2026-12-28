@@ -206,6 +206,29 @@ Algebra Library that yours imports.
    the code in fenced `agda` blocks between the paragraphs, and the prose
    says what the code defines and proves.  The options check refuses the
    other literate formats.
++  **Symbols in the prose**.  A variable or a mathematical expression in
+   a module's prose is in a code span, so that it is rendered in the font
+   of the code blocks: a formula's subscripts and superscripts then line
+   up as they do in the code beneath it, and a variable is not read as a
+   word.  The rule is as follows:
+   +  **In a code span**: a variable (`p`, `G`, `H`); a group, a set or an
+      order as mathematics writes it (`S₃`, `ℤ/p`, `|G|`); and a whole
+      expression or equation, as one span (`|Ω| = |G|ᵖ⁻¹`,
+      `(x₀, ..., xₚ₋₁)`).  This holds in paragraphs, list items and table
+      cells.
+   +  **Plain**: headings; bare numerals ("of order 3"); the numbers of
+      theorems, sections and pages; a compound in which the letter is
+      part of a word (p-group, p-subgroup, p-tuples, i-th); and a comment
+      inside a code block, which is in the code font already.
+   +  **Notation, not code**: the prose keeps the notation of mathematics
+      (`|H| = p`), which stays distinct from the Agda name beside it
+      (`∣ H ∣ ≡ p`).
+   +  **Scope**: the prose of the modules under `src/`.  The README, this
+      file, the ADRs and the notes under `docs/` are left as they are.
+
+   A module written before 2026-12-27 may not follow the rule yet:
+   `Groups.Sylow.Cauchy` and its examples do, and one pass over the other
+   modules is planned ([issue 84][prose-pass]).
 +  **Front matter**.  Every module opens with front matter of the
    following form, the form of the Agda Universal Algebra Library's
    modules, with the date the module was written; its first heading after
@@ -494,3 +517,4 @@ Ask in the issue or the pull request itself, or open an issue.
 
 [agda-algebras]: https://github.com/ualib/agda-algebras
 [Nix]: https://nixos.org/
+[prose-pass]: https://github.com/ualib/agda-groups/issues/84
