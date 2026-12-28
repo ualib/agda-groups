@@ -98,8 +98,9 @@ algebra that the groups of matrices are built over are the barrels
    direct product of its factors, and G × K abelian exactly when G and K
    are) and `Groups.Products.Powers` (the product of a family of finite
    groups, the power Gᵏ and the power Gᴵ over a finite set, of orders
-   the product of the orders, |G|ᵏ and |G|^|I|, with their coordinates
-   and factors), with the evaluations in
+   the product of the orders, |G|ᵏ and |G|^|I|, with the coordinates and
+   factors of the first two, and the projections of Gᴵ), with the
+   evaluations in
    `Groups.Products.Examples.Direct` and
    `Groups.Products.Examples.Powers`;
 +  groups on `Fin n`: `Groups.Tables.Basic` (groups given by tables),

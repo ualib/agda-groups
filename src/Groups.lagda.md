@@ -25,7 +25,8 @@ re-exports the modules of its directory, as follows:
    of groups, from maps that preserve the product;
 +  `Groups.Products`: the direct product of two finite groups and of a
    family of them, and the powers Gᵏ and Gᴵ, as finite groups, with
-   their coordinates and their factors as subgroups;
+   their coordinates (for Gᴵ, its projections) and the factors of G × K,
+   of a family and of Gᵏ as subgroups;
 +  `Groups.Tables`: groups on `Fin n`, every finite group re-tabulated as
    one, the Agda Universal Algebra Library's table groups, the cyclic
    groups ℤ/n, and the groups of units U(ℤ/p);

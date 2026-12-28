@@ -20,8 +20,8 @@ seconds, rather than one, as follows:
    as subgroups and the internal direct product;
 +  `Groups.Products.Examples.Powers`: (ℤ/2)², (ℤ/3)², the product of the
    family ℤ/2, ℤ/3 and (ℤ/3)^Bool, with their orders, the index map of
-   (ℤ/3)², whether each is abelian and elementary abelian, and the
-   coordinates.
+   (ℤ/3)², whether each is abelian and elementary abelian, the
+   coordinates, and S₃² nonabelian since S₃ is.
 
 Like the examples modules it re-exports, it is imported by no barrel.
 

@@ -24,10 +24,11 @@ The internal direct product of two subgroups is
    factors, and an internal direct product as the direct product of its
    factors as finite groups; and G × K abelian exactly when G and K are;
 +  `Groups.Products.Powers`: the direct product of a family of finite
-   groups, of order the product of their orders; the power Gᵏ, of order
-   |G|ᵏ, and the power Gᴵ over a finite set I, of order |G|^|I|; their
-   projections, inclusions and factors, as for G × K; and a product of
-   abelian groups is abelian.
+   groups, of order the product of their orders, and the power Gᵏ, its
+   constant case, of order |G|ᵏ, with their projections, inclusions and
+   factors, as for G × K, and each abelian exactly when its factors are
+   (for Gᵏ, when k ≥ 1); and the power Gᴵ over a finite set I, of order
+   |G|^|I|, with its projections, abelian when G is.
 
 Their examples are in `Groups.Products.Examples`, a barrel over the
 modules under `Groups/Products/Examples/`, which no barrel imports.
