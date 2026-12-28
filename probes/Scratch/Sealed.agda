@@ -12,6 +12,8 @@ open import Data.Nat.Base            using  ( nonZero )
 open import Data.Product.Base        using  ( proj₁ )
 open import Level                    using  ( 0ℓ )
 open import Relation.Binary.Bundles  using  ( Setoid )
+open import Relation.Binary.Definitions
+                                     using  ( Decidable )
 open import Relation.Unary           using  ( Pred ; _∈_ )
 
 open import Classical.Structures.Group.Basic      using  ( Group
@@ -25,7 +27,16 @@ open import Setoid.Algebras.Basic                 using  ( 𝕌[_] ; 𝔻[_] )
 open import Groups.Examples.Small.Alternating5  using  ( a5 )
 open import Groups.Examples.Small.Symmetric3    using  ( s3 )
 open import Groups.Finite.Group                 using  ( FiniteGroup )
+open import Groups.Finite.Setoid                using  ( FiniteSetoid )
+open import Groups.Permutations.Actions         using  ( Action
+                                                       ; module Actions )
+open import Groups.Permutations.Examples.Blocks
+                                                using  ( module D₄-on-square )
+open import Groups.Permutations.Examples.CosetRepresentations
+                                                using  ( module D₄-on-cosets )
+open import Groups.Permutations.Induced         using  ( module InducedBy )
 open import Groups.Permutations.Symmetric       using  ( Sym )
+open import Groups.Subgroups.Cosets             using  ( module Cosets )
 open import Groups.Subgroups.Group              using  ( module AsGroup )
 open import Groups.Tables.Basic                 using  ( FinGroup )
 open import Groups.Tables.Cyclic                using  ( ℤ/_ )
@@ -250,6 +261,107 @@ module RetabulatedSym3
   (isK : IsSubgroup (Sealed.sealed
       (FinGroup.group (Retabulation.retabulate (Sym 3)))) K) where
   private 𝒢 = Sealed.sealed (FinGroup.group (Retabulation.retabulate (Sym 3)))
+  module O₁ = Group-Op 𝒢
+  module O₂ = Group-Op 𝒢
+  private C = 𝕌[ proj₁ 𝒢 ]
+
+  -- A product through one opening, where the other's is expected.
+  two : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (a O₂.⁻¹) O₂.∙ b ∈ K
+  two a b p = p
+
+  three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
+  three a b c p = p
+
+  four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K
+    → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
+  four a b c d p = p
+
+  five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
+    → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
+  five a b c d e p = p
+
+  -- agda-algebras' lemmas on left cosets, between memberships.
+  open Coset 𝒢 K isK  using  ( ∼-sym ; ∼-trans ; ∼-congˡ )
+
+  sym-given : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-given a b = ∼-sym {a} {b}
+
+  sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-implicit a b = ∼-sym
+
+  trans-implicit : (a b c : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
+    → (b O₁.⁻¹) O₁.∙ c ∈ K → (a O₁.⁻¹) O₁.∙ c ∈ K
+  trans-implicit a b c = ∼-trans
+
+  cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
+    → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
+  cong-implicit g a b = ∼-congˡ g
+
+-- A subgroup of the induced group of an arbitrary action of an arbitrary
+-- finite group (Scratch.Induced's second section), as a group.
+module InducedSub (𝔾 : FiniteGroup 0ℓ 0ℓ) (X : Setoid 0ℓ 0ℓ)
+  (A : Action 𝔾 X) (F : FiniteSetoid X) (d : Decidable (Setoid._≈_ X))
+  (G : DecSubgroup (FiniteGroup.group (InducedBy.inducedGroup A F d)) 0ℓ)
+  (K : Pred 𝕌[ proj₁ (Sealed.sealed
+      (AsGroup.asGroup (InducedBy.inducedGroup A F d) G)) ] 0ℓ)
+  (isK : IsSubgroup (Sealed.sealed
+      (AsGroup.asGroup (InducedBy.inducedGroup A F d) G)) K) where
+  private 𝒢 = Sealed.sealed (AsGroup.asGroup (InducedBy.inducedGroup A F d) G)
+  module O₁ = Group-Op 𝒢
+  module O₂ = Group-Op 𝒢
+  private C = 𝕌[ proj₁ 𝒢 ]
+
+  -- A product through one opening, where the other's is expected.
+  two : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (a O₂.⁻¹) O₂.∙ b ∈ K
+  two a b p = p
+
+  three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
+  three a b c p = p
+
+  four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K
+    → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
+  four a b c d p = p
+
+  five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
+    → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
+  five a b c d e p = p
+
+  -- agda-algebras' lemmas on left cosets, between memberships.
+  open Coset 𝒢 K isK  using  ( ∼-sym ; ∼-trans ; ∼-congˡ )
+
+  sym-given : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-given a b = ∼-sym {a} {b}
+
+  sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
+  sym-implicit a b = ∼-sym
+
+  trans-implicit : (a b c : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
+    → (b O₁.⁻¹) O₁.∙ c ∈ K → (a O₁.⁻¹) O₁.∙ c ∈ K
+  trans-implicit a b c = ∼-trans
+
+  cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
+    → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
+  cong-implicit g a b = ∼-congˡ g
+
+
+-- The induced group of D₄ on the cosets of a point stabilizer
+-- (Scratch.Induced's third section, where no probe answers in a minute).
+module InducedD₄
+  (K : Pred 𝕌[ proj₁ (Sealed.sealed (FiniteGroup.group
+    (InducedBy.inducedGroup
+      (Actions.cosetAction D₄-on-square.D₄ D₄-on-cosets.G₀)
+      (Cosets.rightCosets D₄-on-square.D₄ D₄-on-cosets.G₀)
+      (Actions.sameRightCoset? D₄-on-square.D₄ D₄-on-cosets.G₀)))) ] 0ℓ)
+  (isK : IsSubgroup (Sealed.sealed (FiniteGroup.group
+    (InducedBy.inducedGroup
+      (Actions.cosetAction D₄-on-square.D₄ D₄-on-cosets.G₀)
+      (Cosets.rightCosets D₄-on-square.D₄ D₄-on-cosets.G₀)
+      (Actions.sameRightCoset? D₄-on-square.D₄ D₄-on-cosets.G₀)))) K) where
+  private 𝒢 = Sealed.sealed (FiniteGroup.group
+            (InducedBy.inducedGroup
+              (Actions.cosetAction D₄-on-square.D₄ D₄-on-cosets.G₀)
+              (Cosets.rightCosets D₄-on-square.D₄ D₄-on-cosets.G₀)
+              (Actions.sameRightCoset? D₄-on-square.D₄ D₄-on-cosets.G₀)))
   module O₁ = Group-Op 𝒢
   module O₂ = Group-Op 𝒢
   private C = 𝕌[ proj₁ 𝒢 ]
