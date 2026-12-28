@@ -17,8 +17,8 @@ two subgroups are equal when they have the same elements, `≐` (ADR 0001,
 §§ 2 and 3).  Each module holds one module parameterized by the finite
 group, to be opened with `using`: `Subgroups 𝔾`, `Generated 𝔾`,
 `AsGroup 𝔾`, `Notions 𝔾`, `Cosets 𝔾`, `Tower 𝔾`, `Products 𝔾`,
-`Normalizers 𝔾`, `Closure 𝔾` and `Cyclic 𝔾`.  The modules are the
-following:
+`Normalizers 𝔾`, `Closure 𝔾`, `Cyclic 𝔾` and `SealedSubgroups 𝔾`.  The
+modules are the following:
 
 +  `Groups.Subgroups.Basic`: the order |H| of a subgroup, inclusion and
    equality decided, and the subgroups that later modules build, each
@@ -53,7 +53,11 @@ following:
    generators and their inverses in at most |G| steps;
 +  `Groups.Subgroups.Cyclic`: the cyclic subgroup ⟨g⟩ and the order of
    an element, the least n ≥ 1 with gⁿ = 1, which is |⟨g⟩| and divides
-   |G|.
+   |G|;
++  `Groups.Subgroups.Sealed`: subgroups and the sealed view of
+   `Groups.Finite.Sealed`: the order `|H|` of a subgroup is the same in
+   the view, the view of a subgroup taken as a group, and its inclusion
+   in the view of the group, a one-to-one homomorphism.
 
 The examples modules under `Groups/Subgroups/Examples/`, re-exported by
 `Groups.Subgroups.Examples`, evaluate the orders, decisions, cosets,
@@ -77,4 +81,5 @@ open import Groups.Subgroups.Products     public
 open import Groups.Subgroups.Normalizers  public
 open import Groups.Subgroups.Closure      public
 open import Groups.Subgroups.Cyclic       public
+open import Groups.Subgroups.Sealed       public
 ```

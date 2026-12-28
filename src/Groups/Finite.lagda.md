@@ -26,7 +26,11 @@ following:
    p;
 +  `Groups.Finite.Group`: finite groups, the Agda Universal Algebra
    Library's groups with an irredundant enumeration of the carrier, their
-   order, and the passage to and from that library's `FiniteAlgebra`.
+   order, and the passage to and from that library's `FiniteAlgebra`;
++  `Groups.Finite.Sealed`: the sealed view of a finite group, the finite
+   group on the same setoid, with the same enumeration and the same
+   order, whose three operations do not unfold, in which a module applies
+   lemmas at a concrete group.
 
 `Groups.Finite.Examples` evaluates every public lemma of the first three
 on `Fin 6` and its quotient by congruence modulo 3.  No barrel imports
@@ -42,4 +46,5 @@ open import Groups.Finite.Setoid  public
 open import Groups.Finite.Subset  public
 open import Groups.Finite.Sum     public
 open import Groups.Finite.Group   public
+open import Groups.Finite.Sealed  public
 ```
