@@ -63,7 +63,8 @@ The examples modules under `Groups/Subgroups/Examples/`, re-exported by
 `Groups.Subgroups.Examples`, evaluate the orders, decisions, cosets,
 indices, products, normalizers, centralizers, closures and orders of
 elements of these modules on V₄, ℤ/6, S₃ and A₅
-(`Groups.Examples.Small`).  No barrel imports them, so a module that
+(`Groups.Examples.Small`), and apply lemmas on cosets at a subgroup of
+`A₅` through its sealed view.  No barrel imports them, so a module that
 imports this one neither checks the examples nor takes their names.
 
 ```agda

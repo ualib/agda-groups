@@ -83,6 +83,13 @@ groups of matrices are built over are the barrels `Fields` and
    in `Groups.Subgroups.Examples.Normalizers`,
    `Groups.Subgroups.Examples.Closure` and
    `Groups.Subgroups.Examples.Cyclic`;
++  lemmas at a concrete group: `Groups.Finite.Sealed` (the sealed view of
+   a finite group, the finite group on the same setoid whose operations
+   do not unfold, in which a lemma is applied at a group whose operations
+   compute; ADR 0001, § 10) and `Groups.Subgroups.Sealed` (the order of a
+   subgroup across the view, the view of a subgroup taken as a group, and
+   its inclusion), with lemmas on cosets applied through the view at a
+   subgroup of A₅ in `Groups.Subgroups.Examples.Sealed`;
 +  homomorphisms and quotients: `Groups.Homomorphisms.Basic`
    (homomorphisms and isomorphisms from maps that preserve the product),
    `Groups.Homomorphisms.Quotients` (the quotient group G/N, a finite

@@ -12,7 +12,7 @@ This is the `Groups.Subgroups.Examples` module of the agda-groups library.
 
 It is a barrel module: it declares nothing of its own and re-exports the
 examples modules under `Groups/Subgroups/Examples/`, which evaluate the
-modules of `Groups.Subgroups`.  They are eight modules, each under three
+modules of `Groups.Subgroups`.  They are nine modules, each under three
 seconds, rather than one, as follows:
 
 +  `Groups.Subgroups.Examples.Basic`: the orders of V₄, S₃ and A₅ and of
@@ -42,7 +42,12 @@ seconds, rather than one, as follows:
    `Groups.Subgroups.Closure` applied;
 +  `Groups.Subgroups.Examples.Cyclic`: the orders of the elements of S₃
    and of three elements of A₅, with every theorem of
-   `Groups.Subgroups.Cyclic` applied.
+   `Groups.Subgroups.Cyclic` applied;
++  `Groups.Subgroups.Examples.Sealed`: lemmas on cosets applied at
+   `A₄ ≤ A₅` taken as a group through its sealed view, where each
+   exhausts the heap in the group itself with its elements left to
+   Agda, one of them brought back to the group, and every name of
+   `Groups.Finite.Sealed` and `Groups.Subgroups.Sealed` applied.
 
 Like the examples modules it re-exports, it is imported by no barrel.
 
@@ -59,4 +64,5 @@ open import Groups.Subgroups.Examples.Permuting    public
 open import Groups.Subgroups.Examples.Normalizers  public
 open import Groups.Subgroups.Examples.Closure      public
 open import Groups.Subgroups.Examples.Cyclic       public
+open import Groups.Subgroups.Examples.Sealed       public
 ```
