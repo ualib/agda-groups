@@ -592,7 +592,7 @@ The points to settle are those of [agda-algebras#644], as follows:
 
 ---
 
-### Issue M1-6: Every concrete group under the probes of M2-6, and a guard on their times in the check (#59)
+### Issue M1-6: Every concrete group under the probes of M2-6, and a guard on their times in the check (#59, closed)
 
 **Labels**: `enhancement`, `milestone-1-toolchain`
 
@@ -691,6 +691,82 @@ module _ {m : ℕ} (G : DecSubgroup (symGroup m) 0ℓ)
 [#53]: https://github.com/ualib/agda-groups/issues/53
 [#55]: https://github.com/ualib/agda-groups/issues/55
 [#58]: https://github.com/ualib/agda-groups/issues/58
+
+---
+
+### Issue M1-7: Pin agda-algebras at its release v3.1.0 (#71, closed)
+
+**Labels**: `enhancement`, `milestone-1-toolchain`
+
+## Description
+
+agda-algebras released [v3.1.0][release] on 2026-12-23 ([ualib/agda-algebras#660]), on its commit `642a3d99`, with the version DOI [10.5281/zenodo.25576196](https://doi.org/10.5281/zenodo.25576196).  It adds sealed views of algebras, groups and rings (`Setoid.Algebras.Sealed` and `Classical.Sealed.*`) and the identities of an arbitrary group that the coset lemmas are proved from (`Classical.Structures.Group.Arithmetic`), and it renames, changes and removes no public name.  Its `flake.lock` is that of v3.0.0, so nixpkgs, Agda 2.9.0 and standard-library 2.4.1 stay where they are and only agda-algebras' sources move; the `formalverification` cache serves its package, `agda-algebras-3.1.0`.
+
+The new names reach a module only through an import of one of the six new modules, or of the barrels `Classical`, `Classical.Structures.Group` and `Setoid.Algebras`, which now re-export them.  A module that opens one of those barrels without a `using` list, and defines or imports a name that the new modules export, would meet an ambiguity; that is the one way this release can break a dependent.
+
+This library pins agda-algebras at `v3.0.0` (`a986958a`) in `flake.nix`.  [#66] adopts the sealed views and lists this move among its tasks; this issue makes the move alone, so that [#66] starts from it.  What is known already, as follows:
+
++  On this library's `main` at `f3088d8`, before the release, `make check` passed unedited against agda-algebras at `f61361a1`, whose `src/` is the release's: exit 0, this library's 113 modules.
++  No module here imports one of the three barrels.
+
+## Tasks
+
++  [ ] In `flake.nix`, `agda-algebras.url = "github:ualib/agda-algebras/v3.1.0"`; then `nix flake update agda-algebras`, so that `flake.lock` records `642a3d99`.  nixpkgs follows agda-algebras, whose pin did not move, so nothing else in the lock moves.
++  [ ] The flake's header comment, the README's toolchain section, and any other file that names v3.0.0 as the pinned release (dated records excepted).
+
+## Acceptance criteria
+
++  [ ] `nix flake check` passes, with `agda-algebras-3.1.0` copied from the cache, not built.
++  [ ] `nix develop --command make check` passes from an empty `_build/`, and so do `make probes` and `make probe-times`.
++  [ ] The shell's banner line `agda-algebras :` names the store path of `agda-algebras-3.1.0`; run the checks under `env -u AGDA_ALGEBRAS_DIR`, since that variable overrides the pin.
++  [ ] No file names v3.0.0 as the pinned release, dated records excepted.
+
+[#66]: https://github.com/ualib/agda-groups/issues/66
+[release]: https://github.com/ualib/agda-algebras/releases/tag/v3.1.0
+[ualib/agda-algebras#660]: https://github.com/ualib/agda-algebras/issues/660
+
+---
+
+### Issue M1-8: Prose symbols in code spans: the rule in CONTRIBUTING.md, and one pass over every module (#84)
+
+**Labels**: `documentation`, `milestone-1-toolchain`
+
+## Description
+
+GitHub renders a code span in the font of the code blocks, and so will the documentation site (M6-2).  A formula in a code span lines up its Unicode subscripts and superscripts as the code beneath it does, and a variable there cannot be read as a word.  The two modules of Cauchy's theorem ([#68]) were written that way on 2026-12-27: every variable and every mathematical expression of their prose is in a code span, as in `` `p` ``, `` `ℤ/p` `` and `` `|Ω| = |G|ᵖ⁻¹` ``.
+
+The rest of the library is not.  On `main` at `62939ef`, the 123 modules under `src/` have 6,518 lines of prose, and about 1,840 of them hold a symbol of a formula outside a code span (a script's count over subscripts, superscripts and operators; a bare letter such as G is not counted, so the lines to change are more).  Three files are mixed, since [#68] ticked only its own passages in them: `Groups.Subgroups.Notions` and the barrels `Groups.Sylow` and `Groups.Sylow.Examples`.
+
+This issue writes the rule down and applies it to every module.  The rule is as follows:
+
++  **In a code span**: a variable (`p`, `G`, `H`); a group, a set or an order as mathematics writes it (`S₃`, `ℤ/p`, `|G|`); and a whole expression or equation, as one span (`|Ω| = |G|ᵖ⁻¹`, `(x₀, ..., xₚ₋₁)`).  This holds in paragraphs, list items and table cells.
++  **Plain**: headings; bare numerals ("of order 3"); the numbers of theorems, sections and pages; a compound in which the letter is part of a word (p-group, p-subgroup, p-tuples, i-th); and a comment inside a code block, which is in the code font already.
++  **Notation, not code**: the prose keeps the notation of mathematics (`|H| = p`), which stays distinct from the Agda name beside it (`∣ H ∣ ≡ p`).  Agda names were in code spans before and stay so.
++  **Scope**: the prose of the literate modules under `src/`.  The README, `CONTRIBUTING.md`, the ADRs and the notes under `docs/` are left as they are.
+
+**Dependencies**: M1-3 (the conventions file), M4-2 (where the convention began).
+
+## Tasks
+
++  [ ] The rule in `CONTRIBUTING.md`, with its examples and its scope.  This can merge at once, so that new modules are written with it.
++  [ ] One pass over the prose of every module under `src/`, by a script, with a check that the pass changed nothing else: the code blocks of each file are what they were, and its prose is what it was once the ticks are removed and white space is collapsed.
++  [ ] The places the script gets wrong, mended by hand and listed in the pull request by kind: a variable that is also a word (the article "a"), an initial in a name, a possessive, a letter that ends a sentence, a unit after a number, and a run that stops at an operator the script does not know.
++  [ ] Each paragraph that gained a span refilled at 80 columns, with no break inside a span.
+
+## Acceptance criteria
+
++  [ ] `CONTRIBUTING.md` states the rule, what stays plain, and the scope.
++  [ ] By the script's own report, no prose line of a module under `src/` holds a symbol of a formula outside a code span, each exception listed with its reason.
++  [ ] The code of every module is unchanged, by the check's report in the pull request, and `make check` and `make probes` pass.
++  [ ] No line that the pass changed is over 80 characters.
+
+## When the pass runs
+
+The pass touches the prose of every module, so it conflicts with any open pull request that edits a module's prose.  It runs when none is open: after [#81] and [#82] merge, and before the next branches are cut.  A pull request opened after the rule is in `CONTRIBUTING.md` writes its own modules with it.
+
+[#68]: https://github.com/ualib/agda-groups/pull/68
+[#81]: https://github.com/ualib/agda-groups/pull/81
+[#82]: https://github.com/ualib/agda-groups/pull/82
 
 <!-- END GENERATED: milestone-1 -->
 
@@ -879,7 +955,7 @@ Each definition is cited by Aschbacher's number first, and by the other books of
 
 ---
 
-### Issue M2-6: What a lemma costs in Sym(n) and its subgroups: the proofs a permutation carries, and two measured remedies (#58)
+### Issue M2-6: What a lemma costs in Sym(n) and its subgroups: the proofs a permutation carries, and two measured remedies (#58, closed)
 
 **Labels**: `enhancement`, `milestone-2-finite-groups`, `design`
 
@@ -1483,6 +1559,115 @@ The first row is one sitting of 2026-12-20 on a loaded machine, the second a qui
 
 [#58]: https://github.com/ualib/agda-groups/issues/58
 
+---
+
+### Issue M2-8: Lemmas at a concrete group through agda-algebras' sealed views (#66)
+
+**Labels**: `enhancement`, `milestone-2-finite-groups`, `design`
+
+## Description
+
+Issue [#59] ran the probes of [#58] over every concrete group this library builds, and found that a lemma about groups is slow to apply, or does not apply, at every group whose operations compute.  William decided on 2026-12-21 to change none of those constructions, and to apply lemmas at a concrete group through agda-algebras' sealed view of it once that is released and pinned here (ADR 0001, § 10, decision 19).  This issue adopts the view.
+
+**What was measured** ([`probes/README.md`], one pass on an i9-12900H on mains power, 2026-12-21): a product of five factors, written through one opening of the group's operations and given where the same product through another opening is expected, takes the following:
+
+| Group | (((ab)c)d)e | `∼-sym` and `∼-trans`, elements implicit |
+| --- | --- | --- |
+| An arbitrary group, Sym(m), a quotient of either | under 10 ms | under 10 ms |
+| V₄, S₃, ℤ/2, ℤ/3, ℤ/6 by their tables, and ℤ/n | under 10 ms | do not check |
+| a subgroup of each of those | 0.3 to 2.2 s | 25 ms or less |
+| A₅ by its table | 1.4 s | no answer in 60 s |
+| a subgroup of A₅ | a 4 GB heap exhausted, at three factors | 0.7 s |
+| Sym(m), re-tabulated | no answer in 60 s, at four factors | 5.5 and 7.7 s |
+| a subgroup of the units of ℤ/p | 12 s | 26 and 59 ms |
+| SL_n(F) | no answer in 60 s, at four factors | 1.2 s, and does not check |
+
+**What a sealed view is**.  The group on the same setoid, with its three operations as `opaque` names, isomorphic to the group by the identity map.  A comparison in the view stops at the names, as it does in an arbitrary group, and Agda reads a lemma's implicit elements off them.  A prototype in `probes/` (`Scratch.Sealed`) takes every probe under 10 ms, the implicit lemmas included, at the view of A₅, of a subgroup of A₅, of S₃ and of ℤ/6, and of Sym(3) re-tabulated.  agda-algebras' pull request [agda-algebras#658] gives every structure such a view (`Classical.Sealed.Group`'s `Sealedᵍᵖ`), with lemmas that each sealed operation agrees with the group's and that a subgroup or decidable subgroup of the group is one of the view and back; it was open on 2026-12-21 and is not at this library's pin.
+
+**What it leaves as it is**.  The group itself, where the examples compute by `refl` and by decision; so a module computes in the group and applies lemmas in the view, moving subgroups and memberships across.  Issue [#63] weighs the view among the interfaces of a subgroup taken as a group.
+
+**Dependencies**: M1-6.
+
+## Tasks
+
++  [ ] The pin moved to the release of agda-algebras that has the sealed views, with `make check`, `make probes` and `make probe-times` passing
++  [ ] The probes at agda-algebras' own view, in place of `Scratch.Sealed`'s prototype, at every group of the table with a probe over 200 ms, and their bounds
++  [ ] What this library needs to move across: a finite group's enumeration, a decidable subgroup, a membership, and a subgroup taken as a group, between a group and its view
++  [ ] An example in the library that applies a lemma with implicit elements through the view, at a subgroup of a group given by its table
++  [ ] The rule in `CONTRIBUTING.md` (compute in the group, apply lemmas in its view), and ADR 0001's decision 19 with what was measured
+
+## Acceptance criteria
+
++  [ ] A table of the probes at the view of every group whose own row has a probe over 200 ms, from one machine and one sitting, with each under its bound in `make probe-times`
++  [ ] An example in the library applies a lemma through the view
++  [ ] ADR 0001 records the adoption
+
+[#58]: https://github.com/ualib/agda-groups/issues/58
+[#59]: https://github.com/ualib/agda-groups/issues/59
+[#63]: https://github.com/ualib/agda-groups/issues/63
+[agda-algebras#658]: https://github.com/ualib/agda-algebras/pull/658
+[`probes/README.md`]: https://github.com/ualib/agda-groups/blob/main/probes/README.md
+
+---
+
+### Issue M2-9: A decidable subgroup at another universe level, and the notions that take a level (#77)
+
+**Labels**: `enhancement`, `milestone-2-finite-groups`
+
+## Description
+
+Several notions of the library quantify over every decidable subgroup at one universe level, which they take as an argument: `OnlyEnds ℓ′` and `Maximal ℓ′` of `Groups.Subgroups.Notions`, and the statement that two subgroups generate G in the form [#56] uses (every decidable subgroup that holds K and L is G).  A use then meets a subgroup at another level (the product of two permuting subgroups, a normalizer, an intersection), and has to bring it to the level of the statement by hand.  The two steps exist in `Groups.Subgroups.Basic`: `memo` remembers a subgroup's decider as a table, at the level 0ℓ, with `memo-≐`, and `liftᵈ` lifts a subgroup, with `liftᵈ-≐`.  Nothing composes them, and no notion is carried from one level to another.  `Groups.Permutations.Primitivity` has both for congruences (`relevel`, `relevel-⇔`, `primitive-relevel`).  A development that uses the library wrote the composition out twice before naming it, and another of its modules states a result for subgroups at the level 0ℓ alone, where the level of such a statement and the level of a product agree; this issue takes the composition as a candidate.  For a finite group G, the following:
+
++  **A subgroup at any level**: for a decidable subgroup H and a level ℓ′, the subgroup `liftᵈ ℓ′ (memo H)`, which is at the level ℓ′ and has the elements of H, under one name, with its `≐`.
++  **The notions at every level**: `OnlyEnds ℓ′ H K` gives `OnlyEnds ℓ″ H K`, and `Maximal ℓ′ H` gives `Maximal ℓ″ H`, as `primitive-relevel` does for primitivity; and the same for every other notion of the library that takes the level of the subgroups it quantifies over, found by a sweep.
++  **Whether the argument is needed**: with these lemmas a notion at the level 0ℓ is equivalent to the same notion at every level.  Say whether each notion should then fix its level and offer the general form as a lemma, or keep the argument.
+
+**Dependencies**: M2-3.
+
+## Tasks
+
++  [ ] The subgroup at another level, with its `≐`
++  [ ] `OnlyEnds` and `Maximal` from one level to another, and the other notions that a sweep of the library finds
++  [ ] The decision on the level argument, recorded in the modules it touches
++  [ ] An example: a maximal subgroup shown maximal at the level 0ℓ and used at another level
+
+## Acceptance criteria
+
++  [ ] Proved for every finite group under the flags with no postulate
++  [ ] No module composes `memo` and `liftᵈ` by hand
+
+[#56]: https://github.com/ualib/agda-groups/issues/56
+
+---
+
+### Issue M2-10: Two idioms written out in several modules: agda-stdlib's decider along a projection, and the positive size of a finite setoid with an element (#80)
+
+**Labels**: `enhancement`, `milestone-2-finite-groups`, `formalization`
+
+## Description
+
+The review of pull request [#68] ([#16]) found two small idioms that several modules each write out.  They are the following:
+
++  **The equality of a subsetoid, decided through the first projection**: `u ≟ v = proj₁ u ≟ proj₁ v`.  This is agda-stdlib's `Relation.Binary.Construct.On.decidable` at `proj₁`: `Groups.Finite.Subset` builds `subsetoid` with that module's `setoid`, and `On.decidable proj₁ _≈_ _≟_` has the type `Decidable (Setoid._≈_ (subsetoid P))` and equals the idiom by `refl` (checked on 2026-12-23).  Pull request [#68] defines its `_≟Ω_` so.  Three modules still write it out: `_≟ᴺ_` (private) in `Groups.Sylow.PGroups`; `_≟ⁿᶻ_` in `Groups.Linear.GL`, and the inline `λ b c → proj₁ b ≟ᴹ proj₁ c` there for the equality of `frameSetoid`; and `_≟ᵒ_` in `Groups.Permutations.Pairs`, which decides the equality of `subsetoid distinct` componentwise on the pair under the first projection.
++  **A finite setoid with an element has positive size**, by agda-stdlib's `nonZeroIndex` at the index of the element.  `Groups.Sylow.Cauchy` uses it privately for |G| ≥ 1 (`0<order`, at the index of ε), and `Groups.Subgroups.Cosets` and `Groups.Homomorphisms.Quotients` each write it inline for the index of a subgroup, at the coset of ε (`nonZeroIndex (idx (cosets K) ε)` in the first).  Nothing in agda-stdlib 2.4.1 or agda-algebras 3.0.0 states it for this library's finite setoids; `FiniteGroup` has no public `0 < order`, and `Groups.Finite.Subset`'s `∈⇒0<∣P∣` is the same fact for a decidable subset.
+
+William decided on 2026-12-23 to leave the sites outside [#68]'s own modules as they are there, and to lift them here.
+
+**Dependencies**: M2-2, M2-3, M4-2.
+
+## Tasks
+
++  [ ] `_≟ᴺ_`, `_≟ⁿᶻ_`, the inline decider of `frameSetoid`'s equality and `_≟ᵒ_` defined by `On.decidable`, each named one with its name and type kept
++  [ ] The positive size of a finite setoid with an element, in `Groups.Finite.Setoid`, and `0 < order` public for a finite group, with the three sites using them
++  [ ] `make check`, `make probes` and `make probe-times` passing, with no statement's type changed
+
+## Acceptance criteria
+
++  [ ] Neither idiom is written out in a module: the first is agda-stdlib's everywhere, and the second has one definition in the library
+
+[#16]: https://github.com/ualib/agda-groups/issues/16
+[#68]: https://github.com/ualib/agda-groups/pull/68
+
 <!-- END GENERATED: milestone-2 -->
 
 ## Milestone 3: Cosets and actions
@@ -1714,7 +1899,7 @@ The books are those of the plan's [sources].  M3-6 was added to the dependencies
 
 ---
 
-### Issue M4-2: Cauchy's theorem (#16)
+### Issue M4-2: Cauchy's theorem (#16, closed)
 
 **Labels**: `milestone-4-sylow`, `formalization`
 
@@ -1853,6 +2038,74 @@ Record the time each example takes to check, for both forms of nₚ where Agda c
 ## Acceptance criteria
 
 +  [ ] Each number above computed by Agda under the flags with no postulate, or the cost that prevents it recorded
+
+---
+
+### Issue M4-7: What a with over the pair of Cauchy's theorem costs: the search behind ord, and the theorem's proof at a closed prime (#79)
+
+**Labels**: `enhancement`, `milestone-4-sylow`, `formalization`
+
+## Description
+
+Cauchy's theorem ([#16], pull request [#68]) returns a pair, `∃[ g ] ord g ≡ p`: an element and a proof about its order.  A `with` over that pair exhausts the heap at S₃, and for an arbitrary finite group at a closed prime.  The module and its examples say what to write instead (`proj₁`, a `let` or a function that matches the pair, each about 10 ms or less), so nothing is blocked; this issue is to remove the cost where it can be removed, and to pin what is left with a probe.
+
+**What was measured** (2026-12-23, one performance core of an i9-12900H on mains power, a heap of 4 GB, `--profile=definitions`, at pull request [#68]; each check has one clause, which matches the pair and returns its element; several of the later runs shared the machine with another job, so their times run high), as follows:
+
+| The group | The check | Result |
+| --- | --- | --- |
+| S₃ by its table | a `with` over `cauchy prime[3] (divides 2 refl)` | heap exhausted, 22 to 42 s in four runs |
+| S₃ | a `with` over a function's argument of type `∃[ g ] ord g ≡ 3` | heap exhausted, 33 s |
+| the sealed view of S₃ | the same `with` over an argument | heap exhausted, 79 s |
+| S₃ | the same `with` over `∃[ g ] ord₁ g ≡ 3` | heap exhausted, 126 and 145 s |
+| S₃ | the same `with` over `∃[ g ] ord′ g ≡ 3` | 32 ms |
+| an arbitrary finite group | a `with` over `cauchy prime[3] 3∣` | heap exhausted, 110 s |
+| an arbitrary finite group | a `with` over `cauchy pr p∣`, the prime a variable | 2 to 2.6 s |
+| an arbitrary finite group | a `with` over an argument of type `∃[ g ] ord g ≡ 3` | 1.6 s |
+| an arbitrary finite group | a `with` at the prime 3 over the pair with its proof behind `opaque` | 2 to 2.6 s |
+| S₃, and an arbitrary finite group | the element by `proj₁`, by a `let`, by a function that matches the pair | about 10 ms or less |
+
+The rows for an arbitrary finite group were run over `FiniteGroup 0ℓ 0ℓ` and again over `FiniteGroup α ρ`, with the same outcomes; the prime 2 exhausts the heap there as the prime 3 does.  Among groups given by tables, S₃ at the prime 2 and ℤ/6 at the prime 3 exhaust the heap too, and V₄ at the prime 2 gave no answer in 200 s.
+
+The two searches of the table are the following, each equal to `ord` at each of the six elements of S₃ by `refl`:
+
++  **`ord₁`** is the search as `Groups.Subgroups.Cyclic` writes `ord`'s, agda-stdlib's `search-least⟨_⟩` over the decisions `g ^ⁿ suc (toℕ k) ≟ ε`, with its empty case answered by 6 in place of the proof that some power of g is 1 (`∃power≈ε`);
++  **`ord′`** is a plain recursion that tries n = 1 to 5 by `does (g ^ⁿ n ≟ ε)` and answers 6 otherwise.
+
+So two costs are at work, as follows:
+
++  **At a group given by its table, the type**: it names `ord g` for a g not yet chosen, and what costs is the search as `ord` writes it, not the proof of existence it carries (`ord₁` has none and exhausts the heap; with the decider `T? (does …)` in the same search the `with` took about 30 s).  `Groups.Subgroups.Cyclic` says of its own theorems that Agda would unfold the search each time it compared or abstracted a type that names `ord g`, and proves each for a variable in the place of `ord g` (its module `Order`).  The sealed view is the prototype of `probes/Scratch/Sealed.agda` with S₃'s enumeration, and it does not remove this cost.
++  **For an arbitrary finite group, the theorem's proof at a closed prime**: `cauchy` matches on the prime, so with the prime a variable it is stuck and the `with` takes about 2 s; at the prime 3 its proof unfolds, and sealing that proof alone brings the `with` back to about 2 s.
+
+Pull request [#68] met a cost of this kind in its own proof: a `with` in the proof of `pGroup⇔ord-powerOf`, in a context whose types name `ord g`, exhausted a 4 GB heap, and `decidable-stable` with a `let` took its place (its description records this).  Which of the two costs that was has not been measured: three nested `with`s of that shape, rebuilt for an arbitrary group by a reader on 2026-12-23, checked in 4 s.
+
+**What this issue is to do**.  The candidates, each to be measured on the rows above before one is chosen, are the following:
+
++  **`ord` by a search that asks the decider only for yes or no**: a recursion on `does`, as `ord′` is, with every theorem of `Groups.Subgroups.Cyclic` about `ord` kept with its type and `ord g` still computing at a closed element (the examples read orders by `refl`).  Measured for the fifth row only.
++  **The proof part of `cauchy`'s pair behind `opaque`**, the element left to compute.  Measured for the ninth row; at S₃, where the type costs, the `with` still exhausts the heap with the proof sealed.
++  **An opaque predicate "g has order n" in the types of results**: in a scratch module it took the `with` at S₃ from an exhausted heap to 4 to 5 s, and for an arbitrary finite group at the prime 3 it still exhausted the heap.  It changes the statement of Cauchy's theorem, so it is weighed last.
+
+Removing `∃power≈ε` alone is not a candidate: that is `ord₁`.
+
+Sylow's first theorem ([#17]) applies Cauchy's theorem in a quotient, and the worked examples of [#20] run at groups given by their tables; until this lands they take the element by a `let`.  The corollary `cauchy-subgroup` returns a subgroup, and a `with` over its pair took about half a minute at S₃; it could be a row of the probe as well.
+
+**Dependencies**: M3-4, M4-2.
+
+## Tasks
+
++  [ ] The candidates measured on the rows above, and what is chosen
++  [ ] What is chosen, done, with no statement of `Groups.Subgroups.Cyclic` or of a module that uses `ord` changed in type, unless the third candidate is chosen and William approves the new statements
++  [ ] A probe module in `probes/` with the rows that exhaust the heap today (a `with` over the theorem's pair at S₃, over an argument of its type at S₃, and over the theorem's pair for an arbitrary finite group at a closed prime), each with its bound
++  [ ] The sentences on `with` in `Groups.Sylow.Cauchy` and `Groups.Sylow.Examples.Cauchy` replaced by what then holds
+
+## Acceptance criteria
+
++  [ ] Each row that exhausts the heap today checks within its bound in `make probe-times`, or the issue records why it cannot
++  [ ] The examples still read each order by `refl`
+
+[#16]: https://github.com/ualib/agda-groups/issues/16
+[#17]: https://github.com/ualib/agda-groups/issues/17
+[#20]: https://github.com/ualib/agda-groups/issues/20
+[#68]: https://github.com/ualib/agda-groups/pull/68
 
 <!-- END GENERATED: milestone-4 -->
 
@@ -2062,7 +2315,7 @@ Each statement's number in the plan's [sources] was read from the books on 2026-
 
 ---
 
-### Issue M5-7: Primitive prime divisors and Zsigmondy's theorem (#52, closed)
+### Issue M5-7: Primitive prime divisors and Zsigmondy's theorem (#52)
 
 **Labels**: `milestone-5-further`, `formalization`
 
@@ -2177,7 +2430,7 @@ Each statement's number in the plan's [sources] is to be read from the books bef
 
 ---
 
-### Issue M5-10: The group of permutations of an action on a finite setoid (#55)
+### Issue M5-10: The group of permutations of an action on a finite setoid (#55, closed)
 
 **Labels**: `milestone-5-further`, `formalization`
 
@@ -2320,6 +2573,209 @@ William intends `Fields` and `LinearAlgebra` to become libraries of their own (u
 [#53]: https://github.com/ualib/agda-groups/issues/53
 [#60]: https://github.com/ualib/agda-groups/pull/60
 [#62]: https://github.com/ualib/agda-groups/pull/62
+
+---
+
+### Issue M5-14: Divisibility by a prime and by a primitive prime divisor: four helpers exported, and the lemmas that a use of them needs (#70)
+
+**Labels**: `milestone-5-further`, `formalization`
+
+## Description
+
+`Groups.Arithmetic.PrimitiveDivisors` and `Groups.Arithmetic.SmallExponents` ([#52], merged in [#60]) give primitive prime divisors, their two properties and their existence at small exponents.  A use of them has one shape: a primitive prime divisor r of aⁿ − 1 does not divide a product of powers of a, of numbers aʲ ± 1 and of small numbers, so it does not divide a given order.  A development that uses the library for two such arguments had to prove again what the library has only as private helpers, as follows:
+
++  `∤1 : Prime r → r ∤ 1`, `prime[3] : Prime 3` and `+1≡∸1+2 : 0 < x → x + 1 ≡ (x ∸ 1) + 2`, private in `Groups.Arithmetic.SmallExponents`;
++  `∤* : p ∤ x → p ∤ y → p ∤ x * y` for a prime p, private in `Groups.Tables.Units`;
++  n < r for a primitive prime divisor r of aⁿ − 1 with n ≥ 1, a `where` clause of `ppd∤n` in `Groups.Arithmetic.PrimitiveDivisors`.
+
+It also proved the lemmas below, none of them special to it.  This issue takes them as candidates.  Each is to be searched for in agda-stdlib first: a reading of agda-stdlib 2.4.1 found none of them under another name, and it found that three of that development's first lemmas were agda-stdlib's `>⇒∤`, `coprime-+` and `1-coprimeTo` written out, so the search is to be repeated.
+
++  **A prime and a product**: `Prime r → r ∤ a → ∀ k → r ∤ a ^ k`; and, for an exact quotient, `n ∣ a → r ∤ a → r ∤ a / n`.
++  **Coprimality**: it passes to divisors (`a′ ∣ a → b′ ∣ b → Coprime a b → Coprime a′ b′`), to products (`Coprime a b → Coprime a c → Coprime a (b * c)`) and to powers on either side; `1 < a → Coprime a b → a ∤ b`; `Coprime a b → a ∣ c * b → a ∣ c`; `0 < x → Coprime x (x ∸ 1)`, and so `Coprime a (a ^ j ∸ 1)` for a, j ≥ 1; and `1 < a → Coprime a c → m < n → a ^ n ∤ c * a ^ m`, which says without a prime that the power of the characteristic in an order is too small.
++  **A number that is a power**: for x = q₀ʳ > 1, q₀ > 1; q₀ divides x when r ≥ 1; and q₀ < x when r ≥ 2.
++  **What a primitive prime divisor r of aⁿ − 1 does not divide**, for a ≥ 2 and n ≥ 1: a number m with 1 ≤ m ≤ n, so r is odd when n ≥ 2; a, and every power of a; aʲ − 1 unless n divides j, and a − 1 unless n = 1 (the two directions of `ppd-∣⇔`, as lemmas); aᵏ + 1 when n divides k and r is odd; and aᵏ + 1 when n does not divide 2k.
+
+**Dependencies**: M5-7.
+
+## Tasks
+
++  [ ] The four private helpers exported from one module, with one definition of each in the library
++  [ ] n < r for a primitive prime divisor, as a lemma beside `ppd∤n`
++  [ ] The candidates, each searched for in agda-stdlib and then cited by its name there or proved
++  [ ] What a primitive prime divisor does not divide, as lemmas of `Groups.Arithmetic.PrimitiveDivisors`, with one product evaluated in the examples
+
+## Acceptance criteria
+
++  [ ] No helper of the list is private in one module and proved again in another
++  [ ] The examples show, by the exported lemmas alone, that a primitive prime divisor does not divide a product of powers of a and of numbers aʲ ± 1
+
+[#52]: https://github.com/ualib/agda-groups/issues/52
+[#60]: https://github.com/ualib/agda-groups/pull/60
+
+---
+
+### Issue M5-15: The core of a subgroup, decided, and core-free subgroups (#73)
+
+**Labels**: `milestone-5-further`, `formalization`
+
+## Description
+
+The *core* of a subgroup H of a group G is the intersection of the conjugates of H.  It is the largest normal subgroup of G contained in H, and the kernel of the action of G on the cosets of H (Aschbacher (5.7), where it is written ker_H(G); Isaacs names it in Section 1A, just before Theorem 1.1).  H is *core-free* when its core is trivial, that is, when G is faithful on the cosets of H; a point stabilizer of a faithful transitive group is core-free, which is why the notion runs through the theory of permutation groups.
+
+agda-algebras has the core as a subgroup that is a predicate (`Classical.Structures.Group.NormalCore`: `core`, `core-isSubgroup`, `core-normal`, `core-⊆`, `core-greatest`), and characterizes its members as the x whose conjugates all lie in H (`conj-mem-core`, `core-mem-conj`).  This library has no core: no decidable subgroup, no core-free subgroups, and nothing on the core in a quotient.  A development that uses the library proved the first, the second and a case of the fourth item below for itself, none of it special to that development; this issue takes them as candidates.  For a finite group G and a decidable subgroup H, the following:
+
++  **The core, decided**: the x with g x g⁻¹ in H for every g form a decidable subgroup, decided by a sweep of the enumeration (`all?`).  It has the elements of agda-algebras' `core`; and that it is a subgroup, that it is normal, that it lies in H and that it holds every normal subset of H each follow from agda-algebras' lemma, with nothing proved again on elements.  The predicate quantifies over the carrier, so the core of a subgroup at level ℓ is at the level of the carrier joined with ℓ, and `memo` brings it to 0ℓ.
++  **Core-free subgroups**: H is core-free when every x whose conjugates all lie in H is 1; exactly when the decided core lies in the trivial subgroup, so core-freeness is decidable; and exactly when no normal subgroup of G other than 1 lies in H.
++  **The kernel of the action on cosets**: an element of G fixes every coset of H (`cosetAction` of `Groups.Permutations.Actions`) exactly when it lies in the core, which is Aschbacher (5.7); so G is faithful on the cosets of H exactly when H is core-free.  The library has no kernel of an action today: say whether this issue defines it for every action, or states the item for cosets alone.
++  **The core in a quotient**: for a normal subgroup N of G inside H, with the quotient of `Groups.Homomorphisms.Quotients` ([#14]), the core of H/N in G/N is the image of the core of H.  In particular, with M the core of H, H/M is core-free in G/M, which is the passage from a transitive action to a faithful one.  (The development proved this case, from `ker-π≐N`.)
++  **A bound, if it costs little**: G modulo the core of H embeds in the symmetric group on the cosets of H, so |G : core| divides |G : H|! (Isaacs, Theorem 1.1).
+
+Aschbacher (5.7) and Isaacs' Section 1A with Theorem 1.1 were read from the books on 2026-12-23.  The number of each other statement in the plan's [sources], if a book states it, is to be read from the books before a module cites it, as the conventions file asks.
+
+**Dependencies**: M3-2, M3-4, M3-6; M2-4 for the bound.
+
+## Tasks
+
++  [ ] The decided core, with the elements of agda-algebras' core: a subgroup, normal, inside H and greatest
++  [ ] Core-free subgroups: the three forms, and a decision
++  [ ] The kernel of the action on the cosets of H
++  [ ] The core of H/N in G/N, and H/M core-free in G/M for M the core
++  [ ] The bound |G : core| divides |G : H|!, or why not yet
++  [ ] Examples: in S₃, the core of a subgroup of order 2 is trivial and the core of A₃ is A₃; and a subgroup whose core is neither 1 nor itself (in S₄ = Sym(4), a subgroup of order 8 has the normal four-group for its core, and its image in the quotient of order 6 is core-free), or a smaller such group if one serves
+
+## Acceptance criteria
+
++  [ ] Proved for every finite group under the flags with no postulate
++  [ ] Nothing of agda-algebras' `NormalCore` is proved again
++  [ ] Each statement cites its number in the sources
++  [ ] The examples computed by evaluation, each with the time it takes
+
+[#14]: https://github.com/ualib/agda-groups/issues/14
+
+[sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
+
+---
+
+### Issue M5-16: Products, permuting subgroups and the index in a quotient group (#74)
+
+**Labels**: `milestone-5-further`, `formalization`
+
+## Description
+
+`Groups.Homomorphisms.Quotients` ([#14]) has the quotient G/N, the image and the preimage of a subgroup, the correspondence between the subgroups of G that contain N and the subgroups of G/N with its order (`π-⊆⇔`, `π⁻¹-⊆⇔` and the round trips), normality on both sides (`π-normal⇔`, `π⁻¹-normal⇔`), and the index (`index-π`, `index-π⁻¹`).  It says nothing of products: that (K/N)(L/N) = KL/N, so that the correspondence keeps which subgroups permute and which pairs factorize the group.  A development that uses the library proved the first four items below for itself, none of it special to that development; this issue takes them as candidates.  For a finite group G, a normal subgroup N, and decidable subgroups K and L, the following:
+
++  **Products**: if K contains N, the set KL of G and the set (K/N)(L/N) of G/N have the same elements, where L/N is `π[ L ]`, or `over L` when L contains N too.  The quotient keeps G's carrier, so this is a statement about two predicates on it, up to `≐`.  One inclusion holds because an equation of G is a congruence modulo N.  For the other, if x is congruent to k l modulo N, then n = x (k l)⁻¹ lies in N, so in K, and x = (n k) l.
++  **Permuting subgroups**: so, for K and L that contain N, K and L permute exactly when K/N and L/N do.
++  **Factorizations**: and K L = G exactly when (K/N)(L/N) = G/N (agda-algebras' `Factors`, as in [#51]).
++  **The index, for `over`**: |G/N : K/N| = |G : K| with K/N the `over` of K.  `index-π` is this for `π[ K ]`, and `over-≐` says that the two have the same elements, so it is one line.  It is asked for because `over` is the form whose elements are those of K, the one in which a statement about the subgroups above N is written.
++  **Images in general, if it costs little**: for K and L that need not contain N, the set `π[ K ] π[ L ]` of G/N is the set of the x congruent modulo N to an element of K L.
+
+The number of each statement in the plan's [sources], if a book states it, is to be read from the books before a module cites it, as the conventions file asks; none is given here.
+
+**Dependencies**: M3-3, M3-6.
+
+## Tasks
+
++  [ ] The set K L in G and in G/N, for K containing N
++  [ ] Permuting subgroups and factorizations, each in both directions
++  [ ] The index for `over`
++  [ ] Images of products in general, or why not
++  [ ] Examples: a quotient in which a pair permutes and a pair does not, each read on both sides.  For instance S₄ = Sym(4) modulo its normal four-group: no two of the three subgroups of order 8 permute, and their images are the three subgroups of order 2 of a group of order 6, while A₄ and a subgroup of order 8 have product S₄
+
+## Acceptance criteria
+
++  [ ] Proved for every finite group and every normal subgroup, under the flags with no postulate
++  [ ] The examples computed by evaluation, each with the time it takes
+
+[#14]: https://github.com/ualib/agda-groups/issues/14
+[#51]: https://github.com/ualib/agda-groups/issues/51
+
+[sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
+
+---
+
+### Issue M5-17: A supplement of a subgroup: the subgroups above H and the H-invariant subgroups of N (#75)
+
+**Labels**: `milestone-5-further`, `formalization`
+
+## Description
+
+A subgroup N of G *supplements* a subgroup H when N H = G (agda-algebras' `Factors`, as in [#51]); a complement is a supplement that meets H trivially.  When N is also normal, the subgroups of G that contain H can be read inside N: K goes to K ∩ N, a subgroup of N that H normalizes and that contains N ∩ H, and K comes back as (K ∩ N) H.  This is how the subgroups above a point stabilizer H are found in a permutation group with a transitive normal subgroup N, where N H = G: they correspond to the H-invariant subgroups of N that contain the stabilizer in N, and to all the H-invariant subgroups of N when N is regular.
+
+The pieces are in the libraries: Dedekind's rule (agda-algebras' `dedekindˡ` and `dedekindʳ`), the identity C = A (B ∩ C) of [#51] (`dedekind-identity`, Kurzweil and Stellmacher 1.1.11), and the product of two permuting subgroups with the product formula (`Groups.Subgroups.Products`).  Nothing puts them together.  A development that uses the library proved the items below for itself, none of it special to that development; this issue takes them as candidates.
+
+Say that a subgroup Z is *H-invariant* when h z h⁻¹ lies in Z for every h in H and z in Z.  For a finite group G and decidable subgroups N and H, the following, each under the hypotheses it needs:
+
++  **For any N and H**: an H-invariant subgroup Z permutes with H (`normalizes⇒permutes`), so Z H is a subgroup (`product`), which contains H; and if moreover Z lies in N and contains N ∩ H, then Z H ∩ N = Z, by Dedekind's rule (Z H ∩ N = Z (H ∩ N), for Z ⊆ N).
++  **For N H = G, with N any subgroup**, and subgroups K and L that contain H: K = (K ∩ N) H, the mirror image of `dedekind-identity`; K ⊆ L exactly when K ∩ N ⊆ L ∩ N; K L = G exactly when (K ∩ N)(L ∩ N) = N; K and L permute exactly when K ∩ N and L ∩ N do; and |K| |N ∩ H| = |K ∩ N| |H|, from the product formula, the form without division of |K| = |K ∩ N| |H| / |N ∩ H|.
++  **For N normalized by H**, so for N normal: K ∩ N is H-invariant, for every subgroup K that contains H.
++  **For N normal with N H = G**: so K ↦ K ∩ N is an isomorphism of ordered sets from the subgroups of G that contain H onto the H-invariant subgroups of N that contain N ∩ H, with inverse Z ↦ Z H; and it keeps the pairs whose product is the whole and the pairs that permute.
+
+The proofs, on paper.  For K containing H, Dedekind's rule gives (N ∩ K) H = N H ∩ K = K.  If K ∩ N ⊆ L ∩ N, then K = (K ∩ N) H ⊆ (L ∩ N) H = L.  If K L = G and x lies in N, write x = k l and k = a h with a in K ∩ N and h in H; then x = a (h l), where h l lies in L, and in N since it is a⁻¹ x.  Conversely, if N ⊆ (K ∩ N)(L ∩ N), an element x = n h of G is a (b h) with a in K ∩ N and b h in L.  If K and L permute and x = a b with a in K ∩ N and b in L ∩ N, then x = l k with l in L and k in K, and l = b′ h with b′ in L ∩ N and h in H; so x = b′ (h k), where h k lies in K, and in N since it is b′⁻¹ x.  Conversely, if K ∩ N and L ∩ N permute and x = k l, write k = a h and h l = b h′ with a in K ∩ N, b in L ∩ N and h, h′ in H; then a b = b″ a″ with b″ in L ∩ N and a″ in K ∩ N, and x = b″ (a″ h′).  No conjugate is taken in these, so the normality of N serves only to make K ∩ N invariant.
+
+Three things that the development met, for whoever states these in Agda, are the following:
+
++  **The record of an invariant subgroup** reads only the predicate of Z.  Indexed by the decidable subgroup, a stated instance made Agda compare the deciders too, which cost 0.2 to 0.3 s at a subgroup of S₃ (measured at this library's commit 356b595); indexed by the predicate it cost nothing that the profile showed.
++  **`Normalizes`** of `Groups.Subgroups.Basic` is the two-sided condition for one element, and the one-sided condition above for every h in H gives it (`conj⊆⇒normalizes`).  Say which form the statements take.
++  **Levels**: K ∩ N and Z H are at higher levels than K and Z in general, so the isomorphism as one statement about the subgroups at a level composes with itself when that level contains those of the group, of N and of H; the separate lemmas compose at every level.
+
+Kurzweil and Stellmacher 1.1.11 was read from the book on 2026-12-23.  No number is given for the rest: each is to be searched for in the books of the plan's [sources] before a module cites it, as the conventions file asks, and the module proves it from the arguments above if none has it.
+
+**Dependencies**: M3-3, M3-4, M5-6.
+
+## Tasks
+
++  [ ] H-invariant subgroups: Z H is a subgroup, and Z H ∩ N = Z
++  [ ] For N H = G: K = (K ∩ N) H, the order, the products, the permuting and the orders, none of them assuming N normal
++  [ ] For N normalized by H: K ∩ N is H-invariant; and for N normal with N H = G, the isomorphism with its inverse
++  [ ] Examples in which each equivalence is met with both truth values, which an interval with two members cannot give.  For instance S₄ = Sym(4) with N = A₄ and H of order 2 generated by a transposition: the subgroups above H are H, one of order 4, two of order 6, one of order 8 and S₄; the two of order 6 do not permute, one of order 6 and the one of order 8 have product S₄, and their meets with A₄ have orders 1, 2, 3, 3, 4 and 12
+
+## Acceptance criteria
+
++  [ ] Proved for every finite group under the flags with no postulate, each lemma under the hypotheses it uses
++  [ ] The examples computed by evaluation, each with the time it takes
+
+[#51]: https://github.com/ualib/agda-groups/issues/51
+
+[sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
+
+---
+
+### Issue M5-18: The index of an intersection of two subgroups, and the factorization criterion in indices (#76)
+
+**Labels**: `milestone-5-further`, `formalization`
+
+## Description
+
+The order criterion for a factorization ([#51]; Dixon 9.T.1: |A| |B| ≤ |G| |A ∩ B|, with equality exactly when G = A B) has a form in indices that no module states: |G : A ∩ B| ≤ |G : A| |G : B| (Kurzweil and Stellmacher, Exercise 1.1.3), with equality exactly when G = A B.  `Groups.Factorization.Transitivity` has the index of A ∩ B in A (`index≤index` and `factors⇔index≡index`: |A : A ∩ B| ≤ |G : B|, Dixon 1.T.2), and `Groups.Subgroups.Tower` has the tower law (`tower`); the form in the index of A ∩ B in G follows from the two, or from the order criterion by Lagrange's theorem.  It is the form to use when subgroups are known by their indices, as point stabilizers are by the degrees of their actions.  A development that uses the library proved it for itself, for two subgroups whose intersection is a given subgroup H, with the arithmetic that passes between indices and orders; none of it is special to that development, and this issue takes it as a candidate.  For a finite group G and decidable subgroups A, B and H, the following:
+
++  **The inequality and the equality**: `index (A ∩ᵈ B) ≤ index A * index B`, and `Factors (set A) (set B)` exactly when `index A * index B ≡ index (A ∩ᵈ B)`.
++  **With the intersection named**: the same with a subgroup H that has the elements of A ∩ B in place of `A ∩ᵈ B` (by `≐⇒index≡`).  The second item of [#56] has one direction of it, as the equations |G : A| = |B : H| and |G : B| = |A : H|; whichever of the two issues is done first states what they share, and the other uses it.
++  **Indices against orders**: for subgroups K, L and H of G, |G : K| |G : L| is less than, equal to, or greater than |G : H| exactly when |G| |H| is less than, equal to, or greater than |K| |L|, by Lagrange's theorem and cancellation: six implications, stated once.  With them a statement in orders is read in indices and back, with no division.
+
+One measurement, for the module's prose.  At a group given by a table an index costs nothing.  At a group of permutations it is a count of cosets through the group's product: at the image of S₃ in Sym(6) under `Groups.Permutations.Cayley`, a subgroup of order 6 taken as a group (`Groups.Subgroups.Group`), deciding one equation between a product of two indices and a third index took 70 s, and the same equation in orders took 18 s (2026-12-23, at this library's commit 356b595).  So the module should say which form to use where.
+
+Of the plan's [sources], Dixon 9.T.1 and 1.T.2 are cited as the modules named above cite them; Kurzweil and Stellmacher's Exercise 1.1.3 was read from the book on 2026-12-23, and it states the inequality alone.
+
+**Dependencies**: M3-1, M5-6; [#56] shares its second item.
+
+## Tasks
+
++  [ ] The inequality and the equality, in the index of A ∩ B in G
++  [ ] The same with the intersection named
++  [ ] Indices against orders, for ≤, = and <, in both directions
++  [ ] Examples: in S₃, two subgroups of order 2, where the inequality is strict (6 < 3 · 3) and the product is not S₃, and A₃ with a subgroup of order 2, where it is an equality (6 = 2 · 3) and the product is S₃; each equivalence applied in both directions
+
+## Acceptance criteria
+
++  [ ] Proved for every finite group under the flags with no postulate
++  [ ] Each statement cites its number in the sources
++  [ ] The examples computed by evaluation, each with the time it takes
+
+[#51]: https://github.com/ualib/agda-groups/issues/51
+[#56]: https://github.com/ualib/agda-groups/issues/56
+
+[sources]: https://github.com/ualib/agda-groups/blob/main/docs/GITHUB_PROJECT.md#sources
 
 ---
 
