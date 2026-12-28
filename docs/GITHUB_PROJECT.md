@@ -2321,6 +2321,43 @@ William intends `Fields` and `LinearAlgebra` to become libraries of their own (u
 [#60]: https://github.com/ualib/agda-groups/pull/60
 [#62]: https://github.com/ualib/agda-groups/pull/62
 
+---
+
+### Issue M5-19: The image of a homomorphism of finite groups: one module for Cayley's theorem and the permutation representation (#78)
+
+**Labels**: `milestone-5-further`, `formalization`
+
+## Description
+
+The library builds the image of a map of a finite group into Sym(n) twice.  `Groups.Permutations.Cayley` ([#8]) builds the image of the left translations, the map of G onto it, and the isomorphism of G with it.  `Groups.Permutations.Representations` ([#55], in [#69]) builds the image of the permutation representation of any action, the map of G onto it, the isomorphism of G modulo the kernel with it and, for a faithful action, of G with it.  The second is the first written again at another map, and with [#69] Cayley's theorem is proved twice (`cayley-≅`, and `cayleyʳ` through `faithful⇒≅`), with `leftImage≐cayley` relating the two images.  The review of [#69] found this (its finding 5), and William decided on 2026-12-23 to file this issue.  It asks for one module, as follows:
+
++  **The image of a homomorphism** φ of a finite group G into a finite group H, in `Groups.Homomorphisms`: the image as a decidable subgroup of H, decided by a search of G; g ↦ φ(g) as a homomorphism of G onto the image, taken as a group; the kernel of φ as a normal decidable subgroup of G; G modulo the kernel isomorphic to the image, with the quotient group of `Groups.Homomorphisms.Quotients`, in the general form that [#69] exports for an action (`≐kernel⇒quotient≅image`: for every normal decidable subgroup N with the elements of the kernel); and, for φ one-to-one, G isomorphic to the image.
++  **Its two instances**: `Groups.Permutations.Representations` at the permutation representation of an action, and `Groups.Permutations.Cayley` at the left translations, each keeping its names; Cayley keeps its decider, which reads the element off one point where the general one searches.
++  **The three closure laws, opaque**: an element of an image carries the equation φ(g) = h.  [#69] found that with the equation of a product written out, as a chain of `trans` and `cong`, a lemma applied at the image taken as a group gives no answer in a minute, and that one opaque lemma for each law mends it (a⁻¹b in 0.1 s).  `Cayley.image` is built the first way: measured on 2026-12-23 for an arbitrary finite group, a⁻¹b took 4.4 s there and (ab)c exhausted a 4 GB heap after 59 s, and it has no section in `probes/`.  The general module states the three laws once, opaque, and both images take them.
++  **How it stands to the Agda Universal Algebra Library's theorem**: `Setoid.Homomorphisms.Noether`'s `FirstIsoTheorem` gives, for an epimorphism, an isomorphism of the algebra's quotient by the kernel congruence of the map (`kerquo`, the quotient by `kercon`) with the codomain.  That quotient is not the quotient group of `Groups.Homomorphisms.Quotients` by a normal subgroup, whose elements are enumerated and whose order is the index.  The module says which one it proves, and relates the two congruences.
+
+One thing to design for is a statement at a concrete group.  [#69] found that `quotient≅image` and `quotient≅cosetImage` took a written type at Sym(3) and at D₄ only when the type gave the implicit level of `Quotients.quotientAlgebra`, which is the level of the kernel: with that level left for Agda to solve, the two quotients are compared by evaluation, and the comparison exhausted a 3 GB heap in seconds.  The general form, with the subgroup named in full, took a written type as it stands in every case tried, since it takes the subgroup that the statement writes, with its level.  So each theorem of the new module is restated in its examples at a concrete group, with its type written out.
+
+**Dependencies**: M2-4, M3-6, M5-10.
+
+## Tasks
+
++  [ ] A module of `Groups.Homomorphisms` for the image of a homomorphism of finite groups: the image, decided by a search; the map onto it; the kernel; G/N isomorphic to the image for every normal decidable N with the kernel's elements; and G isomorphic to the image for a one-to-one map; with the three closure laws of the image as opaque lemmas
++  [ ] `Groups.Permutations.Representations` and `Groups.Permutations.Cayley` as its instances, their public names and statements unchanged, so that Cayley's theorem is proved once
++  [ ] The kernel congruence of the map (`kercon`) related to the congruence of the kernel, in a sentence, and in a lemma if one is short
++  [ ] Probe sections for the image of an arbitrary homomorphism and for `Cayley.image`, with their bounds and their rows in `probes/README.md`
++  [ ] Examples that state each theorem at a concrete group with its type written out
+
+## Acceptance criteria
+
++  [ ] One proof of each of the four statements (the image is a subgroup, the map is onto it, G/N is isomorphic to it, and a one-to-one map gives an isomorphism), under the library's flags, with no postulate
++  [ ] `make check`, `make probes` and `make probe-times` pass, and a⁻¹b at `Cayley.image` for an arbitrary finite group takes under 200 ms, the bound that [#58] set for a probe, where it takes 4.4 s
+
+[#8]: https://github.com/ualib/agda-groups/issues/8
+[#55]: https://github.com/ualib/agda-groups/issues/55
+[#58]: https://github.com/ualib/agda-groups/issues/58
+[#69]: https://github.com/ualib/agda-groups/pull/69
+
 <!-- END GENERATED: milestone-5 -->
 
 ## Milestone 6: The release
