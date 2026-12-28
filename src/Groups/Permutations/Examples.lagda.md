@@ -13,8 +13,11 @@ library.
 
 It is a barrel module: it declares nothing of its own and re-exports the
 examples modules under `Groups/Permutations/Examples/`, which evaluate
-the modules of `Groups.Permutations`.  They are thirteen modules, each
-under three seconds, rather than one, as follows:
+the modules of `Groups.Permutations`.  They are eighteen modules, rather
+than one, each under three seconds on a quiet machine but three: the
+one on the induced group, which takes a little over three, and the two
+on the cosets of the dihedral group of order 8, which take three and a
+half to four, as follows:
 
 +  `Groups.Permutations.Examples.Symmetric`: the orders of Sym(3), Sym(4)
    and Sym(5), the factorial numbering, and groups of permutations given
@@ -58,7 +61,24 @@ under three seconds, rather than one, as follows:
    `Groups.Permutations.Examples.Bipartition`: its first two cases on
    D₄, with the stabilizer of a diagonal (a perfect matching) and of a
    side (the square, a complete bipartite graph), each giving the
-   diagonals as a congruence.
+   diagonals as a congruence;
++  `Groups.Permutations.Examples.Representations`: Sym(3) on the three
+   cosets of ⟨(0 1)⟩, a faithful action whose image is all of Sym(3),
+   with each lemma of `Groups.Permutations.Representations` applied;
++  `Groups.Permutations.Examples.Induced`: D₄ on the square is its own
+   induced group, transitive and imprimitive, with each lemma of
+   `Groups.Permutations.Induced` applied; Sym(4) is transitive on four
+   points because its subgroup D₄ is; and the induced group of Sym(4),
+   which is primitive, is primitive;
++  `Groups.Permutations.Examples.CosetRepresentations`: D₄ on the four
+   cosets of a point stabilizer, a core-free subgroup of order 2: a
+   faithful action, whose image is a transitive group of order 8
+   isomorphic to D₄, with the quotient by the core stated three ways;
++  `Groups.Permutations.Examples.Cores`: D₄ on the cosets of its center,
+   where the kernel is the center and the image has order 4;
++  `Groups.Permutations.Examples.Regular`: the right and the left regular
+   representations of S₃ and of V₄, conjugate by the inversion of the
+   points, and equal for V₄ alone.
 
 The operations of the group Sym(n) are opaque
 (`Groups.Permutations.Symmetric`), so a definition that computes through
@@ -88,4 +108,11 @@ open import Groups.Permutations.Examples.Blocks         public
 open import Groups.Permutations.Examples.Homogeneity    public
 open import Groups.Permutations.Examples.Matching       public
 open import Groups.Permutations.Examples.Bipartition    public
+open import Groups.Permutations.Examples.Representations
+                                                        public
+open import Groups.Permutations.Examples.Induced        public
+open import Groups.Permutations.Examples.CosetRepresentations
+                                                        public
+open import Groups.Permutations.Examples.Cores          public
+open import Groups.Permutations.Examples.Regular        public
 ```

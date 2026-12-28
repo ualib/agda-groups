@@ -55,7 +55,27 @@ Groups*, Chapter 1).  The modules are the following:
 +  `Groups.Permutations.Homogeneity`: a criterion for 2-homogeneity: a
    primitive group on at least 3 points, with a subgroup that maps a
    pair {a, b} to itself and is transitive on the other points, is
-   2-homogeneous.
+   2-homogeneous;
++  `Groups.Permutations.Representations`: the permutation representation
+   of an action on a finite setoid with n points, a homomorphism into
+   Sym(n); its image, a decidable subgroup of Sym(n); its kernel, a
+   normal decidable subgroup, the intersection of the point stabilizers;
+   |G| = |image| |kernel|; G modulo the kernel, or any normal decidable
+   subgroup with its elements, isomorphic to the image; and faithful
+   actions, for which G is isomorphic to the image;
++  `Groups.Permutations.Induced`: the same action of two groups, an
+   equivalence of two actions along a map of their groups, with the
+   transitivity, the point stabilizers and the primitivity that it
+   carries, from the first group to the second along any map and both
+   ways along a map onto; and the induced group, the image as a finite
+   group with its natural action, to which the action of G is so
+   equivalent;
++  `Groups.Permutations.CosetRepresentations`: G on the cosets of a
+   subgroup H: the kernel is the core of H, decided; the action is
+   faithful exactly when H is core-free, and then G is isomorphic to a
+   transitive group of permutations of |G : H| points whose point
+   stabilizer is the image of H; and Cayley's theorem again, by right
+   and by left translations, whose two images are conjugate in Sym(|G|).
 
 The modules under `Groups/Permutations/Examples/` evaluate these:
 `Groups.Permutations.Examples.Symmetric` the symmetric groups and groups
@@ -70,10 +90,17 @@ the elements and subgroups of S₃,
 and V₄, `Groups.Permutations.Examples.Pairs` and
 `Groups.Permutations.Examples.Primitivity` S₄ on four points, its pairs
 and primitivity, `Groups.Permutations.Examples.Blocks` the blocks of the
-square's symmetries, and `Groups.Permutations.Examples.Homogeneity`,
+square's symmetries, `Groups.Permutations.Examples.Homogeneity`,
 `Groups.Permutations.Examples.Matching` and
 `Groups.Permutations.Examples.Bipartition` the criterion for
-2-homogeneity and its cases.  No barrel imports them, so a module that
+2-homogeneity and its cases,
+`Groups.Permutations.Examples.Representations` Sym(3) on the cosets of
+⟨(0 1)⟩, `Groups.Permutations.Examples.Induced` the induced group of the
+square's symmetries, `Groups.Permutations.Examples.CosetRepresentations`
+and `Groups.Permutations.Examples.Cores` the dihedral group of order 8
+on the cosets of a point stabilizer and of its center, and
+`Groups.Permutations.Examples.Regular` the two regular representations
+of S₃ and V₄.  No barrel imports them, so a module that
 imports this one neither checks the examples nor takes their names.
 
 ```agda
@@ -90,4 +117,9 @@ open import Groups.Permutations.ClassEquation  public
 open import Groups.Permutations.Pairs          public
 open import Groups.Permutations.Primitivity    public
 open import Groups.Permutations.Homogeneity    public
+open import Groups.Permutations.Representations
+                                               public
+open import Groups.Permutations.Induced        public
+open import Groups.Permutations.CosetRepresentations
+                                               public
 ```
