@@ -85,9 +85,11 @@ release (M6).
    proves as a textbook states it and cites the result by its number in
    the books of the next section.  The main reference is Aschbacher's
    *Finite Group Theory* (William, 2026-11-26, replacing the deferral to
-   M6-1 of 2026-11-25; recorded in ADR 0001): a module cites Aschbacher's
-   number first, and a statements module names the results by it (as
-   agda-lattices names those of Freese, Ježek and Nation).
+   M6-1 of 2026-11-25; recorded in ADR 0001), and a statements module
+   names the results by it (as agda-lattices names those of Freese, Ježek
+   and Nation).  A module cites first the book that states a result most
+   clearly, and gives Aschbacher's number beside it (William,
+   2026-12-04; `CONTRIBUTING.md` since 2026-12-28).
 +  **Outside this plan**: Clifford's theorem, which is about modules over
    a field (Gorenstein 3.4.1), something neither library has yet
    (William, 2026-11-25).
@@ -919,7 +921,7 @@ The books are those of the plan's [sources].
 
 ---
 
-### Issue M2-5: Direct products and powers of finite groups (#41)
+### Issue M2-5: Direct products and powers of finite groups (#41, closed)
 
 **Labels**: `milestone-2-finite-groups`, `formalization`
 
@@ -1668,6 +1670,53 @@ William decided on 2026-12-23 to leave the sites outside [#68]'s own modules as 
 [#16]: https://github.com/ualib/agda-groups/issues/16
 [#68]: https://github.com/ualib/agda-groups/pull/68
 
+---
+
+### Issue M2-11: What a with over an order proved by a bijection costs at an arbitrary finite group (#88)
+
+**Labels**: `enhancement`, `milestone-2-finite-groups`, `formalization`
+
+## Description
+
+A `with` over an equation of orders that the library proves through a bijection, by `Groups.Finite.Setoid`'s `inverse⇒≡` or the counting behind it, is slow or exhausts the heap at an arbitrary finite group, and costs under 10 ms at the groups given by tables.  The review of pull request [#82] ([#41]) measured it, and [#82] reproduced four rows at its head.  Nothing is blocked: `rewrite`, a `let` or `proj₁` avoid the `with`, as for Cauchy's pair ([#79]).  This issue is to find what costs, remove it where it can be removed, and pin what is left with a probe.
+
+**What was measured** (2026-12-28 and 29, one core of an i9-12900H on mains power, a heap of 4 GB, a timeout of 75 s, `--profile=definitions`, load averages of 2.7 to 3.6 while other sessions ran; each module has one clause, `w with L … | _ = 0`, with L the lemma applied to the module's parameters), as follows:
+
+| The lemma | Its arguments | Result |
+| --- | --- | --- |
+| `DirectProduct.∣G×1∣≡∣G∣` | G and K arbitrary finite groups | 5.7 s; 5.6 s at [#82]'s head after its review |
+| `Family.∣factor∣≡∣G∣` | an arbitrary family on `Fin k` | heap exhausted, 55 s |
+| `Power.∣factor∣≡∣G∣` | G, k and i arbitrary | heap exhausted, 55 s; no answer in 75 s after the review, where it is the family's lemma |
+| `Cosets.lagrange` | G and H arbitrary | heap exhausted, 41 s; reproduced |
+| `AsGroup.∣image∣≡∣K∣` | arbitrary | no answer in 75 s |
+| `Subgroups.∣trivial∣≡1` | G arbitrary | 94 ms |
+| the first three | at ℤ/2 × S₃, the family ℤ/2, ℤ/3, and (ℤ/3)², by their tables | under 10 ms each |
+| `Cosets.lagrange` | S₃ by its table, at its trivial subgroup | 341 ms |
+
+So the cost is at an arbitrary group, where the count of a subgroup's members is a term over an enumeration that does not compute, and not at a group given by its table, where it computes.  What Agda does with that term during the `with` has not been measured.
+
+**What this issue is to do**.  The candidates, each to be measured on the rows above before one is chosen, are the following:
+
++  **What costs**: whether it is the type of the `with`'s expression, which names `∣ H ∣`, as [#79] found for `ord g`.  A `with` over a variable of the same type, and one over the lemma with its proof behind `opaque`, tell the type from the proof.
++  **The size of a decidable subset behind `opaque`**, with the lemmas of `Groups.Finite.Subset`'s `Counting` proved inside the block, so that a type naming `∣ H ∣` does not unfold it, and `∣ H ∣` still computing at a closed group in a block that unfolds it.
++  **`inverse⇒≡`'s proof behind `opaque`**, the sizes left to compute.
+
+**Dependencies**: M2-2, M2-3, M2-5, M3-1.
+
+## Tasks
+
++  [ ] The rows above measured again at `main`, with the two controls that tell the type from the proof
++  [ ] The remedy chosen from the measurements, or the finding that none removes the cost, recorded in the module whose lemma it concerns
++  [ ] A probe per row, with a bound, in `probes/`, and a row in `probes/README.md`; a row over the README's four seconds left out as a comment, with its time
+
+## Acceptance criteria
+
++  [ ] Each row's time is in `probes/README.md`, and either a `with` over each lemma at an arbitrary group takes under a second, or the module states what to write instead and why
+
+[#41]: https://github.com/ualib/agda-groups/issues/41
+[#79]: https://github.com/ualib/agda-groups/issues/79
+[#82]: https://github.com/ualib/agda-groups/pull/82
+
 <!-- END GENERATED: milestone-2 -->
 
 ## Milestone 3: Cosets and actions
@@ -2276,7 +2325,7 @@ The books are those of the plan's [sources], with Cameron's *Permutation Groups*
 
 ---
 
-### Issue M5-6: Factorizations of a finite group (#51, closed)
+### Issue M5-6: Factorizations of a finite group (#51)
 
 **Labels**: `milestone-5-further`, `formalization`
 
@@ -2542,7 +2591,7 @@ The first three items are parts of Aschbacher (5.18) and of the orbit-stabilizer
 
 ---
 
-### Issue M5-13: One group of units of ℤ/p: the product modulo n shared, and the two models isomorphic (#65)
+### Issue M5-13: One group of units of ℤ/p: the product modulo n shared, and the two models isomorphic (#65, closed)
 
 **Labels**: `milestone-5-further`, `formalization`
 

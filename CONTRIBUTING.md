@@ -331,13 +331,14 @@ agda-lattices.
    named as the textbook names it (Lagrange's theorem, the class
    equation, the Frattini argument).  A lemma of the proof that no
    textbook states is named for what it says.
-+  **Aschbacher's number first**.  The main reference is M. Aschbacher,
-   *Finite Group Theory*, 2nd ed. (Cambridge University Press, 2000).
-   The library follows its order where it can, and a module cites
-   Aschbacher's number for a result first, in his form: "Aschbacher
-   (1.5)" for Lagrange's theorem, with the result's name where it has
-   one.
-+  **The other books beside it**: the books of the plan's
++  **The clearest book first, and Aschbacher's number**.  The main
+   reference is M. Aschbacher, *Finite Group Theory*, 2nd ed. (Cambridge
+   University Press, 2000), and the library follows its order where it
+   can.  A module cites first the book that states a result most
+   clearly, and gives Aschbacher's number for it where he has one, in
+   his form: "Aschbacher (1.5)" for Lagrange's theorem, with the result's
+   name where it has one.
++  **The other books**: the books of the plan's
    [Sources](docs/GITHUB_PROJECT.md#sources), each by its own numbering:
    Gorenstein, *Finite Groups* ("Gorenstein 10.1.2", in his cross-chapter
    form); Isaacs, *Finite Group Theory* ("Isaacs X.3" for the results of
