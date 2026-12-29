@@ -517,7 +517,10 @@ Aschbacher's § 6 does, through the maximal p-subgroups.
 
 **Status**.  Decided by William on 2026-11-26, recorded here and not
 reopened.  [#25]'s description names the main reference, and the plan's
-"Scope and decisions" records it.
+"Scope and decisions" records it.  The order of a module's citations is
+amended (William, 2026-12-04, made the rule of `CONTRIBUTING.md` in [#82]):
+a module cites first the book that states a result most clearly, and gives
+Aschbacher's number beside it; Aschbacher stays the main reference.
 
 ## 8.  The modules of M2-2 to M2-4
 
@@ -1055,7 +1058,7 @@ the table, the guard and its cases, the step in CI and the rule.
 | 9 | Both forms of a definition, the textbook's first, with the theorem that they agree (§ 5) | Accepted; William's rule of 2026-11-26 | § 4 |
 | 10 | A subgroup is a finite group enumerated by the indices its decider accepts (§ 6) | Accepted; chosen 2026-11-26; M2-3 ([#7]) | A₄'s Sylow counts in 1,057 ms as a group, 36 ms inside A₅ |
 | 11 | A quotient is a finite group on G's carrier under N's congruence, with an index map that normalizes no proof (§ 6) | Accepted; for M3-6 ([#14]) | The orders of S₃/A₃ and A₅/1, 2 and 60, by deduplication |
-| 12 | Aschbacher is the main reference; Mines, Richman and Ruitenburg the vocabulary; GAP, Gonthier et al. and the MathComp book the design (§ 7) | Decided by William, 2026-11-26 | His comment on [#5]; Aschbacher on 64 lines of MathComp |
+| 12 | Aschbacher is the main reference; Mines, Richman and Ruitenburg the vocabulary; GAP, Gonthier et al. and the MathComp book the design (§ 7) | Decided by William, 2026-11-26; the order of citations amended 2026-12-28 ([#82]) | His comment on [#5]; Aschbacher on 64 lines of MathComp |
 | 13 | The modules of M2-2 to M2-4, nested by topic under `Groups`, with a barrel for each directory; M2-4's by subject (§ 8) | Accepted; chosen and revised 2026-11-26; barrels added by William 2026-11-27 ([#34]); M2-4's placed by subject by William 2026-11-28 ([#35]) | The spike's modules |
 | 14 | The spike is cited at its two commits and removed by the same pull request (§ 9) | Accepted; chosen 2026-11-26 | `spike/check.sh`: 17 modules in 1 minute 22 seconds, then 24 in 1 minute 50 seconds |
 | 15 | Inside `src/`, a module imports each name from the module that declares it, never through a barrel (§ 8) | Decided by William, 2026-11-28 ([#35]); checked by `make barrels` since [#37] | Loading 1.4 s through a module of agda-algebras' group theory, 1.75 s through its barrel; an edit behind a barrel re-checks the barrel's importers; agda-stdlib, agda-algebras and agda-lattices import their barrels from almost none of their own modules |
@@ -1131,6 +1134,7 @@ the table, the guard and its cases, the step in CI and the rule.
 [#63]: https://github.com/ualib/agda-groups/issues/63
 [#64]: https://github.com/ualib/agda-groups/pull/64
 [#66]: https://github.com/ualib/agda-groups/issues/66
+[#82]: https://github.com/ualib/agda-groups/pull/82
 [`CONTRIBUTING.md`]: ../../CONTRIBUTING.md
 [agda-algebras#653]: https://github.com/ualib/agda-algebras/issues/653
 [agda-algebras#654]: https://github.com/ualib/agda-algebras/issues/654

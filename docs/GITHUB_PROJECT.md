@@ -85,9 +85,11 @@ release (M6).
    proves as a textbook states it and cites the result by its number in
    the books of the next section.  The main reference is Aschbacher's
    *Finite Group Theory* (William, 2026-11-26, replacing the deferral to
-   M6-1 of 2026-11-25; recorded in ADR 0001): a module cites Aschbacher's
-   number first, and a statements module names the results by it (as
-   agda-lattices names those of Freese, Ježek and Nation).
+   M6-1 of 2026-11-25; recorded in ADR 0001), and a statements module
+   names the results by it (as agda-lattices names those of Freese, Ježek
+   and Nation).  A module cites first the book that states a result most
+   clearly, and gives Aschbacher's number beside it (William,
+   2026-12-04; `CONTRIBUTING.md` since 2026-12-28).
 +  **Outside this plan**: Clifford's theorem, which is about modules over
    a field (Gorenstein 3.4.1), something neither library has yet
    (William, 2026-11-25).

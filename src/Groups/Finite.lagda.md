@@ -21,9 +21,10 @@ following:
 +  `Groups.Finite.Subset`: decidable subsets of a finite setoid, their
    tables and sizes, inclusion and equality decided, and a subset as a
    finite setoid in its own right;
-+  `Groups.Finite.Sum`: sums and products of finite setoids, the classes
-   of a decidable equivalence relation and their count, and sums modulo
-   p;
++  `Groups.Finite.Sum`: sums and products of finite setoids, the
+   functions from `Fin k` and from a finite set to a finite setoid, the
+   dependent functions on `Fin k` to a family of them, the classes of a
+   decidable equivalence relation and their count, and sums modulo p;
 +  `Groups.Finite.Group`: finite groups, the Agda Universal Algebra
    Library's groups with an irredundant enumeration of the carrier, their
    order, and the passage to and from that library's `FiniteAlgebra`.

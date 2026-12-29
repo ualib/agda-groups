@@ -76,6 +76,14 @@ The modules are the following:
 +  `Scratch.Linear`: GL_n(F) of `Groups.Linear.Basic` over any finite
    field, over ℤ/p and at GL₂(2); SL_n(F) of `Groups.Linear.SL`, a
    subgroup of GL_n(F) taken as a group; and any subgroup taken so.
++  `Scratch.Products`: the direct product G × K, the power Gᵏ, the
+   product of a family and the power Gᴵ over a finite set, of
+   `Groups.Products`, each over arbitrary finite groups and at one
+   example by tables (ℤ/2 × S₃, (ℤ/3)², the family ℤ/2, ℤ/3, and
+   (ℤ/3)^Bool), and a subgroup of each (issue 41; below); and the
+   isomorphism of an internal direct product with the direct product of
+   its factors, its type written out over any finite group and at
+   ℤ/2 × S₃.
 +  `Scratch.Parameter`: why a copy of `AsGroup.asGroup` that issue 59
    reported cost many times the original (below).
 +  `Scratch.Sealed`: a prototype, and evidence only: a view of a group
@@ -233,6 +241,75 @@ What the table says is the following:
    group given by a table, at ℤ/n, at the units and at GL_n(F), as they
    did in Sym(m) before its operations were opaque.
 
+### The direct products and powers
+
+Issue 41 added four ways of building a group (`Groups.Products`), and
+`Scratch.Products` holds their probes.  Measured on 2026-12-28, between
+12:19 and 12:21 local time, on the same laptop on mains power, with a
+load average of 1.5 to 2.8 while other sessions ran: one pass over the
+probe modules pinned to one core (`taskset -c 5`), under a 4 GB heap,
+with agda-algebras 3.1.0, after the review of the pull request, which
+made the functions from `Fin k` one enumeration with the dependent ones.
+A second pass, at a load of up to 4.4, took 1.09 times as long (median,
+1.00 to 1.21, over the 50 probes of 20 ms or more).  Against the first
+measurement (2026-12-24, before that change) the median ratio over the
+same probes is 0.98 (0.58 to 1.73): five factors in a subgroup of an
+arbitrary Gᴵ took 171 ms against 99, four in a subgroup of (ℤ/3)² 284
+ms against 217 and of (ℤ/3)^Bool 238 ms against 314, and `∼-sym` in a
+subgroup of ℤ/2 × S₃ 38 ms against 65, each within its bound.  The
+last four rows are of `Scratch.Tables` and `Scratch.Small`, measured in
+the same pass, for comparison; they agree
+with the table above (five factors in a subgroup of ℤ/3 took 608 ms
+against 578, and of S₃ 2,143 ms against 2,133).  The entry marked † is
+of a probe left out of its module, measured alone on 2026-12-24, one
+probe to a module, twice (4,694 and 4,699 ms; 4,622 and 4,584 ms in the
+module).
+
+| Group | a⁻¹b | (ab)c | ((ab)c)d | (((ab)c)d)e | `∼-sym {a} {b}` | `∼-sym` | `∼-trans` | `∼-congˡ` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| G × K, G and K arbitrary finite groups | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of it | 16 | 30 | 113 | 293 | 34 | 33 | 50 | 116 |
+| ℤ/2 × S₃, both by their tables | <10 | <10 | <10 | 22 | <10 | no | no | <10 |
+| a subgroup of it | 16 | 67 | 460 | 4.7 s † | 25 | 38 | 50 | 237 |
+| Gᵏ, G an arbitrary finite group | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of it | 11 | 15 | 35 | 60 | 20 | 21 | 30 | 57 |
+| (ℤ/3)², ℤ/3 by its table | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
+| a subgroup of it | 10 | 51 | 284 | 1,083 | 16 | 20 | 29 | 112 |
+| The product of a family Gᵢ, i ∈ `Fin k`, of arbitrary finite groups | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of it | 10 | 16 | 37 | 60 | 19 | 20 | 30 | 53 |
+| The product of the family ℤ/2, ℤ/3, by their tables | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of it | 10 | 17 | 35 | 59 | 18 | 19 | 29 | 50 |
+| Gᴵ, G an arbitrary finite group and I a finite set | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of it | 17 | 27 | 58 | 171 | 34 | 34 | 52 | 82 |
+| (ℤ/3)^Bool, ℤ/3 by its table | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
+| a subgroup of it | 15 | 54 | 238 | 1,231 | 28 | 34 | 48 | 147 |
+| a subgroup of a group on `Fin n`, as a record (`Scratch.Tables`) | <10 | 10 | 21 | 34 | <10 | <10 | 15 | 28 |
+| a subgroup of ℤ/2, by its table (`Scratch.Small`) | <10 | 12 | 62 | 299 | <10 | 10 | 15 | 36 |
+| a subgroup of ℤ/3, by its table | <10 | 21 | 97 | 608 | <10 | 10 | 16 | 51 |
+| a subgroup of S₃, by its table | <10 | 75 | 455 | 2,143 | <10 | 11 | 16 | 176 |
+
+What the table says is the following:
+
++  **The constructions cost nothing over arbitrary factors**: every
+   probe is under 10 ms at G × K, Gᵏ, the product of a family and Gᴵ
+   over arbitrary finite groups.  So is every probe at the product of
+   the family ℤ/2, ℤ/3, the implicit lemmas included, though its
+   factors compute by their tables: a coordinate's product there is
+   stuck on its index, a variable, as in an arbitrary group.
++  **At a product or a power by tables** the group itself costs at most
+   22 ms, and the implicit `∼-sym` and `∼-trans` do not check, as at
+   any group whose operations compute.
++  **A subgroup of a product of two groups costs most**: five factors
+   take 293 ms in a subgroup of an arbitrary G × K, against 60 to 171
+   ms over the arbitrary power, family and power over a set, and 34 ms
+   over a group on `Fin n`; and 4.7 s in a subgroup of ℤ/2 × S₃,
+   against 2.1 s for S₃ alone, where a subgroup of (ℤ/3)² or of
+   (ℤ/3)^Bool takes 1.1 to 1.2 s, against 0.6 s for ℤ/3.  The cost is
+   the reduction machine's: with `--call-by-name` in the pragma of a
+   scratch copy of the sections of a subgroup of an arbitrary G × K and
+   of a subgroup of (ℤ/3)² (2026-12-24, 09:52), five factors took 12 ms
+   in the first, and every probe of the second under 10 ms.
+
 ### The same probes at a sealed view
 
 `Scratch.Sealed` builds, for any group, the group on the same setoid
@@ -303,6 +380,13 @@ is until issue 66 gives it a view, are as follows:
    five factors, its two proofs being irrelevant fields (ADR 0003), so
    its operations stay transparent; a member of SL_n(F) carries its
    proof that the determinant is 1.  The same remedy.
++  **A subgroup of a direct product or a power** (of arbitrary groups,
+   G × K at five factors; by tables, ℤ/2 × S₃, (ℤ/3)² and (ℤ/3)^Bool):
+   the reason of a subgroup of a group given by its table, an element
+   that is a pair of an element and its proof of membership, here over
+   a product that is itself a pair or a family of products; with
+   call-by-name it vanishes (above).  The same remedy, issue 66's view,
+   and until then a lemma applied there is given its elements.
 +  **The implicit lemmas that do not check**: Agda reads a and b off
    a⁻¹b only where the product does not unfold, so at a group whose
    operations compute `∼-sym` and `∼-trans` are given their elements,
