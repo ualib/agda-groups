@@ -71,6 +71,10 @@ The modules are the following:
    measured on 2026-12-23, below).
 +  `Scratch.Units`: the units of ℤ/p of `Groups.Tables.Units`, the units
    of a finite field of `Fields.Basic`, and a subgroup of each.
++  `Scratch.UnitsWith`: a `with` over a product in the units of ℤ/p, over
+   a law, over the group, and over its isomorphism with the units of the
+   field ℤ/p (`Groups.Tables.PrimeFieldUnits`); not the eight probes, which
+   compare (issue 65).
 +  `Scratch.Linear`: GL_n(F) of `Groups.Linear.Basic` over any finite
    field, over ℤ/p and at GL₂(2); SL_n(F) of `Groups.Linear.SL`, a
    subgroup of GL_n(F) taken as a group; and any subgroup taken so.
@@ -184,9 +188,9 @@ The entries read as follows:
 | H/N, H a subgroup of Sym(m) | <10 | 12 | 23 | 39 | 11 | 10 | 16 | 29 |
 | S₃/A₃, S₃ by its table | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
 | (ℤ/6)/⟨3⟩, ℤ/6 by its table | <10 | <10 | <10 | <10 | <10 | no | no | <10 |
-| The units of ℤ/p (`Units.U`) | <10 | <10 | 16 | 67 | <10 | <10 | <10 | 86 |
-| a subgroup of them | 14 | 289 | 2,301 | 12.0 s † | 27 | 26 | 59 | >60 s † |
-| The units of ℤ/7 | <10 | <10 | <10 | <10 | <10 | no | no | no |
+| The units of ℤ/p (`Units.U`) ¶ | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+| a subgroup of them ¶ | 11 | 172 | 608 | 1,601 | 37 | 17 | 28 | heap, 46 s † |
+| The units of ℤ/7 ¶ | <10 | <10 | <10 | 26 | <10 | no | no | no |
 | The units of a finite field (`FinField.units`) | <10 | <10 | <10 | <10 | <10 | no | no | no |
 | a subgroup of them | 10 | 24 | 45 | 74 | 15 | 55 | 86 | 83 |
 | The units of the field ℤ/p | <10 | <10 | <10 | <10 | <10 | no | no | no |
@@ -208,6 +212,18 @@ local time, pinned to one core, with a load average of 1.5 to 2.0, and
 the entries marked † alone, one probe to a module, between 02:15 and
 02:19, four at a time (a load average of about 4), under a timeout of
 60 s and a 4 GB heap.
+
+The rows marked ¶ are issue 65's, measured on 2026-12-29 on the same
+laptop on mains power, at the revision that made the product of the units
+of ℤ/p the field's, the two proofs in `fromResidue` irrelevant and the
+proofs of the laws opaque (ADR 0003, § 2): the least of three passes pinned
+to one core, alternating with the library as it was, with a load average of
+3.1 to 3.2, and the entry marked † alone.  In the same passes the library
+as it was took 19 and 77 ms at four and five factors in the units of ℤ/p,
+320 ms and 2.3 s at three and four in a subgroup, and 106 ms for `∼-congˡ`.
+`Scratch.UnitsWith` has the `with`s: 0.5 s over a product of three, 42 ms
+over the commutative law, 46 ms over the group, 0.2 s over the isomorphism
+for any prime and 0.6 s at 7.
 
 What the table says is the following:
 
@@ -413,10 +429,14 @@ probes cost what they do, are as follows:
    isomorphic to one on `Fin n` (ADR 0001, § 1), not a group to apply
    lemmas in; at the view of Sym(3) re-tabulated every probe is under
    10 ms.
-+  **A subgroup of the units of ℤ/p, and the implicit lemmas at the
-   units of the field ℤ/p**: a product carries the proofs that its
-   remainder is positive and below p, and they are compared.  The same
-   remedy.
++  **A subgroup of the units of ℤ/p**: an element carries its proof of
+   membership, over a product that computes.  Until issue 65 a product
+   carried the proofs that its remainder is positive and below p as well,
+   which took most of the time; they are irrelevant now (ADR 0003, § 2).
+   The same remedy for what is left.
++  **The implicit lemmas at the units of the field ℤ/p**: an element
+   carries the proof that it is not 0, over a product that computes.  The
+   same remedy.
 +  **A subgroup of GL_n(F), and SL_n(F)**: GL_n(F) itself costs 23 ms at
    five factors, its two proofs being irrelevant fields (ADR 0003), so
    its operations stay transparent; a member of SL_n(F) carries its
@@ -472,10 +492,11 @@ minute.  It does not reach everything: the sections of a re-tabulated
 Sym(m), of the units of the field ℤ/7 and of SL₂(2) still did not finish
 in two minutes; the implicit lemmas at the units of the field ℤ/p took
 2.7 to 8.9 s before failing (2.1 to 6.9 s without it); and `∼-congˡ` in
-a subgroup of the units of ℤ/p took 2.1 s.  Nor does it find an element
-that the default does not: every section whose implicit lemmas do not
-check without it does not check with it.  The options check allows no
-module that pragma, so this is a measurement, not a remedy in use.
+a subgroup of the units of ℤ/p took 2.1 s (before issue 65).  Nor does
+it find an element that the default does not: every section whose
+implicit lemmas do not check without it does not check with it.  The
+options check allows no module that pragma, so this is a measurement, not
+a remedy in use.
 
 Issue 55's rows were measured the same way on 2026-12-23 (a section to a
 module, all eight probes, four modules at a time under a load average of

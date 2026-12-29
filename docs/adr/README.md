@@ -18,4 +18,7 @@ The records are as follows:
 +  [ADR 0003: groups of matrices](0003-matrix-groups.md), Accepted: how a
    group of matrices over a finite field is a finite group, the general
    linear groups enumerated by ordered bases, and the determinant (M5-8,
-   issue 53), with its note [`matrix-groups.md`](../notes/matrix-groups.md).
+   issue 53), with its note [`matrix-groups.md`](../notes/matrix-groups.md);
+   its § 2 (2026-12-29, issue 65) records that the group of units U(ℤ/p)
+   has the field's product and is isomorphic to the field's multiplicative
+   group.

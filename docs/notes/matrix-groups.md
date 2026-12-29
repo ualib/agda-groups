@@ -37,7 +37,8 @@ determinant.  agda-algebras has commutative rings as equational algebras
 (`Classical.Structures.CommutativeRing`, with `eqsToCommutativeRing` from
 laws stated with `≡`, and a bridge to agda-stdlib's bundle).  The library
 has `Groups.Tables.Cyclic`, with addition and negation modulo n and their
-laws, and `_^ᶠ_` (`Groups.Finite.Sum`), the functions from `Fin k` to a
+laws (multiplication modulo n and its laws joined them later, for issue
+65), and `_^ᶠ_` (`Groups.Finite.Sum`), the functions from `Fin k` to a
 finite setoid as a finite setoid.
 
 ## 2.  The candidates
@@ -140,11 +141,10 @@ beside the data, with a bridge between the two.
    laws with `≡`, and an inverse for each nonzero element; agda-algebras'
    commutative ring is derived from it by `eqsToCommutativeRing`, and
    agda-stdlib's is built from the same laws, for agda-stdlib's sums.
-   ℤ/p, for p prime, is its first instance, with
-   multiplication modulo p beside `Groups.Tables.Cyclic`'s addition, and
-   the inverse of a ≠ 0 from Euclid's lemma (agda-stdlib's
-   `Data.Nat.Primality`): x ↦ a x is injective on `Fin p`, so onto, by
-   the library's `injective⇒onto-Fin`.
+   ℤ/p, for p prime, is its first instance, with the operations modulo p
+   of `Groups.Tables.Cyclic`, and the inverse of a ≠ 0 from Euclid's
+   lemma (agda-stdlib's `Data.Nat.Primality`): x ↦ a x is injective on
+   `Fin p`, so onto, by the library's `injective⇒onto-Fin`.
 +  **Vectors and matrices** as data, `Vec F n` and `Vec (Vec F n) n`,
    under `≡`, with a direct base-q numbering each.
 +  **GL_n(F)** as the matrices with a two-sided inverse, the inverse held

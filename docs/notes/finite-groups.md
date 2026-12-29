@@ -879,10 +879,11 @@ stuck on at the construction.  The sizes are as follows:
    elements (a re-tabulated Sym(m): 2.4 s for two factors, no answer in
    a minute for four); a remainder carried with the proofs of its bounds
    (the units of ℤ/p, cheap themselves, 12 s at five factors in a
-   subgroup); a proof about determinants (SL_n(F), the subgroup of
-   GL_n(F) whose members carry det g = 1: 0.6 s at two factors, no
-   answer in a minute at four).  GL_n(F) itself is cheap, 23 ms at five
-   factors: its two proofs are irrelevant fields (ADR 0003).
+   subgroup, and 1.6 s since 2026-12-29, when those proofs became
+   irrelevant: ADR 0003, § 2); a proof about determinants (SL_n(F), the
+   subgroup of GL_n(F) whose members carry det g = 1: 0.6 s at two
+   factors, no answer in a minute at four).  GL_n(F) itself is cheap, 23
+   ms at five factors: its two proofs are irrelevant fields (ADR 0003).
 
 Two controls bear this out.  With `--call-by-name` in the probe module's
 own pragma, every probe at a group given by its table, at ℤ/n and at
