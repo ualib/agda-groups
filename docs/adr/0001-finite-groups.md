@@ -938,7 +938,8 @@ evidence is as follows:
    subgroup of one of those; under 10 ms in V₄, S₃, ℤ/2, ℤ/3 and ℤ/6
    given by their tables and in ℤ/n, and 0.3 to 2.2 s in a subgroup of
    each; 1.4 s in A₅, whose subgroup exhausts a 4 GB heap at three
-   factors; 67 ms in the units of ℤ/p and 12 s in a subgroup of them;
+   factors; 67 ms in the units of ℤ/p and 12 s in a subgroup of them
+   (under 10 ms and 1.6 s since 2026-12-29: [ADR 0003], § 2);
    23 ms in GL_n(F) and 0.4 s in a subgroup of it.  A re-tabulated
    Sym(m) takes 2.4 s at two factors, and it and SL_n(F) give no answer
    in a minute at four.  `∼-sym` and `∼-trans` with their elements
