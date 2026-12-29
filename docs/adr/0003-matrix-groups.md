@@ -6,7 +6,8 @@ File: `agda-groups/docs/adr/0003-matrix-groups.md`
 
 +  **Status**: Accepted (William, 2026-12-19).  He chose the option of each
    decision area in the session of [#53]; the record writes his choices
-   down.  § 6 was revised on 2026-12-20, after the review of [#62].
+   down.  § 6 was revised on 2026-12-20, after the review of [#62], and
+   § 2 on 2026-12-24 and 2026-12-29, for [#65].
 +  **Date**: 2026-12-19.
 +  **Tracking**: [#53] (M5-8, the general linear groups over a prime
    field); [#54] (M5-9, ADR 0002, groups given by generators, which meets
@@ -97,7 +98,7 @@ evaluated once and shared.  This is ADR 0001's finding about enumerations
 
 ## 2.  The field: a field on Fin q
 
-(See also [`matrix-groups.md`] §§ 1 and 4.)
+(See also [#65], [#81] and [`matrix-groups.md`] §§ 1 and 4.)
 
 **Decision**.  A field of q elements is a record on `Fin q` under `≡`,
 `FinField`, as `FinGroup` is a group on `Fin n`: its operations, the laws
@@ -110,9 +111,26 @@ of a commutative ring, 0 ≠ 1, and an inverse map with a⁻¹ a = 1 for a ≠
 +  **The two libraries' rings**: agda-algebras' `CommutativeRing` is
    derived by its `eqsToCommutativeRing`, and agda-stdlib's, whose sums the
    linear algebra uses, is built from the same laws.
-+  **ℤ/p**: the operations of `Groups.Tables.Cyclic` and the product
-   modulo p; the inverse is found by a search, which succeeds since x ↦ x
-   a is one to one on `Fin p` for a ≠ 0 (Euclid's lemma) and so onto.
++  **ℤ/p**: the operations modulo p of `Groups.Tables.Cyclic`, addition,
+   negation and multiplication, whose laws are proved there for every n ≥
+   1; the inverse is found by a search, which succeeds since x ↦ x a is
+   one to one on `Fin p` for a ≠ 0 (Euclid's lemma) and so onto.
++  **The units of ℤ/p**: the field's multiplicative group is isomorphic
+   to the group U(ℤ/p) of `Groups.Tables.Units`, on `Fin (p − 1)`, in
+   which Fermat's little theorem is proved, by i ↦ i + 1 (`U≅units` in
+   `Groups.Tables.PrimeFieldUnits`, which imports both, so that neither
+   imports the other).  The product of U(ℤ/p) is the field's, `_*ₘ_`, read
+   through that map, so the library has one definition of multiplication
+   modulo n.
++  **The two proofs in an element of U(ℤ/p)**, that its residue is
+   positive and that it is less than p, are irrelevant arguments of
+   `fromResidue`, which builds the element from the residue.  Any two
+   proofs of m < n are equal, and agda-stdlib's `fromℕ<` takes its proof
+   so.
++  **The proofs of the group laws of U(ℤ/p)**, and the proofs that the two
+   maps are homomorphisms (`toUnit-isHom`, `fromUnit-isHom`), are opaque,
+   so that a `with` over the group or over `U≅units` checks; the product,
+   the inverse and the maps compute.
 
 **Evidence**.  No library offers ℤ/p as a ring or a field: agda-stdlib
 2.4.1 has no ℤ/n ring and only `HeytingField`, with an apartness;
@@ -129,8 +147,77 @@ b², (ab)(cd) = (ac)(bd) and 1 · a · 1 = a over an arbitrary field (the
 review of [#62], and again on 2026-12-20).  The identities of the
 modules are proved by hand.
 
+On 2026-12-24 U(ℤ/p) kept a product of its own, the class of the product of
+two residues, since a version through `_*ₘ_` had compared five factors in
+seconds.  The review of [#81] found that this measured two proofs and not
+the product.  `fromResidue` took the proofs that a residue is positive and
+less than p as ordinary arguments, so Agda compared them whenever it
+compared two products, and through `_*ₘ_` the first is longer.
+
+The first table compares six versions under the probes of `Scratch.Units`
+([#58]'s products of variables), in milliseconds: 2026-12-29, one core,
+`--profile=definitions`, a 4 GB heap, the lesser of two passes, the fourth
+row with each probe alone.  "Its own" product is that of [`f773fc8`], and
+the field's is the one above; the two proofs are ordinary arguments
+("relevant"), the same behind two opaque names, or irrelevant.
+
+| The product of U(ℤ/p), and the two proofs | five factors | three in a subgroup | four in a subgroup |
+| --- | ---: | ---: | ---: |
+| its own, relevant (2026-12-24) | 74 | 330 | 2,408 |
+| its own, relevant and opaque | 24 | 192 | 1,132 |
+| its own, irrelevant | <10 | 85 | 394 |
+| the field's, relevant | 2,985 | 1,056 | 23,983 |
+| the field's, relevant and opaque | 31 | 233 | 1,337 |
+| the field's, irrelevant (adopted) | <10 | 133 | 651 |
+
+William chose the field's product on this comparison.  Comparing is not all
+that Agda does with a product: a `with` or a `rewrite` normalizes the terms
+it is over, and there the field's product costs more.  The second table has
+a `with` over each of six terms, in milliseconds (2026-12-28, each alone in
+a module, five at a time, 50 s and a 4 GB heap at most):
+
+| A `with` over | its own, relevant, the laws not opaque (2026-12-24) | its own, irrelevant, the laws opaque | the field's, irrelevant, the laws not opaque | the field's, irrelevant, the laws opaque (adopted) |
+| --- | ---: | ---: | ---: | ---: |
+| (xy)z, any prime | 128 | 115 | 569 | 567 |
+| (xy)z, at 7 | 310 | 362 | 629 | 675 |
+| ((wx)y)z, at 7 | 23,849 | 23,743 | >50 s | >50 s |
+| (xy)z and its associativity law, any prime | 1,745 | 686 | >50 s | 4,739 |
+| the same at 7 | 4,135 | 1,578 | >50 s | 7,285 |
+| the group U(ℤ/p), any prime | >50 s | 50 | >50 s | 55 |
+
+So on 2026-12-29 the laws became opaque, and William kept the field's
+product: one definition, with a `with` over a product at about 2 to 5 times
+the cost it had, and one over four factors at 7 past 50 s.  No module of the
+library has such a `with`, and applying a law to a product of four factors
+at 7 takes about 10 ms.  Why the field's product costs more there was not
+found: the normal forms of (xy)z have about the same size.
+
+The irrelevant arguments have one more effect: Agda no longer reads the
+proof `p∤a` off a type that names `[ a ]ᵤ p∤a`, so it is given where it was
+left as `_`.
+
+Irrelevant arguments of a function are no obstacle to a version of the
+library in Cubical Agda, should one be wanted: in scratch modules under
+`--cubical` (Agda 2.9.0, 2026-12-28) a function with two such arguments
+checks, respects paths and computes under transport, as the same function
+does with relevant ones.  A record with an irrelevant field is different: it
+checks there, and its other fields do not compute under transport, where
+those of the record with a relevant field do.  An element of GL_n(F) (§ 3)
+and a permutation (ADR 0001, § 10) are such records.
+
+A `with` over `U≅units`, built by `groupIso` from the two groups, gave no
+answer in a minute or exhausted a 4 GB heap, for a variable prime and at 7,
+since the term holds the two groups and the proofs of their laws.  With the
+laws of U(ℤ/p) alone opaque it did the same; with the two proofs that the
+maps are homomorphisms opaque it takes 0.2 and 0.6 s
+(`Scratch.UnitsWith`).
+
 **Status**.  Adopted 2026-12-19; `Fields.Basic` and `Fields.PrimeField`.
-A field of prime power order is not added here ([#53]).
+The product's home and the isomorphism, 2026-12-24 ([#65]);
+`Groups.Tables.Cyclic` and `Groups.Tables.PrimeFieldUnits`.  The product
+of U(ℤ/p), the irrelevant proofs and the opaque ones, 2026-12-28 and 29
+(the review of [#81]); `Groups.Tables.Units`.  A field of prime power order is
+not added here ([#53]).
 
 ## 3.  GL_n(F): elements with their inverses, enumerated by ordered bases
 
@@ -343,13 +430,14 @@ their opens' copies (`Cosets`, `OrbitsBy`), are [#59]'s to measure.
 | 4 | The determinant: the expansion along the first row, Hungerford's characterization, multiplicativity by uniqueness (§ 4) | Adopted 2026-12-19 (William) | The module checks in 1.1 s |
 | 5 | `Fields`, `LinearAlgebra` and `Groups.Linear`; Rotman leads, Hungerford for the field and the determinant (§ 5) | Adopted 2026-12-19 (William) | Rotman numbers every result for every n |
 | 6 | A counting theorem's type names the originals, over n with `NonZero n`; a statement at a concrete group writes those names and the theorem's expressions (§ 6) | Adopted 2026-12-20 (the review of [#62]) | Under 10 ms, against 1.0 to 3.2 s through copies or values |
+| 7 | One multiplication modulo n, in `Groups.Tables.Cyclic`; it is the product of U(ℤ/p) too, whose elements are built with irrelevant proofs and whose laws have opaque proofs; U(ℤ/p) is isomorphic to the units of the field ℤ/p, in a module that imports both, with the proofs that the maps are homomorphisms opaque (§ 2) | Adopted 2026-12-29 (William, [#65], after the review of [#81]); on 2026-12-24 U(ℤ/p) had kept its own product | Five factors in U(ℤ/p) compare in under 10 ms, against 74 ms before and 3.0 s through the field's product with relevant proofs; a `with` over (xy)z takes 0.6 s, against 0.1 s before; a `with` over the group or the isomorphism checks, and did not before |
 
 ## References
 
 +  **Issues and pull requests**: [#53] (M5-8); [#54] (M5-9, ADR 0002);
    [#58] (M2-6); [#59] (M1-6); [#62] (the pull request of [#53]); [#63]
-   (M2-7); [#64] (the pull request of [#58]);
-   [agda-algebras#654].
+   (M2-7); [#64] (the pull request of [#58]); [#65] (M5-13); [#81] (the
+   pull request of [#65]); [agda-algebras#654].
 +  **Docs**: the note [`matrix-groups.md`]; ADR 0001
    [`0001-finite-groups.md`].
 +  **Code**: `Fields.Basic`, `Fields.PrimeField`, `LinearAlgebra.Basic`,
@@ -357,6 +445,8 @@ their opens' copies (`Cosets`, `OrbitsBy`), are [#59]'s to measure.
    `LinearAlgebra.Determinant`, `Groups.Linear.Basic`, `Groups.Linear.GL`,
    `Groups.Linear.SL`, `Groups.Linear.Examples.Orders`,
    `Groups.Linear.Examples.Isomorphism`, `LinearAlgebra.Examples`;
+   `Groups.Tables.Cyclic`, `Groups.Tables.Units`,
+   `Groups.Tables.PrimeFieldUnits`;
    `transitive⇒order` in `Groups.Permutations.Orbits`.
 +  **Books**: J. J. Rotman, *An Introduction to the Theory of Groups*, 4th
    ed., Graduate Texts in Mathematics 148, Springer, 1995; T. W.
@@ -375,6 +465,10 @@ their opens' copies (`Cosets`, `OrbitsBy`), are [#59]'s to measure.
 [#62]: https://github.com/ualib/agda-groups/pull/62
 [#63]: https://github.com/ualib/agda-groups/issues/63
 [#64]: https://github.com/ualib/agda-groups/pull/64
+[#65]: https://github.com/ualib/agda-groups/issues/65
+[#81]: https://github.com/ualib/agda-groups/pull/81
+[`f773fc8`]: https://github.com/ualib/agda-groups/blob/f773fc8/src/Groups/Tables/Units.lagda.md
 [agda-algebras#654]: https://github.com/ualib/agda-algebras/issues/654
 [`matrix-groups.md`]: ../notes/matrix-groups.md
+[`probes/README.md`]: ../../probes/README.md
 [`0001-finite-groups.md`]: 0001-finite-groups.md
