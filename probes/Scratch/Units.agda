@@ -51,7 +51,6 @@ module ModP {p : ℕ} (pr : Prime p)
     → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
   four a b c d p = p
 
-  -- bound: 300 ms
   five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
     → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
   five a b c d e p = p
@@ -69,7 +68,6 @@ module ModP {p : ℕ} (pr : Prime p)
     → (b O₁.⁻¹) O₁.∙ c ∈ K → (a O₁.⁻¹) O₁.∙ c ∈ K
   trans-implicit a b c = ∼-trans
 
-  -- bound: 350 ms
   cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
     → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
   cong-implicit g a b = ∼-congˡ g
@@ -90,19 +88,19 @@ module ModPSub {p : ℕ} (pr : Prime p)
   two : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (a O₂.⁻¹) O₂.∙ b ∈ K
   two a b p = p
 
-  -- bound: 1,200 ms
+  -- bound: 700 ms
   three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K → (a O₂.∙ b) O₂.∙ c ∈ K
   three a b c p = p
 
-  -- bound: 9,300 ms
+  -- bound: 2,500 ms
   four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K
     → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
   four a b c d p = p
 
-  -- Left out: 12.0 s.
-  -- five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
-  --   → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
-  -- five a b c d e p = p
+  -- bound: 6,500 ms
+  five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
+    → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
+  five a b c d e p = p
 
   -- agda-algebras' lemmas on left cosets, between memberships.
   open Coset 𝒢 K isK  using  ( ∼-sym ; ∼-trans ; ∼-congˡ )
@@ -111,16 +109,15 @@ module ModPSub {p : ℕ} (pr : Prime p)
   sym-given : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
   sym-given a b = ∼-sym {a} {b}
 
-  -- bound: 150 ms
   sym-implicit : (a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K → (b O₁.⁻¹) O₁.∙ a ∈ K
   sym-implicit a b = ∼-sym
 
-  -- bound: 250 ms
+  -- bound: 150 ms
   trans-implicit : (a b c : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
     → (b O₁.⁻¹) O₁.∙ c ∈ K → (a O₁.⁻¹) O₁.∙ c ∈ K
   trans-implicit a b c = ∼-trans
 
-  -- Left out: over 60 s under a 4 GB heap.
+  -- Left out: a 4 GB heap exhausted.
   -- cong-implicit : (g a b : C) → (a O₁.⁻¹) O₁.∙ b ∈ K
   --   → ((g O₁.∙ a) O₁.⁻¹) O₁.∙ (g O₁.∙ b) ∈ K
   -- cong-implicit g a b = ∼-congˡ g

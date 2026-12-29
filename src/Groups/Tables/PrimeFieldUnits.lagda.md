@@ -156,10 +156,9 @@ preserves the product, by the law of the product of `U(ℤ/p)`.
 ```
 
 So each map is a homomorphism, and the two groups are isomorphic, for every
-prime `p`.  The proofs that the maps are homomorphisms are `opaque`: they
-are built from the two groups with the proofs of their laws, and a `with`
-over `U≅units` that unfolded them would exhaust a 4 GB heap at `p = 7`.
-The maps themselves compute.
+prime `p`.  The proofs that the maps are homomorphisms are `opaque`: with
+them transparent, a `with` over `U≅units` gave no answer in a minute or
+exhausted a 4 GB heap.  The maps themselves compute.
 
 <!--
 ```agda
@@ -188,7 +187,7 @@ The maps themselves compute.
       (Isomorphisms.inverse-∙ 𝒢 ℋ toUnitᶠ fromUnitᶠ toUnit-∙
         toUnit-fromUnit fromUnit-toUnit))
 
--- U(ℤ/p) is the multiplicative group of the field ℤ/p.
+-- U(ℤ/p) is isomorphic to the multiplicative group of the field ℤ/p.
 U≅units : {p : ℕ} (pr : Prime p)
   → FiniteGroup.algebra (Units.U pr)
     ≅ FiniteGroup.algebra (FinField.units (primeField p pr))

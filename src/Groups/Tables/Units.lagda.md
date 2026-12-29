@@ -350,58 +350,69 @@ which p does not divide, since their product leaves the remainder 1.
 #### The group U(ℤ/p)
 
 Each law holds of the residues of its two sides, the first three by the
-same law of `_*ₘ_`, and the inverse by the choice of `u`.
+same law of `_*ₘ_`, and the inverse by the choice of `u`.  The proofs are
+`opaque`: each is a proof of an equation in `Fin (p − 1)`, so nothing
+computes by it, and a `with` over the group, or over a law, would normalize
+them.  The product and the inverse still compute; a `with` or a `rewrite`
+over a product of several elements normalizes it, which takes seconds or
+does not finish (ADR 0003, § 2), where applying a law to it does not.
 
 ```agda
-  -- Multiplication is associative ...
-  ·ᵤ-assoc : ∀ x y z → (x ·ᵤ y) ·ᵤ z ≡ x ·ᵤ (y ·ᵤ z)
-  ·ᵤ-assoc x y z = residueₘ-injective (begin
-    residueₘ ((x ·ᵤ y) ·ᵤ z)     ≡⟨ residueₘ-·ᵤ (x ·ᵤ y) z ⟩
-    residueₘ (x ·ᵤ y) *ₘ z′      ≡⟨ cong (_*ₘ z′) (residueₘ-·ᵤ x y) ⟩
-    (x′ *ₘ y′) *ₘ z′             ≡⟨ *ₘ-assoc x′ y′ z′ ⟩
-    x′ *ₘ (y′ *ₘ z′)             ≡⟨ cong (x′ *ₘ_) (residueₘ-·ᵤ y z) ⟨
-    x′ *ₘ residueₘ (y ·ᵤ z)      ≡⟨ residueₘ-·ᵤ x (y ·ᵤ z) ⟨
-    residueₘ (x ·ᵤ (y ·ᵤ z))     ∎)
-    where
-    x′ = residueₘ x
-    y′ = residueₘ y
-    z′ = residueₘ z
+  opaque
+    -- Multiplication is associative ...
+    ·ᵤ-assoc : ∀ x y z → (x ·ᵤ y) ·ᵤ z ≡ x ·ᵤ (y ·ᵤ z)
+    ·ᵤ-assoc x y z = residueₘ-injective (begin
+      residueₘ ((x ·ᵤ y) ·ᵤ z)     ≡⟨ residueₘ-·ᵤ (x ·ᵤ y) z ⟩
+      residueₘ (x ·ᵤ y) *ₘ z′      ≡⟨ cong (_*ₘ z′) (residueₘ-·ᵤ x y) ⟩
+      (x′ *ₘ y′) *ₘ z′             ≡⟨ *ₘ-assoc x′ y′ z′ ⟩
+      x′ *ₘ (y′ *ₘ z′)             ≡⟨ cong (x′ *ₘ_) (residueₘ-·ᵤ y z) ⟨
+      x′ *ₘ residueₘ (y ·ᵤ z)      ≡⟨ residueₘ-·ᵤ x (y ·ᵤ z) ⟨
+      residueₘ (x ·ᵤ (y ·ᵤ z))     ∎)
+      where
+      -- The residues of x, y and z in Fin p.
+      x′ y′ z′ : Fin p
+      x′ = residueₘ x
+      y′ = residueₘ y
+      z′ = residueₘ z
 
-  -- ... and commutative.
-  ·ᵤ-comm : ∀ x y → x ·ᵤ y ≡ y ·ᵤ x
-  ·ᵤ-comm x y = residueₘ-injective
-    (trans  (residueₘ-·ᵤ x y)
-            (trans  (*ₘ-comm (residueₘ x) (residueₘ y))
-                    (sym (residueₘ-·ᵤ y x))))
+    -- ... and commutative.
+    ·ᵤ-comm : ∀ x y → x ·ᵤ y ≡ y ·ᵤ x
+    ·ᵤ-comm x y = residueₘ-injective
+      (trans  (residueₘ-·ᵤ x y)
+              (trans  (*ₘ-comm (residueₘ x) (residueₘ y))
+                      (sym (residueₘ-·ᵤ y x))))
 
-  -- 1 is an identity on the left ...
-  ·ᵤ-identityˡ : ∀ x → 1ᵤ ·ᵤ x ≡ x
-  ·ᵤ-identityˡ x = residueₘ-injective
-    (trans  (residueₘ-·ᵤ 1ᵤ x)
-            (trans  (cong (_*ₘ residueₘ x) residueₘ-1ᵤ)
-                    (*ₘ-identityˡ (residueₘ x))))
+    -- 1 is an identity on the left ...
+    ·ᵤ-identityˡ : ∀ x → 1ᵤ ·ᵤ x ≡ x
+    ·ᵤ-identityˡ x = residueₘ-injective
+      (trans  (residueₘ-·ᵤ 1ᵤ x)
+              (trans  (cong (_*ₘ residueₘ x) residueₘ-1ᵤ)
+                      (*ₘ-identityˡ (residueₘ x))))
 
-  -- ... and on the right.
-  ·ᵤ-identityʳ : ∀ x → x ·ᵤ 1ᵤ ≡ x
-  ·ᵤ-identityʳ x = trans (·ᵤ-comm x 1ᵤ) (·ᵤ-identityˡ x)
+    -- ... and on the right.
+    ·ᵤ-identityʳ : ∀ x → x ·ᵤ 1ᵤ ≡ x
+    ·ᵤ-identityʳ x = trans (·ᵤ-comm x 1ᵤ) (·ᵤ-identityˡ x)
 
-  -- The inverse is an inverse on the left ...
-  ·ᵤ-inverseˡ : ∀ x → x ⁻¹ᵤ ·ᵤ x ≡ 1ᵤ
-  ·ᵤ-inverseˡ x = residue-injective (begin
-    residue (x ⁻¹ᵤ ·ᵤ x)              ≡⟨ residue-·ᵤ (x ⁻¹ᵤ) x ⟩
-    (residue (x ⁻¹ᵤ) * residue x) % p ≡⟨ cong (λ w → (w * residue x) % p)
-                                           (residue-[]ᵤ u (p∤inverse eq)) ⟩
-    ((u % p) * residue x) % p         ≡⟨ %-*ˡ u (residue x) ⟩
-    (u * residue x) % p               ≡⟨ eq ⟩
-    1                                 ≡⟨ residue-1ᵤ ⟨
-    residue 1ᵤ                        ∎)
-    where
-    u = ∃inverse (residue x) (p∤residue x) .proj₁
-    eq = ∃inverse (residue x) (p∤residue x) .proj₂
+    -- The inverse is an inverse on the left ...
+    ·ᵤ-inverseˡ : ∀ x → x ⁻¹ᵤ ·ᵤ x ≡ 1ᵤ
+    ·ᵤ-inverseˡ x = residue-injective (begin
+      residue (x ⁻¹ᵤ ·ᵤ x)              ≡⟨ residue-·ᵤ (x ⁻¹ᵤ) x ⟩
+      (residue (x ⁻¹ᵤ) * residue x) % p ≡⟨ cong (λ w → (w * residue x) % p)
+                                             (residue-[]ᵤ u (p∤inverse eq)) ⟩
+      ((u % p) * residue x) % p         ≡⟨ %-*ˡ u (residue x) ⟩
+      (u * residue x) % p               ≡⟨ eq ⟩
+      1                                 ≡⟨ residue-1ᵤ ⟨
+      residue 1ᵤ                        ∎)
+      where
+      u : ℕ
+      u = ∃inverse (residue x) (p∤residue x) .proj₁
 
-  -- ... and on the right.
-  ·ᵤ-inverseʳ : ∀ x → x ·ᵤ x ⁻¹ᵤ ≡ 1ᵤ
-  ·ᵤ-inverseʳ x = trans (·ᵤ-comm x (x ⁻¹ᵤ)) (·ᵤ-inverseˡ x)
+      eq : (u * residue x) % p ≡ 1
+      eq = ∃inverse (residue x) (p∤residue x) .proj₂
+
+    -- ... and on the right.
+    ·ᵤ-inverseʳ : ∀ x → x ·ᵤ x ⁻¹ᵤ ≡ 1ᵤ
+    ·ᵤ-inverseʳ x = trans (·ᵤ-comm x (x ⁻¹ᵤ)) (·ᵤ-inverseˡ x)
 
   -- U(ℤ/p), the nonzero residues modulo p under multiplication, as a group
   -- on Fin (p − 1).
