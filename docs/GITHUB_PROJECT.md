@@ -921,7 +921,7 @@ The books are those of the plan's [sources].
 
 ---
 
-### Issue M2-5: Direct products and powers of finite groups (#41)
+### Issue M2-5: Direct products and powers of finite groups (#41, closed)
 
 **Labels**: `milestone-2-finite-groups`, `formalization`
 
@@ -2325,7 +2325,7 @@ The books are those of the plan's [sources], with Cameron's *Permutation Groups*
 
 ---
 
-### Issue M5-6: Factorizations of a finite group (#51, closed)
+### Issue M5-6: Factorizations of a finite group (#51)
 
 **Labels**: `milestone-5-further`, `formalization`
 
@@ -2591,7 +2591,7 @@ The first three items are parts of Aschbacher (5.18) and of the orbit-stabilizer
 
 ---
 
-### Issue M5-13: One group of units of ℤ/p: the product modulo n shared, and the two models isomorphic (#65)
+### Issue M5-13: One group of units of ℤ/p: the product modulo n shared, and the two models isomorphic (#65, closed)
 
 **Labels**: `milestone-5-further`, `formalization`
 
