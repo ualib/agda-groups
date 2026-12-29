@@ -74,7 +74,7 @@ open import Groups.Finite.Setoid           using  ( FiniteSetoid ; fromInverse )
 open import Groups.Finite.Subset           using  ( DecSubset ; set
                                                   ; module Counting )
 open import Groups.Products.Powers         using  ( ⨅ᴳ ; ∣⨅G∣≡∏∣G∣ ; _^ᴳ_
-                                                  ; ∣Gᵏ∣≡∣G∣ᵏ ; _^ᴳ[_]
+                                                  ; ∣Gᵏ∣≡∣G∣ᵏ ; ^ᴳ≡⨅ᴳ ; _^ᴳ[_]
                                                   ; ∣Gᴵ∣≡∣G∣^∣I∣ ; module Family
                                                   ; module Power
                                                   ; module PowerOver )
@@ -93,7 +93,8 @@ open Func using () renaming ( to to _⟨$⟩_ )
 order 9.  The family `ℤ/2`, `ℤ/3` has for its product a group of order 6, and
 `Bool` is a finite set under `≡` by agda-stdlib's bijection `2↔Bool` with
 `Fin 2`.  Each order is computed by evaluation, and given by its lemma: `|G|ᵏ`,
-the product of the orders, and `|G|^|I|`.
+the product of the orders, and `|G|^|I|`.  `(ℤ/3)²` is the product of the
+constant family at `ℤ/3`, as a finite group, by definition.
 
 ```agda
 -- (ℤ/2)², the Klein four-group, ...
@@ -130,6 +131,10 @@ orders-lemmas :  order V₄ ≡ 2 ^ 2 × order E₉ ≡ 3 ^ 2 ×
                  order ⨅Z₂,Z₃ ≡ 2 * (3 * 1) × order E₉ᴮ ≡ 3 ^ 2
 orders-lemmas =  ∣Gᵏ∣≡∣G∣ᵏ z2 2 , ∣Gᵏ∣≡∣G∣ᵏ z3 2 , ∣⨅G∣≡∏∣G∣ Z₂,Z₃ ,
                  ∣Gᴵ∣≡∣G∣^∣I∣ z3 Boolᶠ
+
+-- (ℤ/3)² is the product of the constant family at ℤ/3.
+E₉≡⨅ : E₉ ≡ ⨅ᴳ (λ (_ : Fin 2) → z3)
+E₉≡⨅ = ^ᴳ≡⨅ᴳ z3 2
 ```
 
 #### The index map of (ℤ/3)²
@@ -171,9 +176,10 @@ table-E₉ = refl
 and 3, decided by evaluation.  The product of the family `ℤ/2`, `ℤ/3` is abelian
 and not elementary abelian for 2, since its element `(0, 1)` has order 3.  The
 lemmas read the same from the factors: a power of the abelian `ℤ/2` is abelian,
-and so are `(ℤ/3)^Bool` and the product of the family `ℤ/2`, `ℤ/3`; conversely
-the factor `ℤ/3` of that abelian product is abelian, and `S₃²` is not abelian
-since `S₃` is not, which nothing evaluates in the 36 elements of `S₃²`.
+and so are `(ℤ/3)^Bool` and the product of the family `ℤ/2`, `ℤ/3`, and so the
+two equivalences say of that product and of `(ℤ/3)²`; conversely the factor
+`ℤ/3` of that abelian product is abelian, and `S₃²` is not abelian since `S₃`
+is not, which nothing evaluates in the 36 elements of `S₃²`.
 
 ```agda
 private
@@ -241,7 +247,15 @@ abelian-E₉ᴮ′ = PowerOver.abelian z3 Boolᶠ abelian-Z₃
 elementary-E₉ᴮ : E₉ᴮᴺ.ElementaryAbelian 3 (Subgroups.whole E₉ᴮ 0ℓ)
 elementary-E₉ᴮ = from-yes (E₉ᴮᴺ.elementaryAbelian? 3 (Subgroups.whole E₉ᴮ 0ℓ))
 
--- The factor ℤ/3 of the abelian product is abelian, by the converse.
+-- The product of the family and (ℤ/3)² are abelian since their factors are,
+-- by the two equivalences ...
+abelian-from : Notions.IsAbelian ⨅Z₂,Z₃ × Notions.IsAbelian E₉
+abelian-from =
+  Equivalence.from (Family.abelian⇔ Z₂,Z₃)
+    (λ { 0F → abelian-Z₂ ; 1F → abelian-Z₃ }) ,
+  Equivalence.from (Power.abelian⇔ z3 2 (s≤s z≤n)) abelian-Z₃
+
+-- ... and the factor ℤ/3 of the abelian product is abelian, by the converse.
 abelian-Z₃′ : Notions.IsAbelian z3
 abelian-Z₃′ = Equivalence.to (Family.abelian⇔ Z₂,Z₃) abelian-⨅Z₂,Z₃′ 1F
 
