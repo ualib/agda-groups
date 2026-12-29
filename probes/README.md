@@ -278,7 +278,8 @@ of the 280 probes at a view.  The columns are as follows:
 +  what the pass does not hold of the group's own probes: those that
    do not check, and those left out of their modules, quoted from the
    table above, where an entry marked † was measured alone on
-   2026-12-21 and one marked ‡ on 2026-12-23;
+   2026-12-21 (on 2026-12-29 in a row marked §) and one marked ‡ on
+   2026-12-23;
 +  the eight probes at the view, of which the profile listed none;
 +  a product of five factors moved from the view to the group
    (`Scratch.Moves`; "What the view leaves to the group", below).
@@ -306,8 +307,8 @@ of the 280 probes at a view.  The columns are as follows:
 | Sym(3), re-tabulated | none in the pass | every probe: heap, 35 to 36 s, or >60 s † | <10 | <10 |
 | S₃/A₃, S₃ by its table | <10 | `∼-sym` and `∼-trans` do not check | <10 | 10 |
 | (ℤ/6)/⟨3⟩, ℤ/6 by its table | <10 | `∼-sym` and `∼-trans` do not check | <10 | 10 |
-| a subgroup of the units of ℤ/p | 2,301 | (((ab)c)d)e: 12.0 s †; `∼-congˡ`: >60 s † | <10 | 12 |
-| The units of ℤ/7 | <10 | the three implicit lemmas do not check | <10 | <10 |
+| a subgroup of the units of ℤ/p § | 1,676 | `∼-congˡ`: heap, 46 s † | <10 | 13 |
+| The units of ℤ/7 § | 27 | the three implicit lemmas do not check | <10 | <10 |
 | The units of a finite field | <10 | the three implicit lemmas do not check | <10 | <10 |
 | The units of the field ℤ/p | <10 | the three implicit lemmas do not check | <10 | 10 |
 | The units of the field ℤ/7 | 37 | `∼-sym` and `∼-trans` do not check; `∼-congˡ`: >60 s † | <10 | <10 |
@@ -320,6 +321,15 @@ of the 280 probes at a view.  The columns are as follows:
 | The induced group of an action, group and action arbitrary | 3,492 |  | <10 | 13 |
 | a subgroup of it | 1,142 | (ab)c and longer, and `∼-congˡ`: 5.4 s to >60 s ‡ | <10 | 19 |
 | The induced group of D₄ on the cosets of a point stabilizer | none in the pass | every probe: >60 s, or heap, 60 s ‡ | <10 | 11 |
+
+The two rows marked § were measured again on 2026-12-29, between 09:04
+and 09:09, once issue 65 had changed the units of ℤ/p (the rows marked ¶
+of the table above): two passes of the same kind on the same core, the
+first given, with a load average of 3.0 to 4.2.  That sitting ran
+slower than the first (over the 133 probes of 20 ms or more outside
+`Scratch.Units`, a median of 1.15 times their times of 2026-12-28), so
+the two rows read a little high beside the others.  It again listed
+none of the 280 probes at a view.
 
 So the view is the remedy for every row, as ADR 0001's decision 19 took
 it to be.  The library's side of it is `Groups.Finite.Sealed` (the view
