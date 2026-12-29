@@ -37,8 +37,9 @@ open import Groups.Examples.Small.Symmetric3  using  ( s3 )
 open import Groups.Finite.Group               using  ( FiniteGroup )
 open import Groups.Finite.Setoid              using  ( FiniteSetoid
                                                      ; fromInverse )
-open import Groups.Products.Direct            using  ( _×ᴳ_ ; module DirectProduct
-                                                     ; internal ; direct-≅ᴳ )
+open import Groups.Products.Direct            using  ( _×ᴳ_ ; internal
+                                                     ; direct-≅ᴳ
+                                                     ; module DirectProduct )
 open import Groups.Products.Powers            using  ( _^ᴳ_ ; ⨅ᴳ ; _^ᴳ[_] )
 open import Groups.Subgroups.Group            using  ( module AsGroup )
 open import Groups.Subgroups.Products         using  ( module Products )

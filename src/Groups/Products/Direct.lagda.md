@@ -381,14 +381,15 @@ product, by definition, so the proof is `direct-≅`'s.
 The finite group `MN` is `internal`, an opaque name, and the isomorphism and the
 accessor `member`, which reads a member of `MN` as an element of `G`, are opaque
 with it.  The reason is the cost of the type at a concrete group.  Written out
-at the Klein four-group `V₄` and two of its subgroups of order 2, or at
-`ℤ/2 × S₃` and its two factors, the type of `direct-≅`, whose codomain is
-`asFiniteGroup` of the product subgroup, exhausted a 4 GB heap, and with that
-codomain behind `internal` it checks in under 50 ms.  So a module states the
-isomorphism at its own groups, and evaluates it in a block that unfolds
-`internal` (`Groups.Products.Examples.Direct`).  The type names `AsGroup` and
-`Products` in full: through openings of the two modules, its check took 3.3 s,
-and 18 ms in full names.
+at `ℤ/2 × S₃` and its two factors, with `asFiniteGroup` of the product subgroup
+for its codomain, the type of the isomorphism exhausted a 4 GB heap, as that of
+`direct-≅`, whose codomain is `asGroup` of it, did at the Klein four-group `V₄`
+and two of its subgroups of order 2.  With the codomain behind `internal` the
+type checks at `ℤ/2 × S₃` in under 10 ms (`Scratch.Products`).  So a module
+states the isomorphism at its own groups, and evaluates it in a block that
+unfolds `internal` (`Groups.Products.Examples.Direct`).  The type names
+`AsGroup` and `Products` in full: through openings of the two modules, its check
+took 3.3 s, and 18 ms in full names.
 
 ```agda
 opaque

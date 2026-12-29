@@ -240,8 +240,9 @@ measurement (2026-12-24, before that change) the median ratio over the
 same probes is 0.98 (0.58 to 1.73): five factors in a subgroup of an
 arbitrary Gᴵ took 171 ms against 99, four in a subgroup of (ℤ/3)² 284
 ms against 217 and of (ℤ/3)^Bool 238 ms against 314, and `∼-sym` in a
-subgroup of ℤ/2 × S₃ 38 ms against 65, each within its bound.  The last four rows are of `Scratch.Tables` and
-`Scratch.Small`, measured in the same pass, for comparison; they agree
+subgroup of ℤ/2 × S₃ 38 ms against 65, each within its bound.  The
+last four rows are of `Scratch.Tables` and `Scratch.Small`, measured in
+the same pass, for comparison; they agree
 with the table above (five factors in a subgroup of ℤ/3 took 608 ms
 against 578, and of S₃ 2,143 ms against 2,133).  The entry marked † is
 of a probe left out of its module, measured alone on 2026-12-24, one
@@ -286,7 +287,7 @@ What the table says is the following:
    take 293 ms in a subgroup of an arbitrary G × K, against 60 to 171
    ms over the arbitrary power, family and power over a set, and 34 ms
    over a group on `Fin n`; and 4.7 s in a subgroup of ℤ/2 × S₃,
-   against 2.0 s for S₃ alone, where a subgroup of (ℤ/3)² or of
+   against 2.1 s for S₃ alone, where a subgroup of (ℤ/3)² or of
    (ℤ/3)^Bool takes 1.1 to 1.2 s, against 0.6 s for ℤ/3.  The cost is
    the reduction machine's: with `--call-by-name` in the pragma of a
    scratch copy of the sections of a subgroup of an arbitrary G × K and

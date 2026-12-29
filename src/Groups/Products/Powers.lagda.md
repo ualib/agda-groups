@@ -62,9 +62,9 @@ power's are the product's at the constant family:
    So for `k ≥ 1` the power `Gᵏ` is abelian if and only if `G` is, and `G⁰`, of
    order 1, is abelian for every `G`.  The power `Gᴵ` is abelian when `G` is.
 
-The power `Gᴵ` has its projections and the lemma on abelian groups; its
-inclusions and factors would need the decided equality of `I`, and the module
-does not give them.
+The power `Gᴵ` has its projections and the lemma on abelian groups.  Its
+inclusions and factors would repeat `Family`'s over `I`, whose equality `E`
+decides, and the module does not give them.
 
 <!--
 ```agda
@@ -460,8 +460,8 @@ module Power (𝔾 : FiniteGroup α ρ) (k : ℕ) where
 Everything in this part is about a finite group `G` and a finite set `I`, the
 parameters of the module `PowerOver`.  The power `Gᴵ` is the Agda Universal
 Algebra Library's `GroupPower` at `I`, so its projections are that library's
-`proj-hom`, and so are its pointwise lemmas, by which a power of an abelian
-group is abelian.
+`proj-hom`, and its pointwise lemmas are that library's too; by them a power of
+an abelian group is abelian.
 
 ```agda
 module PowerOver {I : Type ℓ} (𝔾 : FiniteGroup α ρ)

@@ -15,12 +15,14 @@ their tables, `ℤ/2`, `ℤ/3` and `S₃` of `Groups.Examples.Small`: the powers
 `(ℤ/2)²` and `(ℤ/3)²`, the product of the family `ℤ/2`, `ℤ/3`, and the power
 `(ℤ/3)^Bool` over the finite set `Bool`.  Each order is computed by evaluation
 and given by its lemma.  Whether each of the four is abelian, and elementary
-abelian, is decided by evaluation (the product of `ℤ/2` and `ℤ/3` is abelian and
-not elementary abelian), and the lemmas read the first off the factors, and
-`S₃²` nonabelian since `S₃` is.  The coordinates are evaluated at `(ℤ/3)²`, at
-the family and at `(ℤ/3)^Bool`.  The times are those of `--profile=definitions`
-on the maintainer's laptop (an i9-12900H, on mains power, one core, two passes,
-2026-12-28): every definition took under 10 ms but those of the following table.
+abelian, is decided by evaluation (the product of `ℤ/2` and `ℤ/3` is abelian
+and not elementary abelian for 2), and the lemmas read the first off the
+factors, and `S₃²` nonabelian since `S₃` is.  The coordinates are evaluated at
+`(ℤ/3)²`, at the family and at `(ℤ/3)^Bool`.  The times are those of
+`--profile=definitions` on the maintainer's laptop (an i9-12900H, on mains
+power, one core, two passes, 2026-12-28): every definition took under 10 ms but
+those of the following table, which gives one lookup of the index map of
+`(ℤ/3)²` too.
 
 | Definition | What it computes | Time |
 | --- | --- | --- |
@@ -304,8 +306,9 @@ private
 ∣factor∣-E₉′ = Z₃².∣factor∣≡∣G∣ 0F
 
 -- The isomorphism of ℤ/3 with the factor at 0 takes 2 to (2 , 0).
-≅-E₉ : (proj₁ (_≅_.to (Z₃².G≅factor 0F)) ⟨$⟩ 2F) .proj₁ 1F ≡ 0F
-≅-E₉ = refl
+≅-E₉ :  (proj₁ (_≅_.to (Z₃².G≅factor 0F)) ⟨$⟩ 2F) .proj₁ 0F ≡ 2F ×
+        (proj₁ (_≅_.to (Z₃².G≅factor 0F)) ⟨$⟩ 2F) .proj₁ 1F ≡ 0F
+≅-E₉ = refl , refl
 
 -- The two factors are normal and meet trivially, by evaluation.
 direct?-E₉ : does (E₉ᴾ.isDirect? (Z₃².factor 0F) (Z₃².factor 1F)) ≡ true
@@ -349,16 +352,16 @@ private
   x₁₁ = λ { 0F → 1F ; 1F → 1F }
 
 -- The product (1 , 2)(1 , 1) is (0 , 0), pointwise, ...
-⊗-⨅Z₂,Z₃ : (x₁₂ Famᴼ.∙ x₁₁) 1F ≡ 0F
-⊗-⨅Z₂,Z₃ = Fam.⊗-pointwise x₁₂ x₁₁ 1F
+⊗-⨅Z₂,Z₃ : (x₁₂ Famᴼ.∙ x₁₁) 0F ≡ 0F × (x₁₂ Famᴼ.∙ x₁₁) 1F ≡ 0F
+⊗-⨅Z₂,Z₃ = Fam.⊗-pointwise x₁₂ x₁₁ 0F , Fam.⊗-pointwise x₁₂ x₁₁ 1F
 
 -- ... the identity is (0 , 0) ...
-e-⨅Z₂,Z₃ : Famᴼ.ε 0F ≡ 0F
-e-⨅Z₂,Z₃ = Fam.e-pointwise 0F
+e-⨅Z₂,Z₃ : Famᴼ.ε 0F ≡ 0F × Famᴼ.ε 1F ≡ 0F
+e-⨅Z₂,Z₃ = Fam.e-pointwise 0F , Fam.e-pointwise 1F
 
 -- ... and the inverse of (1 , 2) is (1 , 1), pointwise.
-inv-⨅Z₂,Z₃ : (x₁₂ Famᴼ.⁻¹) 1F ≡ 1F
-inv-⨅Z₂,Z₃ = Fam.inv-pointwise x₁₂ 1F
+inv-⨅Z₂,Z₃ : (x₁₂ Famᴼ.⁻¹) 0F ≡ 1F × (x₁₂ Famᴼ.⁻¹) 1F ≡ 1F
+inv-⨅Z₂,Z₃ = Fam.inv-pointwise x₁₂ 0F , Fam.inv-pointwise x₁₂ 1F
 
 -- The projections of (1 , 2), and the inclusion of 2 at 1, (0 , 2).
 coordinates-⨅Z₂,Z₃ :  proj₁ (Fam.π 1F) ⟨$⟩ x₁₂ ≡ 2F ×
@@ -371,8 +374,9 @@ coordinates-⨅Z₂,Z₃ = refl , refl , refl
 ∣factor∣-⨅Z₂,Z₃ = refl , refl
 
 -- ... and by the lemma.
-∣factor∣-⨅Z₂,Z₃′ : Famˢ.∣ Fam.factor 1F ∣ ≡ order z3
-∣factor∣-⨅Z₂,Z₃′ = Fam.∣factor∣≡∣G∣ 1F
+∣factor∣-⨅Z₂,Z₃′ :  Famˢ.∣ Fam.factor 0F ∣ ≡ order z2 ×
+                    Famˢ.∣ Fam.factor 1F ∣ ≡ order z3
+∣factor∣-⨅Z₂,Z₃′ = Fam.∣factor∣≡∣G∣ 0F , Fam.∣factor∣≡∣G∣ 1F
 
 -- The bijection of the factor at 1 with ℤ/3, and the isomorphism, read and
 -- write the coordinate at 1.
