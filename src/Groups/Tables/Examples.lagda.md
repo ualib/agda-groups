@@ -12,16 +12,17 @@ This is the `Groups.Tables.Examples` module of the agda-groups library.
 
 It evaluates the constructions of `Groups.Tables.Basic`,
 `Groups.Tables.TableGroup`, `Groups.Tables.Cyclic` and
-`Groups.Tables.Retabulation`: the orders of the Agda Universal Algebra
-Library's example groups as finite groups (`Groups.Examples.Small`); S₃
-built by that library's `TableGroupBuilder` from its action on three
-points, with the rotations A₃ as a Boolean subgroup; the cyclic groups
-ℤ/n, against that library's tables of ℤ/3 and ℤ/6; multiplication modulo
-n, at n = 7, 6 and 1; and A₃ inside S₃, re-tabulated, which is ℤ/3 table
-for table.  Each check is a named
-definition proved by `refl`, so that Agda computes both sides while it
-checks the module and `--profile=definitions` reports the time of each; a
-decision is checked by its Boolean, `does`.
+`Groups.Tables.Retabulation`: the orders of the Agda Universal Algebra Library's
+example groups as finite groups (`Groups.Examples.Small`); `S₃` built by that
+library's `TableGroupBuilder` from its action on three points, with the
+rotations `A₃` as a Boolean subgroup; the cyclic groups `ℤ/n`, against that
+library's tables of `ℤ/3` and `ℤ/6`; multiplication modulo `n`, at `n` equal to
+7, 6 and 1; and `A₃` inside `S₃`, re-tabulated, which is `ℤ/3` table for table.
+Each value is a named definition proved by `refl`, so that Agda computes both
+sides while it checks the module and `--profile=definitions` reports the time of
+each; a decision is checked by its Boolean, `does`.  The laws of multiplication
+modulo `n` are applied at numerals as well, beside the values of their two
+sides.
 
 <!--
 ```agda
@@ -34,8 +35,9 @@ open import Data.Bool.Base              using  ( Bool ; true ; false )
 open import Data.Fin.Base               using  ( Fin )
 open import Data.Fin.Patterns           using  ( 0F ; 1F ; 2F ; 3F ; 4F ; 5F
                                                ; 6F )
-open import Data.List.Base              using  ( [] ; _∷_ )
+open import Data.List.Base              using  ( List ; [] ; _∷_ )
 open import Data.Nat.Base               using  ( _*_ ; _%_ ; nonZero )
+open import Data.Product.Base           using  ( _×_ ; _,_ )
 open import Data.Vec.Base               using  ( Vec ; lookup ; tabulate )
                                         renaming ( [] to []ᵛ
                                                  ; _∷_ to infixr 5 _∷ᵛ_ )
@@ -74,7 +76,9 @@ open import Groups.Tables.Cyclic                using  ( ℤ/_ ; _+ₘ_ ; -ₘ_ 
                                                        ; %-*ʳ ; *ₘ-assoc
                                                        ; *ₘ-comm ; *ₘ-distribˡ
                                                        ; *ₘ-distribʳ ; *ₘ-zeroˡ
-                                                       ; *ₘ-identityˡ )
+                                                       ; *ₘ-identityˡ
+                                                       ; *ₘ-identityʳ
+                                                       ; toℕ≡0⇒≡0ₘ )
 open import Groups.Tables.Retabulation          using  ( module Retabulation )
 open import Groups.Tables.TableGroup            using  ( module TableGroup )
 
@@ -247,9 +251,10 @@ module Cyclic where
 #### Multiplication modulo n
 
 The table of multiplication modulo 7, in which every row but that of 0
-is a permutation of 0, ..., 6, since 7 is prime; in ℤ/6, where 6 is not,
-2 · 3 = 0.  The laws of the product are applied at 3, 4 and 5 modulo 7,
-and the identity law at n = 1 as well, where 1 = 0.
+is a permutation of `0, ..., 6`, since 7 is prime; in `ℤ/6`, where 6 is
+not, `2 · 3 = 0`.  At 3, 4 and 5 modulo 7 the two sides of each law of the
+product are computed (`sides₇`), and then the law is applied; and so is the
+identity law at `n = 1`, where `1 = 0`.
 
 ```agda
 module Multiplication where
@@ -269,6 +274,12 @@ module Multiplication where
   zero-divisors₆ : _*ₘ_ {6} 2F 3F ≡ 0F
   zero-divisors₆ = refl
 
+  -- The remainder of 40 modulo 7 is 5, and so it is with 10 reduced first,
+  -- on the left and on the right.
+  remainders₇ :  (10 * 4) % 7 ∷ (10 % 7 * 4) % 7 ∷ (4 * (10 % 7)) % 7 ∷ []
+              ≡  5 ∷ 5 ∷ 5 ∷ []
+  remainders₇ = refl
+
   -- The remainder of 10 modulo 7 may be taken inside 10 · 4 ...
   %-*ˡ-10-4 : (10 % 7 * 4) % 7 ≡ (10 * 4) % 7
   %-*ˡ-10-4 = %-*ˡ {7} 10 4
@@ -283,6 +294,20 @@ module Multiplication where
     a = 3F
     b = 4F
     c = 5F
+
+    -- The two sides of each law below.
+    sides : List (Fin 7 × Fin 7)
+    sides =  ((a *ₘ b) *ₘ c , a *ₘ (b *ₘ c))
+          ∷  (a *ₘ b , b *ₘ a)
+          ∷  (a *ₘ (b +ₘ c) , a *ₘ b +ₘ a *ₘ c)
+          ∷  ((b +ₘ c) *ₘ a , b *ₘ a +ₘ c *ₘ a)
+          ∷  (0ₘ *ₘ a , 0ₘ) ∷ (1ₘ *ₘ a , a) ∷ (a *ₘ 1ₘ , a) ∷ []
+
+  -- Computed: (3 · 4) · 5 and 3 · (4 · 5) are 4, 3 · 4 and 4 · 3 are 5, and
+  -- so on.
+  sides₇ : sides ≡  (4F , 4F) ∷ (5F , 5F) ∷ (6F , 6F) ∷ (6F , 6F)
+                 ∷  (0F , 0F) ∷ (3F , 3F) ∷ (3F , 3F) ∷ []
+  sides₇ = refl
 
   -- (3 · 4) · 5 = 3 · (4 · 5) ...
   assoc₇ : (a *ₘ b) *ₘ c ≡ a *ₘ (b *ₘ c)
@@ -304,11 +329,23 @@ module Multiplication where
   zeroˡ₇ : 0ₘ *ₘ a ≡ 0ₘ
   zeroˡ₇ = *ₘ-zeroˡ a
 
-  -- ... and 1 · 3 = 3.
+  -- ... 1 · 3 = 3 ...
   identityˡ₇ : 1ₘ *ₘ a ≡ a
   identityˡ₇ = *ₘ-identityˡ a
 
-  -- In ℤ/1, where 1 = 0, 1 · 0 = 0.
+  -- ... and 3 · 1 = 3.
+  identityʳ₇ : a *ₘ 1ₘ ≡ a
+  identityʳ₇ = *ₘ-identityʳ a
+
+  -- The element of Fin 7 with the value 0 is 0.
+  zero₇ : 0F ≡ 0ₘ {7}
+  zero₇ = toℕ≡0⇒≡0ₘ 0F refl
+
+  -- In ℤ/1, 1 = 0 and 1 · 0 = 0 ...
+  sides₁ : 1ₘ {1} ∷ 1ₘ {1} *ₘ 0F ∷ [] ≡ 0F ∷ 0F ∷ []
+  sides₁ = refl
+
+  -- ... which is the identity law at n = 1.
   identityˡ₁ : 1ₘ *ₘ 0F ≡ 0F
   identityˡ₁ = *ₘ-identityˡ {1} 0F
 ```

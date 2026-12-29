@@ -13,17 +13,17 @@ library.
 
 It evaluates `Groups.Arithmetic.Basic`, `Groups.Tables.Units`,
 `Groups.Tables.PrimeFieldUnits` and `Groups.Arithmetic.Fermat`: the prime
-divisors of 91 and of 12 that the
-proofs find; the identity for 2⁵ − 1 and the divisor 2² − 1 of 2⁶ − 1;
-the order of 2 modulo 7, given and found by the search; the group of
-units U(ℤ/7), of order 6, with the residues and products of its elements, the
-inverse of 3, which Bézout's identity gives, the group laws at 3 and 4,
-and the powers of 3, which run through U(ℤ/7); Fermat's little theorem
-for 7, with the orders of 3 and 2 modulo 7, and the order of 3 modulo 7
-as the order of [3] in U(ℤ/7); and the isomorphism of U(ℤ/7) with the
-units of the field ℤ/7, at its six elements and at products of them.
-Each evaluation is a named definition proved by `refl`, so that
-`--profile=definitions` reports its time.
+divisors of 91 and of 12 that the proofs find; the identity for `2⁵ − 1` and the
+divisor `2² − 1` of `2⁶ − 1`; the order of 2 modulo 7, given and found by the
+search; the group of units `U(ℤ/7)`, of order 6, with the residues and products
+of its elements, the inverse of 3, which Bézout's identity gives, the group laws
+at 3 and 4, and the powers of 3, which run through `U(ℤ/7)`; Fermat's little
+theorem for 7, with the orders of 3 and 2 modulo 7, and the order of 3 modulo 7
+as the order of `[3]` in `U(ℤ/7)`; and the isomorphism of `U(ℤ/7)` with the
+units of the field `ℤ/7`, at its six elements and at products of them.  Each is
+a named definition, so that `--profile=definitions` reports its time: a value is
+proved by `refl`, or by the lemma that gives it, and the theorems and the laws
+are applied at numerals.
 
 <!--
 ```agda
@@ -47,6 +47,7 @@ open import Relation.Binary.PropositionalEquality
 open import Relation.Nullary.Decidable  using  ( from-yes ; from-no )
 
 -- Imports from agda-algebras --------------------------------------------------
+open import Setoid.Homomorphisms.Basic         using  ( IsHom )
 open import Setoid.Homomorphisms.Isomorphisms  using  ( _≅_ )
 
 -- Imports from agda-groups ----------------------------------------------------
@@ -66,8 +67,10 @@ open import Groups.Tables.Basic       using  ( FinGroup )
 open import Groups.Tables.Cyclic      using  ( _*ₘ_ )
 open import Groups.Tables.PrimeFieldUnits
                                       using  ( toUnit ; fromUnit ; toℕ-toUnit
-                                             ; residue-fromUnit ; toUnit-∙
+                                             ; residue-fromUnit ; toUnitᶠ
+                                             ; fromUnitᶠ ; toUnit-∙
                                              ; toUnit-fromUnit ; fromUnit-toUnit
+                                             ; toUnit-isHom ; fromUnit-isHom
                                              ; U≅units )
 open import Groups.Tables.Units       using  ( module Units )
 
@@ -140,7 +143,8 @@ ord₇2-unique o = order-unique o ord₇2
 <!--
 ```agda
 open Units prime[7] using  ( residue ; residue<p ; p∤residue
-                           ; residue-injective ; fromResidue
+                           ; residue-injective ; residueₘ ; toℕ-residueₘ
+                           ; residueₘ-injective ; residueₘ-·ᵤ ; fromResidue
                            ; residue-fromResidue ; [_]ᵤ ; residue-[]ᵤ ; _·ᵤ_
                            ; residue-·ᵤ ; 1ᵤ ; residue-1ᵤ ; ∃inverse ; _⁻¹ᵤ
                            ; ·ᵤ-assoc ; ·ᵤ-comm ; ·ᵤ-identityˡ ; ·ᵤ-identityʳ
@@ -172,6 +176,18 @@ residue-[3] = residue-[]ᵤ 3 (from-no (7 ∣? 3))
 [10]≡[3] : [ 10 ]ᵤ (from-no (7 ∣? 10)) ≡ [3]
 [10]≡[3] = residue-injective refl
 
+-- In Fin 7 the residue of [3] is 3 ...
+residueₘ-[3] : residueₘ [3] ≡ 3F
+residueₘ-[3] = refl
+
+-- ... of value 3 ...
+toℕ-residueₘ-[3] : toℕ (residueₘ [3]) ≡ 3
+toℕ-residueₘ-[3] = toℕ-residueₘ [3]
+
+-- ... which determines the element too.
+[10]≡[3]ₘ : [ 10 ]ᵤ (from-no (7 ∣? 10)) ≡ [3]
+[10]≡[3]ₘ = residueₘ-injective refl
+
 -- The element of residue 4 ...
 [4] : Fin (7 ∸ 1)
 [4] = fromResidue 4 z<s (from-yes (4 <? 7))
@@ -191,6 +207,10 @@ residue-[4]<7 = residue<p [4]
 -- The residue of the product of 3 and 4 is 12 % 7 = 5 ...
 residue-3·4 : residue ([3] ·ᵤ [4]) ≡ 5
 residue-3·4 = residue-·ᵤ [3] [4]
+
+-- ... which is 3 · 4 modulo 7, the product in Fin 7 ...
+residueₘ-3·4 : residueₘ ([3] ·ᵤ [4]) ≡ 3F *ₘ 4F
+residueₘ-3·4 = residueₘ-·ᵤ [3] [4]
 
 -- ... and the residue of 1 is 1.
 residue-1 : residue 1ᵤ ≡ 1
@@ -268,9 +288,9 @@ ord[3]≡6 = order-unique ord[3] (∃order prime[7] (from-no (7 ∣? 3)) .proj�
 
 #### U(ℤ/7) and the units of the field ℤ/7
 
-The element i of U(ℤ/7) goes to the element i + 1 of the field ℤ/7, so
-[3] goes to 3, and [3] [3], whose residue is 9 % 7 = 2, goes to 2, the
-product of 3 and 3 in the field.
+The element `i` of `U(ℤ/7)` goes to the element `i + 1` of the field
+`ℤ/7`, so `[3]` goes to 3, and `[3] [3]`, whose residue is `9 % 7 = 2`,
+goes to 2, the product of 3 and 3 in the field.
 
 ```agda
 private
@@ -323,4 +343,23 @@ toUnit-fromUnit-5 = toUnit-fromUnit prime[7] 5ᶠ
 -- U(ℤ/7) is isomorphic to the multiplicative group of the field ℤ/7.
 U₇≅units : FiniteGroup.algebra U ≅ FiniteGroup.algebra (FinField.units 𝔽₇)
 U₇≅units = U≅units prime[7]
+
+-- Its two maps are i ↦ i + 1 ...
+U₇≅units-to : proj₁ (_≅_.to U₇≅units) ≡ toUnitᶠ prime[7]
+U₇≅units-to = refl
+
+-- ... and x ↦ x − 1 ...
+U₇≅units-from : proj₁ (_≅_.from U₇≅units) ≡ fromUnitᶠ prime[7]
+U₇≅units-from = refl
+
+-- ... the first a homomorphism ...
+toUnit₇-isHom : IsHom  (FiniteGroup.algebra U)
+                       (FiniteGroup.algebra (FinField.units 𝔽₇))
+                       (toUnitᶠ prime[7])
+toUnit₇-isHom = toUnit-isHom prime[7]
+
+-- ... and so the second.
+fromUnit₇-isHom : IsHom  (FiniteGroup.algebra (FinField.units 𝔽₇))
+                         (FiniteGroup.algebra U) (fromUnitᶠ prime[7])
+fromUnit₇-isHom = fromUnit-isHom prime[7]
 ```
