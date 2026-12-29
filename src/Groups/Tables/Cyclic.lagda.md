@@ -20,13 +20,12 @@ Aschbacher, § 1, a group is cyclic when one element generates it, and,
 after (1.10), the integers modulo n form the unique cyclic group of order
 n, up to isomorphism.)  Cauchy's theorem (M4-2) acts with ℤ/p.
 
-`Fin n` has a product as well, multiplication modulo n: the product of a
-and b is the remainder of a b on division by n.  The module defines it
-beside the addition and proves of the two the laws of a commutative ring,
-for every n ≥ 1.  For a prime p, `Fields.PrimeField` builds the field ℤ/p
-from them, and `Groups.Tables.Units` proves the laws of the group of units
-U(ℤ/p) by the same two rules for the remainder of a product, `%-*ˡ` and
-`%-*ʳ`.
+`Fin n` has a product as well, multiplication modulo `n`: the product of `a` and
+`b` is the remainder of `a b` on division by `n`.  The module defines it beside
+the addition and proves of the two the laws of a commutative ring, for every
+`n ≥ 1`.  For a prime `p`, `Fields.PrimeField` builds the field `ℤ/p` from them,
+and `Groups.Tables.Units` the group of units `U(ℤ/p)`, whose product is this
+one.
 
 The hypothesis n ≥ 1 is agda-stdlib's instance `NonZero n`, the one its
 division and remainder take, and which its primes supply.
@@ -131,6 +130,10 @@ the values of the two sides modulo n.
   toℕ-0ₘ : toℕ 0ₘ ≡ 0
   toℕ-0ₘ = trans (toℕ-mod 0) 0%n
 
+  -- Only zero has the value 0.
+  toℕ≡0⇒≡0ₘ : (a : Fin n) → toℕ a ≡ 0 → a ≡ 0ₘ
+  toℕ≡0⇒≡0ₘ a e = toℕ-injective (trans e (sym toℕ-0ₘ))
+
   -- Addition is associative ...
   +ₘ-assoc : ∀ a b c → (a +ₘ b) +ₘ c ≡ a +ₘ (b +ₘ c)
   +ₘ-assoc a b c = mod-≡ (begin
@@ -175,12 +178,12 @@ the values of the two sides modulo n.
 
 #### Multiplication modulo n
 
-The product of a and b is the remainder of the product of their values,
-and a remainder may be taken inside a product or outside it.  With the
-laws of addition above, the laws proved here are those of a commutative
-ring: the product is associative and commutative, it distributes over
-addition, and 1 is an identity for it.  They hold for every n ≥ 1; for
-n = 1, where 1 = 0, the ring has one element.
+The product of `a` and `b` is the remainder of the product of their values, and
+a remainder may be taken inside a product or outside it.  With the laws of
+addition above, the laws proved here are those of a commutative ring: the
+product is associative and commutative, it distributes over addition, and 1 is
+an identity for it.  They hold for every `n ≥ 1`; for `n = 1`, where `1 = 0`,
+the ring has one element.
 
 ```agda
 module _ {n : ℕ} .{{_ : NonZero n}} where
@@ -251,7 +254,7 @@ module _ {n : ℕ} .{{_ : NonZero n}} where
   *ₘ-zeroˡ : ∀ a → 0ₘ *ₘ a ≡ 0ₘ
   *ₘ-zeroˡ a = mod-≡ (cong (λ z → (z * toℕ a) % n) toℕ-0ₘ)
 
-  -- One is an identity for the product, on the left.
+  -- One is an identity for the product, on the left ...
   *ₘ-identityˡ : ∀ a → 1ₘ *ₘ a ≡ a
   *ₘ-identityˡ a = toℕ-injective (begin
     toℕ (1ₘ *ₘ a)               ≡⟨ toℕ-mod (toℕ (1ₘ {n}) * toℕ a) ⟩
@@ -260,6 +263,10 @@ module _ {n : ℕ} .{{_ : NonZero n}} where
     (1 * toℕ a) % n             ≡⟨ cong (_% n) (*-identityˡ (toℕ a)) ⟩
     toℕ a % n                   ≡⟨ toℕ-% a ⟩
     toℕ a                       ∎)
+
+  -- ... and on the right.
+  *ₘ-identityʳ : ∀ a → a *ₘ 1ₘ ≡ a
+  *ₘ-identityʳ a = trans (*ₘ-comm a 1ₘ) (*ₘ-identityˡ a)
 ```
 
 #### The group ℤ/n

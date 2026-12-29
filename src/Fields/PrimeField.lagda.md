@@ -16,9 +16,9 @@ VI.6(i): "If p is a prime, then ℤ_p = ℤ/(p) is a field"; Hungerford, p.
 Exercise I.1.7 reads "If p is prime, then the nonzero elements of ℤ_p
 form a group of order p − 1 under multiplication").  Here the field is
 `Fin p` with the operations of `Groups.Tables.Cyclic`: addition, negation
-and multiplication modulo p, whose laws, those of a commutative ring, are
-proved there modulo every n ≥ 1.  What is left for a prime p is that
-0 ≠ 1 and that every nonzero element has an inverse.
+and multiplication modulo `p`, whose laws, those of a commutative ring,
+are proved there modulo every `n ≥ 1`.  What is left for a prime `p` is
+that `0 ≠ 1` and that every nonzero element has an inverse.
 
 The inverse of a is found by a search, the first x with x a = 1, and the
 search succeeds when a ≠ 0, which is where p is prime: the map x ↦ x a
@@ -28,13 +28,12 @@ a, so x = y as both values are below p; and a one-to-one map of `Fin p`
 to itself is onto (`Groups.Finite.Setoid`'s `injective⇒onto-Fin`), so some
 x has x a = 1.
 
-The field's multiplicative group, `FinField.units (primeField p pr)`, is
-the group of units U(ℤ/p), on the nonzero elements of `Fin p`; it is the
-one the general linear groups use, as F^× (`Groups.Linear.SL`).
-`Groups.Tables.Units` builds U(ℤ/p) too, on `Fin (p − 1)`, with the
-inverse from Bézout's identity, for Fermat's little theorem.  The two
-are isomorphic, by i ↦ i + 1 (`Groups.Tables.PrimeFieldUnits`'
-`U≅units`).
+The field's multiplicative group, `FinField.units (primeField p pr)`, is the
+group of units `U(ℤ/p)`, on the nonzero elements of `Fin p`; it is the one the
+general linear groups use, as `F^×` (`Groups.Linear.SL`).  `Groups.Tables.Units`
+builds `U(ℤ/p)` too, on `Fin (p − 1)`, with the inverse from Bézout's identity,
+for Fermat's little theorem.  The two are isomorphic, by
+`i ↦ i + 1` (`U≅units` of `Groups.Tables.PrimeFieldUnits`).
 
 <!--
 ```agda
@@ -45,7 +44,7 @@ module Fields.PrimeField where
 -- Imports from agda-stdlib ----------------------------------------------------
 open import Data.Empty                  using  ( ⊥-elim )
 open import Data.Fin.Base               using  ( Fin ; toℕ )
-open import Data.Fin.Properties         using  ( toℕ-injective ; toℕ<n ; any? )
+open import Data.Fin.Properties         using  ( toℕ<n ; any? )
                                         renaming ( _≟_ to _≟ᶠ_ )
 open import Data.Nat.Base               using  ( ℕ ; zero ; suc ; _*_ ; _%_
                                                ; _<_ ; NonZero
@@ -68,7 +67,8 @@ open import Relation.Nullary.Negation   using  ( contradiction )
 open import Fields.Basic          using  ( FinField )
 open import Groups.Finite.Setoid  using  ( injective⇒onto-Fin )
 open import Groups.Tables.Cyclic  using  ( _+ₘ_ ; -ₘ_ ; 0ₘ ; 1ₘ ; toℕ-mod
-                                         ; toℕ-0ₘ ; +ₘ-assoc ; +ₘ-comm
+                                         ; toℕ-0ₘ ; toℕ≡0⇒≡0ₘ
+                                         ; +ₘ-assoc ; +ₘ-comm
                                          ; +ₘ-identityˡ ; +ₘ-identityʳ
                                          ; +ₘ-inverseˡ ; +ₘ-inverseʳ
                                          ; _*ₘ_ ; *ₘ-assoc ; *ₘ-comm
@@ -81,7 +81,7 @@ open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; step-≡-⟨ ; _∎ )
 
 #### The prime field
 
-For a prime p, 1 has the value 1, since p ≥ 2, so 0 ≠ 1.
+For a prime `p`, 1 has the value 1, since `p ≥ 2`, so `0 ≠ 1`.
 
 ```agda
 module _ (p : ℕ) (pr : Prime p) where
@@ -114,10 +114,6 @@ by Euclid's lemma.
     ∣⇒0 : ∀ {m} → m < p → p ∣ m → m ≡ 0
     ∣⇒0 {zero}   _    _    = refl
     ∣⇒0 {suc m}  m<p  p∣m  = contradiction (∣⇒≤ p∣m) (<⇒≱ m<p)
-
-    -- An element with value 0 is 0.
-    toℕ≡0⇒≡0ₘ : (a : Fin p) → toℕ a ≡ 0 → a ≡ 0ₘ
-    toℕ≡0⇒≡0ₘ a e = toℕ-injective (trans e (sym toℕ-0ₘ))
 
     -- If x a = y a, then (x − y) a = 0.
     difference : (a x y : Fin p) → x *ₘ a ≡ y *ₘ a → (x +ₘ -ₘ y) *ₘ a ≡ 0ₘ

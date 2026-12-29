@@ -16,9 +16,10 @@ order p − 1 (Rotman, the proof of 2.14, which writes U(ℤ_p)).  The module
 builds it as a group on `Fin (p − 1)` (`Groups.Tables.Basic`), whose
 element i stands for the residue i + 1, as follows:
 
-+  **The product** of two residues x and y is the remainder of x y on
-   division by p, which is not 0: p divides neither x nor y, so it does
-   not divide x y, by Euclid's lemma (agda-stdlib's `euclidsLemma`).
++  **The product** is multiplication modulo `p` on `Fin p`, `_*ₘ_`
+   (`Groups.Tables.Cyclic`), of the two residues `x` and `y`.  It is not
+   0: `p` divides neither `x` nor `y`, so it does not divide `x y`, by
+   Euclid's lemma (agda-stdlib's `euclidsLemma`).
 +  **The inverse** of a residue x comes from Bézout's identity: p does
    not divide x, so x is prime to p (`Groups.Sylow.PrimePowers`'
    `∤⇒coprime`), and agda-stdlib's `coprime-Bézout` gives numbers u and
@@ -26,8 +27,9 @@ element i stands for the residue i + 1, as follows:
    1 + u x = v p, so that (p − 1) u is one, since
    (p − 1) u x + v p = 1 + u x p.
 +  **The group laws** are proved by comparing residues, which determine
-   the elements, as `Groups.Tables.Cyclic` proves the laws of ℤ/n, and by
-   its rules for the remainder of a product.
+   the elements.  Associativity, commutativity and the identity law are
+   those of `_*ₘ_`, which `Groups.Tables.Cyclic` proves modulo every
+   `n ≥ 1`.
 
 The class [a] of a number a that p does not divide is the element whose
 residue is the remainder of a, and the residue of its power [a]ᵏ is the
@@ -35,11 +37,12 @@ remainder of aᵏ.  So the theorem g^|G| = 1 for the element [a] of U(ℤ/p)
 says that aᵖ⁻¹ leaves the remainder 1, which is Fermat's little theorem
 (`Groups.Arithmetic.Fermat`).
 
-The field ℤ/p of `Fields.PrimeField` has U(ℤ/p) as its multiplicative
+The field `ℤ/p` of `Fields.PrimeField` has `U(ℤ/p)` as its multiplicative
 group too, `FinField.units (primeField p pr)`, on the nonzero elements of
-`Fin p`, which the general linear groups use.  This one, on `Fin (p −
-1)`, is the one the arithmetic of `Groups.Arithmetic` uses.  The two are
-isomorphic, by i ↦ i + 1 (`Groups.Tables.PrimeFieldUnits`' `U≅units`).
+`Fin p`, which the general linear groups use.  This one, on `Fin (p − 1)`,
+is the one the arithmetic of `Groups.Arithmetic` uses.  Its product is the
+field's, read through `i ↦ i + 1`, and that map is an isomorphism of the
+two groups (`Groups.Tables.PrimeFieldUnits`' `U≅units`).
 
 <!--
 ```agda
@@ -67,8 +70,7 @@ open import Data.Nat.Primality          using  ( Prime ; euclidsLemma
                                                ; prime⇒nonTrivial )
 open import Data.Nat.Properties         using  ( suc-pred ; suc-injective ; <⇒≱
                                                ; +-comm ; +-suc ; *-comm
-                                               ; *-assoc ; *-suc
-                                               ; *-identityˡ )
+                                               ; *-assoc ; *-suc )
 open import Data.Product.Base           using  ( _,_ ; proj₁ ; proj₂
                                                ; ∃-syntax )
 open import Data.Sum.Base               using  ( inj₁ ; inj₂ )
@@ -85,7 +87,9 @@ open import Groups.Finite.Group       using  ( FiniteGroup )
 open import Groups.Subgroups.Notions  using  ( module Notions )
 open import Groups.Sylow.PrimePowers  using  ( ∤⇒coprime )
 open import Groups.Tables.Basic       using  ( FinGroup ; fromEqs )
-open import Groups.Tables.Cyclic      using  ( %-*ˡ ; %-*ʳ )
+open import Groups.Tables.Cyclic      using  ( _*ₘ_ ; 1ₘ ; toℕ-mod ; %-*ˡ
+                                             ; *ₘ-assoc ; *ₘ-comm
+                                             ; *ₘ-identityˡ )
 
 open Bézout.Identity using ( +- ; -+ )
 open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; step-≡-⟨ ; _∎ )
@@ -121,7 +125,13 @@ module Units {p : ℕ} (pr : Prime p) where
 
 The element i of `Fin (p − 1)` is the residue i + 1, which lies between
 1 and p − 1, so p does not divide it; and a number x with 0 < x < p is
-the residue of one element.
+the residue of one element.  `fromResidue` gives that element.  The proofs
+of `0 < x` and `x < p` are **irrelevant** arguments of it (a dot before the
+type), as the proof is that agda-stdlib's `fromℕ<` takes: the element does
+not depend on them, so Agda does not compare them when it compares two
+elements.  An element that is a product of products would otherwise carry a
+proof about each, and comparing two such elements in a subgroup would take
+seconds (ADR 0003, § 2).
 
 ```agda
   -- The residue of an element: i in Fin (p − 1) is the residue i + 1.
@@ -141,16 +151,34 @@ the residue of one element.
   residue-injective = toℕ-injective ∘ suc-injective
 
   -- The element whose residue is x, for 0 < x < p.
-  fromResidue : (x : ℕ) → 0 < x → x < p → Fin (p ∸ 1)
+  fromResidue : (x : ℕ) → .(0 < x) → .(x < p) → Fin (p ∸ 1)
   fromResidue zero    ()  _
   fromResidue (suc y) _   y<p =
     fromℕ< (s<s⁻¹ (subst (suc y <_) (sym (suc-pred p)) y<p))
 
   -- Its residue is x.
-  residue-fromResidue : ∀ x (0<x : 0 < x) (x<p : x < p)
+  residue-fromResidue : ∀ x .(0<x : 0 < x) .(x<p : x < p)
     → residue (fromResidue x 0<x x<p) ≡ x
   residue-fromResidue zero     ()  _
   residue-fromResidue (suc y)  _   y<p = cong suc (toℕ-fromℕ< _)
+```
+
+The residue is an element of `Fin p` as well, `residueₘ i`, whose value is
+`i + 1`: this is the map `i ↦ i + 1` from `U(ℤ/p)` to the field `ℤ/p`.
+
+```agda
+  -- The residue of an element, in Fin p.
+  residueₘ : Fin (p ∸ 1) → Fin p
+  residueₘ i = fromℕ< (residue<p i)
+
+  -- Its value is the residue ...
+  toℕ-residueₘ : ∀ i → toℕ (residueₘ i) ≡ residue i
+  toℕ-residueₘ i = toℕ-fromℕ< (residue<p i)
+
+  -- ... so it determines the element too.
+  residueₘ-injective : ∀ {i j} → residueₘ i ≡ residueₘ j → i ≡ j
+  residueₘ-injective {i} {j} e = residue-injective
+    (trans (sym (toℕ-residueₘ i)) (trans (cong toℕ e) (toℕ-residueₘ j)))
 ```
 
 The class [a] of a number a that p does not divide is the element whose
@@ -179,8 +207,10 @@ residue is the remainder of a, which is not 0.
 
 #### The operations
 
-The product of two elements is the class of the product of their
-residues, which p does not divide, by Euclid's lemma.
+The product of two elements is the element whose residue is the product
+modulo `p` of their residues, `_*ₘ_` on `Fin p`.  Its value is the
+remainder of the product of the two numbers, which is not 0, since `p` does
+not divide that product, by Euclid's lemma.
 
 <!--
 ```agda
@@ -193,16 +223,43 @@ residues, which p does not divide, by Euclid's lemma.
 ```
 -->
 
+<!--
+```agda
+  private
+    -- The value of the product modulo p of two residues ...
+    toℕ-*ₘ : ∀ x y
+      → toℕ (residueₘ x *ₘ residueₘ y) ≡ (residue x * residue y) % p
+    toℕ-*ₘ x y = trans
+      (toℕ-mod (toℕ (residueₘ x) * toℕ (residueₘ y)))
+      (cong₂ (λ u v → (u * v) % p) (toℕ-residueₘ x) (toℕ-residueₘ y))
+
+    -- ... is positive.
+    0<*ₘ : ∀ x y → 0 < toℕ (residueₘ x *ₘ residueₘ y)
+    0<*ₘ x y = subst  (0 <_) (sym (toℕ-*ₘ x y))
+                      (0<% (∤* (p∤residue x) (p∤residue y)))
+```
+-->
+
 ```agda
   infixl 7 _·ᵤ_
 
   -- Multiplication modulo p.
   _·ᵤ_ : Fin (p ∸ 1) → Fin (p ∸ 1) → Fin (p ∸ 1)
-  x ·ᵤ y = [ residue x * residue y ]ᵤ (∤* (p∤residue x) (p∤residue y))
+  x ·ᵤ y = fromResidue (toℕ z) (0<*ₘ x y) (toℕ<n z)
+    where
+    z = residueₘ x *ₘ residueₘ y
 
-  -- The residue of a product is the remainder of the product of residues.
+  -- The residue of a product is the product modulo p of the residues ...
+  residueₘ-·ᵤ : ∀ x y → residueₘ (x ·ᵤ y) ≡ residueₘ x *ₘ residueₘ y
+  residueₘ-·ᵤ x y = toℕ-injective (trans (toℕ-residueₘ (x ·ᵤ y))
+    (residue-fromResidue (toℕ z) (0<*ₘ x y) (toℕ<n z)))
+    where
+    z = residueₘ x *ₘ residueₘ y
+
+  -- ... the remainder of the product of the two numbers.
   residue-·ᵤ : ∀ x y → residue (x ·ᵤ y) ≡ (residue x * residue y) % p
-  residue-·ᵤ x y = residue-[]ᵤ _ _
+  residue-·ᵤ x y = trans  (sym (toℕ-residueₘ (x ·ᵤ y)))
+                          (trans (cong toℕ (residueₘ-·ᵤ x y)) (toℕ-*ₘ x y))
 
   -- The residue 1.
   1ᵤ : Fin (p ∸ 1)
@@ -211,6 +268,12 @@ residues, which p does not divide, by Euclid's lemma.
   -- Its residue is 1.
   residue-1ᵤ : residue 1ᵤ ≡ 1
   residue-1ᵤ = residue-fromResidue 1 z<s 1<p
+
+  private
+    -- In Fin p it is 1.
+    residueₘ-1ᵤ : residueₘ 1ᵤ ≡ 1ₘ
+    residueₘ-1ᵤ = toℕ-injective
+      (trans (toℕ-residueₘ 1ᵤ) (trans residue-1ᵤ (sym (trans (toℕ-mod 1) 1%p))))
 ```
 
 A number m that p does not divide has an inverse u modulo p, with u m
@@ -286,45 +349,37 @@ which p does not divide, since their product leaves the remainder 1.
 
 #### The group U(ℤ/p)
 
-Each law holds of the residues of its two sides, by the rules for
-remainders of products.
+Each law holds of the residues of its two sides, the first three by the
+same law of `_*ₘ_`, and the inverse by the choice of `u`.
 
 ```agda
   -- Multiplication is associative ...
   ·ᵤ-assoc : ∀ x y z → (x ·ᵤ y) ·ᵤ z ≡ x ·ᵤ (y ·ᵤ z)
-  ·ᵤ-assoc x y z = residue-injective (begin
-    residue ((x ·ᵤ y) ·ᵤ z)          ≡⟨ residue-·ᵤ (x ·ᵤ y) z ⟩
-    (residue (x ·ᵤ y) * z′) % p      ≡⟨ cong (λ w → (w * z′) % p)
-                                          (residue-·ᵤ x y) ⟩
-    (((x′ * y′) % p) * z′) % p       ≡⟨ %-*ˡ (x′ * y′) z′ ⟩
-    (x′ * y′ * z′) % p               ≡⟨ cong (_% p) (*-assoc x′ y′ z′) ⟩
-    (x′ * (y′ * z′)) % p             ≡⟨ %-*ʳ x′ (y′ * z′) ⟨
-    (x′ * ((y′ * z′) % p)) % p       ≡⟨ cong (λ w → (x′ * w) % p)
-                                          (residue-·ᵤ y z) ⟨
-    (x′ * residue (y ·ᵤ z)) % p      ≡⟨ residue-·ᵤ x (y ·ᵤ z) ⟨
-    residue (x ·ᵤ (y ·ᵤ z))          ∎)
+  ·ᵤ-assoc x y z = residueₘ-injective (begin
+    residueₘ ((x ·ᵤ y) ·ᵤ z)     ≡⟨ residueₘ-·ᵤ (x ·ᵤ y) z ⟩
+    residueₘ (x ·ᵤ y) *ₘ z′      ≡⟨ cong (_*ₘ z′) (residueₘ-·ᵤ x y) ⟩
+    (x′ *ₘ y′) *ₘ z′             ≡⟨ *ₘ-assoc x′ y′ z′ ⟩
+    x′ *ₘ (y′ *ₘ z′)             ≡⟨ cong (x′ *ₘ_) (residueₘ-·ᵤ y z) ⟨
+    x′ *ₘ residueₘ (y ·ᵤ z)      ≡⟨ residueₘ-·ᵤ x (y ·ᵤ z) ⟨
+    residueₘ (x ·ᵤ (y ·ᵤ z))     ∎)
     where
-    x′ = residue x
-    y′ = residue y
-    z′ = residue z
+    x′ = residueₘ x
+    y′ = residueₘ y
+    z′ = residueₘ z
 
   -- ... and commutative.
   ·ᵤ-comm : ∀ x y → x ·ᵤ y ≡ y ·ᵤ x
-  ·ᵤ-comm x y = residue-injective (begin
-    residue (x ·ᵤ y)                 ≡⟨ residue-·ᵤ x y ⟩
-    (residue x * residue y) % p      ≡⟨ cong (_% p) (*-comm (residue x) _) ⟩
-    (residue y * residue x) % p      ≡⟨ residue-·ᵤ y x ⟨
-    residue (y ·ᵤ x)                 ∎)
+  ·ᵤ-comm x y = residueₘ-injective
+    (trans  (residueₘ-·ᵤ x y)
+            (trans  (*ₘ-comm (residueₘ x) (residueₘ y))
+                    (sym (residueₘ-·ᵤ y x))))
 
   -- 1 is an identity on the left ...
   ·ᵤ-identityˡ : ∀ x → 1ᵤ ·ᵤ x ≡ x
-  ·ᵤ-identityˡ x = residue-injective (begin
-    residue (1ᵤ ·ᵤ x)                ≡⟨ residue-·ᵤ 1ᵤ x ⟩
-    (residue 1ᵤ * residue x) % p     ≡⟨ cong (λ w → (w * residue x) % p)
-                                          residue-1ᵤ ⟩
-    (1 * residue x) % p              ≡⟨ cong (_% p) (*-identityˡ (residue x)) ⟩
-    residue x % p                    ≡⟨ m<n⇒m%n≡m (residue<p x) ⟩
-    residue x                        ∎)
+  ·ᵤ-identityˡ x = residueₘ-injective
+    (trans  (residueₘ-·ᵤ 1ᵤ x)
+            (trans  (cong (_*ₘ residueₘ x) residueₘ-1ᵤ)
+                    (*ₘ-identityˡ (residueₘ x))))
 
   -- ... and on the right.
   ·ᵤ-identityʳ : ∀ x → x ·ᵤ 1ᵤ ≡ x
@@ -335,7 +390,7 @@ remainders of products.
   ·ᵤ-inverseˡ x = residue-injective (begin
     residue (x ⁻¹ᵤ ·ᵤ x)              ≡⟨ residue-·ᵤ (x ⁻¹ᵤ) x ⟩
     (residue (x ⁻¹ᵤ) * residue x) % p ≡⟨ cong (λ w → (w * residue x) % p)
-                                           (residue-[]ᵤ u _) ⟩
+                                           (residue-[]ᵤ u (p∤inverse eq)) ⟩
     ((u % p) * residue x) % p         ≡⟨ %-*ˡ u (residue x) ⟩
     (u * residue x) % p               ≡⟨ eq ⟩
     1                                 ≡⟨ residue-1ᵤ ⟨
