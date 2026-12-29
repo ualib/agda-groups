@@ -10,22 +10,21 @@ author: "the agda-groups development team"
 
 This is the `Groups.Finite.Sum` module of the agda-groups library.
 
-It counts the finite setoids that later modules build: the disjoint union
-and the product of two finite setoids, of sizes m + n and mn; the
-dependent functions on `Fin k` to a family of finite setoids S₀, ...,
-Sₖ₋₁, under pointwise equality, of size |S₀| ⋯ |Sₖ₋₁|, and their constant
-case, the functions from `Fin k` to a finite setoid of size n, of size nᵏ
-(the p-tuples of Cauchy's theorem); the functions from a finite set I, of
-size n^|I|; and the classes of a decidable equivalence relation.  The
-last is the step that Lagrange's theorem, the orbit-stabilizer theorem
-and the class equation share: the classes form a finite setoid, counted
-by their first members,
-and the size of the setoid is the sum of the sizes of its classes, or k
-times the number of classes when each has k elements.  It ends with sums
-modulo p: a sum whose terms outside a decidable set of indices are each
-divisible by p is congruent modulo p to the sum of the terms in the set,
-the step of the count of fixed points; and two decidable sets of indices
-with the same members give the same sums.
+It counts the finite setoids that later modules build: the disjoint union and
+the product of two finite setoids, of sizes `m + n` and `mn`; the dependent
+functions on `Fin k` to a family of finite setoids `S₀`, ..., `Sₖ₋₁`, under
+pointwise equality, of size `|S₀| ⋯ |Sₖ₋₁|`, and their constant case, the
+functions from `Fin k` to a finite setoid of size `n`, of size `nᵏ` (the
+p-tuples of Cauchy's theorem); the functions from a finite set `I`, of size
+`n^|I|`; and the classes of a decidable equivalence relation.  The last is the
+step that Lagrange's theorem, the orbit-stabilizer theorem and the class
+equation share: the classes form a finite setoid, counted by their first
+members, and the size of the setoid is the sum of the sizes of its classes, or
+`k` times the number of classes when each has `k` elements.  It ends with sums
+modulo `p`: a sum whose terms outside a decidable set of indices are each
+divisible by `p` is congruent modulo `p` to the sum of the terms in the set, the
+step of the count of fixed points; and two decidable sets of indices with the
+same members give the same sums.
 
 The sums are agda-stdlib's sums over `Fin n`, from
 `Algebra.Properties.CommutativeMonoid.Sum` on the natural numbers under
@@ -192,18 +191,17 @@ module _ {S : Setoid a ℓ} {T : Setoid b ℓ′} where
 
 #### Dependent functions from `Fin k`
 
-The dependent functions x on `Fin k`, with x i in a setoid Sᵢ, compared
-pointwise, form the setoid `⨅ˢ S`, the domain of the Agda Universal
-Algebra Library's product `⨅` of a family of algebras.  For each Sᵢ
-finite it is finite of size |S₀| ⋯ |Sₖ₋₁|, the product `∏` of the sizes
-(agda-stdlib's `sum` for the monoid of the natural numbers under
-multiplication): there is one function from `Fin 0`, and a function from
-`Fin (suc k)` is its value at `zero` with a function on the rest, so the
-structure is the product's, carried along that bijection.  The size is
-the product of the sizes by the same recursion, since `∏` too splits off
-its first term.  The functions are compared pointwise, so no
-extensionality is needed (agda-stdlib's `^↔→`, for propositional
-equality of functions, takes it as a hypothesis).
+The dependent functions `x` on `Fin k`, with `x i` in a setoid `Sᵢ`, compared
+pointwise, form the setoid `⨅ˢ S`, the domain of the Agda Universal Algebra
+Library's product `⨅` of a family of algebras.  For each `Sᵢ` finite it is
+finite of size `|S₀| ⋯ |Sₖ₋₁|`, the product `∏` of the sizes (agda-stdlib's
+`sum` for the monoid of the natural numbers under multiplication): there is one
+function from `Fin 0`, and a function from `Fin (suc k)` is its value at `zero`
+with a function on the rest, so the structure is the product's, carried along
+that bijection.  The size is the product of the sizes by the same recursion,
+since `∏` too splits off its first term.  The functions are compared pointwise,
+so no extensionality is needed (agda-stdlib's `^↔→`, for propositional equality
+of functions, takes it as a hypothesis).
 
 ```agda
 -- A dependent function from Fin (suc k) is its head and its tail.
@@ -237,15 +235,15 @@ size-⨅ᶠ {k = suc k} F = cong (size (F zero) *_) (size-⨅ᶠ (F ∘ suc))
 
 #### Functions from `Fin k`
 
-The functions from `Fin k` to a setoid S, compared pointwise, form a
-setoid (agda-stdlib's `Data.Vec.Functional`, whose vectors are such
-functions), which is `⨅ˢ` at the constant family, by definition.  So for
-S finite of size n it is the last section's finite setoid at the constant
-family, of size nᵏ, and a function from `Fin (suc k)` is its head and its
-tail by the same bijection.  The power is defined as that constant case
-and not by a recursion of its own, so that one enumeration serves both:
-the power of a finite group and the product of the constant family are
-then one finite group, by definition (`Groups.Products.Powers`).
+The functions from `Fin k` to a setoid `S`, compared pointwise, form a setoid
+(agda-stdlib's `Data.Vec.Functional`, whose vectors are such functions), which
+is `⨅ˢ` at the constant family, by definition.  So for `S` finite of size `n` it
+is the last section's finite setoid at the constant family, of size `nᵏ`, and a
+function from `Fin (suc k)` is its head and its tail by the same bijection.  The
+power is defined as that constant case and not by a recursion of its own, so
+that one enumeration serves both: the power of a finite group and the product of
+the constant family are then one finite group, by definition
+(`Groups.Products.Powers`).
 
 ```agda
 module _ {S : Setoid a ℓ} where
@@ -267,22 +265,21 @@ module _ {S : Setoid a ℓ} where
 
 #### Functions from a finite set
 
-A *finite set* here is a type I with a finite structure E under
-propositional equality, a bijection with `Fin n`.  The functions from I
-to a setoid S, compared pointwise, form the Agda Universal Algebra
-Library's setoid `⨅ˢ (λ _ → S)` (`Setoid.Relations.Continuous`), the
-domain of its power of an algebra by I.  They correspond to the functions
-from `Fin n` through the enumeration of I: v ↦ v ∘ idx and f ↦ f ∘ enum,
-inverse to each other since `enum (idx i) ≡ i` and `idx (enum j) ≡ j`.
-So for S finite of size m they form a finite setoid of size mⁿ, the one
-of the last section carried along that bijection.
+A *finite set* here is a type `I` with a finite structure `E` under
+propositional equality, a bijection with `Fin n`.  The functions from `I` to a
+setoid `S`, compared pointwise, form the Agda Universal Algebra Library's setoid
+`⨅ˢ (λ _ → S)` (`Setoid.Relations.Continuous`), the domain of its power of an
+algebra by `I`.  They correspond to the functions from `Fin n` through the
+enumeration of `I`: `v ↦ v ∘ idx` and `f ↦ f ∘ enum`, inverse to each other
+since `enum (idx i) ≡ i` and `idx (enum j) ≡ j`.  So for `S` finite of size `m`
+they form a finite setoid of size `mⁿ`, the one of the last section carried
+along that bijection.
 
-The equality of I must be `≡` here.  For a setoid whose equality is
-coarser, the setoid `⨅ˢ (λ _ → S)` still holds every function on the
-carrier, those that do not respect that equality included, so it is not
-in bijection with the functions from `Fin n`: over `Fin 2` with every
-two elements equal, a set of size 1, the functions to a setoid of size m
-are m² in number, not m.
+The equality of `I` must be `≡` here.  For a setoid whose equality is coarser,
+the setoid `⨅ˢ (λ _ → S)` still holds every function on the carrier, those that
+do not respect that equality included, so it is not in bijection with the
+functions from `Fin n`: over `Fin 2` with every two elements equal, a set of
+size 1, the functions to a setoid of size `m` are `m²` in number, not `m`.
 
 ```agda
 module _ {S : Setoid a ℓ} {I : Type b} (E : FiniteSetoid (≡.setoid I)) where

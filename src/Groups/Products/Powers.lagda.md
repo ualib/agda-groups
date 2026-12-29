@@ -10,66 +10,61 @@ author: "the agda-groups development team"
 
 This is the `Groups.Products.Powers` module of the agda-groups library.
 
-The **direct product** of a family G₀, ..., Gₖ₋₁ of groups is the set of
-the families x, with x i in Gᵢ, under the product (x y) i = x i y i
-(Aschbacher, § 1; Gorenstein, § 1.2; Isaacs, p. 342; Kurzweil and
-Stellmacher, § 1.6; Rotman, p. 308, for a family indexed by any set).  The **power** Gᵏ is the product of k copies of G,
-the families x : `Fin k` → G, and Gᴵ the families on a set I; an
-elementary abelian p-group of order pⁿ is the power (ℤ/p)ⁿ (Aschbacher,
-§ 1, after (1.12); Rotman, p. 42).  The Agda Universal Algebra Library
-builds each as a group (`⨅ᵍ`, `GroupPower` and `_^ᵍ_`, in
-`Classical.Structures.Group.Power`), the families under the pointwise
-equality.  This module makes each a finite group of this library, with
-an enumeration of the families from `Groups.Finite.Sum`, as follows:
+The **direct product** of a family `G₀`, ..., `Gₖ₋₁` of groups is the set of the
+families `x`, with `x i` in `Gᵢ`, under the product `(x y) i = x i y i`
+(Aschbacher, § 1; Gorenstein, § 1.2; Isaacs, p. 342; Kurzweil and Stellmacher,
+§ 1.6; Rotman, p. 308, for a family indexed by any set).  The **power** `Gᵏ` is
+the product of `k` copies of `G`, the families `x : Fin k → G`, and `Gᴵ` the
+families on a set `I`; an elementary abelian p-group of order `pⁿ` is the power
+`(ℤ/p)ⁿ` (Aschbacher, § 1, after (1.12); Rotman, p. 42).  The Agda Universal
+Algebra Library builds each as a group (`⨅ᵍ`, `GroupPower` and `_^ᵍ_`, in
+`Classical.Structures.Group.Power`), the families under the pointwise equality.
+This module makes each a finite group of this library, with an enumeration of
+the families from `Groups.Finite.Sum`, as follows:
 
 +  **The product of a family**, `⨅ᴳ`, enumerated by `⨅ᶠ`, of order
-   |G₀| ⋯ |Gₖ₋₁| by the recursion that builds it.  The Agda Universal
-   Algebra Library's `⨅ᵍ` takes its factors at one pair of levels, and
-   so does `⨅ᴳ`.
-+  **The power** Gᵏ, `_^ᴳ_`, the Agda Universal Algebra Library's `_^ᵍ_`
-   enumerated by `_^ᶠ_`, of order |G|ᵏ by `size-^ᶠ`.  `_^ᶠ_` is `⨅ᶠ` at
-   the constant family, so the power is the product of the constant
-   family as a finite group, by definition (`^ᴳ≡⨅ᴳ`).
-+  **The power over a finite set** I, `_^ᴳ[_]`: for a type I with a
-   finite structure under propositional equality, of size n, the
-   families on I correspond to those on `Fin n` through I's enumeration.
-   The group is the Agda Universal Algebra Library's power
-   `GroupPower.⨅ᵍ-Group I`, and its enumeration is Gⁿ's carried along
-   that bijection, of order |G|ⁿ.  The equality of I must be `≡`, for
-   the reason `Groups.Finite.Sum` gives: over a setoid with a coarser
-   equality, the families include those that do not respect it, and their
-   number is not |G|ⁿ.
+   `|G₀| ⋯ |Gₖ₋₁|` by the recursion that builds it.  The Agda Universal Algebra
+   Library's `⨅ᵍ` takes its factors at one pair of levels, and so does `⨅ᴳ`.
++  **The power** `Gᵏ`, `_^ᴳ_`, the Agda Universal Algebra Library's `_^ᵍ_`
+   enumerated by `_^ᶠ_`, of order `|G|ᵏ` by `size-^ᶠ`.  `_^ᶠ_` is `⨅ᶠ` at the
+   constant family, so the power is the product of the constant family as a
+   finite group, by definition (`^ᴳ≡⨅ᴳ`).
++  **The power over a finite set** `I`, `_^ᴳ[_]`: for a type `I` with a finite
+   structure under propositional equality, of size `n`, the families on `I`
+   correspond to those on `Fin n` through `I`'s enumeration.  The group is the
+   Agda Universal Algebra Library's power `GroupPower.⨅ᵍ-Group I`, and its
+   enumeration is `Gⁿ`'s carried along that bijection, of order `|G|ⁿ`.  The
+   equality of `I` must be `≡`, for the reason `Groups.Finite.Sum` gives: over a
+   setoid with a coarser equality, the families include those that do not
+   respect it, and their number is not `|G|ⁿ`.
 
-The index map of each is computed from those of the factors (ADR 0001,
-§ 1), so a power of a small group can be computed in.  The Agda Universal
-Algebra Library's `power-FiniteAlgebra` (`Setoid.Algebras.Products.Finite`)
-also makes the algebra of Gᵏ finite, by agda-stdlib's `finToFun`, but
-does not show its enumeration one-to-one, which a finite group of this
-library needs.
+The index map of each is computed from those of the factors (ADR 0001, § 1), so
+a power of a small group can be computed in.  The Agda Universal Algebra
+Library's `power-FiniteAlgebra` (`Setoid.Algebras.Products.Finite`) also makes
+the algebra of `Gᵏ` finite, by agda-stdlib's `finToFun`, but does not show its
+enumeration one-to-one, which a finite group of this library needs.
 
 The coordinates of a product of a family are the following, and the
 power's are the product's at the constant family:
 
-+  **The projections** x ↦ x i, homomorphisms (the Agda Universal Algebra
-   Library's `⨅-proj`, and its `proj-hom` for the powers Gᵏ and Gᴵ;
-   Rotman, p. 144).
-+  **The inclusions**: g ↦ the family that is g at i and 1 elsewhere, a
-   monomorphism of Gᵢ into the product (Kurzweil and Stellmacher, § 1.6,
-   the embedding εᵢ).
-+  **The factors**: the i-th factor, the families that are 1 away from
-   i, is a decidable subgroup of order |Gᵢ|, isomorphic to Gᵢ by the
-   inclusion (Isaacs, p. 342; Kurzweil and Stellmacher, § 1.6, the
-   subgroup Gⱼ*).
-+  **Abelian groups**: a product of a family of groups is abelian if and
-   only if each factor is (Rotman, Exercise 2.61, for two factors, and
-   `Groups.Products.Direct`'s `abelian⇔`); at the empty family both sides
-   hold.  So for k ≥ 1 the power Gᵏ is abelian if and only if G is, and
-   G⁰, of order 1, is abelian for every G.  The power Gᴵ is abelian when
-   G is.
++  **The projections** `x ↦ x i`, homomorphisms (the Agda Universal Algebra
+   Library's `⨅-proj`, and its `proj-hom` for the powers `Gᵏ` and `Gᴵ`; Rotman,
+   p. 144).
++  **The inclusions**: the map that takes `g` to the family that is `g` at `i`
+   and 1 elsewhere, a monomorphism of `Gᵢ` into the product (Kurzweil and
+   Stellmacher, § 1.6, the embedding `εᵢ`).
++  **The factors**: the i-th factor, the families that are 1 away from `i`, is a
+   decidable subgroup of order `|Gᵢ|`, isomorphic to `Gᵢ` by the inclusion
+   (Isaacs, p. 342; Kurzweil and Stellmacher, § 1.6, the subgroup `Gⱼ*`).
++  **Abelian groups**: a product of a family of groups is abelian if and only if
+   each factor is (Rotman, Exercise 2.61, for two factors, and
+   `Groups.Products.Direct`'s `abelian⇔`); at the empty family both sides hold.
+   So for `k ≥ 1` the power `Gᵏ` is abelian if and only if `G` is, and `G⁰`, of
+   order 1, is abelian for every `G`.  The power `Gᴵ` is abelian when `G` is.
 
-The power Gᴵ has its projections and the lemma on abelian groups; its
-inclusions and factors would need the decided equality of I, and the
-module does not give them.
+The power `Gᴵ` has its projections and the lemma on abelian groups; its
+inclusions and factors would need the decided equality of `I`, and the module
+does not give them.
 
 <!--
 ```agda
@@ -114,7 +109,8 @@ open import Classical.Structures.Group.Power
                                             using  ( _^ᵍ_ ; ⨅ᵍ
                                                    ; module GroupPower )
 open import Classical.Structures.Group.Subgroups
-                                            using  ( DecSubgroup ; mkIsSubgroup )
+                                            using  ( DecSubgroup
+                                                   ; mkIsSubgroup )
 open import Classical.Structures.Interpret  using  ( interp-cong )
 open import Setoid.Homomorphisms.Basic      using  ( hom ; mon )
 open import Setoid.Homomorphisms.Isomorphisms
@@ -188,8 +184,8 @@ _^ᴳ[_] {I = I} 𝔾 E = record
 
 #### The coordinates of a product of a family
 
-Everything in this part is about a family of finite groups Gᵢ, i ∈
-`Fin k`, the parameter of the module `Family`.
+Everything in this part is about a family of finite groups `Gᵢ`, `i ∈ Fin k`,
+the parameter of the module `Family`.
 
 <!--
 ```agda
@@ -216,12 +212,11 @@ module Family {k : ℕ} (𝔾 : Fin k → FiniteGroup α ρ) where
 ```
 -->
 
-The product is computed pointwise, up to the equality of each Gᵢ: the
-three lemmas that the Agda Universal Algebra Library's `GroupPower`
-proves for a power, for a family.  They have `GroupPower`'s names, since
-at the constant family they are its statements; a module that opens both
-`GroupPower` and `Family` with no `using` list meets two definitions of
-each name.
+The product is computed pointwise, up to the equality of each `Gᵢ`: the three
+lemmas that the Agda Universal Algebra Library's `GroupPower` proves for a
+power, for a family.  They have `GroupPower`'s names, since at the constant
+family they are its statements; a module that opens both `GroupPower` and
+`Family` with no `using` list meets two definitions of each name.
 
 ```agda
   -- The product of the families is pointwise ...
@@ -238,11 +233,11 @@ each name.
   inv-pointwise x i = interp-cong (algebra (𝔾 i)) ⁻¹-Op λ { 0F → S.refl i }
 ```
 
-The projection onto Gᵢ is the Agda Universal Algebra Library's `⨅-proj`.
-The inclusion of Gᵢ puts g at i and 1 elsewhere; it reads a decision of
-j ≡ i at each index j, and its laws are proved for any decision, then
-read at agda-stdlib's `j ≟ i`.  At j = i the decision is `yes refl`,
-since any two proofs of an equation of `Fin k` are equal.
+The projection onto `Gᵢ` is the Agda Universal Algebra Library's `⨅-proj`.  The
+inclusion of `Gᵢ` puts `g` at `i` and 1 elsewhere; it reads a decision of
+`j ≡ i` at each index `j`, and its laws are proved for any decision, then read
+at agda-stdlib's `j ≟ i`.  At `j = i` the decision is `yes refl`, since any two
+proofs of an equation of `Fin k` are equal.
 
 ```agda
   -- The i-th projection x ↦ x i.
@@ -295,7 +290,7 @@ since any two proofs of an equation of `Fin k` are equal.
 ```
 
 The inclusion preserves the product, coordinate by coordinate, and it is
-one-to-one, as its coordinate at i shows.
+one-to-one, as its coordinate at `i` shows.
 
 ```agda
   private
@@ -316,11 +311,11 @@ one-to-one, as its coordinate at i shows.
                              (S.trans i (e i) (inject-self i h))
 ```
 
-The i-th factor is the set of the families that are 1 away from i, a
-subgroup since the operations are pointwise, decided at each index j
-other than i by the decided equality of Gⱼ.  Its members are the
-inclusions of their values at i, so x ↦ x i is a bijection of the factor
-with Gᵢ, with inverse the inclusion, and an isomorphism of groups.
+The i-th factor is the set of the families that are 1 away from `i`, a subgroup
+since the operations are pointwise, decided at each index `j` other than `i` by
+the decided equality of `Gⱼ`.  Its members are the inclusions of their values at
+`i`, so `x ↦ x i` is a bijection of the factor with `Gᵢ`, with inverse the
+inclusion, and an isomorphism of groups.
 
 ```agda
   -- The i-th factor: the families that are 1 away from i.
@@ -379,10 +374,10 @@ with Gᵢ, with inverse the inclusion, and an isomorphism of groups.
     (inject-self i)
 ```
 
-A product of abelian groups is abelian, coordinate by coordinate, and
-each factor of an abelian product is abelian, since it embeds by its
-inclusion: g h at i is the inclusion of g times that of h, at i.  At the
-empty family both sides hold.
+A product of abelian groups is abelian, coordinate by coordinate, and each
+factor of an abelian product is abelian, since it embeds by its inclusion: `g h`
+at `i` is the inclusion of `g` times that of `h`, at `i`.  At the empty family
+both sides hold.
 
 ```agda
   -- A product of abelian groups is abelian ...
@@ -405,13 +400,13 @@ empty family both sides hold.
 
 #### The coordinates of a power
 
-The power Gᵏ is, as a finite group, the product of the constant family
-at G (`^ᴳ≡⨅ᴳ`), so its inclusions and factors, and the orders of its
-factors, are the product's.  Its projections are the Agda Universal
-Algebra Library's `proj-hom`, and its pointwise lemmas are that
-library's `GroupPower`'s, which `Power` re-exports.  For k ≥ 1 it is
-abelian if and only if G is, by the product's lemma at a coordinate; the
-hypothesis is `0 < k`, since G⁰ is abelian for every G.
+The power `Gᵏ` is, as a finite group, the product of the constant family at `G`
+(`^ᴳ≡⨅ᴳ`), so its inclusions and factors, and the orders of its factors, are the
+product's.  Its projections are the Agda Universal Algebra Library's `proj-hom`,
+and its pointwise lemmas are that library's `GroupPower`'s, which `Power`
+re-exports.  For `k ≥ 1` it is abelian if and only if `G` is, by the product's
+lemma at a coordinate; the hypothesis is `0 < k`, since `G⁰` is abelian for
+every `G`.
 
 <!--
 ```agda
@@ -462,11 +457,11 @@ module Power (𝔾 : FiniteGroup α ρ) (k : ℕ) where
 
 #### The coordinates of a power over a finite set
 
-Everything in this part is about a finite group G and a finite set I,
-the parameters of the module `PowerOver`.  The power Gᴵ is the Agda
-Universal Algebra Library's `GroupPower` at I, so its projections are
-that library's `proj-hom`, and so are its pointwise lemmas, by which a
-power of an abelian group is abelian.
+Everything in this part is about a finite group `G` and a finite set `I`, the
+parameters of the module `PowerOver`.  The power `Gᴵ` is the Agda Universal
+Algebra Library's `GroupPower` at `I`, so its projections are that library's
+`proj-hom`, and so are its pointwise lemmas, by which a power of an abelian
+group is abelian.
 
 ```agda
 module PowerOver {I : Type ℓ} (𝔾 : FiniteGroup α ρ)

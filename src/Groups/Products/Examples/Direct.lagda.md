@@ -10,21 +10,20 @@ author: "the agda-groups development team"
 
 This is the `Groups.Products.Examples.Direct` module of the agda-groups library.
 
-It evaluates the results of `Groups.Products.Direct` on the direct
-product ℤ/2 × S₃ of two small groups given by their tables, `z2` and
-`s3` of `Groups.Examples.Small`, and on ℤ/2 × ℤ/3: the order, whether the
-product is abelian, decided by evaluation and read off the factors by
-the lemma, the coordinates, the factors as subgroups, and the internal
-direct product.  The times are those of `--profile=definitions` on the
-maintainer's laptop (an i9-12900H, on mains power, one core, two
-passes, 2026-12-28): every definition took under 10 ms but those of the
-following table.
+It evaluates the results of `Groups.Products.Direct` on the direct product
+`ℤ/2 × S₃` of two small groups given by their tables, `z2` and `s3` of
+`Groups.Examples.Small`, and on `ℤ/2 × ℤ/3`: the order, whether the product is
+abelian, decided by evaluation and read off the factors by the lemma, the
+coordinates, the factors as subgroups, and the internal direct product.  The
+times are those of `--profile=definitions` on the maintainer's laptop (an
+i9-12900H, on mains power, one core, two passes, 2026-12-28): every definition
+took under 10 ms but those of the following table.
 
 | Definition | What it computes | Time |
 | --- | --- | --- |
 | `∣factors∣-Z₂×S₃`, `∣factors∣-Z₂×S₃′` | the orders of the two factors, by evaluation and by the lemmas | 60 and 61 ms, and 60 and 65 ms |
 | `direct?-Z₂×S₃` | `isDirect?` at the two factors | 81 and 83 ms |
-| `direct-Z₂×S₃` | the lemma `direct`, at ℤ/2 × S₃ | 95 and 98 ms |
+| `direct-Z₂×S₃` | the lemma `direct`, at `ℤ/2 × S₃` | 95 and 98 ms |
 
 `direct-Z₂×S₃` is a comparison, not a computation: it meets a type the
 lemma states through its own opening of `Groups.Subgroups.Products`, and
@@ -32,9 +31,9 @@ at a group whose operations compute Agda compares the two openings by
 evaluating them (ADR 0001, § 10).  The isomorphism `≅ᴳ-Z₂×S₃` is stated
 with its type written out, which its opaque codomain `internal` allows
 (`Groups.Products.Direct`), and `≅ᴳ-1-s` evaluates it in a block that
-unfolds `internal`.  Both name the factors in full, `DirectProduct.G×1
-z2 s3`: through this module's `Z₂S₃`, a copy of `DirectProduct z2 s3`,
-they took 386 and 109 ms.
+unfolds `internal`.  Both name the factors in full,
+`DirectProduct.G×1 z2 s3`: through this module's `Z₂S₃`, a copy of
+`DirectProduct z2 s3`, they took 386 and 109 ms.
 
 <!--
 ```agda
@@ -81,7 +80,7 @@ open Func using () renaming ( to to _⟨$⟩_ )
 
 #### The group ℤ/2 × S₃ and its order
 
-ℤ/2 × S₃ has order 12, by evaluation and by the lemma.
+`ℤ/2 × S₃` has order 12, by evaluation and by the lemma.
 
 ```agda
 -- ℤ/2 × S₃.
@@ -95,9 +94,9 @@ order-Z₂×S₃ = refl , ∣G×K∣≡∣G∣*∣K∣ z2 s3
 
 #### Abelian groups
 
-ℤ/2 × S₃ is not abelian, decided by evaluation; by the lemma, it is not
-since S₃ is not, and ℤ/2 × ℤ/3 is abelian since both of its factors are,
-which `abelian⇔` gives in its two directions.
+`ℤ/2 × S₃` is not abelian, decided by evaluation; by the lemma, it is not since
+`S₃` is not, and `ℤ/2 × ℤ/3` is abelian since both of its factors are, which
+`abelian⇔` gives in its two directions.
 
 ```agda
 -- ℤ/2 × S₃ is not abelian, by evaluation.
@@ -129,15 +128,15 @@ abelian-Z₂×Z₃ =
 
 #### The coordinates
 
-Write r = 1 and s = 3 for a rotation and a reflection of S₃'s table, and
-the elements of ℤ/2 as 0 and 1.  The projections of (1, s) are 1 and s,
-and the inclusions take 1 to (1, 1) and s to (0, s), the identities being
-0 in both.  The factors ℤ/2 × 1 and 1 × S₃ have orders 2 and 6, computed
-and by the lemmas; they are normal and meet trivially, as `direct` says
-and `isDirect?` decides; and (1, s) = (1, 0)(0, s).  Conjugation by
-(1, r) takes (0, s) to (0, r s r⁻¹) = (0, 5), coordinate by coordinate.
-The isomorphism of the direct product of the two factors with their
-internal product takes ((1, 0), (0, s)) to (1, s).
+Write `r = 1` and `s = 3` for a rotation and a reflection of `S₃`'s table, and
+the elements of `ℤ/2` as 0 and 1.  The projections of `(1, s)` are 1 and `s`,
+and the inclusions take 1 to `(1, 1)` and `s` to `(0, s)`, the identities being
+0 in both.  The factors `ℤ/2 × 1` and `1 × S₃` have orders 2 and 6, computed and
+by the lemmas; they are normal and meet trivially, as `direct` says and
+`isDirect?` decides; and `(1, s) = (1, 0)(0, s)`.  Conjugation by `(1, r)` takes
+`(0, s)` to `(0, r s r⁻¹) = (0, 5)`, coordinate by coordinate.  The isomorphism
+of the direct product of the two factors with their internal product takes
+`((1, 0), (0, s))` to `(1, s)`.
 
 ```agda
 private

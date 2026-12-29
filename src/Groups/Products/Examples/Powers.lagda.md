@@ -10,30 +10,29 @@ author: "the agda-groups development team"
 
 This is the `Groups.Products.Examples.Powers` module of the agda-groups library.
 
-It evaluates the results of `Groups.Products.Powers` on small groups
-given by their tables, ℤ/2, ℤ/3 and S₃ of `Groups.Examples.Small`: the
-powers (ℤ/2)² and (ℤ/3)², the product of the family ℤ/2, ℤ/3, and the
-power (ℤ/3)^Bool over the finite set `Bool`.  Each order is computed by
-evaluation and given by its lemma.  Whether each of the four is abelian,
-and elementary abelian, is decided by evaluation (the product of ℤ/2
-and ℤ/3 is abelian and not elementary abelian), and the lemmas read the
-first off the factors, and S₃² nonabelian since S₃ is.  The coordinates
-are evaluated at (ℤ/3)², at the family and at (ℤ/3)^Bool.  The times are those of `--profile=definitions` on the
-maintainer's laptop (an i9-12900H, on mains power, one core, two
-passes, 2026-12-28): every definition took under 10 ms but those of the
-following table.
+It evaluates the results of `Groups.Products.Powers` on small groups given by
+their tables, `ℤ/2`, `ℤ/3` and `S₃` of `Groups.Examples.Small`: the powers
+`(ℤ/2)²` and `(ℤ/3)²`, the product of the family `ℤ/2`, `ℤ/3`, and the power
+`(ℤ/3)^Bool` over the finite set `Bool`.  Each order is computed by evaluation
+and given by its lemma.  Whether each of the four is abelian, and elementary
+abelian, is decided by evaluation (the product of `ℤ/2` and `ℤ/3` is abelian and
+not elementary abelian), and the lemmas read the first off the factors, and
+`S₃²` nonabelian since `S₃` is.  The coordinates are evaluated at `(ℤ/3)²`, at
+the family and at `(ℤ/3)^Bool`.  The times are those of `--profile=definitions`
+on the maintainer's laptop (an i9-12900H, on mains power, one core, two passes,
+2026-12-28): every definition took under 10 ms but those of the following table.
 
 | Definition | What it computes | Time |
 | --- | --- | --- |
-| `index-5-7` | one lookup of the index map of (ℤ/3)² | under 10 ms |
-| `table-E₉` | the 81 entries of the multiplication table of (ℤ/3)² | 23 ms |
-| `abelian-E₉` | `isAbelian?` at (ℤ/3)² | 17 ms |
-| `elementary-E₉` | `elementaryAbelian?` at (ℤ/3)² for 3 | 19 ms |
-| `direct?-E₉` | `isDirect?` at the two factors of (ℤ/3)² | 19 and 21 ms |
+| `index-5-7` | one lookup of the index map of `(ℤ/3)²` | under 10 ms |
+| `table-E₉` | the 81 entries of the multiplication table of `(ℤ/3)²` | 23 ms |
+| `abelian-E₉` | `isAbelian?` at `(ℤ/3)²` | 17 ms |
+| `elementary-E₉` | `elementaryAbelian?` at `(ℤ/3)²` for 3 | 19 ms |
+| `direct?-E₉` | `isDirect?` at the two factors of `(ℤ/3)²` | 19 and 21 ms |
 | `∣MN∣-E₉` | the order of the product of those two factors, by evaluation and by the lemma | 33 and 35 ms |
-| `table-E₉ᴮ` | the 81 entries of the multiplication table of (ℤ/3)^Bool, against those of (ℤ/3)² | 41 and 42 ms |
-| `abelian-E₉ᴮ` | `isAbelian?` at (ℤ/3)^Bool | 18 and 19 ms |
-| `elementary-E₉ᴮ` | `elementaryAbelian?` at (ℤ/3)^Bool for 3 | 21 and 23 ms |
+| `table-E₉ᴮ` | the 81 entries of the multiplication table of `(ℤ/3)^Bool`, against those of `(ℤ/3)²` | 41 and 42 ms |
+| `abelian-E₉ᴮ` | `isAbelian?` at `(ℤ/3)^Bool` | 18 and 19 ms |
+| `elementary-E₉ᴮ` | `elementaryAbelian?` at `(ℤ/3)^Bool` for 3 | 21 and 23 ms |
 
 <!--
 ```agda
@@ -72,7 +71,8 @@ open import Groups.Examples.Small.Symmetric3
                                            using  ( s3 )
 open import Groups.Finite.Group            using  ( FiniteGroup )
 open import Groups.Finite.Setoid           using  ( FiniteSetoid ; fromInverse )
-open import Groups.Finite.Subset           using  ( DecSubset ; set ; module Counting )
+open import Groups.Finite.Subset           using  ( DecSubset ; set
+                                                  ; module Counting )
 open import Groups.Products.Powers         using  ( ⨅ᴳ ; ∣⨅G∣≡∏∣G∣ ; _^ᴳ_
                                                   ; ∣Gᵏ∣≡∣G∣ᵏ ; _^ᴳ[_]
                                                   ; ∣Gᴵ∣≡∣G∣^∣I∣ ; module Family
@@ -89,11 +89,11 @@ open Func using () renaming ( to to _⟨$⟩_ )
 
 #### The groups and their orders
 
-(ℤ/2)² is the Klein four-group and (ℤ/3)² the elementary abelian group
-of order 9.  The family ℤ/2, ℤ/3 has for its product a group of order 6,
-and `Bool` is a finite set under `≡` by agda-stdlib's bijection `2↔Bool`
-with `Fin 2`.  Each order is computed by evaluation, and given by its
-lemma: |G|ᵏ, the product of the orders, and |G|^|I|.
+`(ℤ/2)²` is the Klein four-group and `(ℤ/3)²` the elementary abelian group of
+order 9.  The family `ℤ/2`, `ℤ/3` has for its product a group of order 6, and
+`Bool` is a finite set under `≡` by agda-stdlib's bijection `2↔Bool` with
+`Fin 2`.  Each order is computed by evaluation, and given by its lemma: `|G|ᵏ`,
+the product of the orders, and `|G|^|I|`.
 
 ```agda
 -- (ℤ/2)², the Klein four-group, ...
@@ -134,10 +134,10 @@ orders-lemmas =  ∣Gᵏ∣≡∣G∣ᵏ z2 2 , ∣Gᵏ∣≡∣G∣ᵏ z3 2 , �
 
 #### The index map of (ℤ/3)²
 
-The enumeration of (ℤ/3)² lists the families x by the position 3 x₀ +
-x₁, so the index map adds two positions digit by digit in base 3:
-5 = (1, 2) and 7 = (2, 1) have the product (0, 0), at 0.  One lookup
-took under 10 ms, and the 81 entries of the table 23 ms.
+The enumeration of `(ℤ/3)²` lists the families `x` by the position `3 x₀ + x₁`,
+so the index map adds two positions digit by digit in base 3: `5 = (1, 2)` and
+`7 = (2, 1)` have the product `(0, 0)`, at 0.  One lookup took under 10 ms, and
+the 81 entries of the table 23 ms.
 
 ```agda
 private
@@ -167,14 +167,13 @@ table-E₉ = refl
 
 #### Abelian groups
 
-(ℤ/2)², (ℤ/3)² and (ℤ/3)^Bool are abelian, and elementary abelian for 2,
-3 and 3, decided by evaluation.  The product of the family ℤ/2, ℤ/3 is
-abelian and not elementary abelian for 2, since its element (0, 1) has
-order 3.  The lemmas read the same from the factors: a power of the
-abelian ℤ/2 is abelian, and so are (ℤ/3)^Bool and the product of the
-family ℤ/2, ℤ/3; conversely the factor ℤ/3 of that abelian product is
-abelian, and S₃² is not abelian since S₃ is not, which nothing evaluates
-in the 36 elements of S₃².
+`(ℤ/2)²`, `(ℤ/3)²` and `(ℤ/3)^Bool` are abelian, and elementary abelian for 2, 3
+and 3, decided by evaluation.  The product of the family `ℤ/2`, `ℤ/3` is abelian
+and not elementary abelian for 2, since its element `(0, 1)` has order 3.  The
+lemmas read the same from the factors: a power of the abelian `ℤ/2` is abelian,
+and so are `(ℤ/3)^Bool` and the product of the family `ℤ/2`, `ℤ/3`; conversely
+the factor `ℤ/3` of that abelian product is abelian, and `S₃²` is not abelian
+since `S₃` is not, which nothing evaluates in the 36 elements of `S₃²`.
 
 ```agda
 private
@@ -259,12 +258,12 @@ nonabelian-S₃² ab =
 
 #### The coordinates of (ℤ/3)²
 
-The projections of 5 = (1, 2) are 1 and 2; the inclusion at 0 takes 2 to
-(2, 0).  Each factor has order 3, computed and by the lemma, and the
-isomorphism with ℤ/3 takes 2 to (2, 0).  The two factors are normal and
-meet trivially, decided by evaluation, and their product has 9 members,
-computed and by the library's |MN| = |M| |N|, so it is all of (ℤ/3)²:
-(ℤ/3)² is the internal direct product of its two factors.
+The projections of `5 = (1, 2)` are 1 and 2; the inclusion at 0 takes 2 to
+`(2, 0)`.  Each factor has order 3, computed and by the lemma, and the
+isomorphism with `ℤ/3` takes 2 to `(2, 0)`.  The two factors are normal and meet
+trivially, decided by evaluation, and their product has 9 members, computed and
+by the library's `|MN| = |M| |N|`, so it is all of `(ℤ/3)²`: `(ℤ/3)²` is the
+internal direct product of its two factors.
 
 ```agda
 private
@@ -318,10 +317,10 @@ MN-E₉ = Counting.∣P∣≡n⇒∈P (finite E₉) MN (∣MN∣-E₉ .proj₁)
 
 #### The coordinates of the product of ℤ/2 and ℤ/3
 
-The product of the family ℤ/2, ℤ/3 is computed pointwise, its
-projections read a coordinate, and its inclusion at 1 takes 2 to (0, 2).
-Its factors have orders 2 and 3, computed and by the lemmas, and the
-bijection of the factor at 1 with ℤ/3 reads its coordinate at 1.
+The product of the family `ℤ/2`, `ℤ/3` is computed pointwise, its projections
+read a coordinate, and its inclusion at 1 takes 2 to `(0, 2)`.  Its factors have
+orders 2 and 3, computed and by the lemmas, and the bijection of the factor at 1
+with `ℤ/3` reads its coordinate at 1.
 
 ```agda
 private
@@ -372,9 +371,9 @@ factor-⨅Z₂,Z₃ = refl , refl
 
 #### The coordinates of (ℤ/3)^Bool
 
-(ℤ/3)^Bool is enumerated as (ℤ/3)² is, through `Bool`'s enumeration, so
-its multiplication table is the same, and its 5th element is the family
-that is 1 at `false` and 2 at `true`, as its projections read.
+`(ℤ/3)^Bool` is enumerated as `(ℤ/3)²` is, through `Bool`'s enumeration, so its
+multiplication table is the same, and its 5th element is the family that is 1 at
+`false` and 2 at `true`, as its projections read.
 
 ```agda
 private

@@ -10,54 +10,51 @@ author: "the agda-groups development team"
 
 This is the `Groups.Products.Direct` module of the agda-groups library.
 
-The **direct product** G × K of two groups G and K is the set of the
-pairs (g, k), g in G and k in K, with the product (g, k)(g′, k′) = (g g′,
-k k′) (Rotman, p. 40; Aschbacher, § 1, and Gorenstein, § 1.2, for a
-finite family; Isaacs, p. 66; Kurzweil and Stellmacher, § 1.6).  The Agda
-Universal Algebra Library builds it as a group, `_×ᵍ_` of
-`Classical.Structures.Group.Product`, on the pairs under the pointwise
-equality.  This module makes it a finite group of this library, with the
-enumeration of the product of the two finite setoids (`Groups.Finite.Sum`'s
-`_×ᶠ_`, by `Fin (m * n)`), so that its order is |G| |K| by definition.
-None of the five books states that order as a result; Rotman uses it
-("the direct product has the right order", p. 177).  The index map of
-G × K is computed from those of G and K, as agda-stdlib's `combine` of
-the two positions, never through a search or a deduplication (ADR 0001,
-§ 1), so a product of small groups can be computed in.
+The **direct product** `G × K` of two groups `G` and `K` is the set of the pairs
+`(g, k)`, `g` in `G` and `k` in `K`, with the product
+`(g, k)(g′, k′) = (g g′, k k′)` (Rotman, p. 40; Aschbacher, § 1, and Gorenstein,
+§ 1.2, for a finite family; Isaacs, p. 66; Kurzweil and Stellmacher, § 1.6).
+The Agda Universal Algebra Library builds it as a group, `_×ᵍ_` of
+`Classical.Structures.Group.Product`, on the pairs under the pointwise equality.
+This module makes it a finite group of this library, with the enumeration of the
+product of the two finite setoids (`Groups.Finite.Sum`'s `_×ᶠ_`, by
+`Fin (m * n)`), so that its order is `|G| |K|` by definition.  None of the five
+books states that order as a result; Rotman uses it ("the direct product has the
+right order", p. 177).  The index map of `G × K` is computed from those of `G`
+and `K`, as agda-stdlib's `combine` of the two positions, never through a search
+or a deduplication (ADR 0001, § 1), so a product of small groups can be computed
+in.
 
-The results about G × K are the following:
+The results about `G × K` are the following:
 
-+  **The coordinates**: the projections (g, k) ↦ g and (g, k) ↦ k are
++  **The coordinates**: the projections `(g, k) ↦ g` and `(g, k) ↦ k` are
    homomorphisms (Rotman, p. 144, and Exercise 2.73), and the inclusions
-   g ↦ (g, 1) and k ↦ (1, k) are monomorphisms (Kurzweil and
-   Stellmacher, § 1.6, the embeddings εⱼ).
-+  **The factors**: G × 1 and 1 × K are decidable subgroups of G × K,
-   of orders |G| and |K|, isomorphic to G and K by the inclusions
-   ("isomorphic replicas", Rotman, p. 40; Isaacs, p. 66).  They are the
-   Agda Universal Algebra Library's fattened predicates `𝒢 ᶠ× J` and
-   `H ×ᶠ 𝒦` at the trivial subgroups J of K and H of G, subgroups by its
-   `ᶠ×-isSubgroup` and `×ᶠ-isSubgroup`, decided by the deciders of those
-   trivial subgroups.
-+  **The internal direct product** (Rotman, Exercise 2.60; Isaacs, p. 66
-   and p. 342; Kurzweil and Stellmacher, D1 to D3 of § 1.6): G × 1 and
-   1 × K are normal, they meet trivially, and every element of G × K is
-   the product of an element of each, so G × K is the internal direct
-   product of its factors, as `Groups.Subgroups.Products`' `IsDirect`
-   and the Agda Universal Algebra Library's `Factors` state it.
-   Conversely (Rotman 2.29; Aschbacher (1.9); Gorenstein 1.2.12; Isaacs
-   X.23; Kurzweil and Stellmacher 1.6.1), an internal direct product MN
-   of two normal subgroups that meet trivially is isomorphic to M × N:
-   `Groups.Subgroups.Products`' `direct-≅`, restated here between finite
-   groups as `direct-≅ᴳ`, with MN as a finite group behind the opaque
-   name `internal`.  Its proof is `direct-≅` itself, since the group of
-   the finite group M × N is, by definition, the direct product of the
-   groups of M and N.
-+  **Abelian groups** (Rotman, Exercise 2.61): G × K is abelian if and
-   only if G and K are.
+   `g ↦ (g, 1)` and `k ↦ (1, k)` are monomorphisms (Kurzweil and Stellmacher,
+   § 1.6, the embeddings `εⱼ`).
++  **The factors**: `G × 1` and `1 × K` are decidable subgroups of `G × K`, of
+   orders `|G|` and `|K|`, isomorphic to `G` and `K` by the inclusions
+   ("isomorphic replicas", Rotman, p. 40; Isaacs, p. 66).  They are the Agda
+   Universal Algebra Library's fattened predicates `𝒢 ᶠ× J` and `H ×ᶠ 𝒦` at the
+   trivial subgroups `J` of `K` and `H` of `G`, subgroups by its `ᶠ×-isSubgroup`
+   and `×ᶠ-isSubgroup`, decided by the deciders of those trivial subgroups.
++  **The internal direct product** (Rotman, Exercise 2.60; Isaacs, p. 66 and
+   p. 342; Kurzweil and Stellmacher, D1 to D3 of § 1.6): `G × 1` and `1 × K` are
+   normal, they meet trivially, and every element of `G × K` is the product of
+   an element of each, so `G × K` is the internal direct product of its factors,
+   as `Groups.Subgroups.Products`' `IsDirect` and the Agda Universal Algebra
+   Library's `Factors` state it.  Conversely (Rotman 2.29; Aschbacher (1.9);
+   Gorenstein 1.2.12; Isaacs X.23; Kurzweil and Stellmacher 1.6.1), an internal
+   direct product `MN` of two normal subgroups that meet trivially is isomorphic
+   to `M × N`: `Groups.Subgroups.Products`' `direct-≅`, restated here between
+   finite groups as `direct-≅ᴳ`, with `MN` as a finite group behind the opaque
+   name `internal`.  Its proof is `direct-≅` itself, since the group of the
+   finite group `M × N` is, by definition, the direct product of the groups of
+   `M` and `N`.
++  **Abelian groups** (Rotman, Exercise 2.61): `G × K` is abelian if and only if
+   `G` and `K` are.
 
-Each result is stated for arbitrary finite groups G and K, the
-parameters of the module `DirectProduct`; the examples are in
-`Groups.Products.Examples`.
+Each result is stated for arbitrary finite groups `G` and `K`, the parameters of
+the module `DirectProduct`; the examples are in `Groups.Products.Examples`.
 
 <!--
 ```agda
@@ -112,10 +109,9 @@ private variable α ρ β σ ℓ ℓ′ : Level
 
 #### The finite group G × K
 
-The finite group G × K is one record: the Agda Universal Algebra
-Library's group `_×ᵍ_` and the enumeration of the product of the two
-finite setoids, whose setoid is that group's, pairs under the pointwise
-equality, by definition.
+The finite group `G × K` is one record: the Agda Universal Algebra Library's
+group `_×ᵍ_` and the enumeration of the product of the two finite setoids, whose
+setoid is that group's, pairs under the pointwise equality, by definition.
 
 ```agda
 -- The direct product G × K of two finite groups.
@@ -130,8 +126,8 @@ _×ᴳ_ : FiniteGroup α ρ → FiniteGroup β σ → FiniteGroup (α ⊔ β) (�
 ∣G×K∣≡∣G∣*∣K∣ _ _ = refl
 ```
 
-Everything below is about two finite groups G and K, the parameters of
-the module `DirectProduct`.
+Everything below is about two finite groups `G` and `K`, the parameters of the
+module `DirectProduct`.
 
 <!--
 ```agda
@@ -198,11 +194,10 @@ module DirectProduct (𝔾 : FiniteGroup α ρ) (𝕂 : FiniteGroup β σ) where
 
 #### Projections and inclusions
 
-The projections are homomorphisms, the first and second coordinates of
-the Agda Universal Algebra Library's `∙ₓ-pointwise`, which says that the
-product of G × K is computed coordinatewise.  The inclusions preserve
-the product since 1 = 1 · 1, and each is one-to-one, as its first or
-second coordinate shows.
+The projections are homomorphisms, the first and second coordinates of the Agda
+Universal Algebra Library's `∙ₓ-pointwise`, which says that the product of
+`G × K` is computed coordinatewise.  The inclusions preserve the product since
+`1 = 1 · 1`, and each is one-to-one, as its first or second coordinate shows.
 
 ```agda
   -- The projection (g , k) ↦ g ...
@@ -241,13 +236,12 @@ second coordinate shows.
 
 #### The factors
 
-G × 1 is the set of the pairs whose second coordinate is 1, and 1 × K
-the set of those whose first coordinate is 1: the Agda Universal Algebra
-Library's fattened predicates at the trivial subgroups, decided by the
-deciders of those subgroups.  A member of G × 1 is (g, 1) for its first
-coordinate g, so g ↦ (g, 1) is a bijection of G with G × 1, and
-|G × 1| = |G|; with the inclusion's product law it is an isomorphism of
-G with G × 1 as a group.
+`G × 1` is the set of the pairs whose second coordinate is 1, and `1 × K` the
+set of those whose first coordinate is 1: the Agda Universal Algebra Library's
+fattened predicates at the trivial subgroups, decided by the deciders of those
+subgroups.  A member of `G × 1` is `(g, 1)` for its first coordinate `g`, so
+`g ↦ (g, 1)` is a bijection of `G` with `G × 1`, and `|G × 1| = |G|`; with the
+inclusion's product law it is an isomorphism of `G` with `G × 1` as a group.
 
 ```agda
   -- The factor G × 1 ...
@@ -309,10 +303,10 @@ G with G × 1 as a group.
 
 #### The internal direct product
 
-A conjugate x ^ g in G × K is computed coordinatewise, so a pair whose
-second coordinate is 1 has conjugates of the same kind, and G × 1 is
-normal; so is 1 × K.  A pair in both has both coordinates 1, so it is
-the identity; and (g, k) = (g, 1)(1, k).
+A conjugate `x ^ g` in `G × K` is computed coordinatewise, so a pair whose
+second coordinate is 1 has conjugates of the same kind, and `G × 1` is normal;
+so is `1 × K`.  A pair in both has both coordinates 1, so it is the identity;
+and `(g, k) = (g, 1)(1, k)`.
 
 ```agda
   -- Conjugation in G × K is coordinatewise.
@@ -351,9 +345,9 @@ the identity; and (g, k) = (g, 1)(1, k).
 
 #### Abelian groups
 
-If G × K is abelian, so is G, read off the first coordinates of
-(g, 1)(h, 1) = (h, 1)(g, 1), and so is K; conversely, a product is
-abelian when it is so in each coordinate.
+If `G × K` is abelian, so is `G`, read off the first coordinates of
+`(g, 1)(h, 1) = (h, 1)(g, 1)`, and so is `K`; conversely, a product is abelian
+when it is so in each coordinate.
 
 ```agda
   -- G × K is abelian if and only if G and K are.
@@ -378,24 +372,23 @@ abelian when it is so in each coordinate.
 
 #### Internal direct products as direct products of finite groups
 
-`Groups.Subgroups.Products`' `direct-≅` says that an internal direct
-product MN of two normal subgroups of a finite group that meet trivially
-is isomorphic to the direct product of M and N as groups.  Here it is
-between finite groups: the group of `asFiniteGroup M ×ᴳ asFiniteGroup N`
-is that direct product, by definition, so the proof is `direct-≅`'s.
+`Groups.Subgroups.Products`' `direct-≅` says that an internal direct product
+`MN` of two normal subgroups of a finite group that meet trivially is isomorphic
+to the direct product of `M` and `N` as groups.  Here it is between finite
+groups: the group of `asFiniteGroup M ×ᴳ asFiniteGroup N` is that direct
+product, by definition, so the proof is `direct-≅`'s.
 
-The finite group MN is `internal`, an opaque name, and the isomorphism
-and the accessor `member`, which reads a member of MN as an element of
-G, are opaque with it.  The reason is the cost of the type at a concrete
-group.  Written out at the Klein four-group V₄ and two of its subgroups
-of order 2, or at ℤ/2 × S₃ and its two factors, the type of `direct-≅`,
-whose codomain is `asFiniteGroup` of the product subgroup, exhausted a
-4 GB heap, and with that codomain behind `internal` it checks in under
-50 ms.  So a module states the isomorphism at its own groups, and
-evaluates it in a block that unfolds `internal`
-(`Groups.Products.Examples.Direct`).  The type names `AsGroup` and
-`Products` in full: through openings of the two modules, its check took
-3.3 s, and 18 ms in full names.
+The finite group `MN` is `internal`, an opaque name, and the isomorphism and the
+accessor `member`, which reads a member of `MN` as an element of `G`, are opaque
+with it.  The reason is the cost of the type at a concrete group.  Written out
+at the Klein four-group `V₄` and two of its subgroups of order 2, or at
+`ℤ/2 × S₃` and its two factors, the type of `direct-≅`, whose codomain is
+`asFiniteGroup` of the product subgroup, exhausted a 4 GB heap, and with that
+codomain behind `internal` it checks in under 50 ms.  So a module states the
+isomorphism at its own groups, and evaluates it in a block that unfolds
+`internal` (`Groups.Products.Examples.Direct`).  The type names `AsGroup` and
+`Products` in full: through openings of the two modules, its check took 3.3 s,
+and 18 ms in full names.
 
 ```agda
 opaque

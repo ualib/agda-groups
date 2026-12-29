@@ -519,11 +519,10 @@ respect-needed = refl
 
 #### `Groups.Finite.Sum`
 
-The disjoint union and the product of `Fin 2` and Z₃, the functions from
-`Fin 2` and from `Bool` to Z₃, the dependent functions on `Fin 2` to
-`Fin 2` and Z₃, sizes as sums, the partition of `Fin 6` into the classes
-modulo 3 (each of size 2) and into {0, 1, 2, 3} and {4, 5}, and a sum
-modulo 3.
+The disjoint union and the product of `Fin 2` and `Z₃`, the functions from
+`Fin 2` and from `Bool` to `Z₃`, the dependent functions on `Fin 2` to `Fin 2`
+and `Z₃`, sizes as sums, the partition of `Fin 6` into the classes modulo 3
+(each of size 2) and into `{0, 1, 2, 3}` and `{4, 5}`, and a sum modulo 3.
 
 ```agda
 -- Fin 2 ⊎ Z₃: five elements; the fourth is the class of 1, and 5 sits at 4.
@@ -681,12 +680,11 @@ p∣sum⇔p∣sumOn-f₆ :
 p∣sum⇔p∣sumOn-f₆ = refl
 ```
 
-The remaining lemmas of `Groups.Finite.Sum`, applied: the bijections
-behind the functions and the dependent functions from `Fin (suc k)`, and
-behind the functions from a finite set, the sums behind the sizes, the
-least index of a class and its congruence, the number of classes, the
-two steps of the sums modulo p, and the sums over two deciders of one
-set of indices.
+The remaining lemmas of `Groups.Finite.Sum`, applied: the bijections behind the
+functions and the dependent functions from `Fin (suc k)`, and behind the
+functions from a finite set, the sums behind the sizes, the least index of a
+class and its congruence, the number of classes, the two steps of the sums
+modulo `p`, and the sums over two deciders of one set of indices.
 
 ```agda
 -- A function from Fin 2 is its head and its tail.
