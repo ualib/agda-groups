@@ -118,7 +118,7 @@ Agda's `--profile=definitions` and fails when a definition took more
 than the bound written beside it in the module (`-- bound: 100 ms`), or
 when the profile lists a definition that no bound reaches; `make
 probe-report` prints the times and fails only where Agda does.  Both
-take about a minute and a half.  The bounds are four times what the maintainer's
+take about two minutes.  The bounds are four times what the maintainer's
 laptop took, 100 ms at least, so they hold on battery power, and on a
 slower machine `make probe-times PROBE_SCALE=2` doubles them, as CI
 does.  Run `make probe-times` when you change how a group is built, or
@@ -492,8 +492,9 @@ The rules, each with its reason, are as follows.
       machine and its state, and, for a probe over 200 ms, the reason or
       the issue that has it;
    +  for a group with a probe over 200 ms, or a lemma whose implicit
-      elements Agda does not find, its section in `Scratch.Views` (the
-      eight probes at its sealed view) and in `Scratch.Moves` (three
+      elements Agda does not find, its section in `Scratch.Views` or in
+      a module of views beside it, as `Scratch.ViewsProducts` is (the
+      eight probes at its sealed view), and in `Scratch.Moves` (three
       products moved from the view to the group), and its row in the
       table at the view.
 +  **Compute in the group, apply lemmas in its sealed view**.  The
@@ -533,11 +534,11 @@ The rules, each with its reason, are as follows.
    The reason: the view's operations do not unfold, so in it Agda
    compares two spellings of a product by their factors and reads a
    lemma's elements off them, as in an arbitrary group; every probe is
-   under 10 ms at the view of each of the 35 groups whose own probes
+   under 10 ms at the view of each of the 42 groups whose own probes
    take seconds, exhaust the heap or do not check.  A move is a
    comparison at the group itself, and costs nothing only when the type
    of a use is the lemma's type as written, so that Agda evaluates
-   neither: five factors moved in 19 ms at most so spelled, and a
+   neither: five factors moved in 21 ms at most so spelled, and a
    product of two exhausted a heap of 4 GB at a subgroup of A₅ in each
    other spelling.  A subgroup of the view, taken as a group, has a
    product that unfolds again (ADR 0001, § 10, decisions 19 and 22; the

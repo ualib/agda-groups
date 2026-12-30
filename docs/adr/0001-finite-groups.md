@@ -17,7 +17,8 @@ File: `agda-groups/docs/adr/0001-finite-groups.md`
    each directory) and 2026-11-28 (M2-4's modules by subject, and no
    barrel imported inside `src/`), and 2026-11-30 (two modules split, and
    the barrel rule checked, by M1-4, [#37]); § 10 added 2026-12-20
-   ([#58]) and extended 2026-12-21 ([#59]) and 2026-12-28 ([#66]).
+   ([#58]) and extended 2026-12-21 ([#59]), 2026-12-28 ([#66]) and
+   2026-12-30 (the direct products at the view).
 +  **Tracking**: [#5] (M2-1, this record); [#6], [#7] and [#8] (M2-2 to
    M2-4, which implement it); [#10] (M3-2, the action on the conjugates of
    a subgroup, § 4); [#12] (M3-4, normalizers and generated subgroups,
@@ -96,7 +97,7 @@ probes, run over each of them, cost seconds or more wherever a group's
 operations compute, a lemma is applied there through agda-algebras'
 sealed view of the group, and a guard holds each probe's time to a bound
 in the check.  On 2026-12-28 the view was adopted: at the view of each
-of the 35 groups whose own probes are slow or do not check, every probe
+of the 42 groups whose own probes are slow or do not check, every probe
 is under 10 ms, and a module computes in the group, applies lemmas in
 the view, and moves what it proved across.
 
@@ -817,7 +818,8 @@ The decision's parts are as follows:
    +  a subgroup is taken as a group first, and the view last;
    +  a pull request that adds a group with a probe over 200 ms, or a
       lemma that does not check, adds its sections at the view
-      (`Scratch.Views`, `Scratch.Moves`) and its row;
+      (`Scratch.Views` or a module of views beside it, and
+      `Scratch.Moves`) and its row;
    +  the prototype `Scratch.Sealed` is cited at [`ebe0729`] and
       removed, as decision 17 did for the first four.
 
@@ -1002,6 +1004,21 @@ evidence is as follows:
    and (ga)⁻¹(gb) taken from the view to the group at each of the 35
    groups by `sealed-∙-cong-group` and `sealed-⁻¹-cong-group`; the
    slowest of the 105 took 19 ms, and 84 were not listed.
++  **The same with the direct products** (`Scratch.ViewsProducts`; two
+   passes of the same kind on 2026-12-30, 06:27 to 06:32, load average
+   1.4 to 2.2, the library at `b2e11b1`, after [#81] changed the units
+   of ℤ/p and [#82] added the products): seven more groups, 42 in all.
+   The profile listed none of the 336 probes at a view in either pass;
+   the slowest of the 126 moves took 21 ms, and 89 were not listed.
++  **What the profile charges to a probe** (2026-12-29 and 30): a
+   garbage collection that runs while a definition is checked is in
+   its time.  With all 42 sections in `Scratch.Views`, each of six runs
+   listed one probe at the view of SL₂(2) at 95 to 99 ms, against the
+   module's bound of 100 ms, a different one from run to run, and one
+   at another group with another allocation area (`GHCRTS=-A2m`, `-A8m`,
+   `-A64m`: 64, 39 and 16 ms); with 35 sections, and with the products'
+   seven in a module of their own, none in six runs of each.  So the
+   products' views are a module beside `Scratch.Views`.
 +  **How a move is spelled** (the last section of `Scratch.Moves`; each
    alone, one to a module, four or five at a time, 2026-12-28, 11:55 to
    11:57, load average 1.4 to 2.5, a 4 GB heap), at A₄ = ⟨t, v₁⟩ in A₅
@@ -1037,7 +1054,9 @@ evidence is as follows:
    after 55 s at the group and took 362 and 363 ms at its view in the
    two passes, the one definition over 200 ms at a view; the view seals
    the operations and not the enumeration, over which a count unfolds.
-   It is bounded at 1,500 ms.
+   It is bounded at 1,500 ms.  The passes of 2026-12-30 read 247 and
+   234 ms, and 363 ms came back with the allocation area at 64 MB, so
+   about 125 ms of the first reading was a collection.
 +  **The two modules**: every statement of `Groups.Finite.Sealed` and
    `Groups.Subgroups.Sealed` holds by `refl`, or by agda-algebras'
    `sealed-∙-group` and this library's lemmas on maps that preserve the
@@ -1167,7 +1186,7 @@ here moves a normal subgroup.
 | 19 | No construction but Sym(n) is changed: a lemma is applied at a concrete group through agda-algebras' sealed view of it, and each row over 200 ms has its reason in the table (§ 10) | Decided by William, 2026-12-21; [#59]; the view released in agda-algebras 3.1.0, pinned by [#71], adopted by [#66] (decision 22) | Five factors: 0.3 to 2.2 s in a subgroup of a small group given by its table, 1.4 s in A₅, a 4 GB heap exhausted in a subgroup of A₅; every probe under 10 ms at a prototype of the view |
 | 20 | The probes' times are held to absolute bounds written beside them, 100 ms and four times the laptop's time for a probe of 25 ms or more, by `make probe-times`, which CI runs in the full check with the bounds doubled (§ 10) | Decided by William, 2026-12-21; [#59] | Two runs on a runner: 1.66 and 1.68 times the laptop's time at the median, 0.90 to 3.31 times, the nearest probe at 0.65 of its bound; 38 mutations of the script each fail a case |
 | 21 | A lemma is stated and proved for an arbitrary finite group, and a new way of building a group, or a concrete group, comes with its probes, their bounds and its row in the table; what a module over a group takes is a finding, not a rule (§ 10) | Decided by William, 2026-12-22; [#59] | Every probe under 10 ms in an arbitrary group, against the table's rows; the copy of `asGroup` over a group 24 ms against the library's 13 ms at `f3088d8`, 34.3 s against 2.4 s at `cf8c969` |
-| 22 | A module computes in the group and applies lemmas in its sealed view: `sealed` makes the view of a finite group a finite group with the group's enumeration, and `sealedAsGroup` is the view of a subgroup taken as a group, with its inclusion; a move is spelled as the lemma spells it; a group with a slow probe comes with its sections at the view; the prototype is cited at [`ebe0729`] and removed (§ 10) | Decided by William, 2026-12-28; [#66] | 280 probes at the view of 35 groups, each under 10 ms in two passes; five factors moved in 19 ms at most, and a 4 GB heap for two factors in each of four other spellings; `∼-congˡ` in A₄ ≤ A₅ through the view in under 10 ms, against the heap in the group; a subgroup of the view as a group 14 to 136 ms, and 2.5 to 10.9 s at a re-tabulated Sym(m) |
+| 22 | A module computes in the group and applies lemmas in its sealed view: `sealed` makes the view of a finite group a finite group with the group's enumeration, and `sealedAsGroup` is the view of a subgroup taken as a group, with its inclusion; a move is spelled as the lemma spells it; a group with a slow probe comes with its sections at the view; the prototype is cited at [`ebe0729`] and removed (§ 10) | Decided by William, 2026-12-28; [#66] | 336 probes at the view of 42 groups, each under 10 ms in two passes; five factors moved in 21 ms at most, and a 4 GB heap for two factors in each of four other spellings; `∼-congˡ` in A₄ ≤ A₅ through the view in under 10 ms, against the heap in the group; a subgroup of the view as a group 14 to 136 ms, and 2.5 to 10.9 s at a re-tabulated Sym(m) |
 
 ## References
 
@@ -1236,6 +1255,7 @@ here moves a normal subgroup.
 [#63]: https://github.com/ualib/agda-groups/issues/63
 [#64]: https://github.com/ualib/agda-groups/pull/64
 [#66]: https://github.com/ualib/agda-groups/issues/66
+[#81]: https://github.com/ualib/agda-groups/pull/81
 [#82]: https://github.com/ualib/agda-groups/pull/82
 [`CONTRIBUTING.md`]: ../../CONTRIBUTING.md
 [agda-algebras#653]: https://github.com/ualib/agda-algebras/issues/653

@@ -971,7 +971,7 @@ follows:
    the three names, as it does in an arbitrary group, so two spellings
    of a product are compared by their factors, and Agda reads a lemma's
    implicit elements off a product that does not unfold.  At the view
-   of each of the 35 groups of the table whose own probes are slow or
+   of each of the 42 groups of the tables whose own probes are slow or
    do not check, every probe took under 10 ms ([`probes/README.md`]).
 +  **It moves across what the lemma took and gave**.  A subgroup needs
    almost nothing: a predicate that is a subgroup of the group is a
@@ -992,7 +992,7 @@ itself for that reason.  So a move is spelled as the lemma spells it:
 with those operations (`Group-Op._∙_ 𝒢 x y`, not the `_∙_` of an
 opening), with the view named in full or by a `let`, which Agda
 replaces by what it stands for, and with every element given.  So
-spelled, five factors moved in 19 ms at most at each of the 35 groups.
+spelled, five factors moved in 21 ms at most at each of the 42 groups.
 With the names of an opening on either side, or a definition for the
 view, a product of two factors at A₄ in A₅ exhausted a heap of 4 GB.
 
