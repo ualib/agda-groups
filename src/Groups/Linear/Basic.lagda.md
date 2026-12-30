@@ -10,29 +10,28 @@ author: "the agda-groups development team"
 
 This is the `Groups.Linear.Basic` module of the agda-groups library.
 
-The **general linear group** GL_n(F) of a field F is the group of the
-invertible n × n matrices over F under multiplication (Rotman, p. 219: "the
-general linear group GL(V) is the group of all nonsingular linear
-transformations on V"; for matrices, his p. 13).  Here F is a field on `Fin
-q` (`Fields.Basic`), and an element of GL_n(F) is a matrix held with its
-inverse, as `Groups.Permutations.Symmetric` holds a permutation with its
-inverse (ADR 0003): two elements are equal when their matrices are, the
-product of g and h is g h with inverse h⁻¹ g⁻¹, and the group laws are those
-of the product of matrices (`LinearAlgebra.Matrices`).  The two laws g g⁻¹ =
-I and g⁻¹ g = I are irrelevant fields, so that Agda never compares them when
-it compares two products; where a proof is needed, it is given back by
+The **general linear group** `GL_n(F)` of a field `F` is the group of the
+invertible `n × n` matrices over `F` under multiplication (Rotman, p. 219: "the
+general linear group `GL(V)` is the group of all nonsingular linear
+transformations on `V`"; for matrices, his p. 13).  Here `F` is a field on
+`Fin q` (`Fields.Basic`), and an element of `GL_n(F)` is a matrix held with its
+inverse, as `Groups.Permutations.Symmetric` holds a permutation with its inverse
+(ADR 0003): two elements are equal when their matrices are, the product of `g`
+and `h` is `g h` with inverse `h⁻¹ g⁻¹`, and the group laws are those of the
+product of matrices (`LinearAlgebra.Matrices`).  The two laws `g g⁻¹ = I` and
+`g⁻¹ g = I` are irrelevant fields, so that Agda never compares them when it
+compares two products; where a proof is needed, it is given back by
 agda-stdlib's `recompute` from the decided equality of matrices.
 
-GL_n(F) is a finite group in the sense of ADR 0001, enumerated by its
-rows: the rows of an invertible matrix are an ordered basis of Fⁿ
-(`LinearAlgebra.Determinant`'s `rightInverse⇒independent`), and the
-matrix whose rows are an ordered basis is invertible, its inverse the
-coordinates of the standard basis in its rows (`leftInverse`).  So the
-group is in bijection with the ordered bases, whose enumeration
-(`LinearAlgebra.Bases`' `frames`) numbers them by the positions of each
-row among the vectors outside the span of the rows after it.  The order of
-GL_n(F) is then the number of ordered bases, (qⁿ − 1)(qⁿ − q) ⋯ (qⁿ −
-qⁿ⁻¹), as `Groups.Linear.GL` states.
+`GL_n(F)` is a finite group in the sense of ADR 0001, enumerated by its rows:
+the rows of an invertible matrix are an ordered basis of `Fⁿ`
+(`LinearAlgebra.Determinant`'s `rightInverse⇒independent`), and the matrix whose
+rows are an ordered basis is invertible, its inverse the coordinates of the
+standard basis in its rows (`leftInverse`).  So the group is in bijection with
+the ordered bases, whose enumeration (`LinearAlgebra.Bases`' `frames`) numbers
+them by the positions of each row among the vectors outside the span of the rows
+after it.  The order of `GL_n(F)` is then the number of ordered bases,
+`(qⁿ − 1)(qⁿ − q) ⋯ (qⁿ − qⁿ⁻¹)`, as `Groups.Linear.GL` states.
 
 <!--
 ```agda
@@ -73,7 +72,7 @@ open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; step-≡-⟨ ; step-≡-∣ ;
 ```
 -->
 
-Everything below is over one field 𝔽, the parameter of the module
+Everything below is over one field `𝔽`, the parameter of the module
 `GeneralLinear`.
 
 ```agda
@@ -116,9 +115,9 @@ module GeneralLinear (𝔽 : FinField) where
     glSetoid = On.setoid (≡-setoid (Matrix n)) matrix
 ```
 
-The product of g and h has the inverse h⁻¹ g⁻¹, since (A B)(B′ A′) =
-A (B B′) A′; the identity is I, with itself as inverse; and the inverse of
-g exchanges its two matrices.
+The product of `g` and `h` has the inverse `h⁻¹ g⁻¹`, since
+`(A B)(B′ A′) = A (B B′) A′`; the identity is `I`, with itself as inverse; and
+the inverse of `g` exchanges its two matrices.
 
 ```agda
     -- If A A′ = I and B B′ = I, then (A B)(B′ A′) = I.

@@ -10,26 +10,26 @@ author: "the agda-groups development team"
 
 This is the `LinearAlgebra.Basic` module of the agda-groups library.
 
-A **vector** of length n over a field F is a list of n elements of F,
-agda-stdlib's `Vec F n`, compared by propositional equality: data, so
-that Agda evaluates a vector once and shares it, where a vector given as
-a function `Fin n → F` would be evaluated again at every use (the design
-note `docs/notes/matrix-groups.md`, § 3).  Vectors are added and
-multiplied by scalars entry by entry, and these operations satisfy the
-laws of a vector space, each proved by induction on the vectors.  The
-**standard basis** vector eᵢ has 1 at i and 0 elsewhere.
+A **vector** of length `n` over a field `F` is a list of `n` elements of `F`,
+agda-stdlib's `Vec F n`, compared by propositional equality: data, so that Agda
+evaluates a vector once and shares it, where a vector given as a function
+`Fin n → F` would be evaluated again at every use (the design note
+`docs/notes/matrix-groups.md`, § 3).  Vectors are added and multiplied by
+scalars entry by entry, and these operations satisfy the laws of a vector space,
+each proved by induction on the vectors.  The **standard basis** vector `eᵢ` has
+1 at `i` and 0 elsewhere.
 
-The **combination** of k vectors v₀, …, v_{k−1} with coefficients c₀,
-…, c_{k−1} is the sum ∑ cᵢ vᵢ; it is linear in the coefficients, and the
-combination with coefficients eᵢ is vᵢ.  Combinations are what spans,
-independence and the product of matrices are made of
-(`LinearAlgebra.Span`, `LinearAlgebra.Matrices`).
+The **combination** of `k` vectors `v₀, …, v_{k−1}` with coefficients
+`c₀, …, c_{k−1}` is the sum `∑ cᵢ vᵢ`; it is linear in the coefficients, and the
+combination with coefficients `eᵢ` is `vᵢ`.  Combinations are what spans,
+independence and the product of matrices are made of (`LinearAlgebra.Span`,
+`LinearAlgebra.Matrices`).
 
-The vectors of length n over a finite setoid of size m with
-propositional equality form a finite setoid of size mⁿ, numbered in base
-m: the number of a₀ a₁ … is idx(a₀) + idx(a₁) m + ⋯, computed by
-agda-stdlib's built-in division and remainder.  So Fⁿ is a finite setoid
-of size qⁿ, and the k-tuples of vectors are one of size (qⁿ)ᵏ.
+The vectors of length `n` over a finite setoid of size `m` with propositional
+equality form a finite setoid of size `mⁿ`, numbered in base `m`: the number of
+`a₀ a₁ …` is `idx(a₀) + idx(a₁) m + ⋯`, computed by agda-stdlib's built-in
+division and remainder.  So `Fⁿ` is a finite setoid of size `qⁿ`, and the
+k-tuples of vectors are one of size `(qⁿ)ᵏ`.
 
 <!--
 ```agda
@@ -89,11 +89,11 @@ open FiniteSetoid using ( size ; enum ; idx ; enum-idx ; idx-enum )
 
 #### Numbering the vectors over a finite setoid
 
-The number of a vector is read in base m = |S|, its first entry the
-lowest digit, and the vector at a number is read off its digits by
-division and remainder.  The two are inverse: a number below mⁿ is the
-number of the vector its digits make, and the digits of a vector's number
-are its entries' indices.  This needs m ≥ 1, agda-stdlib's `NonZero`.
+The number of a vector is read in base `m = |S|`, its first entry the lowest
+digit, and the vector at a number is read off its digits by division and
+remainder.  The two are inverse: a number below `mⁿ` is the number of the vector
+its digits make, and the digits of a vector's number are its entries' indices.
+This needs `m ≥ 1`, agda-stdlib's `NonZero`.
 
 ```agda
 module _ {A : Type} (F : FiniteSetoid (≡-setoid A))
@@ -200,7 +200,7 @@ module _ {A : Type} (F : FiniteSetoid (≡-setoid A))
 
 #### Vectors over a field
 
-Everything below is over one field 𝔽 of q elements, the parameter of the
+Everything below is over one field `𝔽` of `q` elements, the parameter of the
 module `Vectors`.
 
 ```agda
@@ -308,8 +308,8 @@ The laws of a vector space, each by induction on the vectors.
     trans (map-replicate (c *_) 0# n) (cong (replicate n) (zeroʳ c))
 ```
 
-Negation is multiplication by −1, it is an involution, and two vectors
-are equal when their difference is 0ᵛ, as for the field's elements.
+Negation is multiplication by `−1`, it is an involution, and two vectors are
+equal when their difference is `0ᵛ`, as for the field's elements.
 
 ```agda
   -- The negative of a vector is its multiple by −1 ...
@@ -396,7 +396,7 @@ are equal when their difference is 0ᵛ, as for the field's elements.
            (+ᵛ-identityˡ 0ᵛ)
 ```
 
-The combination with coefficients eᵢ is vᵢ: the other coefficients are 0.
+The combination with coefficients `eᵢ` is `vᵢ`: the other coefficients are 0.
 
 ```agda
   -- A constant tabulation is a replication.

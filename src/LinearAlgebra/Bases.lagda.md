@@ -10,27 +10,25 @@ author: "the agda-groups development team"
 
 This is the `LinearAlgebra.Bases` module of the agda-groups library.
 
-A **k-frame** of Fⁿ is a list of k linearly independent vectors, and an
-**ordered basis** is an n-frame.  The frames are counted as Rotman counts
-the ordered bases in the proof of his Theorem 8.5 (pp. 219 to 220):
-"there are q^m − 1 candidates for v₁ (the zero vector is not a
-candidate)", and "we may choose v_{i+1} to be any vector not in ⟨v₁, …,
-v_i⟩, and so there are q^m − q^i candidates for v_{i+1}".  Here the count
-is made into an
-enumeration: a (k + 1)-frame is a k-frame b together with one of the qⁿ −
-qᵏ vectors outside the span of b (`LinearAlgebra.Span`'s
-`independent-∷` and `independent-∷⁻`), so the (k + 1)-frames are
-numbered by pairs, the number of b and the position of the vector among
-those outside its span, read in agda-stdlib's `combine` and `remQuot`, as
-`Groups.Permutations.Symmetric` numbers the permutations.  Their number is
-then (qⁿ − 1)(qⁿ − q) ⋯ (qⁿ − q^(k−1)) by construction (`∣frames∣`, an
-induction whose every step is `refl`), and this enumeration is the one
-GL_n(F) is given
+A **k-frame** of `Fⁿ` is a list of `k` linearly independent vectors, and an
+**ordered basis** is an n-frame.  The frames are counted as Rotman counts the
+ordered bases in the proof of his Theorem 8.5 (pp. 219 to 220): "there are
+`q^m − 1` candidates for `v₁` (the zero vector is not a candidate)", and "we may
+choose `v_{i+1}` to be any vector not in `⟨v₁, …, v_i⟩`, and so there are
+`q^m − q^i` candidates for `v_{i+1}`".  Here the count is made into an
+enumeration: a `(k + 1)`-frame is a k-frame `b` together with one of the
+`qⁿ − qᵏ` vectors outside the span of `b` (`LinearAlgebra.Span`'s
+`independent-∷` and `independent-∷⁻`), so the `(k + 1)`-frames are numbered by
+pairs, the number of `b` and the position of the vector among those outside its
+span, read in agda-stdlib's `combine` and `remQuot`, as
+`Groups.Permutations.Symmetric` numbers the permutations.  Their number is then
+`(qⁿ − 1)(qⁿ − q) ⋯ (qⁿ − q^(k−1))` by construction (`∣frames∣`, an induction
+whose every step is `refl`), and this enumeration is the one `GL_n(F)` is given
 (`Groups.Linear.Basic`).
 
-The textbook's count, the number of independent k-tuples among all the
-(qⁿ)ᵏ k-tuples of vectors, is the same number, since a finite setoid has
-one size (`#independent`, by `Groups.Finite.Setoid`'s `size-unique`).
+The textbook's count, the number of independent k-tuples among all the `(qⁿ)ᵏ`
+k-tuples of vectors, is the same number, since a finite setoid has one size
+(`#independent`, by `Groups.Finite.Setoid`'s `size-unique`).
 
 <!--
 ```agda
@@ -102,8 +100,7 @@ open FiniteSetoid using ( size ; enum ; idx ; enum-idx ; idx-enum ; idx-cong )
 
 #### Frames
 
-Everything below is over one field 𝔽, the parameter of the module
-`Bases`.
+Everything below is over one field `𝔽`, the parameter of the module `Bases`.
 
 ```agda
 module Bases (𝔽 : FinField) where
@@ -145,10 +142,10 @@ module Bases (𝔽 : FinField) where
 
 #### The enumeration of the frames
 
-The 0-frame is the empty list.  A (k + 1)-frame v ∷ vs is numbered by the
-pair of the number of the k-frame vs and the position of v among the
-vectors outside the span of vs, which number qⁿ − qᵏ (`∣∁span∣`); `cast`
-reads a position across that equation without evaluating its proof.
+The 0-frame is the empty list.  A `(k + 1)`-frame `v ∷ vs` is numbered by the
+pair of the number of the k-frame `vs` and the position of `v` among the vectors
+outside the span of `vs`, which number `qⁿ − qᵏ` (`∣∁span∣`); `cast` reads a
+position across that equation without evaluating its proof.
 
 ```agda
   module _ (n : ℕ) where
@@ -280,9 +277,9 @@ reads a position across that equation without evaluating its proof.
 
 #### The textbook's count
 
-The independent k-tuples among all the k-tuples of vectors of Fⁿ form a
-decidable subset, whose subsetoid is the setoid of k-frames; so their
-number is the size of `frames`.
+The independent k-tuples among all the k-tuples of vectors of `Fⁿ` form a
+decidable subset, whose subsetoid is the setoid of k-frames; so their number is
+the size of `frames`.
 
 ```agda
     -- The independent k-tuples, a decidable subset of all k-tuples.

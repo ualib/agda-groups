@@ -14,49 +14,47 @@ The determinant is given in two forms (William, 2026-12-19), the
 textbook's first, with the theorem that they agree, as ADR 0001's § 5
 asks, as follows:
 
-+  **The textbook's**: Hungerford's (§ VII.3).  A function f of n × n
-   matrices, a function of their rows, is *multilinear* when it is linear
-   in each row (Definition VII.3.1: "f(b₁, …, b_{i−1}, rb + sb′, b_{i+1},
-   …, bₙ) = r f(b₁, …, b_{i−1}, b, b_{i+1}, …, bₙ) + s f(b₁, …, b_{i−1},
-   b′, b_{i+1}, …, bₙ)"), and *alternating* when "f(b₁, …, bₙ) = 0
-   whenever bᵢ = bⱼ for some i ≠ j" (the text after Definition VII.3.1);
-   and "the unique alternating R-multilinear form d : Mat_n R → R such
-   that d(Iₙ) = 1_R is called the determinant function" (Definition
-   VII.3.4).  `IsDeterminant D` says that D is such a form.
-+  **The computed**: the expansion along the first row, det A = ∑ⱼ (−1)ʲ
-   a₀ⱼ det A₀ⱼ, where A₀ⱼ is A without its first row and its j-th column,
-   called here the minor of the entry (0, j) (Hungerford's minor is its
-   determinant, |A₀ⱼ|): `detᶠ`, on matrices as functions, and `det` on
-   matrices as data, through the bridge of `LinearAlgebra.Matrices`.
-   Hungerford's Proposition VII.3.6 is the expansion along every row and
-   every column; the module proves the case of the first row.
++  **The textbook's**: Hungerford's (§ VII.3).  A function `f` of `n × n`
+   matrices, a function of their rows, is *multilinear* when it is linear in
+   each row (Definition VII.3.1:
+   "`f(b₁, …, b_{i−1}, rb + sb′, b_{i+1}, …, bₙ) =`
+   `r f(b₁, …, b_{i−1}, b, b_{i+1}, …, bₙ) +`
+   `s f(b₁, …, b_{i−1}, b′, b_{i+1}, …, bₙ)`"), and *alternating* when
+   "`f(b₁, …, bₙ) = 0` whenever `bᵢ = bⱼ` for some `i ≠ j`" (the text after
+   Definition VII.3.1); and "the unique alternating R-multilinear form
+   `d : Mat_n R → R` such that `d(Iₙ) = 1_R` is called the determinant function"
+   (Definition VII.3.4).  `IsDeterminant D` says that `D` is such a form.
++  **The computed**: the expansion along the first row,
+   `det A = ∑ⱼ (−1)ʲ a₀ⱼ det A₀ⱼ`, where `A₀ⱼ` is `A` without its first row and
+   its j-th column, called here the minor of the entry `(0, j)` (Hungerford's
+   minor is its determinant, `|A₀ⱼ|`): `detᶠ`, on matrices as functions, and
+   `det` on matrices as data, through the bridge of `LinearAlgebra.Matrices`.
+   Hungerford's Proposition VII.3.6 is the expansion along every row and every
+   column; the module proves the case of the first row.
 
 The theorems are as follows:
 
-+  **the expansion is a determinant** (`detᶠ-isDeterminant`): it is
-   linear in each row, by induction on n through the minors; it is 1 at
-   I; and it vanishes on two equal rows.  Two equal rows below the first
-   make every minor vanish, by induction.  Rows 0 and 1 equal are the one
-   case that needs more: expanding twice, the terms of the two orders of
-   each pair of columns cancel, since they carry opposite signs and the
-   same minor, and that pairing holds in every characteristic, 2
-   included.  Rows 0 and s ≥ 2 equal reduce to rows 0 and 1 by
-   exchanging rows 1 and s, which negates every minor;
-+  **every alternating multilinear form is a multiple of it**
-   (`uniqueness`, Hungerford, Theorem VII.3.5(i)): D(A) = det(A) D(I).  By
-   induction on n, as follows: D is linear in the first row, which is
-   ∑ⱼ a₀ⱼ eⱼ; with eⱼ as its first row, adding multiples of it to the
-   other rows clears column j and changes nothing; the matrix left is eⱼ
-   above the minor A₀ⱼ with a column of zeros put back, on which D is an
-   alternating multilinear form of the minor, so the induction gives
-   det(A₀ⱼ) times its value at I; and that value is (−1)ʲ D(I), since
-   the rows eⱼ, e₀, …, ê_j, … are I's rows after j exchanges.  No sign
-   of a permutation is needed.  So the expansion is the only determinant
-   (`determinant-unique`);
-+  **the determinant is multiplicative** (Hungerford, Theorem
-   VII.3.5(iii): "|AB| = |A||B|"), proved as Hungerford proves it: A ↦
-   det(A B) is alternating and multilinear, so it is det(A) det(I B) =
-   det(A) det(B).
++  **the expansion is a determinant** (`detᶠ-isDeterminant`): it is linear in
+   each row, by induction on `n` through the minors; it is 1 at `I`; and it
+   vanishes on two equal rows.  Two equal rows below the first make every minor
+   vanish, by induction.  Rows 0 and 1 equal are the one case that needs more:
+   expanding twice, the terms of the two orders of each pair of columns cancel,
+   since they carry opposite signs and the same minor, and that pairing holds in
+   every characteristic, 2 included.  Rows 0 and `s ≥ 2` equal reduce to rows 0
+   and 1 by exchanging rows 1 and `s`, which negates every minor;
++  **every alternating multilinear form is a multiple of it** (`uniqueness`,
+   Hungerford, Theorem VII.3.5(i)): `D(A) = det(A) D(I)`.  By induction on `n`,
+   as follows: `D` is linear in the first row, which is `∑ⱼ a₀ⱼ eⱼ`; with `eⱼ`
+   as its first row, adding multiples of it to the other rows clears column `j`
+   and changes nothing; the matrix left is `eⱼ` above the minor `A₀ⱼ` with a
+   column of zeros put back, on which `D` is an alternating multilinear form of
+   the minor, so the induction gives `det(A₀ⱼ)` times its value at `I`; and that
+   value is `(−1)ʲ D(I)`, since the rows `eⱼ, e₀, …, ê_j, …` are `I`'s rows
+   after `j` exchanges.  No sign of a permutation is needed.  So the expansion
+   is the only determinant (`determinant-unique`);
++  **the determinant is multiplicative** (Hungerford, Theorem VII.3.5(iii):
+   "`|AB| = |A||B|`"), proved as Hungerford proves it: `A ↦ det(A B)` is
+   alternating and multilinear, so it is `det(A) det(I B) = det(A) det(B)`.
 
 <!--
 ```agda
@@ -125,7 +123,7 @@ open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; step-≡-⟨ ; step-≡-∣ ;
 ```
 -->
 
-Everything below is over one field 𝔽, the parameter of the module
+Everything below is over one field `𝔽`, the parameter of the module
 `Determinant`.
 
 ```agda
@@ -152,9 +150,9 @@ module Determinant (𝔽 : FinField) where
 
 #### Matrices as functions, and their rows
 
-Two matrices as functions are equal when their entries are, `_≈ᴹ_`.  The
-matrix A with its r-th row replaced by v is `A [ r ]≔ v`, and exchanging
-the rows r and s is replacing each by the other.
+Two matrices as functions are equal when their entries are, `_≈ᴹ_`.  The matrix
+`A` with its r-th row replaced by `v` is `A [ r ]≔ v`, and exchanging the rows
+`r` and `s` is replacing each by the other.
 
 ```agda
   infix 4 _≈ᴹ_
@@ -227,11 +225,11 @@ The laws of replacing rows, entry by entry.
 ```
 
 From the two laws: a form vanishes on a row of zeros, is additive and
-homogeneous in each row, and so linear over a sum of rows; it does not
-change when a multiple of one row is added to another; and it changes
-sign when two rows are exchanged.  The exchange: with u and v the rows r
-and s, D vanishes on the matrix with u + v at both, and expanding both
-rows leaves D at (u, v) plus D at (v, u).
+homogeneous in each row, and so linear over a sum of rows; it does not change
+when a multiple of one row is added to another; and it changes sign when two
+rows are exchanged.  The exchange: with `u` and `v` the rows `r` and `s`, `D`
+vanishes on the matrix with `u + v` at both, and expanding both rows leaves `D`
+at `(u, v)` plus `D` at `(v, u)`.
 
 ```agda
   module Forms {n} (D : Matrixᶠ n → F) (am : IsAlternatingMultilinear D) where
@@ -310,9 +308,8 @@ rows leaves D at (u, v) plus D at (v, u).
       D A  ∎
 ```
 
-The exchange of two rows, through the function f(x, y) of the rows r and
-s that D gives, which is additive in each and vanishes when they are
-equal.
+The exchange of two rows, through the function `f(x, y)` of the rows `r` and `s`
+that `D` gives, which is additive in each and vanishes when they are equal.
 
 ```agda
     -- Exchanging two rows negates the form.
@@ -553,7 +550,7 @@ Replacing a row below the first replaces a row of every minor.
 
 #### The value at I
 
-The minor of I at (0, 0) is the smaller I, and the other entries of I's
+The minor of `I` at `(0, 0)` is the smaller `I`, and the other entries of `I`'s
 first row are 0.
 
 ```agda
@@ -573,11 +570,11 @@ first row are 0.
 
 #### Two equal rows
 
-**The pairing.**  A sum over the ordered pairs of distinct columns, j and
-punchIn j l, of a function g with g a b = − g b a, is 0: the pairs that
-hold column 0 cancel two by two, and the others are the same kind of sum
-over the columns above 0.  This holds in every characteristic, since it
-pairs terms rather than doubling a sum.
+**The pairing.**  A sum over the ordered pairs of distinct columns, `j` and
+`punchIn j l`, of a function `g` with `g a b = − g b a`, is 0: the pairs that
+hold column 0 cancel two by two, and the others are the same kind of sum over
+the columns above 0.  This holds in every characteristic, since it pairs terms
+rather than doubling a sum.
 
 ```agda
   -- A sum of an antisymmetric function over the ordered pairs of distinct
@@ -611,10 +608,10 @@ pairs terms rather than doubling a sum.
     0#       ∎
 ```
 
-**The minors of a pair of columns.**  Removing the columns a and b in
-either order leaves the same minor, and the two orders carry opposite
-signs: (−1)^a (−1)^(b′) = − (−1)^b (−1)^(a′), where b′ is b's place once a
-is removed, and a′ is a's once b is.
+**The minors of a pair of columns.**  Removing the columns `a` and `b` in either
+order leaves the same minor, and the two orders carry opposite signs:
+`(−1)^a (−1)^(b′) = − (−1)^b (−1)^(a′)`, where `b′` is `b`'s place once `a` is
+removed, and `a′` is `a`'s once `b` is.
 
 ```agda
   -- Removing two columns in either order leaves the same columns.
@@ -668,11 +665,11 @@ is removed, and a′ is a's once b is.
     l′ = punchOut (b≢a ∘ cong suc)
 ```
 
-**Rows 0 and 1.**  Expanding along row 0 and then along the first row of
-each minor, which is row 1, gives a sum over the ordered pairs of distinct
-columns, whose term for (a, b) is the term for (b, a) negated when rows 0
-and 1 are equal: the same minor, the same product of entries, and
-opposite signs.  So the sum is 0 by the pairing.
+**Rows 0 and 1.**  Expanding along row 0 and then along the first row of each
+minor, which is row 1, gives a sum over the ordered pairs of distinct columns,
+whose term for `(a, b)` is the term for `(b, a)` negated when rows 0 and 1 are
+equal: the same minor, the same product of entries, and opposite signs.  So the
+sum is 0 by the pairing.
 
 ```agda
   -- A matrix whose rows 0 and 1 are equal has determinant 0.
@@ -818,9 +815,9 @@ alternating multilinear form.
     d j = detᶠ (minor j A)
 ```
 
-**The induction.**  Two equal rows below the first make every minor
-vanish; rows 0 and 1 are `rows01`; and rows 0 and s ≥ 2 become rows 0 and
-1 when rows 1 and s are exchanged, which negates the determinant.
+**The induction.**  Two equal rows below the first make every minor vanish; rows
+0 and 1 are `rows01`; and rows 0 and `s ≥ 2` become rows 0 and 1 when rows 1 and
+`s` are exchanged, which negates the determinant.
 
 ```agda
   private
@@ -863,7 +860,7 @@ vanish; rows 0 and 1 are `rows01`; and rows 0 and s ≥ 2 become rows 0 and
 
 #### Uniqueness
 
-Sums against a row or a column of I pick out one term.
+Sums against a row or a column of `I` pick out one term.
 
 ```agda
   -- ∑ⱼ f j δ_jk = f k ...
@@ -885,9 +882,9 @@ Sums against a row or a column of I pick out one term.
     trans (cong₂ _+_ (zeroˡ (f zero)) (∑-δˡ i (f ∘ suc))) (+-identityˡ _)
 ```
 
-**Clearing a column.**  Adding multiples of row 0 to the rows below it
-changes no alternating multilinear form: the rows are changed one at a
-time, the first m of them at step m.
+**Clearing a column.**  Adding multiples of row 0 to the rows below it changes
+no alternating multilinear form: the rows are changed one at a time, the first
+`m` of them at step `m`.
 
 ```agda
   module Shears {n} (D : Matrixᶠ (suc n) → F)
@@ -987,10 +984,10 @@ time, the first m of them at step m.
       (step B t n)
 ```
 
-**A column of zeros put back.**  The vector v with 0 inserted at column j,
-and the matrix with eⱼ as its first row above the rows of M, each with 0
-at column j.  On it, an alternating multilinear form of the larger matrices
-is one of M.
+**A column of zeros put back.**  The vector `v` with 0 inserted at column `j`,
+and the matrix with `eⱼ` as its first row above the rows of `M`, each with 0 at
+column `j`.  On it, an alternating multilinear form of the larger matrices is
+one of `M`.
 
 ```agda
   -- v with 0 put in at column j: agda-stdlib's `insertAt v j 0#`, given
@@ -1075,10 +1072,10 @@ is one of M.
              (sym (≔-other (lift j M) (insert0 j w) (i≢r ∘ suc-injective) k))
 ```
 
-**The sign of lift j I.**  Its rows are eⱼ, e₀, …, ê_j, …, which are I's
-rows after j exchanges, so a form's value on it is (−1)ʲ times its value
-at I.  The rows of lift (j + 1) I are those of lift j I with rows 0 and j
-+ 1 exchanged.
+**The sign of `lift j I`.**  Its rows are `eⱼ, e₀, …, ê_j, …`, which are `I`'s
+rows after `j` exchanges, so a form's value on it is `(−1)ʲ` times its value at
+`I`.  The rows of `lift (j + 1) I` are those of `lift j I` with rows 0 and
+`j + 1` exchanged.
 
 ```agda
   private
@@ -1225,10 +1222,10 @@ at I.  The rows of lift (j + 1) I are those of lift j I with rows 0 and j
 
 #### Multiplicativity
 
-A ↦ det(A B) is alternating and multilinear: the i-th row of A B is the
-i-th row of A times B, which is linear in it, and equal rows of A give
-equal rows of A B.  So det(A B) = det(A) det(I B) = det(A) det(B), as
-Hungerford proves his Theorem VII.3.5(iii).
+`A ↦ det(A B)` is alternating and multilinear: the i-th row of `A B` is the i-th
+row of `A` times `B`, which is linear in it, and equal rows of `A` give equal
+rows of `A B`.  So `det(A B) = det(A) det(I B) = det(A) det(B)`, as Hungerford
+proves his Theorem VII.3.5(iii).
 
 ```agda
   -- The row u times B.
@@ -1293,18 +1290,17 @@ Hungerford proves his Theorem VII.3.5(iii).
 
 #### Invertible matrices
 
-A matrix is **invertible** when it has a two-sided inverse.  Its rows are
-then independent: c A = 0 gives c = c (A A⁻¹) = (c A) A⁻¹ = 0.
-Conversely, n independent rows span Fⁿ (`LinearAlgebra.Span`'s `spans`),
-so each eᵢ is a combination of them, and the matrix B of those
-coefficients has B A = I.  A left inverse is a right inverse: B A = I
-makes B's rows independent, so B has a left inverse C, and C = C (B A) =
-(C B) A = A.  And A is invertible exactly when det A ≠ 0 (Hungerford,
-Proposition VII.3.7: "A is invertible in Mat_n R if and only if |A| is a
-unit in R"): det A det A⁻¹ = det I = 1 one way; the other way, a
-combination c A = 0 with c_r ≠ 0 gives c_r det A = 0, since replacing row
-r by ∑ cᵢ Aᵢ gives the zero row, and the determinant is linear in it and
-vanishes on the terms with two equal rows.
+A matrix is **invertible** when it has a two-sided inverse.  Its rows are then
+independent: `c A = 0` gives `c = c (A A⁻¹) = (c A) A⁻¹ = 0`.  Conversely, `n`
+independent rows span `Fⁿ` (`LinearAlgebra.Span`'s `spans`), so each `eᵢ` is a
+combination of them, and the matrix `B` of those coefficients has `B A = I`.  A
+left inverse is a right inverse: `B A = I` makes `B`'s rows independent, so `B`
+has a left inverse `C`, and `C = C (B A) = (C B) A = A`.  And `A` is invertible
+exactly when `det A ≠ 0` (Hungerford, Proposition VII.3.7: "`A` is invertible in
+`Mat_n R` if and only if `|A|` is a unit in `R`"): `det A det A⁻¹ = det I = 1`
+one way; the other way, a combination `c A = 0` with `c_r ≠ 0` gives
+`c_r det A = 0`, since replacing row `r` by `∑ cᵢ Aᵢ` gives the zero row, and
+the determinant is linear in it and vanishes on the terms with two equal rows.
 
 ```agda
   open Vectors 𝔽 using ( Vector ; 0ᵛ ; _≟ᵛ_ ; combination-0ᵛ )
@@ -1398,8 +1394,8 @@ vanishes on the terms with two equal rows.
              leftInverse-· A ind)
 ```
 
-The determinant's half.  A combination c A = 0 with c ≠ 0 has some c_r ≠
-0, found by a search of the entries.
+The determinant's half.  A combination `c A = 0` with `c ≠ 0` has some
+`c_r ≠ 0`, found by a search of the entries.
 
 ```agda
   private
@@ -1511,10 +1507,10 @@ The determinant's half.  A combination c A = 0 with c ≠ 0 has some c_r ≠
 
 #### Transvections
 
-The transvection I + E_ij is I with row i replaced by eᵢ + eⱼ; for i ≠ j
-its determinant is 1.  Entry by entry, (Z T)_kl = z_kl + z_ki δ_jl and
-(T Z)_kl = z_kl + δ_ki z_jl, so a matrix Z that commutes with it
-satisfies z_ki δ_jl = δ_ki z_jl for all k and l.
+The transvection `I + E_ij` is `I` with row `i` replaced by `eᵢ + eⱼ`; for
+`i ≠ j` its determinant is 1.  Entry by entry, `(Z T)_kl = z_kl + z_ki δ_jl` and
+`(T Z)_kl = z_kl + δ_ki z_jl`, so a matrix `Z` that commutes with it satisfies
+`z_ki δ_jl = δ_ki z_jl` for all `k` and `l`.
 
 ```agda
   open Matrices 𝔽 using ( toMatrix ; entries-toMatrix ; Iᶠ-diag ; Iᶠ-off )

@@ -10,13 +10,12 @@ author: "the agda-groups development team"
 
 This is the `Groups.Linear.Examples.Isomorphism` module of the agda-groups library.
 
-**GL₂(2) ≅ S₃** (Rose, Exercise 44, p. 21: "GL₂(ℤ₂) ≅ Σ₃"; Wilson, p.
-   44), through the action of GL₂(2) on the three nonzero vectors of F₂²:
-   g is sent to the permutation of their positions that g⁻¹ makes, a
-   homomorphism into Sym(3), and onto it.  The map is given by a table of
-   indices; that each of its six permutations is the one g⁻¹ makes is
-   decided (`h-is-the-action`), and so are the laws of the isomorphism,
-   over the six elements of each group.
+**`GL₂(2) ≅ S₃`** (Rose, Exercise 44, p. 21: "`GL₂(ℤ₂) ≅ Σ₃`"; Wilson, p. 44),
+through the action of `GL₂(2)` on the three nonzero vectors of `F₂²`: `g` is
+sent to the permutation of their positions that `g⁻¹` makes, a homomorphism into
+`Sym(3)`, and onto it.  The map is given by a table of indices; that each of its
+six permutations is the one `g⁻¹` makes is decided (`h-is-the-action`), and so
+are the laws of the isomorphism, over the six elements of each group.
 
 <!--
 ```agda
@@ -56,17 +55,16 @@ open import LinearAlgebra.Matrices         using  ( module Matrices )
 ```
 -->
 
-The isomorphism sends the k-th element of GL₂(2) to the φ(k)-th
-permutation of Sym(3), the permutation that g⁻¹ makes of the positions of
-the three nonzero vectors of F₂² under the action of `Groups.Linear.GL`:
-φ is the table 2, 3, 0, 5, 1, 4, and ψ = 2, 4, 0, 1, 5, 3 is its inverse.
-The tables are not trusted: that φ's permutations are those of the
-action is decided at each of the six elements and three vectors
-(`h-is-the-action`), and the laws of an isomorphism are decided over the
-elements of the two groups, so a wrong table would not check.  The
-product of the group Sym(3) is opaque (`Groups.Permutations.Symmetric`),
-so the law for products, which reads it, is proved in a block that
-unfolds it, and the two maps stay transparent.
+The isomorphism sends the k-th element of `GL₂(2)` to the `φ(k)`-th permutation
+of `Sym(3)`, the permutation that `g⁻¹` makes of the positions of the three
+nonzero vectors of `F₂²` under the action of `Groups.Linear.GL`: `φ` is the
+table 2, 3, 0, 5, 1, 4, and `ψ = 2, 4, 0, 1, 5, 3` is its inverse.  The tables
+are not trusted: that `φ`'s permutations are those of the action is decided at
+each of the six elements and three vectors (`h-is-the-action`), and the laws of
+an isomorphism are decided over the elements of the two groups, so a wrong table
+would not check.  The product of the group `Sym(3)` is opaque
+(`Groups.Permutations.Symmetric`), so the law for products, which reads it, is
+proved in a block that unfolds it, and the two maps stay transparent.
 
 ```agda
 private
