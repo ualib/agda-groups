@@ -13,7 +13,9 @@ check of `make safety`, in both tiers, reads this directory too.  Issue
 58 measured Sym(n) and its subgroups with them, and ADR 0001, § 10,
 records what was decided; issue 59 ran the same probes over every other
 group the library builds (the table below), and `make probe-times` holds
-each probe to the bound written beside it.
+each probe to the bound written beside it; issue 66 ran them at
+agda-algebras' sealed view of each slow group, and timed the moves
+between a group and its view ("The same probes at a sealed view").
 
 ## The probes
 
@@ -86,9 +88,18 @@ The modules are the following:
    ℤ/2 × S₃.
 +  `Scratch.Parameter`: why a copy of `AsGroup.asGroup` that issue 59
    reported cost many times the original (below).
-+  `Scratch.Sealed`: a prototype, and evidence only: a view of a group
-   on the same setoid with its three operations behind `opaque`, and the
-   probes at the view of the slowest constructions (below).
++  `Scratch.Views`: the probes at agda-algebras' sealed view of a group
+   (`Classical.Sealed.Group`'s `Sealedᵍᵖ`: the group on the same setoid
+   with its three operations behind `opaque`), one section for each
+   group of the table with a probe over 200 ms or a lemma that does not
+   check; then a subgroup of the view taken as a group, at four groups,
+   and one statement of the library's own restated at a view (below).
++  `Scratch.ViewsProducts`: the same sections for the direct products
+   and powers of `Scratch.Products`, in a module of their own (below).
++  `Scratch.Moves`: a product moved from the view of a group to the
+   group by agda-algebras' `sealed-∙-cong-group`, at each group of
+   `Scratch.Views` and `Scratch.ViewsProducts`, and how the two sides of
+   a move are spelled, at one concrete group (below).
 +  `Scratch.Copies` and `Scratch.CopiesSym`: from agda-algebras' issue
    654.  A product in the type of a hypothesis against the same product
    written again in the term, with the names opened, in full or left to
@@ -109,8 +120,10 @@ The modules are the following:
 
 A probe that does not check, or that took more than four seconds when it
 was measured, is left in its section as a comment that says which, so
-that `make probes` takes about a minute on the machine below; the table
-gives its outcome.
+that `make probes` takes about two minutes on the machine below
+(126 and 118 s for the 21 modules under the profile on 2026-12-30, and
+98 and 100 s for 18 on 2026-12-28); the
+table gives its outcome.
 
 Four more modules were evidence for issue 58's decision alone, each a
 variant of Sym(n) built beside the library: `Scratch.Opaque` (its
@@ -120,7 +133,13 @@ and `Scratch.LongOpaque` (five to eight factors at the first).  The pull
 request that added them removed them once the library had the remedy;
 they are at commit
 [`83977c0`](https://github.com/ualib/agda-groups/tree/83977c0577a242dc80e48bd8f033c23358dd1389/probes),
-which ADR 0001, § 10, cites.
+which ADR 0001, § 10, cites.  A fifth, `Scratch.Sealed`, was the
+prototype of a sealed view, built here from three opaque operations
+before agda-algebras had one; issue 59 measured it at seven groups, and
+`Scratch.Views` replaced it once agda-algebras' view was pinned.  It is
+at commit
+[`ebe0729`](https://github.com/ualib/agda-groups/blob/ebe0729129857c45574ed6b327004bc5a3ccde18/probes/Scratch/Sealed.agda),
+with its rows of 2026-12-21 and 2026-12-23 in this file at that commit.
 
 ## Every group against every probe
 
@@ -312,42 +331,204 @@ What the table says is the following:
 
 ### The same probes at a sealed view
 
-`Scratch.Sealed` builds, for any group, the group on the same setoid
-with its three operations as `opaque` names, and repeats the probes at
-the view of the slowest rows above.  Every probe is under 10 ms, the
-implicit lemmas included, in the same pass:
+A *sealed view* of a group is the group on the same setoid with its
+three operations behind `opaque`.  agda-algebras gives every group one
+since its release 3.1.0 (`Classical.Sealed.Group`'s `Sealedᵍᵖ`), with
+lemmas that move a product, a subgroup and a decidable subgroup between
+a group and its view.  `Scratch.Views` and `Scratch.ViewsProducts`
+repeat the eight probes at the view of every group of the two tables
+above that has a probe over 200 ms or a lemma that does not check: 42
+groups, 35 in the first module and the seven direct products and powers
+in the second, each section being the section of the group's own module
+with the group replaced by its view.  At the view every probe of every
+one of them is under 10 ms, and every implicit lemma checks.
 
-| Group, through the view | a⁻¹b | (ab)c | ((ab)c)d | (((ab)c)d)e | `∼-sym {a} {b}` | `∼-sym` | `∼-trans` | `∼-congˡ` |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A₅ | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
-| a subgroup of A₅ | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
-| a subgroup of S₃ | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
-| a subgroup of ℤ/6 (`ℤ/ 6`) | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
-| Sym(3), re-tabulated | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
-| a subgroup of the induced group of an action, group and action arbitrary ‡ | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
-| The induced group of D₄ on the cosets of a point stabilizer ‡ | <10 | <10 | <10 | <10 | <10 | <10 | <10 | <10 |
+Measured on 2026-12-30, between 06:27 and 06:32 local time, on the same
+laptop on mains power with a load average of 1.4 to 2.2: two passes of
+`make probe-report` pinned to one core (`taskset -c 2`), each module
+under a 4 GB heap, with Agda 2.9.0, agda-stdlib 2.4.1 and agda-algebras
+3.1.0, the library at `b2e11b1`.  The first pass is given.  The second
+agreed with it (over the 206 probes of 20 ms or more the median ratio
+was 0.96, and the extremes were 0.70 and 1.10), and neither listed any
+of the 336 probes at a view.  The first 35 rows were first measured on
+2026-12-28 (11:48 to 11:52, a load average of 1.0 to 1.2, the library
+at `199e01e`), before issue 65 changed the units of ℤ/p and issue 41
+added the products; neither of that sitting's passes listed a probe at
+a view either, and over the 145 probes of 20 ms or more that both
+sittings list, this one took 1.06 times as long (median).  The columns
+are as follows:
 
-The two rows marked ‡ are issue 55's (`Scratch.Sealed`'s `InducedSub`
-and `InducedD₄`), measured on 2026-12-23 in one pass over the module,
-under a load average of 4 to 6: the profile listed none of their sixteen
-probes.  At the view no probe unfolds the group, here or in the rows
-above it, so these rows hold the view at these groups: they would read
-the same at any group.
++  the slowest of the group's own probes in the same pass, from its
+   section of its own module, in milliseconds, so that the two sides
+   are of one sitting (`none in the pass` where every probe of the
+   section is left out of its module);
++  what the pass does not hold of the group's own probes: those that
+   do not check, and those left out of their modules, quoted from the
+   two tables above with their marks (an entry marked † or ‡ was
+   measured alone, on the day its table gives);
++  the eight probes at the view, of which the profile listed none;
++  a product of five factors moved from the view to the group
+   (`Scratch.Moves`; "What the view leaves to the group", below).
 
-The view is a prototype: the library has none.  agda-algebras' pull
-request 658 adds one for any algebra (`Setoid.Algebras.Sealed`) and, for
-a group, `Classical.Sealed.Group`'s, with the lemmas that move a product,
-a subgroup and a decidable subgroup between a group and its view, which
-the prototype lacks; it is not yet at this library's pin.  William
-decided on 2026-12-21 to change no construction and to apply lemmas at a
-concrete group through that view once it is released and pinned (ADR
-0001, § 10, decision 19); issue 66 is to adopt it.
+| Group | Its own slowest probe, in the pass | Its probes outside the pass | Each of the eight, at the view | (((ab)c)d)e, moved |
+| --- | --- | --- | --- | --- |
+| V₄, by its table | <10 | `∼-sym` and `∼-trans` do not check | <10 | <10 |
+| a subgroup of V₄ | 912 |  | <10 | 12 |
+| S₃, by its table | <10 | `∼-sym` and `∼-trans` do not check | <10 | <10 |
+| a subgroup of S₃ | 2,120 |  | <10 | 12 |
+| A₅, by its table | 1,658 | `∼-sym` and `∼-trans`: >60 s † | <10 | <10 |
+| a subgroup of A₅ | 787 | (ab)c and longer, and `∼-congˡ`: heap, 20 to 21 s † | <10 | 12 |
+| ℤ/2, by its table | <10 | `∼-sym` and `∼-trans` do not check | <10 | <10 |
+| a subgroup of ℤ/2 | 316 |  | <10 | 12 |
+| ℤ/3, by its table | <10 | `∼-sym` and `∼-trans` do not check | <10 | <10 |
+| a subgroup of ℤ/3 | 609 |  | <10 | 12 |
+| ℤ/6, by its table | <10 | `∼-sym` and `∼-trans` do not check | <10 | <10 |
+| a subgroup of ℤ/6 | 2,193 |  | <10 | 12 |
+| ℤ/n, addition modulo n (`ℤ/ n`) | <10 | `∼-trans` does not check | <10 | 10 |
+| a subgroup of ℤ/n | 262 |  | <10 | 13 |
+| ℤ/6, addition modulo 6 (`ℤ/ 6`) | <10 | `∼-sym` and `∼-trans` do not check | <10 | <10 |
+| a subgroup of it | 2,239 |  | <10 | 12 |
+| Sym(m), re-tabulated | 2,974 | ((ab)c)d and (((ab)c)d)e: >60 s †; the four lemmas: 5.4 to 37.2 s † | <10 | <10 |
+| a subgroup of it | none in the pass | every probe: 4.9 s to >60 s † | <10 | 12 |
+| Sym(3), re-tabulated | none in the pass | every probe: heap, 35 to 36 s, or >60 s † | <10 | <10 |
+| S₃/A₃, S₃ by its table | <10 | `∼-sym` and `∼-trans` do not check | <10 | 11 |
+| (ℤ/6)/⟨3⟩, ℤ/6 by its table | <10 | `∼-sym` and `∼-trans` do not check | <10 | 11 |
+| a subgroup of the units of ℤ/p | 1,416 | `∼-congˡ`: heap, 46 s † | <10 | 13 |
+| The units of ℤ/7 | 26 | the three implicit lemmas do not check | <10 | <10 |
+| The units of a finite field | <10 | the three implicit lemmas do not check | <10 | 11 |
+| The units of the field ℤ/p | <10 | the three implicit lemmas do not check | <10 | 11 |
+| The units of the field ℤ/7 | 42 | `∼-sym` and `∼-trans` do not check; `∼-congˡ`: >60 s † | <10 | 11 |
+| GL_n(F), F a finite field | 26 | the three implicit lemmas do not check | <10 | 11 |
+| a subgroup of GL_n(F) | 523 |  | <10 | 14 |
+| SL_n(F) | 1,690 | `∼-trans` does not check; ((ab)c)d, (((ab)c)d)e and `∼-congˡ`: >60 s † | <10 | 13 |
+| GL_n(p) | 27 | the three implicit lemmas do not check | <10 | 12 |
+| GL₂(2) | 20 | the three implicit lemmas do not check | <10 | 10 |
+| SL₂(2) | none in the pass | every probe: >60 s, or heap, 26 to 31 s † | <10 | 12 |
+| The induced group of an action, group and action arbitrary | 3,835 |  | <10 | 14 |
+| a subgroup of it | 1,275 | (ab)c and longer, and `∼-congˡ`: 5.4 s to >60 s ‡ | <10 | 21 |
+| The induced group of D₄ on the cosets of a point stabilizer | none in the pass | every probe: >60 s, or heap, 60 s ‡ | <10 | 12 |
+| a subgroup of G × K, G and K arbitrary finite groups | 301 |  | <10 | 15 |
+| ℤ/2 × S₃, both by their tables | 22 | `∼-sym` and `∼-trans` do not check | <10 | 11 |
+| a subgroup of it | 505 | (((ab)c)d)e: 4.7 s † | <10 | 14 |
+| (ℤ/3)², ℤ/3 by its table | <10 | `∼-sym` and `∼-trans` do not check | <10 | 10 |
+| a subgroup of it | 1,070 |  | <10 | 13 |
+| (ℤ/3)^Bool, ℤ/3 by its table | <10 | `∼-sym` and `∼-trans` do not check | <10 | <10 |
+| a subgroup of it | 1,288 |  | <10 | 14 |
+
+The products' seven sections are in a module of their own because of
+what Agda's profile reads, not because of the probes.  The profile
+charges a garbage collection to the definition being checked when it
+runs.  With all 42 sections in `Scratch.Views` (2026-12-29), each of six
+runs of the guard's script listed one probe at the view of SL₂(2) at 95
+to 99 ms, against the module's bound of 100 ms, and not the same one of
+the eight from run to run; with the runtime's allocation area set to 2,
+8 and 64 MB (`GHCRTS=-A2m` and so on), the one probe listed was instead
+at a subgroup of ℤ/6, at ℤ/2 and at V₄, at 64, 39 and 16 ms.  With its
+35 sections `Scratch.Views` listed none in six runs, and
+`Scratch.ViewsProducts` none of its 56 in six.  So a probe at a view
+that one run lists at 100 ms or so and the next does not is a
+collection, and `CONTRIBUTING.md` lets a module of views stand beside
+`Scratch.Views` for that reason.
+
+So the view is the remedy for every row, as ADR 0001's decision 19 took
+it to be.  The library's side of it is `Groups.Finite.Sealed` (the view
+of a finite group is a finite group, with the group's own enumeration)
+and `Groups.Subgroups.Sealed` (the order of a subgroup across the view,
+the view of a subgroup taken as a group, and its inclusion), and
+`Groups.Subgroups.Examples.Sealed` applies lemmas through it.
+
+### What the view leaves to the group
+
+A view seals the three operations and nothing else, so three things
+still cost, as follows:
+
++  **A move**.  A statement about the group itself is proved by moving
+   its hypothesis into the view and its conclusion out, and a move is a
+   comparison at the group.  `Scratch.Moves` takes a⁻¹b, (((ab)c)d)e
+   and (ga)⁻¹(gb) from the view to the group at each of the 42 groups,
+   by agda-algebras' `sealed-∙-cong-group` and `sealed-⁻¹-cong-group`,
+   one operation at a time.  In the pass above the slowest of the 126
+   took 21 ms (five factors, in a subgroup of the induced group of an
+   action), and 89 were not listed.
++  **How a move is spelled**.  That holds for one spelling: both sides
+   in the operations of `Group-Op` itself (`Group-Op._∙_ 𝒢`, not the
+   `_∙_` of `open Group-Op 𝒢`), the view named in full or by a `let`,
+   and the lemma given every element, spelled the same way.  The type
+   of a use is then the lemma's own type as written, and Agda evaluates
+   nothing.  `Scratch.Moves`' last section spells the move of a⁻¹b the
+   other ways at A₄ = ⟨t, v₁⟩ in A₅ taken as a group.  Each alone, one
+   to a module, four or five at a time, each on a core of its own
+   (2026-12-28, 11:55 to 11:57, mains power, a load average of 1.4 to
+   2.5, a 4 GB heap): so
+   spelled, the move took under 10 ms; and it exhausted the heap after
+   22 s with each of the view's side in the names of an opening of
+   `Group-Op` at the view, the view named by a definition, the group's
+   side in the names of an opening of `Group-Op` at the group, and the
+   statement spelled out with one of the lemma's elements through the
+   definition.  `respects`, which carries a membership along a move,
+   took under 10 ms given its two elements, and exhausted the heap
+   after 29 s with them left to Agda.  (agda-algebras' own probes found
+   the first of the four cheap at S₃ × V₄, 23 ms for eight factors; it
+   is not cheap where the group's side cannot be evaluated even once.)
++  **The lemmas in the group itself, at the same group**, the same
+   minutes: with their elements left to Agda, `∼-sym`, `∼-trans` and
+   `∼-congˡ` each exhausted the heap after 31 s; given their elements,
+   with the statement in the operations of `Group-Op` itself, `∼-sym`
+   and `∼-trans` took under 10 ms, and `∼-congˡ` exhausted the heap
+   after 21 s; and `∼-trans`, given its elements, with the statement in
+   the names of an opening, exhausted it after 22 s.  So giving a lemma
+   its elements is a remedy for some lemmas and one spelling, and the
+   view is one for all three, in any names.
++  **The order of the two steps, for a subgroup**.  The view of a
+   subgroup taken as a group (`Groups.Subgroups.Sealed`'s
+   `sealedAsGroup`) is under 10 ms at every probe (the rows "a subgroup
+   of" above).  A subgroup of the view taken as a group is another
+   group: the product of two members is a pair whose proof of
+   membership unfolds.  In the first pass of 2026-12-28
+   (`Scratch.Views`' sections `...SubOfView`), with the entries marked †
+   measured alone at 11:47, five at a time, and the last of them once
+   more by itself:
+
+   | A subgroup of the view, as a group | a⁻¹b | (ab)c | ((ab)c)d | (((ab)c)d)e | `∼-sym {a} {b}` | `∼-sym` | `∼-trans` | `∼-congˡ` |
+   | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+   | of A₅ | 14 | 27 | 68 | 134 | 31 | 30 | 45 | 99 |
+   | of S₃ | 17 | 29 | 75 | 134 | 26 | 30 | 43 | 91 |
+   | of ℤ/6, by its table | 14 | 30 | 74 | 136 | 30 | 28 | 43 | 96 |
+   | of Sym(m), re-tabulated | 2,528 | 2,483 | 7.0 s † | 10.7 s † | 5.5 s † | 5.5 s † | 8.1 s † | 10.9 s † |
+
+   The pass above agrees within 13 ms in the first three rows, but for
+   five factors of A₅, which read 251 and 240 ms in its two passes and
+   137 ms a few minutes later, as a collection charged to it would.  So
+   take the subgroup as a group first, and its view last.
++  **Whatever is not a product**.  The enumeration, the decided
+   equality and the deciders of subgroups compute in the view as in the
+   group, which is what lets an order be evaluated there, and a
+   statement whose type holds a count is still compared by evaluating
+   it.  `Groups.Subgroups.Cyclic`'s `∣cyclic∣≡ord`, restated at S₃ as
+   `(g : Fin 6) → ∣ cyclic g ∣ ≡ ord g`, exhausted a 4 GB heap after
+   55 s at S₃ itself (one statement to a module, about 10:28 the same
+   morning, beside two other checks) and took 247 and 234 ms at the
+   view of S₃ in the two passes above (`Scratch.Views`' `CyclicOrderS3`,
+   the one definition at a view over 200 ms).  It read 362 and 363 ms
+   in the passes of 2026-12-28, from which its bound was taken, and
+   363 ms again on 2026-12-30 with the allocation area at 64 MB, where
+   it read 227 to 259 ms at the default and at 2 and 8 MB: a collection
+   of about 125 ms, charged to it or not.  Alone in a module of its own
+   it took 293 and 299 ms, and 104 ms twice at the prototype's view
+   (10:30 and 10:31 on 2026-12-28), so for this statement
+   agda-algebras' view cost two to three times the prototype's; why was
+   not measured.  The review of pull request 68 found this cost and its
+   cure;
+   it also found one that a view does not cure, a `with` over a pair
+   whose type names the order of an element, which is issue 79's.
 
 ### The rows over 200 ms
 
 Issue 58 set 200 ms as the bound of a probe, on this machine on mains
-power.  Each group with a probe over it, and the reason it stays as it
-is until issue 66 gives it a view, are as follows:
+power.  No group with a probe over it is changed (ADR 0001, decision
+19): a lemma is applied at it through its view, where every probe is
+under 10 ms (the table above).  Each such group, and the reason its own
+probes cost what they do, are as follows:
 
 +  **A subgroup of a group given by its table** (V₄, S₃, A₅, ℤ/2, ℤ/3,
    ℤ/6) **or of ℤ/n**: an element is a pair of an element and its proof
@@ -355,9 +536,8 @@ is until issue 66 gives it a view, are as follows:
    reduction machine writes each out wherever it occurs.  With
    call-by-name, and at the sealed view, every probe is 10 ms or less.
    The group is where the examples compute, so its operations stay
-   transparent; a lemma is applied in the view once it is pinned, and
-   until then is given its elements.  Whether the proof of membership
-   stays relevant is issue 63's.
+   transparent, and a lemma is applied in the view.  Whether the proof
+   of membership stays relevant is issue 63's.
 +  **A₅ by its table**: a product of two variables is stuck on a table
    of 3,600 entries, copied with each factor.  The same remedy, and
    under 10 ms at the view.
@@ -389,8 +569,9 @@ is until issue 66 gives it a view, are as follows:
    and until then a lemma applied there is given its elements.
 +  **The implicit lemmas that do not check**: Agda reads a and b off
    a⁻¹b only where the product does not unfold, so at a group whose
-   operations compute `∼-sym` and `∼-trans` are given their elements,
-   as `sym-given` does, until the view is pinned.
+   operations compute `∼-sym` and `∼-trans` are applied in the view,
+   where every one of them checks, or are given their elements, as
+   `sym-given` does.
 +  **The induced group of an action, a subgroup of it, and the image of
    D₄ on its cosets** (issue 55): an element of the image is a
    permutation with an element g of the group that it is the image of
@@ -410,8 +591,7 @@ is until issue 66 gives it a view, are as follows:
    first members, the witnesses are elements of a subgroup of Sym(4)
    taken as a group, and the section for Sym(3) on the cosets of ⟨(0 1)⟩
    exhausted the heap in 40 s as well.  The remedy is the one for a
-   subgroup, a sealed view: at the view, every probe of the image of D₄
-   on its cosets, and of a subgroup of the image of an arbitrary action,
+   subgroup, a sealed view: at the view, every probe of the three rows
    is under 10 ms (the table above).  Whether the equation that an
    element of an image carries stays relevant is issue 63's question, as
    it is for a subgroup's proof of membership.  The examples apply each lemma of
@@ -581,7 +761,10 @@ shell:
 Read `cat /sys/class/power_supply/AC*/online` (1 on mains power) and
 `uptime` before a run and record both with the times.  Compare a change
 with its baseline in one sitting, and compare ratios, never one day's
-figure with another's.
+figure with another's.  A time includes any garbage collection that ran
+while the definition was checked, up to about 130 ms where one was seen
+("The same probes at a sealed view"), so a reading that doubles in one
+pass and not in the next is not the definition's.
 
 ## Adding a group
 
@@ -596,3 +779,11 @@ more than four seconds, write a bound of four times its time above each
 probe the report lists at 25 ms or more, and add the group's row to the
 table above with the machine and its state, and, for a probe over
 200 ms, the reason or the issue that has it.
+
+A group with a probe over 200 ms, or a lemma that does not check, also
+gets its section at the view: in `Scratch.Views`, or in a module of
+views beside it as `Scratch.ViewsProducts` is, the same section with
+the group written `Sealedᵍᵖ (FiniteGroup.group (...))`, in
+`Scratch.Moves` its three moves, and its row in the table at the view,
+from a pass that holds the group's own section too (`CONTRIBUTING.md`,
+"Compute in the group, apply lemmas in its sealed view").

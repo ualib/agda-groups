@@ -893,12 +893,13 @@ computation (a re-tabulated Sym(m) still gave no answer in two
 minutes).  And at a view of the group on the same setoid with its three
 operations behind `opaque` (`Scratch.Sealed`, a prototype), every probe
 of the slowest rows is under 10 ms: A₅, a subgroup of it, a subgroup of
-S₃ and of ℤ/6, and Sym(3) re-tabulated.  Neither is a remedy as it
-stands: the first is an option of the module that compares, slows a
-module that computes, and is refused by the options check; the second is
-what agda-algebras' sealed views are to give ([agda-algebras#658]), and
-what William chose on 2026-12-21: no construction is changed, and issue
-[#66] adopts the view once it is pinned (ADR 0001, decision 19).
+S₃ and of ℤ/6, and Sym(3) re-tabulated.  The first is no remedy: it is
+an option of the module that compares, slows a module that computes, and
+is refused by the options check.  The second became the remedy.  William
+chose it on 2026-12-21 (no construction is changed; ADR 0001, decision
+19), agda-algebras' release 3.1.0 gives every group such a view
+(`Classical.Sealed.Group`, [agda-algebras#658]), and issue [#66] adopted
+it (§ 10.3, and ADR 0001, decision 22).
 
 The implicit lemmas fail for a reason of their own.  To apply `∼-sym`
 with its elements left out, Agda must read a and b off the statement
@@ -947,6 +948,69 @@ concrete group and compared there, it is 24 ms against 13 ms now that
 Sym(n)'s operations are opaque, it vanishes at a sealed view, and a
 lemma that needs no enumeration is rightly stated over a group.
 
+### 10.3 Working through the view
+
+Issue [#66] adopted agda-algebras' sealed view (`Classical.Sealed.Group`'s
+`Sealedᵍᵖ`): the group on the same setoid whose product, identity and
+inverse are the group's own behind `opaque`.  `Groups.Finite.Sealed`
+makes the view of a finite group a finite group, `sealed 𝔾`, by giving
+it the group's own enumeration, which fits as it stands because the two
+groups have one setoid.  So everything that is not an operation (the
+enumeration, the index map, the decided equality, the decider of a
+subgroup, the order) is the group's, and computes in the view as it does
+in the group; only a product, an identity or an inverse is stuck.
+
+A module that needs a lemma at a concrete group then works in three
+steps, which `Groups.Subgroups.Examples.Sealed` shows at A₄ in A₅, as
+follows:
+
++  **It computes in the group**: an order by `refl`, a decision, an
+   equation between named elements.  None of these can be done in the
+   view, where a product is a name and not a lookup in a table.
++  **It applies the lemma in the view**.  There a comparison stops at
+   the three names, as it does in an arbitrary group, so two spellings
+   of a product are compared by their factors, and Agda reads a lemma's
+   implicit elements off a product that does not unfold.  At the view
+   of each of the 42 groups of the tables whose own probes are slow or
+   do not check, every probe took under 10 ms ([`probes/README.md`]).
++  **It moves across what the lemma took and gave**.  A subgroup needs
+   almost nothing: a predicate that is a subgroup of the group is a
+   subgroup of the view (agda-algebras' `sealed-decSubgroup`), so a
+   membership is the same statement on both sides, and the order of a
+   subgroup is the same number (`Groups.Subgroups.Sealed`).  A product
+   does need a move: an equation between the product in the view and
+   the product in the group, proved by agda-algebras'
+   `sealed-∙-cong-group` one operation at a time, along which
+   `respects` carries a membership.
+
+A move is where the cost could come back, since it mentions the group's
+own product, and Agda compares the type of a use of the lemma with the
+type that the use must have.  It does not come back when the two are
+the same term as written, which Agda accepts without evaluating either;
+agda-algebras states its lemmas with the operations of `Group-Op`
+itself for that reason.  So a move is spelled as the lemma spells it:
+with those operations (`Group-Op._∙_ 𝒢 x y`, not the `_∙_` of an
+opening), with the view named in full or by a `let`, which Agda
+replaces by what it stands for, and with every element given.  So
+spelled, five factors moved in 21 ms at most at each of the 42 groups.
+With the names of an opening on either side, or a definition for the
+view, a product of two factors at A₄ in A₅ exhausted a heap of 4 GB.
+
+The two steps for a subgroup come in one order.  The view of a subgroup
+taken as a group (`sealedAsGroup H`) seals the subgroup's own product,
+its pairs and proofs of membership with it.  A subgroup of the view,
+taken as a group, is built over the view: its product is a pair of a
+sealed product and a proof of membership that is not sealed, and a
+comparison reads the proofs again (14 to 136 ms over the eight probes
+at the small groups, 2.5 to 10.9 s at a re-tabulated Sym(m)).
+
+What the view does not reach is a cost that is not a product's.
+`∣cyclic∣≡ord` restated at S₃ names the order of a subgroup, a count
+that unfolds over the enumeration: at the view it took 0.36 s, where S₃
+itself exhausted the heap, but not the 10 ms of a product.  And a `with`
+over a pair whose type names the order of an element is as slow at the
+view as at the group ([#79]).
+
 ## References
 
 +  [Aschbacher]: M. Aschbacher, *Finite Group Theory*, 2nd ed., Cambridge
@@ -977,6 +1041,7 @@ lemma that needs no enumeration is rightly stated over a group.
 [#58]: https://github.com/ualib/agda-groups/issues/58
 [#59]: https://github.com/ualib/agda-groups/issues/59
 [#66]: https://github.com/ualib/agda-groups/issues/66
+[#79]: https://github.com/ualib/agda-groups/issues/79
 [`probes/README.md`]: ../../probes/README.md
 [agda#4060]: https://github.com/agda/agda/issues/4060
 [agda-algebras#658]: https://github.com/ualib/agda-algebras/pull/658

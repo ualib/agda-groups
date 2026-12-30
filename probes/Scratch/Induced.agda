@@ -142,7 +142,7 @@ module OfArbitrarySub (𝔾 : FiniteGroup 0ℓ 0ℓ) (X : Setoid 0ℓ 0ℓ)
   -- cong-implicit g a b = ∼-congˡ g
 
 -- The induced group of D₄ on the cosets of a point stabilizer.  No probe
--- of this section answers in a minute; Scratch.Sealed's InducedD₄ has
+-- of this section answers in a minute; Scratch.Views' InducedD₄ has
 -- the eight of them at the sealed view of the same group, each under
 -- 10 ms.
 module OfD₄

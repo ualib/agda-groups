@@ -118,7 +118,7 @@ Agda's `--profile=definitions` and fails when a definition took more
 than the bound written beside it in the module (`-- bound: 100 ms`), or
 when the profile lists a definition that no bound reaches; `make
 probe-report` prints the times and fails only where Agda does.  Both
-take about a minute.  The bounds are four times what the maintainer's
+take about two minutes.  The bounds are four times what the maintainer's
 laptop took, 100 ms at least, so they hold on battery power, and on a
 slower machine `make probe-times PROBE_SCALE=2` doubles them, as CI
 does.  Run `make probe-times` when you change how a group is built, or
@@ -473,14 +473,15 @@ The rules, each with its reason, are as follows.
    comes with its probes**.  A lemma about groups is stated and proved
    in a module over an arbitrary finite group (`module M (𝔾 :
    FiniteGroup α ρ)`), never at a concrete one; a concrete group meets
-   it only where an example applies it, with the lemma's elements given.
-   The reason: in an arbitrary group the operations are variables, and
-   Agda compares two spellings of a product at once; at a concrete group
-   it evaluates both, which costs nothing where the operations are
-   opaque and seconds where they compute, and there Agda does not find a
-   lemma's implicit elements (ADR 0001, § 10; the table in
-   [`probes/README.md`](probes/README.md)).  So a pull request that adds
-   a way of building a group, or a concrete group, adds the following:
+   it only where a module applies it, in the group's sealed view (the
+   next rule).  The reason: in an arbitrary group the operations are
+   variables, and Agda compares two spellings of a product at once; at
+   a concrete group it evaluates both, which costs nothing where the
+   operations are opaque and seconds, or the whole heap, where they
+   compute, and there Agda does not find a lemma's implicit elements
+   (ADR 0001, § 10; the table in `probes/README.md`).  So a pull request
+   that adds a way of building a group, or a concrete group, adds the
+   following:
    +  a section of a probe module under `probes/Scratch/` for the group,
       and one for a subgroup of it taken as a group, with the eight
       probes;
@@ -489,7 +490,60 @@ The rules, each with its reason, are as follows.
       it, and 100 ms covers the rest);
    +  the group's row in the table of `probes/README.md`, with the
       machine and its state, and, for a probe over 200 ms, the reason or
-      the issue that has it.
+      the issue that has it;
+   +  for a group with a probe over 200 ms, or a lemma whose implicit
+      elements Agda does not find, its section in `Scratch.Views` or in
+      a module of views beside it, as `Scratch.ViewsProducts` is (the
+      eight probes at its sealed view), and in `Scratch.Moves` (three
+      products moved from the view to the group), and its row in the
+      table at the view.
++  **Compute in the group, apply lemmas in its sealed view**.  The
+   sealed view of a finite group `𝔾` is `sealed 𝔾`
+   (`Groups.Finite.Sealed`): the Agda Universal Algebra Library's
+   `Sealedᵍᵖ` of its group, the finite group on the same setoid, with
+   the same enumeration, whose product, identity and inverse are opaque
+   names.  A module that applies a lemma at a concrete group (a group
+   given by its table, ℤ/n, a group of units or of matrices, a
+   re-tabulated group, the image of an action, or a subgroup of any
+   group taken as a group) does it as follows:
+   +  **it computes in the group**: an order or a size by `refl`, a
+      decision by `from-yes`, a generator certificate, an equation
+      between named elements.  Nothing evaluates through the view's
+      operations; the view's enumeration, its decided equality and the
+      deciders of its subgroups are the group's own, and compute as they
+      do there;
+   +  **it applies the lemma in the view**, with the statement in the
+      view's operations, in any names, and the lemma's implicit elements
+      left to Agda;
+   +  **it moves across what the lemma takes and gives**: a subgroup by
+      `sealed-decSubgroup`, with the same predicate, so that a
+      membership is one statement on both sides; an order by
+      `sealed-order` and `∣sealed∣≡∣H∣`; and a product by
+      `sealed-∙-cong-group` and `sealed-⁻¹-cong-group`, one operation at
+      a time, with `respects` carrying a membership along it;
+   +  **it spells a move as the lemma spells it**: both sides in the
+      operations of `Group-Op` itself (`open Group-Op using () renaming
+      ( _∙_ to mul )`, then `mul 𝒢 x y`; never the `_∙_` of `open
+      Group-Op 𝒢`), the view as `Sealedᵍᵖ 𝒢` in full or named by a `let`
+      in a telescope, never by a definition, and the lemma and
+      `respects` given every element, spelled the same way;
+   +  **it takes a subgroup as a group first, and the view last**:
+      `sealedAsGroup H` (`Groups.Subgroups.Sealed`), not a subgroup of
+      the view taken as a group.
+
+   The reason: the view's operations do not unfold, so in it Agda
+   compares two spellings of a product by their factors and reads a
+   lemma's elements off them, as in an arbitrary group; every probe is
+   under 10 ms at the view of each of the 42 groups whose own probes
+   take seconds, exhaust the heap or do not check.  A move is a
+   comparison at the group itself, and costs nothing only when the type
+   of a use is the lemma's type as written, so that Agda evaluates
+   neither: five factors moved in 21 ms at most so spelled, and a
+   product of two exhausted a heap of 4 GB at a subgroup of A₅ in each
+   other spelling.  A subgroup of the view, taken as a group, has a
+   product that unfolds again (ADR 0001, § 10, decisions 19 and 22; the
+   tables in `probes/README.md`).  `Groups.Subgroups.Examples.Sealed` is
+   the pattern.
 
 ## What happens to a pull request
 
