@@ -11,13 +11,13 @@ author: "the agda-groups development team"
 This is the `Groups.Factorization.Examples.Conjugates` module of the
 agda-groups library.
 
-It evaluates the theorems of `Groups.Factorization.Basic` about the
-conjugates and the overgroups of the factors on S₄ = Sym(4)
-(`Groups.Permutations.Symmetric`, whose product στ applies τ first), with
-the subgroups of `Groups.Factorization.Examples.Basic`: the stabilizer
-G₀ ≅ S₃ of the point 0, the cyclic group C₃ = ⟨(0 1 2)⟩, the dihedral
-group D₄ = ⟨(0 1 2 3), (0 2)⟩ and the alternating group A₄.  The
-conjugate A^g is g⁻¹ A g, `Groups.Subgroups.Basic`'s `preimage g A`.
+It evaluates the theorems of `Groups.Factorization.Basic` about the conjugates
+and the overgroups of the factors on `S₄ = Sym(4)`
+(`Groups.Permutations.Symmetric`, whose product `στ` applies `τ` first), with
+the subgroups of `Groups.Factorization.Examples.Basic`: the stabilizer `G₀ ≅ S₃`
+of the point 0, the cyclic group `C₃ = ⟨(0 1 2)⟩`, the dihedral group
+`D₄ = ⟨(0 1 2 3), (0 2)⟩` and the alternating group `A₄`.  The conjugate `A^g`
+is `g⁻¹ A g`, `Groups.Subgroups.Basic`'s `preimage g A`.
 
 <!--
 ```agda
@@ -99,10 +99,10 @@ module S₄-conjugates where
 
 #### Conjugates of the factors
 
-From S₄ = G₀ D₄, one element k gives G₀^(0 1) = G₀^k and D₄^(0 1 2) =
-D₄^k; so Dixon 9.7 gives S₄ = G₀^(0 1) D₄^(0 1 2), and the decider of
-the product agrees.  The meet G₀^(0 1) ∩ D₄^(0 1 2) is a conjugate of
-G₀ ∩ D₄, so it has order 2.
+From `S₄ = G₀ D₄`, one element `k` gives `G₀^(0 1) = G₀^k` and
+`D₄^(0 1 2) = D₄^k`; so Dixon 9.7 gives `S₄ = G₀^(0 1) D₄^(0 1 2)`, and the
+decider of the product agrees.  The meet `G₀^(0 1) ∩ D₄^(0 1 2)` is a conjugate
+of `G₀ ∩ D₄`, so it has order 2.
 
 ```agda
   -- One element conjugates G₀ to G₀^(0 1) and D₄ to D₄^(0 1 2) ...
@@ -140,13 +140,12 @@ G₀ ∩ D₄, so it has order 2.
 
 #### No factorization by two conjugates
 
-G₁ = G₀^(0 1), the stabilizer of the point 1, is a conjugate of G₀, and
-(0 1) lies outside G₀, so S₄ ≠ G₀ G₁ (Kurzweil and Stellmacher, Exercise
-1.1.5).  The decider agrees, and so does the order criterion (Dixon
-9.T.1): |G₀| |G₁| = 36 is not 24 |G₀ ∩ G₁| = 48.  The inequality
-36 ≤ 48 is its other half, which holds for every pair of subgroups.
-Since S₄ = G₀ D₄ and G₀ is proper, D₄ is no conjugate of G₀ (Dixon
-9.8).
+`G₁ = G₀^(0 1)`, the stabilizer of the point 1, is a conjugate of `G₀`, and
+`(0 1)` lies outside `G₀`, so `S₄ ≠ G₀ G₁` (Kurzweil and Stellmacher, Exercise
+1.1.5).  The decider agrees, and so does the order criterion (Dixon 9.T.1):
+`|G₀| |G₁| = 36` is not `24 |G₀ ∩ G₁| = 48`.  The inequality `36 ≤ 48` is its
+other half, which holds for every pair of subgroups.  Since `S₄ = G₀ D₄` and
+`G₀` is proper, `D₄` is no conjugate of `G₀` (Dixon 9.8).
 
 ```agda
   opaque
@@ -190,8 +189,8 @@ Since S₄ = G₀ D₄ and G₀ is proper, D₄ is no conjugate of G₀ (Dixon
 
 #### Overgroups of a factor
 
-S₄ = C₃ D₄, and C₃ lies in A₄, so S₄ = A₄ D₄, and A₄ = C₃ (D₄ ∩ A₄)
-(Kurzweil and Stellmacher 1.1.11), where D₄ ∩ A₄ is V, of order 4.
+`S₄ = C₃ D₄`, and `C₃` lies in `A₄`, so `S₄ = A₄ D₄`, and `A₄ = C₃ (D₄ ∩ A₄)`
+(Kurzweil and Stellmacher 1.1.11), where `D₄ ∩ A₄` is `V`, of order 4.
 
 ```agda
   opaque

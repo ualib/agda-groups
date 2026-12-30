@@ -11,14 +11,14 @@ author: "the agda-groups development team"
 This is the `Groups.Examples.Small.Symmetric3` module of the agda-groups
 library.
 
-It makes the symmetric group S₃ of the Agda Universal Algebra Library's
-`Examples.Classical.Groups.SymmetricGroup3` a finite group of this
-library.  S₃ is encoded as e, r, r², s, rs, r²s on 0 to 5, with 0 the
-identity, and built by that library's `eqsToGroup`; so
-`Groups.Tables.Basic`'s `onFin` gives it the identity enumeration, whose
-index map is the identity (ADR 0001, § 1), and keeps the group itself:
-`FiniteGroup.group s3` is `s3-group`.  `Groups.Permutations.Symmetric`
-gives the symmetric group Sym(n) for every n.
+It makes the symmetric group `S₃` of the Agda Universal Algebra Library's
+`Examples.Classical.Groups.SymmetricGroup3` a finite group of this library.
+`S₃` is encoded as `e`, `r`, `r²`, `s`, `rs`, `r²s` on 0 to 5, with 0 the
+identity, and built by that library's `eqsToGroup`; so `Groups.Tables.Basic`'s
+`onFin` gives it the identity enumeration, whose index map is the identity (ADR
+0001, § 1), and keeps the group itself: `FiniteGroup.group s3` is `s3-group`.
+`Groups.Permutations.Symmetric` gives the symmetric group `Sym(n)` for every
+`n`.
 
 <!--
 ```agda

@@ -11,37 +11,36 @@ author: "the agda-groups development team"
 This is the `Groups.Homomorphisms.SecondIsomorphism` module of the
 agda-groups library.
 
-For a subgroup H and a normal subgroup N of a group G, HN is a subgroup
-of G, H ∩ N is normal in H, and HN/N is isomorphic to H/(H ∩ N); so
-|HN : N| = |H : H ∩ N| (Aschbacher (1.7)(2), which asks only that H
-normalize N; Gorenstein 1.2.6; Isaacs X.20; Kurzweil and Stellmacher
-1.2.6; Rotman 2.26).  This module proves it for a finite group G and
-decidable subgroups H and N, with N normal, as follows:
+For a subgroup `H` and a normal subgroup `N` of a group `G`, `HN` is a subgroup
+of `G`, `H ∩ N` is normal in `H`, and `HN/N` is isomorphic to `H/(H ∩ N)`; so
+`|HN : N| = |H : H ∩ N|` (Aschbacher (1.7)(2), which asks only that `H`
+normalize `N`; Gorenstein 1.2.6; Isaacs X.20; Kurzweil and Stellmacher 1.2.6;
+Rotman 2.26).  This module proves it for a finite group `G` and decidable
+subgroups `H` and `N`, with `N` normal, as follows:
 
-+  **HN** is the preimage of the image of H under the projection π onto
-   G/N (`Groups.Homomorphisms.Quotients`): x lies in it when x ∼ h for
-   some h in H, that is, x h⁻¹ ∈ N.  It is a subgroup by the
-   correspondence theorem, and it has the elements of the set N H of
-   products, and, N being normal, of the set H N
-   (`Groups.Subgroups.Basic`'s `H ∙ᵈ N`).
-+  **H ∩ N, in H**, is N restricted to H as a group
-   (`Groups.Subgroups.Group`'s `restrict`), whose members are those of
-   H ∩ N; it is normal in H, as N is in G.  So is N, restricted to HN,
-   in HN.
-+  **The two quotients** are those of `Groups.Homomorphisms.Quotients`,
-   applied to H and to HN as finite groups, and the isomorphism sends N x
-   in HN/N to (H ∩ N) h for the h in H with x ∼ h that x's membership in
-   HN carries; its inverse sends (H ∩ N) h to N h.  The textbooks prove
-   it by the homomorphism theorem, applied to h ↦ N h; here the two maps
-   are given, the second preserves the product, and
-   `Groups.Homomorphisms.Basic`'s `groupIso` makes the pair an
-   isomorphism.
-+  **The index**: the two quotients have the same order, so |HN : N| =
-   |H : H ∩ N|, which is `Groups.Subgroups.Tower`'s `index∩ H N`.
++  **`HN`** is the preimage of the image of `H` under the projection `π` onto
+   `G/N` (`Groups.Homomorphisms.Quotients`): `x` lies in it when `x ∼ h` for
+   some `h` in `H`, that is, `x h⁻¹ ∈ N`.  It is a subgroup by the
+   correspondence theorem, and it has the elements of the set `N H` of products,
+   and, `N` being normal, of the set `H N` (`Groups.Subgroups.Basic`'s
+   `H ∙ᵈ N`).
++  **`H ∩ N`, in `H`**, is `N` restricted to `H` as a group
+   (`Groups.Subgroups.Group`'s `restrict`), whose members are those of `H ∩ N`;
+   it is normal in `H`, as `N` is in `G`.  So is `N`, restricted to `HN`, in
+   `HN`.
++  **The two quotients** are those of `Groups.Homomorphisms.Quotients`, applied
+   to `H` and to `HN` as finite groups, and the isomorphism sends `N x` in
+   `HN/N` to `(H ∩ N) h` for the `h` in `H` with `x ∼ h` that `x`'s membership
+   in `HN` carries; its inverse sends `(H ∩ N) h` to `N h`.  The textbooks prove
+   it by the homomorphism theorem, applied to `h ↦ N h`; here the two maps are
+   given, the second preserves the product, and `Groups.Homomorphisms.Basic`'s
+   `groupIso` makes the pair an isomorphism.
++  **The index**: the two quotients have the same order, so
+   `|HN : N| = |H : H ∩ N|`, which is `Groups.Subgroups.Tower`'s `index∩ H N`.
 
-This module applies `Quotients` to H and to HN as groups, which
-`Groups.Homomorphisms.Quotients` cannot do inside itself, so it is a
-module of its own.
+This module applies `Quotients` to `H` and to `HN` as groups, which
+`Groups.Homomorphisms.Quotients` cannot do inside itself, so it is a module of
+its own.
 
 <!--
 ```agda
@@ -96,9 +95,9 @@ private variable α ρ ℓ ℓ′ : Level
 ```
 -->
 
-Everything below is about one finite group 𝔾, a decidable subgroup H of
-it, and a decidable subgroup N with a proof that N is normal, the
-parameters of the module `SecondIsomorphism`.
+Everything below is about one finite group `𝔾`, a decidable subgroup `H` of it,
+and a decidable subgroup `N` with a proof that `N` is normal, the parameters of
+the module `SecondIsomorphism`.
 
 <!--
 ```agda
@@ -133,10 +132,10 @@ module SecondIsomorphism
 
 #### HN, and N H and H N
 
-HN is the preimage of the image of H in G/N.  It holds H and N, by the
-correspondence theorem.  An x in it has x ∼ h for some h in H, so x = (x
-h⁻¹) h lies in N H; conversely x = n h gives x h⁻¹ = n in N.  N is
-normal, so N H = H N, by agda-algebras' `normal-permutes`.
+`HN` is the preimage of the image of `H` in `G/N`.  It holds `H` and `N`, by the
+correspondence theorem.  An `x` in it has `x ∼ h` for some `h` in `H`, so
+`x = (x h⁻¹) h` lies in `N H`; conversely `x = n h` gives `x h⁻¹ = n` in `N`.
+`N` is normal, so `N H = H N`, by agda-algebras' `normal-permutes`.
 
 ```agda
   -- HN: the preimage of the image of H in G/N.
@@ -170,9 +169,9 @@ normal, so N H = H N, by agda-algebras' `normal-permutes`.
 
 #### The two quotients
 
-N restricted to a subgroup K, as a group, is normal in K, since the
-operations of K are those of G; for K = H its members are those of
-H ∩ N, and for K = HN those of N.
+`N` restricted to a subgroup `K`, as a group, is normal in `K`, since the
+operations of `K` are those of `G`; for `K = H` its members are those of
+`H ∩ N`, and for `K = HN` those of `N`.
 
 ```agda
   -- N restricted to a subgroup K is normal in K.
@@ -211,11 +210,11 @@ H ∩ N, and for K = HN those of N.
 
 #### The isomorphism
 
-(H ∩ N) h ↦ N h is well defined and one-to-one, since in both quotients
-two classes are equal exactly when h k⁻¹ ∈ N.  Its inverse sends N x, x
-in HN, to (H ∩ N) h for the member h of H with x ∼ h that x's membership
-in HN carries: if x ∼ y, then h ∼ x ∼ y ∼ k.  The first map preserves the
-product by definition.
+`(H ∩ N) h ↦ N h` is well defined and one-to-one, since in both quotients two
+classes are equal exactly when `h k⁻¹ ∈ N`.  Its inverse sends `N x`, `x` in
+`HN`, to `(H ∩ N) h` for the member `h` of `H` with `x ∼ h` that `x`'s
+membership in `HN` carries: if `x ∼ y`, then `h ∼ x ∼ y ∼ k`.  The first map
+preserves the product by definition.
 
 ```agda
   -- (H ∩ N) h ↦ N h, from H/(H ∩ N) to HN/N ...
@@ -243,9 +242,9 @@ product by definition.
     }
 ```
 
-So the two quotients are isomorphic (Aschbacher (1.7)(2); Gorenstein
-1.2.6(ii); Isaacs X.20; Kurzweil and Stellmacher 1.2.6; Rotman 2.26), and
-have the same order: |HN : N| = |H : H ∩ N|.
+So the two quotients are isomorphic (Aschbacher (1.7)(2); Gorenstein 1.2.6(ii);
+Isaacs X.20; Kurzweil and Stellmacher 1.2.6; Rotman 2.26), and have the same
+order: `|HN : N| = |H : H ∩ N|`.
 
 ```agda
   -- The second isomorphism theorem: HN/N ≅ H/(H ∩ N).

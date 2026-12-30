@@ -10,12 +10,12 @@ author: "the agda-groups development team"
 
 This is the `Groups.Examples.Small.KleinFour` module of the agda-groups library.
 
-It makes the Klein four-group V₄ of the Agda Universal Algebra Library's
-`Examples.Classical.Groups.KleinFourGroup` a finite group of this library.
-V₄ is the group of `Fin 4` under the bitwise exclusive or of the two-bit
-codes, with 0 the identity, built by that library's `eqsToGroup`; so
-`Groups.Tables.Basic`'s `onFin` gives it the identity enumeration, whose
-index map is the identity (ADR 0001, § 1), and keeps the group itself:
+It makes the Klein four-group `V₄` of the Agda Universal Algebra Library's
+`Examples.Classical.Groups.KleinFourGroup` a finite group of this library.  `V₄`
+is the group of `Fin 4` under the bitwise exclusive or of the two-bit codes,
+with 0 the identity, built by that library's `eqsToGroup`; so
+`Groups.Tables.Basic`'s `onFin` gives it the identity enumeration, whose index
+map is the identity (ADR 0001, § 1), and keeps the group itself:
 `FiniteGroup.group v4` is `v4-group`.
 
 <!--

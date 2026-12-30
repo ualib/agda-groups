@@ -12,10 +12,10 @@ This is the `Groups.Homomorphisms.Examples.Quotients` module of the
 agda-groups library.
 
 It evaluates the quotient groups and the correspondence theorem of
-`Groups.Homomorphisms.Quotients` on small groups: S₃ by A₃, with the
-subgroups of S₃/A₃ and every theorem of the module applied there, then
-ℤ/6 and V₄ by subgroups of order 2 and 3.  Each check is by evaluation,
-`refl`, or applies a theorem to the groups at hand.
+`Groups.Homomorphisms.Quotients` on small groups: `S₃` by `A₃`, with the
+subgroups of `S₃/A₃` and every theorem of the module applied there, then `ℤ/6`
+and `V₄` by subgroups of order 2 and 3.  Each check is by evaluation, `refl`, or
+applies a theorem to the groups at hand.
 
 <!--
 ```agda
@@ -69,10 +69,10 @@ open Equivalence using () renaming ( to to ⇒ ; from to ⇐ )
 
 #### S₃ by A₃
 
-In S₃, encoded as e, r, r², s, rs, r²s on 0 to 5, A₃ = ⟨r⟩ is normal,
-which its generator decides.  The quotient S₃/A₃ is a group of order 2,
-the acceptance check of the issue; its order is the number of right
-cosets of A₃, and its index; and |S₃| = |S₃/A₃| |A₃| = 2 · 3.
+In `S₃`, encoded as `e`, `r`, `r²`, `s`, `rs`, `r²s` on 0 to 5, `A₃ = ⟨r⟩` is
+normal, which its generator decides.  The quotient `S₃/A₃` is a group of order
+2, the acceptance check of the issue; its order is the number of right cosets of
+`A₃`, and its index; and `|S₃| = |S₃/A₃| |A₃| = 2 · 3`.
 
 ```agda
 module S₃-quotient where
@@ -122,11 +122,11 @@ module S₃-quotient where
   ∣S₃∣≡2*3 = ∣G∣≡∣G/N∣*∣N∣
 ```
 
-The quotient is agda-algebras' quotient algebra by the congruence of A₃,
-with the group equations; the congruence relates r and r², which lie in
-one coset of A₃, and not r and s.  The projection sends s to s, and r² is
-the image of something, since π is onto.  Its kernel is A₃: π r is the
-identity of S₃/A₃ and π s is not, which the quotient's decided equality
+The quotient is agda-algebras' quotient algebra by the congruence of `A₃`, with
+the group equations; the congruence relates `r` and `r²`, which lie in one coset
+of `A₃`, and not `r` and `s`.  The projection sends `s` to `s`, and `r²` is the
+image of something, since `π` is onto.  Its kernel is `A₃`: `π r` is the
+identity of `S₃/A₃` and `π s` is not, which the quotient's decided equality
 computes.
 
 ```agda
@@ -173,11 +173,11 @@ computes.
 
 #### The correspondence in S₃/A₃
 
-S₃/A₃ has two subgroups, 1 and S₃/A₃; the subgroups of S₃ that hold A₃
-are A₃ and S₃, whose images are the two, as L/N (`over`) and as π(L).
-The image of ⟨s⟩ is S₃/A₃, and its preimage is S₃.  The preimages of 1
-and of S₃/A₃ have orders 3 = 1 · 3 and 6 = 2 · 3, and the indices
-correspond: |S₃/A₃ : 1| = 2 = |S₃ : A₃|.
+`S₃/A₃` has two subgroups, 1 and `S₃/A₃`; the subgroups of `S₃` that hold `A₃`
+are `A₃` and `S₃`, whose images are the two, as `L/N` (`over`) and as `π(L)`.
+The image of `⟨s⟩` is `S₃/A₃`, and its preimage is `S₃`.  The preimages of 1 and
+of `S₃/A₃` have orders `3 = 1 · 3` and `6 = 2 · 3`, and the indices correspond:
+`|S₃/A₃ : 1| = 2 = |S₃ : A₃|`.
 
 ```agda
   -- The images of A₃, S₃ and ⟨s⟩, and A₃/A₃ and S₃/A₃: orders 1, 2, 2, 1, 2.
@@ -199,12 +199,12 @@ correspond: |S₃/A₃ : 1| = 2 = |S₃ : A₃|.
   indices = refl
 ```
 
-The theorems of the correspondence, each applied in S₃/A₃: π⁻¹(1) holds
-A₃, and ⟨s⟩ lies in π⁻¹(π(⟨s⟩)); A₃/A₃ is π(A₃), and the round trips hold
-for A₃ and for 1; π preserves the inclusion A₃ ⊆ S₃ and, since ⟨s⟩ ⊄ A₃,
-π(⟨s⟩) ⊄ π(A₃); π⁻¹ carries 1 ⊆ S₃/A₃ to π⁻¹(1) ⊆ S₃; π(A₃) is normal
-since A₃ is, and A₃ back again; π⁻¹(1) is normal since 1 is; and the
-index and order formulas hold for 1, for S₃/A₃ and for S₃.
+The theorems of the correspondence, each applied in `S₃/A₃`: `π⁻¹(1)` holds
+`A₃`, and `⟨s⟩` lies in `π⁻¹(π(⟨s⟩))`; `A₃/A₃` is `π(A₃)`, and the round trips
+hold for `A₃` and for 1; `π` preserves the inclusion `A₃ ⊆ S₃` and, since
+`⟨s⟩ ⊄ A₃`, `π(⟨s⟩) ⊄ π(A₃)`; `π⁻¹` carries `1 ⊆ S₃/A₃` to `π⁻¹(1) ⊆ S₃`;
+`π(A₃)` is normal since `A₃` is, and `A₃` back again; `π⁻¹(1)` is normal since 1
+is; and the index and order formulas hold for 1, for `S₃/A₃` and for `S₃`.
 
 ```agda
   -- π⁻¹(1) holds A₃ ...
@@ -285,9 +285,9 @@ index and order formulas hold for 1, for S₃/A₃ and for S₃.
 
 #### Quotients of ℤ/6 and V₄
 
-In ℤ/6, ⟨3⟩ has order 2 and ⟨2⟩ order 3, and both are normal, since ℤ/6
-is abelian; the quotients have orders 3 and 2.  In V₄, encoded as 1, a,
-b, ab on 0 to 3, ⟨a⟩ has order 2, and V₄/⟨a⟩ has order 2.
+In `ℤ/6`, `⟨3⟩` has order 2 and `⟨2⟩` order 3, and both are normal, since `ℤ/6`
+is abelian; the quotients have orders 3 and 2.  In `V₄`, encoded as 1, `a`, `b`,
+`ab` on 0 to 3, `⟨a⟩` has order 2, and `V₄/⟨a⟩` has order 2.
 
 ```agda
 module ℤ/6-quotients where

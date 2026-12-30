@@ -10,45 +10,44 @@ author: "the agda-groups development team"
 
 This is the `Groups.Sylow.PGroups` module of the agda-groups library.
 
-For a prime p, a *p-group* is a group whose order is a power of p, and a
-*p-subgroup* of G is a subgroup whose order is (Aschbacher, § 1, p. 5;
+For a prime `p`, a *p-group* is a group whose order is a power of `p`, and a
+*p-subgroup* of `G` is a subgroup whose order is (Aschbacher, § 1, p. 5;
 Kurzweil and Stellmacher, § 1.1).  The module proves the following:
 
-+  **p-groups and p-subgroups**, each decided, by one test of
-   divisibility (`Groups.Sylow.PrimePowers`' `powerOf?`); a p-subgroup is
-   a p-group as a group (`Groups.Subgroups.Group`'s `asFiniteGroup`),
-   since the two orders agree by definition.  Subgroups and quotients of
-   p-groups are p-groups, since their orders divide the group's (by
-   Lagrange's theorem, `Groups.Subgroups.Cosets`, and |G/N| = |G : N|,
-   `Groups.Homomorphisms.Quotients`), and a subgroup of a p-subgroup is
-   a p-subgroup;
-+  **the orbits of a p-group** (Aschbacher (5.13)): every orbit of a
-   p-group P acting on a finite setoid X has a power of p as its size,
-   by the orbit-stabilizer theorem (`Groups.Permutations.Orbits`); so the
-   orbit of a point that P does not fix has a multiple of p;
-+  **the count of fixed points** (Kurzweil and Stellmacher 3.1.7;
-   Aschbacher (5.14)): |X| ≡ |Fix(P)| (mod p).  The orbit equation
-   writes |X| as the sum of the sizes of the orbits; the orbits of one
-   point are the fixed points, and every other orbit has a multiple of p,
-   so `Groups.Finite.Sum`'s `sum≡sumOn+q*p` reduces the sum to |Fix(P)|.
-   It is stated in the forms that Cauchy's and Sylow's theorems apply,
-   as follows: |X| = |Fix(P)| + q p for some q; |X| ≡ |Fix(P)| (mod p);
-   p divides |X| exactly when it divides |Fix(P)|; (a) if p does not
-   divide |X|, then P fixes a point; and (b) if p divides |X| and P
-   fixes x₀, then P fixes a point y with y ≠ x₀.  Each fixed point of (a)
-   and (b) is the one a search of X's enumeration finds; the search's
-   failure contradicts the count, so no point is found by contradiction.
-   Each form is stated twice, for a p-group acting on X (`PGroupAction`)
-   and for a p-subgroup H of G acting by restriction of G's action
-   (`PSubgroupAction`), with H's fixed points Fix(H), the x with x h = x
-   for every h in H;
-+  **the center of a p-group** (Isaacs 1.19; Kurzweil and Stellmacher
-   3.1.11; Aschbacher (5.16); Gorenstein 1.2.11(i); Rotman 4.4): a p-group
-   P ≠ 1 acting on itself by conjugation fixes exactly Z(P), and 1, so
-   p divides |Z(P)|, and (b) gives an element of Z(P) other than 1.
-   Isaacs and Kurzweil and Stellmacher state the stronger form, proved
-   the same way with P acting on N by conjugation: a normal subgroup
-   N ≠ 1 of P meets Z(P) in an element other than 1.
++  **p-groups and p-subgroups**, each decided, by one test of divisibility
+   (`Groups.Sylow.PrimePowers`' `powerOf?`); a p-subgroup is a p-group as a
+   group (`Groups.Subgroups.Group`'s `asFiniteGroup`), since the two orders
+   agree by definition.  Subgroups and quotients of p-groups are p-groups, since
+   their orders divide the group's (by Lagrange's theorem,
+   `Groups.Subgroups.Cosets`, and `|G/N| = |G : N|`,
+   `Groups.Homomorphisms.Quotients`), and a subgroup of a p-subgroup is a
+   p-subgroup;
++  **the orbits of a p-group** (Aschbacher (5.13)): every orbit of a p-group `P`
+   acting on a finite setoid `X` has a power of `p` as its size, by the
+   orbit-stabilizer theorem (`Groups.Permutations.Orbits`); so the orbit of a
+   point that `P` does not fix has a multiple of `p`;
++  **the count of fixed points** (Kurzweil and Stellmacher 3.1.7; Aschbacher
+   (5.14)): `|X| ≡ |Fix(P)| (mod p)`.  The orbit equation writes `|X|` as the
+   sum of the sizes of the orbits; the orbits of one point are the fixed points,
+   and every other orbit has a multiple of `p`, so `Groups.Finite.Sum`'s
+   `sum≡sumOn+q*p` reduces the sum to `|Fix(P)|`.  It is stated in the forms
+   that Cauchy's and Sylow's theorems apply, as follows: `|X| = |Fix(P)| + q p`
+   for some `q`; `|X| ≡ |Fix(P)| (mod p)`; `p` divides `|X|` exactly when it
+   divides `|Fix(P)|`; (a) if `p` does not divide `|X|`, then `P` fixes a point;
+   and (b) if `p` divides `|X|` and `P` fixes `x₀`, then `P` fixes a point `y`
+   with `y ≠ x₀`.  Each fixed point of (a) and (b) is the one a search of `X`'s
+   enumeration finds; the search's failure contradicts the count, so no point is
+   found by contradiction.  Each form is stated twice, for a p-group acting on
+   `X` (`PGroupAction`) and for a p-subgroup `H` of `G` acting by restriction of
+   `G`'s action (`PSubgroupAction`), with `H`'s fixed points `Fix(H)`, the `x`
+   with `x h = x` for every `h` in `H`;
++  **the center of a p-group** (Isaacs 1.19; Kurzweil and Stellmacher 3.1.11;
+   Aschbacher (5.16); Gorenstein 1.2.11(i); Rotman 4.4): a p-group `P ≠ 1`
+   acting on itself by conjugation fixes exactly `Z(P)`, and 1, so `p` divides
+   `|Z(P)|`, and (b) gives an element of `Z(P)` other than 1.  Isaacs and
+   Kurzweil and Stellmacher state the stronger form, proved the same way with
+   `P` acting on `N` by conjugation: a normal subgroup `N ≠ 1` of `P` meets
+   `Z(P)` in an element other than 1.
 
 <!--
 ```agda
@@ -128,12 +127,11 @@ open FiniteSetoid using ( size ; enum ; idx ; idx-inj )
 
 #### p-groups and p-subgroups
 
-A finite group is a p-group when its order is a power of p, and a
-subgroup H of G is a p-subgroup when its order is.  H is then a p-group
-as a group: the order of `asFiniteGroup H` is |H| by definition
-(`Groups.Subgroups.Group`'s `∣asFiniteGroup∣≡∣H∣`, proved by `refl`), so
-a proof of `IsPSubgroup p 𝔾 H` is a proof of
-`IsPGroup p (asFiniteGroup H)`.
+A finite group is a p-group when its order is a power of `p`, and a subgroup `H`
+of `G` is a p-subgroup when its order is.  `H` is then a p-group as a group: the
+order of `asFiniteGroup H` is `|H|` by definition (`Groups.Subgroups.Group`'s
+`∣asFiniteGroup∣≡∣H∣`, proved by `refl`), so a proof of `IsPSubgroup p 𝔾 H` is a
+proof of `IsPGroup p (asFiniteGroup H)`.
 
 ```agda
 -- 𝔾 is a p-group: its order is a power of p.
@@ -146,8 +144,8 @@ IsPSubgroup : ℕ → (𝔾 : FiniteGroup α ρ) → DecSubgroup (FiniteGroup.gr
 IsPSubgroup p 𝔾 H = PowerOf p (Subgroups.∣_∣ 𝔾 H)
 ```
 
-Everything in this part is about one prime p and one finite group 𝔾,
-the parameters of the module `PGroups`.
+Everything in this part is about one prime `p` and one finite group `𝔾`, the
+parameters of the module `PGroups`.
 
 <!--
 ```agda
@@ -179,14 +177,13 @@ divisibility each, `Groups.Sylow.PrimePowers`' `powerOf?`.
   isPSubgroup? H = powerOf? pr ∣ H ∣
 ```
 
-A subgroup of a p-group is a p-subgroup, since its order divides the
-group's (Lagrange's theorem, `∣H∣∣∣G∣`), and a divisor of a power of p is
-a power of p.  A subgroup K of a p-subgroup H is a p-subgroup: K, as a
-subgroup of H taken as a group, has the order of K
-(`Groups.Subgroups.Tower`' `∣K∣H∣≡∣K∣`), which divides |H| by Lagrange's
-theorem in H.  A quotient G/N of a p-group is a p-group: |G| = |G/N| |N|
-(`Groups.Homomorphisms.Quotients`' `∣G∣≡∣G/N∣*∣N∣`), so |G/N| divides
-|G|.
+A subgroup of a p-group is a p-subgroup, since its order divides the group's
+(Lagrange's theorem, `∣H∣∣∣G∣`), and a divisor of a power of `p` is a power of
+`p`.  A subgroup `K` of a p-subgroup `H` is a p-subgroup: `K`, as a subgroup of
+`H` taken as a group, has the order of `K` (`Groups.Subgroups.Tower`'
+`∣K∣H∣≡∣K∣`), which divides `|H|` by Lagrange's theorem in `H`.  A quotient
+`G/N` of a p-group is a p-group: `|G| = |G/N| |N|`
+(`Groups.Homomorphisms.Quotients`' `∣G∣≡∣G/N∣*∣N∣`), so `|G/N|` divides `|G|`.
 
 ```agda
   -- A subgroup of a p-group is a p-subgroup ...
@@ -212,12 +209,12 @@ theorem in H.  A quotient G/N of a p-group is a p-group: |G| = |G/N| |N|
 
 #### The fixed points of a p-group
 
-Everything in this part is about one prime p, a p-group 𝔾, and an action
-A of 𝔾 on a finite setoid X with a decision procedure `_≟_` for its
-equality, the parameters of the module `PGroupAction`, which takes the
-orbits and fixed points of `Groups.Permutations.Orbits`' `OrbitsBy A F
-_≟_`.  For a coset space, pass its cheap decider
-(`Groups.Permutations.Actions`' `sameRightCoset?`), as `OrbitsBy` says.
+Everything in this part is about one prime `p`, a p-group `𝔾`, and an action `A`
+of `𝔾` on a finite setoid `X` with a decision procedure `_≟_` for its equality,
+the parameters of the module `PGroupAction`, which takes the orbits and fixed
+points of `Groups.Permutations.Orbits`' `OrbitsBy A F _≟_`.  For a coset space,
+pass its cheap decider (`Groups.Permutations.Actions`' `sameRightCoset?`), as
+`OrbitsBy` says.
 
 <!--
 ```agda
@@ -249,11 +246,11 @@ module PGroupAction
 ```
 -->
 
-Every orbit has a power of p as its size, since its size divides |P|
-(Aschbacher (5.13), from the orbit-stabilizer theorem, (5.11), and
-Lagrange's theorem); the orbit of a point x has one element exactly
-when x is fixed (`fixed⇔∣orbit∣≡1`), so p divides the size of the orbit
-of a point that P does not fix.
+Every orbit has a power of `p` as its size, since its size divides `|P|`
+(Aschbacher (5.13), from the orbit-stabilizer theorem, (5.11), and Lagrange's
+theorem); the orbit of a point `x` has one element exactly when `x` is fixed
+(`fixed⇔∣orbit∣≡1`), so `p` divides the size of the orbit of a point that `P`
+does not fix.
 
 ```agda
   -- Every orbit has a power of p as its size (Aschbacher (5.13)) ...
@@ -267,13 +264,12 @@ of a point that P does not fix.
                       (x∉Fix ∘′ Equivalence.from (fixed⇔∣orbit∣≡1 x))
 ```
 
-The orbit equation (`size≡∑∣orbit∣`, over the first members of the
-orbits) writes |X| as the sum of the sizes f(c) of the orbits.  The
-orbits whose first member is fixed have one element each, and there are
-|Fix(P)| of them (`#fixedOrbits≡∣Fix∣`); p divides each other term.  So
-`Groups.Finite.Sum`'s `sum≡sumOn+q*p`, `sum%p≡sumOn%p` and
-`p∣sum⇔p∣sumOn`, with the fixed orbits as the set of indices, give the
-first three forms.
+The orbit equation (`size≡∑∣orbit∣`, over the first members of the orbits)
+writes `|X|` as the sum of the sizes `f(c)` of the orbits.  The orbits whose
+first member is fixed have one element each, and there are `|Fix(P)|` of them
+(`#fixedOrbits≡∣Fix∣`); `p` divides each other term.  So `Groups.Finite.Sum`'s
+`sum≡sumOn+q*p`, `sum%p≡sumOn%p` and `p∣sum⇔p∣sumOn`, with the fixed orbits as
+the set of indices, give the first three forms.
 
 ```agda
   private
@@ -318,12 +314,12 @@ first three forms.
     where open Equivalence (p∣sum⇔p∣sumOn fixedOrbit? f p∣f) using ( to ; from )
 ```
 
-The last two forms find a fixed point by a search of X's enumeration
-(`FiniteSetoid`'s `any?`), which returns the first point it finds.  If
-the search fails, the count is contradicted: in (a), no point is fixed,
-so |Fix(P)| = 0, which p divides, and so p divides |X|; in (b), every
-fixed point equals x₀, so |Fix(P)| = 1, by a map into `Fin 1` that is
-one to one, and p would divide 1.
+The last two forms find a fixed point by a search of `X`'s enumeration
+(`FiniteSetoid`'s `any?`), which returns the first point it finds.  If the
+search fails, the count is contradicted: in (a), no point is fixed, so
+`|Fix(P)| = 0`, which `p` divides, and so `p` divides `|X|`; in (b), every fixed
+point equals `x₀`, so `|Fix(P)| = 1`, by a map into `Fin 1` that is one to one,
+and `p` would divide 1.
 
 ```agda
   private
@@ -376,14 +372,14 @@ one to one, and p would divide 1.
 
 #### The fixed points of a p-subgroup
 
-A p-subgroup H of a finite group G acts on X by restriction of G's
+A p-subgroup `H` of a finite group `G` acts on `X` by restriction of `G`'s
 action (`Groups.Permutations.Actions`' `restrict`), as the p-group
-`asFiniteGroup H`.  Its fixed points are Fix(H) of
-`Groups.Permutations.Orbits`' `Stabilizers`: the x with x h = x for
-every h in H, stated with G's elements rather than H's.  So each form of
-`PGroupAction` holds with Fix(H) for the fixed points; this is the form
-that Sylow's first and second theorems apply, to H acting on the cosets
-of H and to one Sylow subgroup acting on the cosets of another.
+`asFiniteGroup H`.  Its fixed points are `Fix(H)` of
+`Groups.Permutations.Orbits`' `Stabilizers`: the `x` with `x h = x` for every
+`h` in `H`, stated with `G`'s elements rather than `H`'s.  So each form of
+`PGroupAction` holds with `Fix(H)` for the fixed points; this is the form that
+Sylow's first and second theorems apply, to `H` acting on the cosets of `H` and
+to one Sylow subgroup acting on the cosets of another.
 
 <!--
 ```agda
@@ -417,9 +413,9 @@ module PSubgroupAction
 ```
 -->
 
-Fix(H) has the elements of the fixed points of H's action, which are the
-x with x h = x for every member h of H, a pair of an element and a proof
-of membership; so they have the same size.
+`Fix(H)` has the elements of the fixed points of `H`'s action, which are the `x`
+with `x h = x` for every member `h` of `H`, a pair of an element and a proof of
+membership; so they have the same size.
 
 ```agda
   private
@@ -461,8 +457,8 @@ of membership; so they have the same size.
 
 #### The center of a p-group
 
-Everything in this part is about one prime p and a p-group 𝔾, the
-parameters of the module `Centers`.
+Everything in this part is about one prime `p` and a p-group `𝔾`, the parameters
+of the module `Centers`.
 
 <!--
 ```agda
@@ -520,11 +516,11 @@ module Centers {p : ℕ} (pr : Prime p) (𝔾 : FiniteGroup α ρ) (pg : IsPGrou
 ```
 -->
 
-P acts on itself by conjugation, and its fixed points are Z(P)
-(`Groups.Permutations.Conjugates`' `center≐fixedPoints`).  If P has an
-element other than 1, then |P| is a power of p other than 1, which p
-divides; so p divides |Z(P)| (the count of fixed points), and since 1 is
-fixed, (b) finds an element of Z(P) other than 1.
+`P` acts on itself by conjugation, and its fixed points are `Z(P)`
+(`Groups.Permutations.Conjugates`' `center≐fixedPoints`).  If `P` has an element
+other than 1, then `|P|` is a power of `p` other than 1, which `p` divides; so
+`p` divides `|Z(P)|` (the count of fixed points), and since 1 is fixed, (b)
+finds an element of `Z(P)` other than 1.
 
 ```agda
   -- If P ≠ 1, then p divides |Z(P)| ...
@@ -541,12 +537,12 @@ fixed, (b) finds an element of Z(P) other than 1.
   ... | z , fix , z≉ε = z , center≐fixedPoints .proj₂ {z} fix , z≉ε
 ```
 
-A normal subgroup N of P is invariant under conjugation, so P acts on
-N's members by conjugation (`Groups.Permutations.Actions`'
-`conjugationOn`), a finite setoid of |N| elements, whose fixed points
-are the members of N ∩ Z(P).  If N has an element other than 1, then |N|
-is a power of p other than 1, and 1 is fixed, so (b) finds an element of
-N ∩ Z(P) other than 1.
+A normal subgroup `N` of `P` is invariant under conjugation, so `P` acts on
+`N`'s members by conjugation (`Groups.Permutations.Actions`' `conjugationOn`), a
+finite setoid of `|N|` elements, whose fixed points are the members of
+`N ∩ Z(P)`.  If `N` has an element other than 1, then `|N|` is a power of `p`
+other than 1, and 1 is fixed, so (b) finds an element of `N ∩ Z(P)` other than
+1.
 
 ```agda
   module _ (N : DecSubgroup 𝒢 ℓ) (N◁G : IsNormal (set N)) where

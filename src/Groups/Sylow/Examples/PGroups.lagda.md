@@ -11,18 +11,17 @@ author: "the agda-groups development team"
 This is the `Groups.Sylow.Examples.PGroups` module of the agda-groups
 library.
 
-It evaluates the p-groups of `Groups.Sylow.PGroups` and applies each of
-its theorems on three examples, as follows: V₄
-(`Groups.Examples.Small.KleinFour`, the identity 0 and 1, 2, 3), a
-2-group whose center is all of it; the subgroup ⟨r⟩ of order 3 of S₃
-(`Groups.Examples.Small.Symmetric3`, e, r, r², s, rs, r²s on 0 to 5)
-acting on S₃ by conjugation, where |S₃| = 6 ≡ 0 ≡ 3 = |Fix(⟨r⟩)|
-(mod 3); and the subgroup ⟨s⟩ of order 2 acting on the three right
-cosets of ⟨s⟩, where 3 ≡ 1 (mod 2), so that ⟨s⟩ fixes a coset.  Each
-check is a named definition proved by `refl` (or by a theorem whose
-instance Agda reduces to numbers), so that `--profile=definitions`
-reports its time; a fixed point that a theorem returns is computed, and
-a decision that a theorem needs is supplied by `from-yes` or `from-no`.
+It evaluates the p-groups of `Groups.Sylow.PGroups` and applies each of its
+theorems on three examples, as follows: `V₄` (`Groups.Examples.Small.KleinFour`,
+the identity 0 and 1, 2, 3), a 2-group whose center is all of it; the subgroup
+`⟨r⟩` of order 3 of `S₃` (`Groups.Examples.Small.Symmetric3`, `e`, `r`, `r²`,
+`s`, `rs`, `r²s` on 0 to 5) acting on `S₃` by conjugation, where
+`|S₃| = 6 ≡ 0 ≡ 3 = |Fix(⟨r⟩)| (mod 3)`; and the subgroup `⟨s⟩` of order 2
+acting on the three right cosets of `⟨s⟩`, where `3 ≡ 1 (mod 2)`, so that `⟨s⟩`
+fixes a coset.  Each check is a named definition proved by `refl` (or by a
+theorem whose instance Agda reduces to numbers), so that `--profile=definitions`
+reports its time; a fixed point that a theorem returns is computed, and a
+decision that a theorem needs is supplied by `from-yes` or `from-no`.
 
 <!--
 ```agda
@@ -84,13 +83,12 @@ prime[3] = from-yes (prime? 3)
 
 #### V₄, a 2-group
 
-V₄ has order 4 = 2², so it is a 2-group, as `isPGroup?` decides; its
-subgroup ⟨a⟩ = {0, 1} is a 2-subgroup, of order 2¹, and so is the
-trivial subgroup inside it, of order 2⁰.  ⟨a⟩ is normal, and V₄/⟨a⟩ is
-a 2-group of order 2¹.  V₄ is abelian, so its center is all of it, of
-order 4, which 2 divides; the element of Z(V₄) other
-than 0 that the search finds is 1, the first; and ⟨a⟩, a normal
-subgroup other than 1, meets Z(V₄) in a = 1.
+`V₄` has order `4 = 2²`, so it is a 2-group, as `isPGroup?` decides; its
+subgroup `⟨a⟩ = {0, 1}` is a 2-subgroup, of order `2¹`, and so is the trivial
+subgroup inside it, of order `2⁰`.  `⟨a⟩` is normal, and `V₄/⟨a⟩` is a 2-group
+of order `2¹`.  `V₄` is abelian, so its center is all of it, of order 4, which 2
+divides; the element of `Z(V₄)` other than 0 that the search finds is 1, the
+first; and `⟨a⟩`, a normal subgroup other than 1, meets `Z(V₄)` in `a = 1`.
 
 ```agda
 module V₄-2-group where
@@ -165,12 +163,12 @@ module V₄-2-group where
 
 #### ⟨r⟩ on S₃ by conjugation
 
-⟨r⟩ = {e, r, r²} has order 3 = 3¹, a 3-subgroup of S₃, and acts on S₃
-by conjugation.  Its fixed points are the elements it centralizes, e, r
-and r², three of them; 6 = 3 + 1 · 3, so |S₃| ≡ |Fix(⟨r⟩)| (mod 3), and
-3 divides both.  The orbit of s under ⟨r⟩ is {s, rs, r²s}, of 3¹
-elements, which 3 divides, since s is not fixed.  e is fixed, and the
-search for another fixed point finds r.
+`⟨r⟩ = {e, r, r²}` has order `3 = 3¹`, a 3-subgroup of `S₃`, and acts on `S₃` by
+conjugation.  Its fixed points are the elements it centralizes, `e`, `r` and
+`r²`, three of them; `6 = 3 + 1 · 3`, so `|S₃| ≡ |Fix(⟨r⟩)| (mod 3)`, and 3
+divides both.  The orbit of `s` under `⟨r⟩` is `{s, rs, r²s}`, of `3¹` elements,
+which 3 divides, since `s` is not fixed.  `e` is fixed, and the search for
+another fixed point finds `r`.
 
 ```agda
 module ⟨r⟩-by-conjugation where
@@ -243,13 +241,12 @@ module ⟨r⟩-by-conjugation where
 
 #### ⟨s⟩ on the cosets of ⟨s⟩
 
-⟨s⟩ = {e, s} has order 2 = 2¹, a 2-subgroup of S₃, and acts by right
-multiplication on the three right cosets of ⟨s⟩, {e, s}, {r, r²s} and
-{r², rs}, with their equality decided by ⟨s⟩'s decider.  It fixes one
-coset, ⟨s⟩ itself, since a coset ⟨s⟩g is fixed exactly when g
-normalizes ⟨s⟩; 3 ≡ 1 (mod 2).  2 does not divide 3, so (a) finds a
-fixed coset: the coset of e, the first, both for ⟨s⟩ in S₃ and for ⟨s⟩
-taken as a group.
+`⟨s⟩ = {e, s}` has order `2 = 2¹`, a 2-subgroup of `S₃`, and acts by right
+multiplication on the three right cosets of `⟨s⟩`, `{e, s}`, `{r, r²s}` and
+`{r², rs}`, with their equality decided by `⟨s⟩`'s decider.  It fixes one coset,
+`⟨s⟩` itself, since a coset `⟨s⟩g` is fixed exactly when `g` normalizes `⟨s⟩`;
+`3 ≡ 1 (mod 2)`.  2 does not divide 3, so (a) finds a fixed coset: the coset of
+`e`, the first, both for `⟨s⟩` in `S₃` and for `⟨s⟩` taken as a group.
 
 ```agda
 module ⟨s⟩-on-cosets where

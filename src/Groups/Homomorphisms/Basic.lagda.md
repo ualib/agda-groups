@@ -10,17 +10,17 @@ author: "the agda-groups development team"
 
 This is the `Groups.Homomorphisms.Basic` module of the agda-groups library.
 
-A **homomorphism** of groups is a map h from G to H with h(xy) = h(x)h(y)
-for all x and y in G (Aschbacher, § 1); it then sends the identity to
-the identity and each inverse to the inverse.  The Agda Universal Algebra
-Library has homomorphisms of algebras of any signature (`hom`, in
-`Setoid.Homomorphisms.Basic`): a map of the setoids that commutes with
-every operation of the signature, here the product, the identity and the
-inverse.  This module gives the textbook's definition in that library's
-terms: a map of the setoids that preserves the product is a homomorphism
-of the algebras (`groupHom`), one that is also one-to-one is a
-monomorphism (`groupMon`), and one with an inverse map is an isomorphism
-(`groupIso`), whose inverse preserves the product as well.
+A **homomorphism** of groups is a map `h` from `G` to `H` with
+`h(xy) = h(x)h(y)` for all `x` and `y` in `G` (Aschbacher, § 1); it then sends
+the identity to the identity and each inverse to the inverse.  The Agda
+Universal Algebra Library has homomorphisms of algebras of any signature (`hom`,
+in `Setoid.Homomorphisms.Basic`): a map of the setoids that commutes with every
+operation of the signature, here the product, the identity and the inverse.
+This module gives the textbook's definition in that library's terms: a map of
+the setoids that preserves the product is a homomorphism of the algebras
+(`groupHom`), one that is also one-to-one is a monomorphism (`groupMon`), and
+one with an inverse map is an isomorphism (`groupIso`), whose inverse preserves
+the product as well.
 
 <!--
 ```agda
@@ -62,13 +62,13 @@ private variable α β ρ ρ′ : Level
 
 #### Maps that preserve the product
 
-Everything in this part is about two groups 𝒢 and ℋ, the parameters of
-the module `Homomorphisms`.  A map of their setoids (agda-stdlib's
-`Func`: a function that respects `≈`) *preserves the product* when h(x
-y) ≈ h(x) h(y); it then preserves the identity, since h(1) is an
-idempotent of H, and the inverse, since h(x⁻¹) h(x) ≈ h(1) ≈ 1.  So it
-commutes with the three operations of the signature of groups, as the
-Agda Universal Algebra Library's homomorphisms do.
+Everything in this part is about two groups `𝒢` and `ℋ`, the parameters of the
+module `Homomorphisms`.  A map of their setoids (agda-stdlib's `Func`: a
+function that respects `≈`) *preserves the product* when `h(x y) ≈ h(x) h(y)`;
+it then preserves the identity, since `h(1)` is an idempotent of `H`, and the
+inverse, since `h(x⁻¹) h(x) ≈ h(1) ≈ 1`.  So it commutes with the three
+operations of the signature of groups, as the Agda Universal Algebra Library's
+homomorphisms do.
 
 <!--
 ```agda

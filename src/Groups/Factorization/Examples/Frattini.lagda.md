@@ -11,14 +11,14 @@ author: "the agda-groups development team"
 This is the `Groups.Factorization.Examples.Frattini` module of the
 agda-groups library.
 
-It evaluates `Groups.Factorization.Frattini` on S₄ = Sym(4)
-(`Groups.Permutations.Symmetric`, whose product στ applies τ first), with
-the subgroups of `Groups.Factorization.Examples.Basic`: the cyclic
-groups C₄ = ⟨(0 1 2 3)⟩ and C₃ = ⟨(0 1 2)⟩, the Klein four-group V and
-the alternating group A₄.  The normalizers are those of
-`Groups.Subgroups.Generated`'s `normalizerGen`, the textbook predicate
-decided by the generators.  The conjugate X^g is g⁻¹ X g,
-`Groups.Subgroups.Basic`'s `preimage g X`.
+It evaluates `Groups.Factorization.Frattini` on `S₄ = Sym(4)`
+(`Groups.Permutations.Symmetric`, whose product `στ` applies `τ` first), with
+the subgroups of `Groups.Factorization.Examples.Basic`: the cyclic groups
+`C₄ = ⟨(0 1 2 3)⟩` and `C₃ = ⟨(0 1 2)⟩`, the Klein four-group `V` and the
+alternating group `A₄`.  The normalizers are those of
+`Groups.Subgroups.Generated`'s `normalizerGen`, the textbook predicate decided
+by the generators.  The conjugate `X^g` is `g⁻¹ X g`, `Groups.Subgroups.Basic`'s
+`preimage g X`.
 
 <!--
 ```agda
@@ -51,11 +51,11 @@ open import Groups.Subgroups.Generated     using  ( module Generated )
 ```
 -->
 
-The normalizer of C₃ in S₄ has order 6, and S₄ = N(C₃) A₄; so every
-conjugate of C₃ in S₄ is a conjugate by an element of A₄ (Aschbacher
-(6.3)).  The normalizer of C₄ has order 8 and holds V, so N(C₄) V is
-N(C₄), not S₄; so, by the converse, some conjugate of C₄ is no conjugate
-by an element of V.
+The normalizer of `C₃` in `S₄` has order 6, and `S₄ = N(C₃) A₄`; so every
+conjugate of `C₃` in `S₄` is a conjugate by an element of `A₄` (Aschbacher
+(6.3)).  The normalizer of `C₄` has order 8 and holds `V`, so `N(C₄) V` is
+`N(C₄)`, not `S₄`; so, by the converse, some conjugate of `C₄` is no conjugate
+by an element of `V`.
 
 ```agda
 module S₄-frattini where

@@ -11,21 +11,20 @@ author: "the agda-groups development team"
 This is the `Groups.Factorization.Examples.Basic` module of the
 agda-groups library.
 
-It decides five factorizations of S₄ = Sym(4)
-(`Groups.Permutations.Symmetric`, whose product στ applies τ first) by
-two proper subgroups, and evaluates the order criterion of
-`Groups.Factorization.Basic` (Dixon 9.T.1) on them.  The subgroups are
-given by generators (`Groups.Subgroups.Generated`), with their
-certificates checked here: the stabilizer G₀ ≅ S₃ of the point 0, the
-cyclic groups C₄ = ⟨(0 1 2 3)⟩, C₃ = ⟨(0 1 2)⟩ and T = ⟨(0 1)⟩, the
-Klein four-group V = ⟨(0 1)(2 3), (0 2)(1 3)⟩, the dihedral group D₄ =
-⟨(0 1 2 3), (0 2)⟩ and the alternating group A₄ = ⟨(0 1 2), (1 2 3)⟩.
-Each check is a named definition, so that `--profile=definitions` reports
-its time; a factorization that a theorem needs is supplied by its
-decider, `factors?`, through agda-stdlib's `from-yes`.  The checks
-compare lists of numbers, not tuples: a tuple of computed numbers on the
-left of `≡ (6 , 4 , ...)` ran past five minutes, and the same list
-checks in under 0.1 s.
+It decides five factorizations of `S₄ = Sym(4)`
+(`Groups.Permutations.Symmetric`, whose product `στ` applies `τ` first) by two
+proper subgroups, and evaluates the order criterion of
+`Groups.Factorization.Basic` (Dixon 9.T.1) on them.  The subgroups are given by
+generators (`Groups.Subgroups.Generated`), with their certificates checked here:
+the stabilizer `G₀ ≅ S₃` of the point 0, the cyclic groups `C₄ = ⟨(0 1 2 3)⟩`,
+`C₃ = ⟨(0 1 2)⟩` and `T = ⟨(0 1)⟩`, the Klein four-group
+`V = ⟨(0 1)(2 3), (0 2)(1 3)⟩`, the dihedral group `D₄ = ⟨(0 1 2 3), (0 2)⟩` and
+the alternating group `A₄ = ⟨(0 1 2), (1 2 3)⟩`.  Each check is a named
+definition, so that `--profile=definitions` reports its time; a factorization
+that a theorem needs is supplied by its decider, `factors?`, through
+agda-stdlib's `from-yes`.  The checks compare lists of numbers, not tuples: a
+tuple of computed numbers on the left of `≡ (6 , 4 , ...)` ran past five
+minutes, and the same list checks in under 0.1 s.
 
 <!--
 ```agda
@@ -96,13 +95,13 @@ module S₄-factorizations where
 
 #### Five factorizations, and the order criterion
 
-S₄ = G₀ C₄ = G₀ V = G₀ D₄ = A₄ T = C₃ D₄, each decided by `factors?`.
-The order criterion (Dixon 9.T.1), applied to S₄ = G₀ D₄, gives
-|G₀| |D₄| = 24 |G₀ ∩ D₄|, that is, 6 · 8 = 24 · 2.  The meets of the
-five pairs have orders 1, 1, 2, 1 and 1, so the orders above give
-|A| |B| = 24 |A ∩ B| for the other four pairs too.  Conversely, the
-orders alone give a factorization: 6 · 4 = 24 · 1 gives S₄ = G₀ C₄ again,
-without the decider.
+`S₄ = G₀ C₄ = G₀ V = G₀ D₄ = A₄ T = C₃ D₄`, each decided by `factors?`.  The
+order criterion (Dixon 9.T.1), applied to `S₄ = G₀ D₄`, gives
+`|G₀| |D₄| = 24 |G₀ ∩ D₄|`, that is, `6 · 8 = 24 · 2`.  The meets of the five
+pairs have orders 1, 1, 2, 1 and 1, so the orders above give
+`|A| |B| = 24 |A ∩ B|` for the other four pairs too.  Conversely, the orders
+alone give a factorization: `6 · 4 = 24 · 1` gives `S₄ = G₀ C₄` again, without
+the decider.
 
 ```agda
   opaque

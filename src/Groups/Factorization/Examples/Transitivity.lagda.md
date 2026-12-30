@@ -12,23 +12,23 @@ This is the `Groups.Factorization.Examples.Transitivity` module of the
 agda-groups library.
 
 It evaluates the theorems of `Groups.Factorization.Transitivity` on
-S₄ = Sym(4) (`Groups.Permutations.Symmetric`, whose product στ applies τ
+`S₄ = Sym(4)` (`Groups.Permutations.Symmetric`, whose product `στ` applies `τ`
 first), with the subgroups of `Groups.Factorization.Examples.Basic`: the
-stabilizer G₀ ≅ S₃ of the point 0 and the cyclic groups C₄ =
-⟨(0 1 2 3)⟩ and C₃ = ⟨(0 1 2)⟩.
+stabilizer `G₀ ≅ S₃` of the point 0 and the cyclic groups `C₄ = ⟨(0 1 2 3)⟩` and
+`C₃ = ⟨(0 1 2)⟩`.
 
-A statement about a concrete subgroup A acting on the cosets of B is
-cheapest through the names of `Transitivity`: `SubgroupOnCosets A B` and
-the theorems.  A type that names `asFiniteGroup A`, `rightCosetSetoid B`
-or an index through copies of `Groups.Subgroups.Group` and
-`Groups.Subgroups.Cosets` opened in the examples module, beside the
-copies inside `Transitivity`, makes Agda compare the two by evaluating
-both.  The type of `onCosets C₄ G₀` restated that way had not checked
-after five minutes, so `C₄-on-cosets` leaves its type to Agda.  An index
-is stated here as the number Agda evaluates it to: `index≡`, with the
-two indices in its type (`Cosets.index (asFiniteGroup C₄) (restrict C₄
-G₀) ≡ index G₀`), took 0.31 s, and as `4 ≡ 4` it takes 0.15 s, as each
-definition below that evaluates two indices does (measured 2026-12-20).
+A statement about a concrete subgroup `A` acting on the cosets of `B` is
+cheapest through the names of `Transitivity`: `SubgroupOnCosets A B` and the
+theorems.  A type that names `asFiniteGroup A`, `rightCosetSetoid B` or an index
+through copies of `Groups.Subgroups.Group` and `Groups.Subgroups.Cosets` opened
+in the examples module, beside the copies inside `Transitivity`, makes Agda
+compare the two by evaluating both.  The type of `onCosets C₄ G₀` restated that
+way had not checked after five minutes, so `C₄-on-cosets` leaves its type to
+Agda.  An index is stated here as the number Agda evaluates it to: `index≡`,
+with the two indices in its type
+(`Cosets.index (asFiniteGroup C₄) (restrict C₄ G₀) ≡ index G₀`), took 0.31 s,
+and as `4 ≡ 4` it takes 0.15 s, as each definition below that evaluates two
+indices does (measured 2026-12-20).
 
 <!--
 ```agda
@@ -113,16 +113,16 @@ module S₄-transitivity where
 
 #### Transitive subgroups, the stabilizer and the index
 
-Since S₄ = G₀ C₄, G₀ is transitive on the six right cosets of C₄, and C₄
-on the four right cosets of G₀ (Isaacs 8.5, in its proof; Aschbacher
-(5.20)); the stabilizer in C₄ of the coset G₀ is C₄ ∩ G₀.  So
-|C₄ : C₄ ∩ G₀| = |S₄ : G₀| (Dixon 1.T.2); conversely, the two indices,
-computed, give S₄ = C₄ G₀ without the decider.  For C₃ they differ:
-|C₃ : C₃ ∩ G₀| = 3 is not |S₄ : G₀| = 4, so S₄ ≠ C₃ G₀ (Dixon 1.T.2),
-as the decider says; so C₃ is not transitive on the four right cosets
-of G₀, and G₀ is not transitive on the eight right cosets of C₃.  The
-inequality 3 ≤ 4 is the other half of Dixon 1.T.2, which holds for every
-pair of subgroups.
+Since `S₄ = G₀ C₄`, `G₀` is transitive on the six right cosets of `C₄`, and `C₄`
+on the four right cosets of `G₀` (Isaacs 8.5, in its proof; Aschbacher (5.20));
+the stabilizer in `C₄` of the coset `G₀` is `C₄ ∩ G₀`.  So
+`|C₄ : C₄ ∩ G₀| = |S₄ : G₀|` (Dixon 1.T.2); conversely, the two indices,
+computed, give `S₄ = C₄ G₀` without the decider.  For `C₃` they differ:
+`|C₃ : C₃ ∩ G₀| = 3` is not `|S₄ : G₀| = 4`, so `S₄ ≠ C₃ G₀` (Dixon 1.T.2), as
+the decider says; so `C₃` is not transitive on the four right cosets of `G₀`,
+and `G₀` is not transitive on the eight right cosets of `C₃`.  The inequality
+`3 ≤ 4` is the other half of Dixon 1.T.2, which holds for every pair of
+subgroups.
 
 ```agda
   -- C₄ acting on the right cosets of G₀.
