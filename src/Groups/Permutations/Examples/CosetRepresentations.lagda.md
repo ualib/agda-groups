@@ -11,38 +11,35 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.Examples.CosetRepresentations` module of
 the agda-groups library.
 
-It evaluates the first two parts of
-`Groups.Permutations.CosetRepresentations` on the dihedral group of
-order 8, D₄ = ⟨(0 1 2 3), (0 2)⟩ in Sym(4)
-(`Groups.Permutations.Examples.Blocks`' `D₄-on-square`), acting on the
-right cosets of G₀ = {1, (1 3)}, the stabilizer of the vertex 0: a
-subgroup of order 2 that is not the center.  There are four cosets, and
-G₀ is core-free, since its other element (1 3) is not central: the
-action is faithful, which a search of D₄ decides, so D₄ is isomorphic to
-the image, a transitive group of permutations of four positions, of
-order 8, in which the stabilizer of the position of the coset G₀ is the
-image of G₀.  `Groups.Permutations.Examples.Cores` has the cosets of
-the center, where the action is not faithful.
+It evaluates the first two parts of `Groups.Permutations.CosetRepresentations`
+on the dihedral group of order 8, `D₄ = ⟨(0 1 2 3), (0 2)⟩` in `Sym(4)`
+(`Groups.Permutations.Examples.Blocks`' `D₄-on-square`), acting on the right
+cosets of `G₀ = {1, (1 3)}`, the stabilizer of the vertex 0: a subgroup of order
+2 that is not the center.  There are four cosets, and `G₀` is core-free, since
+its other element `(1 3)` is not central: the action is faithful, which a search
+of `D₄` decides, so `D₄` is isomorphic to the image, a transitive group of
+permutations of four positions, of order 8, in which the stabilizer of the
+position of the coset `G₀` is the image of `G₀`.
+`Groups.Permutations.Examples.Cores` has the cosets of the center, where the
+action is not faithful.
 
-Each check is a named definition, so that `--profile=definitions`
-reports its time; what computes through the operations of Sym(4) sits in
-an `opaque` block that unfolds them.  The action, the finite structure
-of the coset space and its decider are written in the library's own
-names, `cosetAction D₄ G₀`, `rightCosets D₄ G₀` and `sameRightCoset? D₄
-G₀`, as `Groups.Permutations.CosetRepresentations` writes them.  With
-those names the order of the image, the isomorphism with D₄, the
-transitivity and the quotient by the core are stated here with their
-types written out; the other lemmas take their own type, `_`
-(`Groups.Permutations.Examples.Representations` says why).  The quotient
-is stated three ways, since `quotient≅cosetImage` takes a written type
-at D₄ only if the type gives the level of the quotient
-(`Groups.Permutations.CosetRepresentations`, "How the statements are
-spelled").  D₄ is a subgroup of Sym(4) taken as a group, whose
-enumeration walks the 24 permutations, and its coset space finds first
-members by a search; so the one decision over all of D₄ here,
-faithfulness, takes about 1.2 s, and the order of the image, counted
-over Sym(4) with a search of D₄ at each permutation, took 52 s and is
-left to the theorem.
+Each check is a named definition, so that `--profile=definitions` reports its
+time; what computes through the operations of `Sym(4)` sits in an `opaque` block
+that unfolds them.  The action, the finite structure of the coset space and its
+decider are written in the library's own names, `cosetAction D₄ G₀`,
+`rightCosets D₄ G₀` and `sameRightCoset? D₄ G₀`, as
+`Groups.Permutations.CosetRepresentations` writes them.  With those names the
+order of the image, the isomorphism with `D₄`, the transitivity and the quotient
+by the core are stated here with their types written out; the other lemmas take
+their own type, `_` (`Groups.Permutations.Examples.Representations` says why).
+The quotient is stated three ways, since `quotient≅cosetImage` takes a written
+type at `D₄` only if the type gives the level of the quotient
+(`Groups.Permutations.CosetRepresentations`, "How the statements are spelled").
+`D₄` is a subgroup of `Sym(4)` taken as a group, whose enumeration walks the 24
+permutations, and its coset space finds first members by a search; so the one
+decision over all of `D₄` here, faithfulness, takes about 1.2 s, and the order
+of the image, counted over `Sym(4)` with a search of `D₄` at each permutation,
+took 52 s and is left to the theorem.
 
 <!--
 ```agda
@@ -139,10 +136,10 @@ module D₄-on-cosets where
                            (sameRightCoset? D₄ G₀)) {g}
 ```
 
-So G₀ is core-free, and the theorems give the rest: the image has the
-order of D₄, which is 8; D₄ is isomorphic to the image; the image is
-transitive; and the stabilizer of the position of the coset G₀ is the
-image of G₀, which holds φ((1 3)).
+So `G₀` is core-free, and the theorems give the rest: the image has the order of
+`D₄`, which is 8; `D₄` is isomorphic to the image; the image is transitive; and
+the stabilizer of the position of the coset `G₀` is the image of `G₀`, which
+holds `φ((1 3))`.
 
 ```agda
   -- G₀ is core-free ...
@@ -202,10 +199,10 @@ image of G₀, which holds φ((1 3)).
       φτ-fixes
 ```
 
-The core, decided, is the kernel of this action.  It has the elements of
-the library's core, it is normal, it lies in G₀, and it holds every
-normal subgroup inside G₀; the number of cosets is the index; and
-|D₄| = |image| |core|.
+The core, decided, is the kernel of this action.  It has the elements of the
+library's core, it is normal, it lies in `G₀`, and it holds every normal
+subgroup inside `G₀`; the number of cosets is the index; and
+`|D₄| = |image| |core|`.
 
 ```agda
   -- The decided core of G₀.
@@ -239,13 +236,13 @@ normal subgroup inside G₀; the number of cosets is the index; and
   lagrange = ∣G∣≡∣image∣*∣core∣ D₄ G₀
 ```
 
-D₄ modulo the core is isomorphic to the image, three ways.  The theorem
-at its own type; its general form at the decided core
-(`Groups.Permutations.Representations`' `≐kernel⇒quotient≅image`), with
-the type written out; and the theorem again with the type written out,
-which checks because the level of the quotient is given, `{ℓ = 0ℓ}`, as
-D₄'s type spells its levels.  With that level left for Agda to solve,
-the comparison of the two quotients exhausted a 3 GB heap in 4 to 5 s.
+`D₄` modulo the core is isomorphic to the image, three ways.  The theorem at its
+own type; its general form at the decided core
+(`Groups.Permutations.Representations`' `≐kernel⇒quotient≅image`), with the type
+written out; and the theorem again with the type written out, which checks
+because the level of the quotient is given, `{ℓ = 0ℓ}`, as `D₄`'s type spells
+its levels.  With that level left for Agda to solve, the comparison of the two
+quotients exhausted a 3 GB heap in 4 to 5 s.
 
 ```agda
   -- D₄ modulo the core is isomorphic to the image: the theorem, at its

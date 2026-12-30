@@ -11,18 +11,17 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.Examples.Bipartition` module of the
 agda-groups library.
 
-It evaluates the second case of `Groups.Permutations.Homogeneity`,
-t = 1, on the dihedral group of order 8, D₄ = ⟨(0 1 2 3), (0 2)⟩ in
-Sym(4), acting on the vertices 0, 1, 2, 3 of a square, in that cyclic
-order, with {a, b} the side {0, 1}.  Its stabilizer is transitive on the
-other two vertices, by a search, so the lemma's hypotheses hold but for
-primitivity.  The images of {0, 1} are the four sides, so the graph Γ
-is the square itself, the complete bipartite graph with parts {0, 2} and
-{1, 3}, every vertex of degree 2, and the vertex 2 is adjacent to 1 and
-not to 0; the congruence `bipartition`, "x = y, or x and y are not
-adjacent", has the two diagonals as its classes, so D₄ is imprimitive.
-Each check is a named definition, so that `--profile=definitions`
-reports its time.
+It evaluates the second case of `Groups.Permutations.Homogeneity`, `t = 1`, on
+the dihedral group of order 8, `D₄ = ⟨(0 1 2 3), (0 2)⟩` in `Sym(4)`, acting on
+the vertices 0, 1, 2, 3 of a square, in that cyclic order, with `{a, b}` the
+side `{0, 1}`.  Its stabilizer is transitive on the other two vertices, by a
+search, so the lemma's hypotheses hold but for primitivity.  The images of
+`{0, 1}` are the four sides, so the graph `Γ` is the square itself, the complete
+bipartite graph with parts `{0, 2}` and `{1, 3}`, every vertex of degree 2, and
+the vertex 2 is adjacent to 1 and not to 0; the congruence `bipartition`,
+"`x = y`, or `x` and `y` are not adjacent", has the two diagonals as its
+classes, so `D₄` is imprimitive.  Each check is a named definition, so that
+`--profile=definitions` reports its time.
 
 <!--
 ```agda
@@ -76,8 +75,8 @@ open FiniteSetoid using ( size )
 
 #### D₄ on the square
 
-D₄ and its action are those of `Groups.Permutations.Examples.Matching`;
-it is transitive on the vertices, by a search.
+`D₄` and its action are those of `Groups.Permutations.Examples.Matching`; it is
+transitive on the vertices, by a search.
 
 ```agda
 module D₄-bipartition where
@@ -115,10 +114,10 @@ module D₄-bipartition where
 
 #### A side: t = 1
 
-The stabilizer of {0, 1} has order 2 and is transitive on {2, 3}; at the
-vertex 2, the case is t = 1.  The square has every vertex of degree 2;
-0 and 2 are not adjacent, and 0 and 1 are; the congruence of the
-bipartition has the two diagonals as its classes.
+The stabilizer of `{0, 1}` has order 2 and is transitive on `{2, 3}`; at the
+vertex 2, the case is `t = 1`.  The square has every vertex of degree 2; 0 and 2
+are not adjacent, and 0 and 1 are; the congruence of the bipartition has the two
+diagonals as its classes.
 
 ```agda
 module Side where

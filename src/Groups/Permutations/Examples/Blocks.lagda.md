@@ -11,16 +11,16 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.Examples.Blocks` module of the
 agda-groups library.
 
-It evaluates the congruences and blocks of
-`Groups.Permutations.Primitivity` on the dihedral group of order 8,
-D₄ = ⟨(0 1 2 3), (0 2)⟩ in Sym(4), acting on the vertices 0, 1, 2, 3 of
-a square, in that cyclic order (Sym(4)'s natural action, restricted).
-The diagonals {0, 2} and {1, 3} are the classes of a congruence, so D₄ is
-imprimitive.  The congruence is built as Aschbacher (5.18)(2) builds it:
-H, the stabilizer of the diagonal {0, 2} (`Groups.Permutations.Pairs`'
-`pairStabilizer`), of order 4, holds G₀ = {1, (1 3)}, and the orbit 0H =
-{0, 2} is a block, whose translates are the diagonals.  Each check is a
-named definition, so that `--profile=definitions` reports its time.
+It evaluates the congruences and blocks of `Groups.Permutations.Primitivity` on
+the dihedral group of order 8, `D₄ = ⟨(0 1 2 3), (0 2)⟩` in `Sym(4)`, acting on
+the vertices 0, 1, 2, 3 of a square, in that cyclic order (`Sym(4)`'s natural
+action, restricted).  The diagonals `{0, 2}` and `{1, 3}` are the classes of a
+congruence, so `D₄` is imprimitive.  The congruence is built as Aschbacher
+(5.18)(2) builds it: `H`, the stabilizer of the diagonal `{0, 2}`
+(`Groups.Permutations.Pairs`' `pairStabilizer`), of order 4, holds
+`G₀ = {1, (1 3)}`, and the orbit `0H = {0, 2}` is a block, whose translates are
+the diagonals.  Each check is a named definition, so that
+`--profile=definitions` reports its time.
 
 <!--
 ```agda
@@ -248,13 +248,12 @@ module Diagonals where
 
 #### The correspondence and the blocks
 
-The stabilizer of the class of 0 is H again (Aschbacher (5.18)), in the
-decided form and the textbook's, so ρ² lies in it, as does (1 3), which
-fixes 0; and the congruence of that stabilizer relates 0 and 2, as the
-diagonals do.  The class of 0 is a block, and its congruence by
-translates (Cameron, § 1.9) has the class as its class of 0.  D₄ acts on
-the two classes: ρ carries the class of 0 to that of 3, which is the
-class of 1.
+The stabilizer of the class of 0 is `H` again (Aschbacher (5.18)), in the
+decided form and the textbook's, so `ρ²` lies in it, as does `(1 3)`, which
+fixes 0; and the congruence of that stabilizer relates 0 and 2, as the diagonals
+do.  The class of 0 is a block, and its congruence by translates (Cameron,
+§ 1.9) has the class as its class of 0.  `D₄` acts on the two classes: `ρ`
+carries the class of 0 to that of 3, which is the class of 1.
 
 ```agda
   -- The stabilizer of the class of 0, in the decided form, is H ...

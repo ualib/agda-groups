@@ -10,60 +10,58 @@ author: "the agda-groups development team"
 
 This is the `Groups.Permutations.Induced` module of the agda-groups library.
 
-Let a finite group G act on a finite setoid X with n points.  The image
-of its permutation representation (`Groups.Permutations.Representations`)
-is a group of permutations of `Fin n`, *the permutation group induced on
-X by G* (Cameron, *Permutation Groups*, § 1.2), and it acts on `Fin n`
-by the natural action of Sym(n).  That action and the action of G on X
-are "the same" action, of two groups on two sets, and a theorem about a
-transitive group of permutations is applied to G acting on X through
-that sameness.  The books state it for two groups that are isomorphic,
-as follows:
+Let a finite group `G` act on a finite setoid `X` with `n` points.  The image of
+its permutation representation (`Groups.Permutations.Representations`) is a
+group of permutations of `Fin n`, *the permutation group induced on `X` by `G`*
+(Cameron, *Permutation Groups*, § 1.2), and it acts on `Fin n` by the natural
+action of `Sym(n)`.  That action and the action of `G` on `X` are "the same"
+action, of two groups on two sets, and a theorem about a transitive group of
+permutations is applied to `G` acting on `X` through that sameness.  The books
+state it for two groups that are isomorphic, as follows:
 
-+  Rose (*A Course on Group Theory*, 4.19): actions of G₁ on X₁ and of
-   G₂ on X₂ are *equivalent* if there are an isomorphism φ of G₁ with G₂
-   and a bijection μ of X₁ with X₂ such that (x g)μ = (xμ)(gφ);
++  Rose (*A Course on Group Theory*, 4.19): actions of `G₁` on `X₁` and of `G₂`
+   on `X₂` are *equivalent* if there are an isomorphism `φ` of `G₁` with `G₂`
+   and a bijection `μ` of `X₁` with `X₂` such that `(x g)μ = (xμ)(gφ)`;
 +  Dixon and Mortimer (*Permutation Groups*, § 1.6) call two groups of
    permutations so related *permutation isomorphic*, and Aschbacher
    (§ 4) calls two representations *quasiequivalent*.
 
-G is isomorphic to its image only when the action is faithful, while
-g ↦ φ(g) is always a homomorphism of G onto the image (Dixon and
-Mortimer, § 1.6, of the group induced on an invariant subset).  So the
-notion here names the map between the groups and asks nothing of it:
-two actions are *equivalent along* ψ, a map of G to H, when a bijection
-of X with Y sends x · g to (the image of x) · ψ(g).  An equivalence
-along the identity of G gives a `Groups.Permutations.Actions`'
-`Equivalent`, Aschbacher's equivalence of two representations of one
-group, and is given by one; with ψ an isomorphism it is Rose's.  The
-module gives the following:
+`G` is isomorphic to its image only when the action is faithful, while
+`g ↦ φ(g)` is always a homomorphism of `G` onto the image (Dixon and Mortimer,
+§ 1.6, of the group induced on an invariant subset).  So the notion here names
+the map between the groups and asks nothing of it: two actions are *equivalent
+along* `ψ`, a map of `G` to `H`, when a bijection of `X` with `Y` sends `x · g`
+to (the image of `x`) `· ψ(g)`.  An equivalence along the identity of `G` gives
+a `Groups.Permutations.Actions`' `Equivalent`, Aschbacher's equivalence of two
+representations of one group, and is given by one; with `ψ` an isomorphism it is
+Rose's.  The module gives the following:
 
-+  **what an equivalence carries along any map**: points in one orbit of
-   G have their images in one orbit of H, so H is transitive if G is; g
-   fixes x exactly when ψ(g) fixes the image of x; and a congruence of H
-   on Y (`Groups.Permutations.Primitivity`) is carried back to one of G
-   on X, so H is primitive if G is.  The inclusion of a subgroup is such
-   a map, with the identity of the points as the bijection: so a group
-   with a transitive subgroup is transitive, and one with a primitive
-   subgroup is primitive.  The module does not state those two as
-   lemmas; `Groups.Permutations.Examples.Induced` builds the equivalence
-   for one subgroup;
-+  **what it carries along a map onto H**: the converses.  Points lie in
-   one orbit of G exactly when their images lie in one orbit of H, so G
-   is transitive exactly when H is; the stabilizer of the image of x is
-   the image of G_x; and a congruence of G on X is carried to one of H
-   on Y, so G is primitive exactly when H is;
-+  **the induced group**: the image as a finite group, its natural
-   action on `Fin n`, and the equivalence of the action of G on X with
-   it, along g ↦ φ(g) and the index map of X; so transitivity, the
-   stabilizer of a point and primitivity pass between G on X and the
-   induced group on `Fin n`;
-+  **faithful actions**: the equivalence is then along an isomorphism of
-   G with the induced group, Rose's equivalence.  His Exercise 198 says
-   that a faithful action on X is equivalent to the natural action of a
-   subgroup of the symmetric group on Y, for every set Y in bijection
-   with X; this is its case at Y the positions `Fin n`, with the index
-   map of X as the bijection.
++  **what an equivalence carries along any map**: points in one orbit of `G`
+   have their images in one orbit of `H`, so `H` is transitive if `G` is; `g`
+   fixes `x` exactly when `ψ(g)` fixes the image of `x`; and a congruence of `H`
+   on `Y` (`Groups.Permutations.Primitivity`) is carried back to one of `G` on
+   `X`, so `H` is primitive if `G` is.  The inclusion of a subgroup is such a
+   map, with the identity of the points as the bijection: so a group with a
+   transitive subgroup is transitive, and one with a primitive subgroup is
+   primitive.  The module does not state those two as lemmas;
+   `Groups.Permutations.Examples.Induced` builds the equivalence for one
+   subgroup;
++  **what it carries along a map onto `H`**: the converses.  Points lie in one
+   orbit of `G` exactly when their images lie in one orbit of `H`, so `G` is
+   transitive exactly when `H` is; the stabilizer of the image of `x` is the
+   image of `G_x`; and a congruence of `G` on `X` is carried to one of `H` on
+   `Y`, so `G` is primitive exactly when `H` is;
++  **the induced group**: the image as a finite group, its natural action on
+   `Fin n`, and the equivalence of the action of `G` on `X` with it, along
+   `g ↦ φ(g)` and the index map of `X`; so transitivity, the stabilizer of a
+   point and primitivity pass between `G` on `X` and the induced group on
+   `Fin n`;
++  **faithful actions**: the equivalence is then along an isomorphism of `G`
+   with the induced group, Rose's equivalence.  His Exercise 198 says that a
+   faithful action on `X` is equivalent to the natural action of a subgroup of
+   the symmetric group on `Y`, for every set `Y` in bijection with `X`; this is
+   its case at `Y` the positions `Fin n`, with the index map of `X` as the
+   bijection.
 
 <!--
 ```agda
@@ -123,12 +121,12 @@ open Func using () renaming ( to to _⟨$⟩_ )
 
 #### The same action of two groups
 
-`EquivalentAlong ψ A B` is the structure of an equivalence of the action
-A of 𝔾 on X with the action B of ℍ on Y along ψ, a map of the setoids of
-the two groups: a bijection of X with Y that sends x · g to (the image of
-x) · ψ(g).  Nothing is asked of ψ here; the converses among what the
-equivalence carries, below, need it onto, and the books' notion needs it
-an isomorphism.
+`EquivalentAlong ψ A B` is the structure of an equivalence of the action `A` of
+`𝔾` on `X` with the action `B` of `ℍ` on `Y` along `ψ`, a map of the setoids of
+the two groups: a bijection of `X` with `Y` that sends `x · g` to (the image of
+`x`) `· ψ(g)`.  Nothing is asked of `ψ` here; the converses among what the
+equivalence carries, below, need it onto, and the books' notion needs it an
+isomorphism.
 
 ```agda
 record EquivalentAlong
@@ -170,14 +168,13 @@ along⇒equivalent E = record  { bijection    = EquivalentAlong.bijection E
 
 #### What an equivalence carries along any map
 
-Everything in this part and the next is about one equivalence E of an
-action A of 𝔾 on X with an action B of ℍ on Y, along a map ψ, the
+Everything in this part and the next is about one equivalence `E` of an action
+`A` of `𝔾` on `X` with an action `B` of `ℍ` on `Y`, along a map `ψ`, the
 parameter of the module `Along`, with a finite structure and a decision
-procedure for the equality of X and of Y, as
-`Groups.Permutations.Orbits`' `OrbitsBy` and
-`Groups.Permutations.Primitivity`'s `Primitivity` take them.  The primed
-names are those of B.  This part asks nothing of ψ, so it holds along
-the inclusion of a subgroup as it does along a map onto ℍ.
+procedure for the equality of `X` and of `Y`, as `Groups.Permutations.Orbits`'
+`OrbitsBy` and `Groups.Permutations.Primitivity`'s `Primitivity` take them.  The
+primed names are those of `B`.  This part asks nothing of `ψ`, so it holds along
+the inclusion of a subgroup as it does along a map onto `ℍ`.
 
 <!--
 ```agda
@@ -245,10 +242,10 @@ module Along
 ```
 -->
 
-Orbits and transitivity, from G to H.  If x · g ≈ y, then ψ(g) carries
-the image of x to the image of y.  So points in one orbit of G have
-their images in one orbit of H; and if G is transitive on X then H is
-transitive on Y, every point of Y being the image of a point of X.
+Orbits and transitivity, from `G` to `H`.  If `x · g ≈ y`, then `ψ(g)` carries
+the image of `x` to the image of `y`.  So points in one orbit of `G` have their
+images in one orbit of `H`; and if `G` is transitive on `X` then `H` is
+transitive on `Y`, every point of `Y` being the image of a point of `X`.
 
 ```agda
   -- If x and y lie in one orbit of G, their images lie in one orbit of H.
@@ -264,7 +261,7 @@ transitive on Y, every point of Y being the image of a point of X.
                  (≈₂trans q (strictlyInverseˡ y′))
 ```
 
-Stabilizers.  g fixes x exactly when ψ(g) fixes the image of x, since
+Stabilizers.  `g` fixes `x` exactly when `ψ(g)` fixes the image of `x`, since
 the bijection is one-to-one.
 
 ```agda
@@ -276,9 +273,9 @@ the bijection is one-to-one.
          (λ q → to-injective (≈₂trans (equivariant x g) q))
 ```
 
-Congruences, from H to G.  A congruence of H on Y is carried back to X
-along the bijection: x and x′ are related when their images are.  It is
-G-invariant, since the image of x · g is (the image of x) · ψ(g).
+Congruences, from `H` to `G`.  A congruence of `H` on `Y` is carried back to `X`
+along the bijection: `x` and `x′` are related when their images are.  It is
+G-invariant, since the image of `x · g` is (the image of `x`) `· ψ(g)`.
 
 ```agda
   -- A congruence of H on Y, carried back to X.
@@ -297,11 +294,10 @@ G-invariant, since the image of x · g is (the image of x) · ψ(g).
     }
 ```
 
-Primitivity, from G to H.  Let G be primitive on X, and θ a congruence
-of H on Y.  The congruence it is carried back to is equality or the
-universal relation; and then so is θ, since every point of Y is the
-image of its preimage and the bijection respects equality.  So H is
-primitive on Y.
+Primitivity, from `G` to `H`.  Let `G` be primitive on `X`, and `θ` a congruence
+of `H` on `Y`.  The congruence it is carried back to is equality or the
+universal relation; and then so is `θ`, since every point of `Y` is the image of
+its preimage and the bijection respects equality.  So `H` is primitive on `Y`.
 
 ```agda
   -- If G is primitive on X, then H is primitive on Y.
@@ -325,13 +321,13 @@ primitive on Y.
 
 #### What it carries along a map onto
 
-When ψ is onto ℍ (the Agda Universal Algebra Library's `IsSurjective`),
-each of these has its converse; `onto` is the hypothesis of the rest of
-the module `Along`, an argument of each of its names.
+When `ψ` is onto `ℍ` (the Agda Universal Algebra Library's `IsSurjective`), each
+of these has its converse; `onto` is the hypothesis of the rest of the module
+`Along`, an argument of each of its names.
 
-Orbits and transitivity.  If h carries the image of x to the image of y,
-then h is ψ(g) for some g, and g carries x to y, since the bijection is
-one-to-one.
+Orbits and transitivity.  If `h` carries the image of `x` to the image of `y`,
+then `h` is `ψ(g)` for some `g`, and `g` carries `x` to `y`, since the bijection
+is one-to-one.
 
 ```agda
   module _ (onto : IsSurjective ψ) where
@@ -354,9 +350,9 @@ one-to-one.
       (λ tr′ x y → Equivalence.from (sameOrbit⇔ x y) (tr′ (to x) (to y)))
 ```
 
-Stabilizers.  Every element of H is ψ(g) for some g, so the stabilizer
-of the image of x is the image under ψ of the stabilizer of x, the set
-of the h with ψ(g) ≈ h for some g in G_x.
+Stabilizers.  Every element of `H` is `ψ(g)` for some `g`, so the stabilizer of
+the image of `x` is the image under `ψ` of the stabilizer of `x`, the set of the
+`h` with `ψ(g) ≈ h` for some `g` in `G_x`.
 
 ```agda
     -- The stabilizer of the image of x is the image of the stabilizer of
@@ -382,10 +378,10 @@ of the h with ψ(g) ≈ h for some g in G_x.
                  (Equivalence.to (stabilizer⇔ x g) p)
 ```
 
-Congruences, from G to H.  A congruence θ of G on X is carried to Y: y
-and y′ are related when their preimages are.  It is H-invariant since
-each h is ψ(g) for some g, and the preimage of y · ψ(g) is (the preimage
-of y) · g.
+Congruences, from `G` to `H`.  A congruence `θ` of `G` on `X` is carried to `Y`:
+`y` and `y′` are related when their preimages are.  It is H-invariant since each
+`h` is `ψ(g)` for some `g`, and the preimage of `y · ψ(g)` is (the preimage of
+`y`) `· g`.
 
 ```agda
     private
@@ -419,12 +415,12 @@ of y) · g.
       }
 ```
 
-Primitivity.  Let H be primitive on Y, and θ a congruence of G on X.
-The congruence it is carried to is equality or the universal relation,
-and then so is θ, as before with the two sides exchanged.  With
-`primitive⇒`, G is primitive on X exactly when H is primitive on Y.
-Each direction uses one carried congruence; that carrying a congruence
-there and back gives it again is not stated, nor used.
+Primitivity.  Let `H` be primitive on `Y`, and `θ` a congruence of `G` on `X`.
+The congruence it is carried to is equality or the universal relation, and then
+so is `θ`, as before with the two sides exchanged.  With `primitive⇒`, `G` is
+primitive on `X` exactly when `H` is primitive on `Y`.  Each direction uses one
+carried congruence; that carrying a congruence there and back gives it again is
+not stated, nor used.
 
 ```agda
     -- G is primitive on X exactly when H is primitive on Y.
@@ -449,19 +445,17 @@ there and back gives it again is not stated, nor used.
 
 #### The induced group and its natural action
 
-Everything in this part is about one action A of a finite group 𝔾 on a
-finite setoid X with a decision procedure `_≟_` for its equality, the
+Everything in this part is about one action `A` of a finite group `𝔾` on a
+finite setoid `X` with a decision procedure `_≟_` for its equality, the
 parameters of the module `InducedBy`, as they are of
 `Groups.Permutations.Representations`' `RepresentationBy`; the module
-`Induced A F`, at the end, takes the equality that X's enumeration
-decides.
+`Induced A F`, at the end, takes the equality that `X`'s enumeration decides.
 
-The *induced group* is the image of the permutation representation,
-taken as a finite group (`Groups.Subgroups.Group`): its elements are the
-permutations φ(g), each with an element g that it is the image of.  It
-acts on `Fin n` by the natural action of Sym(n), restricted
-(`Groups.Permutations.Actions`' `restrict` and `natural`), as every
-group of permutations of `Fin n` does.
+The *induced group* is the image of the permutation representation, taken as a
+finite group (`Groups.Subgroups.Group`): its elements are the permutations
+`φ(g)`, each with an element `g` that it is the image of.  It acts on `Fin n` by
+the natural action of `Sym(n)`, restricted (`Groups.Permutations.Actions`'
+`restrict` and `natural`), as every group of permutations of `Fin n` does.
 
 <!--
 ```agda
@@ -512,11 +506,11 @@ module InducedBy
 ```
 -->
 
-The action of G on X is equivalent to the natural action of the induced
-group along g ↦ φ(g), which is onto it
-(`Groups.Permutations.Representations`' `toImage` and `toImage-onto`):
-the bijection is the index map of X, and the position of x · g is the
-position of x acted on by φ(g), which is π(g) at the position of x.
+The action of `G` on `X` is equivalent to the natural action of the induced
+group along `g ↦ φ(g)`, which is onto it (`Groups.Permutations.Representations`'
+`toImage` and `toImage-onto`): the bijection is the index map of `X`, and the
+position of `x · g` is the position of `x` acted on by `φ(g)`, which is `π(g)`
+at the position of `x`.
 
 ```agda
   -- The action of G on X is the natural action of the induced group, along
@@ -528,10 +522,10 @@ position of x acted on by φ(g), which is π(g) at the position of x.
     }
 ```
 
-So transitivity, the stabilizer of a point and primitivity pass between
-G on X and the induced group on `Fin n`: the lemmas of `Along`, at this
-equivalence and this map onto.  An element of the induced group is a
-triple (σ, g, p), and `toImage` sends g to (φ(g), g, refl).
+So transitivity, the stabilizer of a point and primitivity pass between `G` on
+`X` and the induced group on `Fin n`: the lemmas of `Along`, at this equivalence
+and this map onto.  An element of the induced group is a triple `(σ, g, p)`, and
+`toImage` sends `g` to `(φ(g), g, refl)`.
 
 ```agda
   private
@@ -558,10 +552,10 @@ triple (σ, g, p), and `toImage` sends g to (φ(g), g, refl).
   induced-primitive⇔ = I.primitive⇔ (λ {u} → toImage-onto {u})
 ```
 
-For a faithful action g ↦ φ(g) is an isomorphism of G with the induced
-group (`faithful⇒≅`), and the equivalence above is along it: Rose's
-equivalence of the two actions (4.19).  His Exercise 198 states it for
-every set in bijection with X; this is its case at the positions.
+For a faithful action `g ↦ φ(g)` is an isomorphism of `G` with the induced group
+(`faithful⇒≅`), and the equivalence above is along it: Rose's equivalence of the
+two actions (4.19).  His Exercise 198 states it for every set in bijection with
+`X`; this is its case at the positions.
 
 ```agda
   -- A faithful action is the natural action of the induced group along an
@@ -572,8 +566,8 @@ every set in bijection with X; this is its case at the positions.
   faithful⇒equivalent faithful = faithful⇒≅ faithful , induced-≃
 ```
 
-The induced group of A on the finite setoid X, with the equality that
-X's enumeration decides.
+The induced group of `A` on the finite setoid `X`, with the equality that `X`'s
+enumeration decides.
 
 ```agda
 -- The induced group, with X's equality decided by its enumeration.

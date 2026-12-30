@@ -11,16 +11,14 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.Examples.Pairs` module of the
 agda-groups library.
 
-It evaluates `Groups.Permutations.Pairs` on S₄ = Sym(4) acting on the
-points 0 to 3 by i · σ = σ⁻¹(i) (`Groups.Permutations.Actions`'
-`natural`): its ordered and unordered pairs of distinct points, the
-actions on them, 2-transitivity, which a search decides, and the
-stabilizer of a pair.  Each check is a named
-definition, so that `--profile=definitions` reports its time; a decision
-that a theorem needs is supplied by its decider, through agda-stdlib's
-`from-yes`, which checks in a fifth of the time of `toWitness` with
-`tt` (on S₄'s 2-transitivity, 0.22 s against 1.25 s, measured on
-2026-12-04).
+It evaluates `Groups.Permutations.Pairs` on `S₄ = Sym(4)` acting on the points 0
+to 3 by `i · σ = σ⁻¹(i)` (`Groups.Permutations.Actions`' `natural`): its ordered
+and unordered pairs of distinct points, the actions on them, 2-transitivity,
+which a search decides, and the stabilizer of a pair.  Each check is a named
+definition, so that `--profile=definitions` reports its time; a decision that a
+theorem needs is supplied by its decider, through agda-stdlib's `from-yes`,
+which checks in a fifth of the time of `toWitness` with `tt` (on `S₄`'s
+2-transitivity, 0.22 s against 1.25 s, measured on 2026-12-04).
 
 <!--
 ```agda
@@ -59,14 +57,13 @@ open FiniteSetoid using ( size )
 
 #### Pairs of points
 
-S₄ acts on the 12 ordered pairs of distinct points and on the 6
-unordered ones.  (0, 1) and (1, 0) differ as ordered pairs and are the
-same unordered pair, and (0 1 2 3), which sends each i to i - 1, carries
-(0, 1) to (3, 0).  S₄ is 2-transitive, by the search of `2-transitive?`,
-so 2-homogeneous and transitive; the first permutation in the order of
-the numbering that carries (0, 1) to (2, 3) has images 2, 3, 0, 1.  The
-stabilizer of {0, 1} has order 4: it fixes or exchanges 0 and 1, and 2
-and 3.
+`S₄` acts on the 12 ordered pairs of distinct points and on the 6 unordered
+ones.  `(0, 1)` and `(1, 0)` differ as ordered pairs and are the same unordered
+pair, and `(0 1 2 3)`, which sends each `i` to `i - 1`, carries `(0, 1)` to
+`(3, 0)`.  `S₄` is 2-transitive, by the search of `2-transitive?`, so
+2-homogeneous and transitive; the first permutation in the order of the
+numbering that carries `(0, 1)` to `(2, 3)` has images 2, 3, 0, 1.  The
+stabilizer of `{0, 1}` has order 4: it fixes or exchanges 0 and 1, and 2 and 3.
 
 ```agda
 module S₄-pairs where

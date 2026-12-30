@@ -11,26 +11,24 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.Examples.Representations` module of the
 agda-groups library.
 
-It evaluates `Groups.Permutations.Representations` on Sym(3) acting on
-the three right cosets of ℍ = ⟨(0 1)⟩ = {1, (0 1)}
+It evaluates `Groups.Permutations.Representations` on `Sym(3)` acting on the
+three right cosets of `ℍ = ⟨(0 1)⟩ = {1, (0 1)}`
 (`Groups.Permutations.Examples.Actions`' `Sym₃-on-points`), by right
-multiplication.  In the factorial numbering of Sym(3) the cosets are
-ℍ = {1, (0 1)}, ℍ (1 2) = {(1 2), (0 1 2)} and ℍ (0 2 1) = {(0 2 1),
-(0 2)}, at the positions 0, 1 and 2 by their first members.  The
-3-cycle σ = (0 1 2) carries them round, 0 ↦ 1 ↦ 2 ↦ 0, so π(σ) has the
-images 1, 2, 0, and φ(σ) = π(σ)⁻¹ the images 2, 0, 1.  The action is
-faithful, since ℍ holds no normal subgroup of Sym(3) but 1; so the
-kernel has order 1 and the image order 6, and the image is all of
-Sym(3).
+multiplication.  In the factorial numbering of `Sym(3)` the cosets are
+`ℍ = {1, (0 1)}`, `ℍ (1 2) = {(1 2), (0 1 2)}` and
+`ℍ (0 2 1) = {(0 2 1), (0 2)}`, at the positions 0, 1 and 2 by their first
+members.  The 3-cycle `σ = (0 1 2)` carries them round, `0 ↦ 1 ↦ 2 ↦ 0`, so
+`π(σ)` has the images 1, 2, 0, and `φ(σ) = π(σ)⁻¹` the images 2, 0, 1.  The
+action is faithful, since `ℍ` holds no normal subgroup of `Sym(3)` but 1; so the
+kernel has order 1 and the image order 6, and the image is all of `Sym(3)`.
 
-Each check is a named definition, so that `--profile=definitions`
-reports its time; what computes through the operations of Sym(3) sits
-in an `opaque` block that unfolds them, and each lemma is given its
-elements.  The action, the finite structure of the coset space and the
-decider of its equality are named once, `C`, `F` and `d`, and every
-statement is written with those names and the library's own
-(`CONTRIBUTING.md`, "Sym(n) computes inside `opaque` blocks"; ADR 0003,
-§ 6).
+Each check is a named definition, so that `--profile=definitions` reports its
+time; what computes through the operations of `Sym(3)` sits in an `opaque` block
+that unfolds them, and each lemma is given its elements.  The action, the finite
+structure of the coset space and the decider of its equality are named once,
+`C`, `F` and `d`, and every statement is written with those names and the
+library's own (`CONTRIBUTING.md`, "Sym(n) computes inside `opaque` blocks"; ADR
+0003, § 6).
 
 <!--
 ```agda
@@ -165,9 +163,9 @@ module Sym₃-on-cosets where
     images-σ = refl
 ```
 
-The action is faithful, which a search of Sym(3) decides; the kernel has
-order 1 and the image order 6; φ(σ) is in the image, found by the
-search; and σ does not fix every coset, while 1 does.
+The action is faithful, which a search of `Sym(3)` decides; the kernel has order
+1 and the image order 6; `φ(σ)` is in the image, found by the search; and `σ`
+does not fix every coset, while 1 does.
 
 ```agda
   opaque
@@ -192,14 +190,13 @@ search; and σ does not fix every coset, while 1 does.
     decisions = refl
 ```
 
-The laws of π and of φ, at σ and at the coset of 1: each is the lemma
-applied to its elements, and none evaluates.  Where a statement would
-name an element of Sym(3) or a product of two (1, σ⁻¹, σ σ), the
-definition takes the lemma's own type, `_`: written again here, through
-this module's opening of the group, the type would differ from the
-lemma's as written, and Agda would compare the two by evaluating the
-index map of the coset space at both (over 45 s for the first of
-them).
+The laws of `π` and of `φ`, at `σ` and at the coset of 1: each is the lemma
+applied to its elements, and none evaluates.  Where a statement would name an
+element of `Sym(3)` or a product of two (1, `σ⁻¹`, `σ σ`), the definition takes
+the lemma's own type, `_`: written again here, through this module's opening of
+the group, the type would differ from the lemma's as written, and Agda would
+compare the two by evaluating the index map of the coset space at both (over
+45 s for the first of them).
 
 ```agda
   -- π(σ) sends the position of the coset of σ to that of σ σ ...
@@ -264,10 +261,9 @@ them).
   the-hom = representation C F d
 ```
 
-The image and the kernel.  φ(σ) is in the image, with σ as its witness;
-1 fixes every coset, so it lies in every point stabilizer, and φ(1) is
-the identity of Sym(3); and σ σ⁻¹ lies in the kernel, as φ(σ) = φ(σ)
-says.
+The image and the kernel.  `φ(σ)` is in the image, with `σ` as its witness; 1
+fixes every coset, so it lies in every point stabilizer, and `φ(1)` is the
+identity of `Sym(3)`; and `σ σ⁻¹` lies in the kernel, as `φ(σ) = φ(σ)` says.
 
 ```agda
   -- φ(σ) is in the image, a subgroup of Sym(3).
@@ -312,23 +308,21 @@ says.
   one-image = Equivalence.from (represent≈⇔ C F d σ σ) one-coset
 ```
 
-The order of the image, and the isomorphisms.  The right cosets of the
-kernel are in bijection with the image, so |image| = |G : K| and
-6 = |image| |K|; G/K is isomorphic to the image; and, the action being
-faithful, φ is one-to-one, Sym(3) is isomorphic to the image, and the
-image has order |Sym(3)|.  The statements that name the quotient group,
-the image as a group, or an order or an index are heavy at a concrete
-group, so each takes the lemma's own type.  The first isomorphism
-theorem is stated three ways: at its own type; by its general form at
-the kernel, with the type written out; and by the theorem with the type
-written out and the level of the quotient given.  Without that level
-the last exhausted a 3 GB heap in 6 to 7 s
-(`Groups.Permutations.CosetRepresentations`, "How the statements are
-spelled", has the measurements).  The image as a group is written there
-as `Groups.Permutations.Induced`'s `inducedGroup`: with
-`Groups.Subgroups.Group`'s `asGroup` of the image written out in its
-place, the second statement, and the isomorphism of Sym(3) with the
-image, each exhausted a 3 GB heap in 6 s.
+The order of the image, and the isomorphisms.  The right cosets of the kernel
+are in bijection with the image, so `|image| = |G : K|` and `6 = |image| |K|`;
+`G/K` is isomorphic to the image; and, the action being faithful, `φ` is
+one-to-one, `Sym(3)` is isomorphic to the image, and the image has order
+`|Sym(3)|`.  The statements that name the quotient group, the image as a group,
+or an order or an index are heavy at a concrete group, so each takes the lemma's
+own type.  The first isomorphism theorem is stated three ways: at its own type;
+by its general form at the kernel, with the type written out; and by the theorem
+with the type written out and the level of the quotient given.  Without that
+level the last exhausted a 3 GB heap in 6 to 7 s
+(`Groups.Permutations.CosetRepresentations`, "How the statements are spelled",
+has the measurements).  The image as a group is written there as
+`Groups.Permutations.Induced`'s `inducedGroup`: with `Groups.Subgroups.Group`'s
+`asGroup` of the image written out in its place, the second statement, and the
+isomorphism of `Sym(3)` with the image, each exhausted a 3 GB heap in 6 s.
 
 ```agda
   -- The right cosets of the kernel, in bijection with the image.
@@ -412,9 +406,8 @@ image, each exhausted a 3 GB heap in 6 s.
   order-image = faithful⇒∣image∣≡∣G∣ C F d (λ {g} → faithful {g})
 ```
 
-A subgroup of Sym(3) of order 6 is Sym(3): the image holds every
-permutation of the three positions, which a comparison with the whole
-group decides.
+A subgroup of `Sym(3)` of order 6 is `Sym(3)`: the image holds every permutation
+of the three positions, which a comparison with the whole group decides.
 
 ```agda
   opaque

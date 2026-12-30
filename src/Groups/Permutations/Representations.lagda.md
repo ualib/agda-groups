@@ -11,69 +11,64 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.Representations` module of the agda-groups
 library.
 
-Let a finite group G act on a finite setoid X with n points
-(`Groups.Permutations.Actions`, x · g, a right action).  Each g in G
-gives a permutation of X, x ↦ x · g, with x ↦ x · g⁻¹ as its inverse, and
-g ↦ that permutation is a homomorphism of G into the symmetric group on
-X, the *permutation representation* of the action (Dixon and Mortimer,
-*Permutation Groups*, § 1.3; Aschbacher, § 5; Isaacs, Chapter 1; Kurzweil
-and Stellmacher, § 3.1; Rotman 3.18, for left actions).  Its image is a
-group of
-permutations, *the permutation group induced on X by G* (Cameron,
-*Permutation Groups*, § 1.2), and its kernel is the *kernel of the
-action*, the elements that fix every point.  The action is *faithful*
-when the kernel is trivial, and then G is isomorphic to the image (Dixon
-and Mortimer, § 1.3; Cameron, § 1.2; Aschbacher, § 4).
+Let a finite group `G` act on a finite setoid `X` with `n` points
+(`Groups.Permutations.Actions`, `x · g`, a right action).  Each `g` in `G` gives
+a permutation of `X`, `x ↦ x · g`, with `x ↦ x · g⁻¹` as its inverse, and `g ↦`
+that permutation is a homomorphism of `G` into the symmetric group on `X`, the
+*permutation representation* of the action (Dixon and Mortimer, *Permutation
+Groups*, § 1.3; Aschbacher, § 5; Isaacs, Chapter 1; Kurzweil and Stellmacher,
+§ 3.1; Rotman 3.18, for left actions).  Its image is a group of permutations,
+*the permutation group induced on `X` by `G`* (Cameron, *Permutation Groups*,
+§ 1.2), and its kernel is the *kernel of the action*, the elements that fix
+every point.  The action is *faithful* when the kernel is trivial, and then `G`
+is isomorphic to the image (Dixon and Mortimer, § 1.3; Cameron, § 1.2;
+Aschbacher, § 4).
 
-Here the points are read through X's enumeration e, so the symmetric
-group is Sym(n) of `Groups.Permutations.Symmetric`, on the positions
-`Fin n`, and the module gives the following:
+Here the points are read through `X`'s enumeration `e`, so the symmetric group
+is `Sym(n)` of `Groups.Permutations.Symmetric`, on the positions `Fin n`, and
+the module gives the following:
 
-+  **the permutation of an element**: π(g) sends the position i to the
-   position of e(i) · g, the operation g of
-   `Groups.Permutations.Actions`' `toRightAction`, and it is stored with
-   π(g⁻¹) as its inverse;
-+  **the homomorphism**: φ(g) = π(g)⁻¹, whose images are those of
-   π(g⁻¹).  Dixon and Mortimer, Cameron, Aschbacher, Isaacs, Kurzweil
-   and Stellmacher, and Rose write permutations on the right and compose
-   them from left to right, so that g ↦ π(g) is their homomorphism.  The
-   product of Sym(n) applies its right factor first, so there
-   π(g h) = π(h) ∘ π(g), since g h acts by g first, and the homomorphism
-   is g ↦ π(g)⁻¹, as it is wherever an action on one side is read on the
-   other.  Rotman's G-sets are left actions; the footnote to their
-   definition (p. 55) makes a left G-set of a right one by g x = x g⁻¹,
-   and φ is the homomorphism of his Theorem 3.18 for that G-set.
-   Kurzweil and Stellmacher (after 3.1.1) read the left multiplication of
-   the left cosets as a right action the same way, by gU ↦ x⁻¹gU.  The
-   natural action of Sym(n) on `Fin n` is i · σ = σ⁻¹(i), for the same
-   reason, so that i · φ(g) is π(g) at i: the action of G on the
++  **the permutation of an element**: `π(g)` sends the position `i` to the
+   position of `e(i) · g`, the operation `g` of `Groups.Permutations.Actions`'
+   `toRightAction`, and it is stored with `π(g⁻¹)` as its inverse;
++  **the homomorphism**: `φ(g) = π(g)⁻¹`, whose images are those of `π(g⁻¹)`.
+   Dixon and Mortimer, Cameron, Aschbacher, Isaacs, Kurzweil and Stellmacher,
+   and Rose write permutations on the right and compose them from left to right,
+   so that `g ↦ π(g)` is their homomorphism.  The product of `Sym(n)` applies
+   its right factor first, so there `π(g h) = π(h) ∘ π(g)`, since `g h` acts by
+   `g` first, and the homomorphism is `g ↦ π(g)⁻¹`, as it is wherever an action
+   on one side is read on the other.  Rotman's G-sets are left actions; the
+   footnote to their definition (p. 55) makes a left G-set of a right one by
+   `g x = x g⁻¹`, and `φ` is the homomorphism of his Theorem 3.18 for that
+   G-set.  Kurzweil and Stellmacher (after 3.1.1) read the left multiplication
+   of the left cosets as a right action the same way, by `gU ↦ x⁻¹gU`.  The
+   natural action of `Sym(n)` on `Fin n` is `i · σ = σ⁻¹(i)`, for the same
+   reason, so that `i · φ(g)` is `π(g)` at `i`: the action of `G` on the
    positions;
-+  **the image**, the set of the φ(g), a decidable subgroup of Sym(n),
-   decided by a search of G that compares vectors of images;
-+  **the kernel**, a normal decidable subgroup of G, decided at the
-   enumerated points; it is the intersection of the point stabilizers
-   (Rose, *A Course on Group Theory*, 4.9), and it is the kernel of φ;
-+  **the order of the image**: g and h have one image exactly when they
-   lie in one right coset of the kernel K, so the right cosets of K are
-   in bijection with the image, |image| = |G : K|, and by Lagrange's
-   theorem |G| = |image| |K|;
-+  **the first isomorphism theorem for φ**: G/K is isomorphic to the
-   image (Kurzweil and Stellmacher, § 3.1, p. 56; Dixon and Mortimer,
-   § 1.6, for the action on an invariant subset), with G/K the quotient
-   group of `Groups.Homomorphisms.Quotients`; and so is G/N for every
-   normal decidable subgroup N with the elements of K, the form to state
-   at a concrete group;
-+  **faithful actions**: faithfulness is decided, it is the Agda
-   Universal Algebra Library's `Faithful` for the action on the
-   positions, and for a faithful action φ is one-to-one, G is isomorphic
-   to the image, and the image has the order of G.
++  **the image**, the set of the `φ(g)`, a decidable subgroup of `Sym(n)`,
+   decided by a search of `G` that compares vectors of images;
++  **the kernel**, a normal decidable subgroup of `G`, decided at the enumerated
+   points; it is the intersection of the point stabilizers (Rose, *A Course on
+   Group Theory*, 4.9), and it is the kernel of `φ`;
++  **the order of the image**: `g` and `h` have one image exactly when they lie
+   in one right coset of the kernel `K`, so the right cosets of `K` are in
+   bijection with the image, `|image| = |G : K|`, and by Lagrange's theorem
+   `|G| = |image| |K|`;
++  **the first isomorphism theorem for `φ`**: `G/K` is isomorphic to the image
+   (Kurzweil and Stellmacher, § 3.1, p. 56; Dixon and Mortimer, § 1.6, for the
+   action on an invariant subset), with `G/K` the quotient group of
+   `Groups.Homomorphisms.Quotients`; and so is `G/N` for every normal decidable
+   subgroup `N` with the elements of `K`, the form to state at a concrete group;
++  **faithful actions**: faithfulness is decided, it is the Agda Universal
+   Algebra Library's `Faithful` for the action on the positions, and for a
+   faithful action `φ` is one-to-one, `G` is isomorphic to the image, and the
+   image has the order of `G`.
 
-`Groups.Permutations.Cayley` is the case of G acting on itself by left
+`Groups.Permutations.Cayley` is the case of `G` acting on itself by left
 translations, with an image decided without a search;
-`Groups.Permutations.CosetRepresentations` relates the two, and applies
-this module to G acting on the cosets of a subgroup.
-`Groups.Permutations.Induced` compares the action of G on X with the
-natural action of the image.
+`Groups.Permutations.CosetRepresentations` relates the two, and applies this
+module to `G` acting on the cosets of a subgroup.  `Groups.Permutations.Induced`
+compares the action of `G` on `X` with the natural action of the image.
 
 <!--
 ```agda
@@ -165,19 +160,18 @@ open Func using () renaming ( to to _⟨$⟩ᶠ_ )
 ```
 -->
 
-Everything below is about one action A of a finite group 𝔾 on a finite
-setoid X, in two modules.  `RepresentationOf A F` holds what asks no
-decision of X's equality: π, φ, the homomorphism, the image and the map
-of G onto it.  `RepresentationBy A F _≟_` takes a decision procedure
-`_≟_` for X's equality besides, as `Groups.Permutations.Orbits`'
-`OrbitsBy` does; it opens `RepresentationOf A F` publicly, as `OrbitsBy`
-opens `Stabilizers`, and adds what asks the decider or rests on it: the
-kernel as a decidable subgroup, the orders, the quotient and faithful
-actions.  So the image, and the group it is taken as, do not depend on
-the decider: `RepresentationBy.image A F d` is `RepresentationOf.image A
-F`, whatever d is.  The module `Representation A F`, at the end, is
-`RepresentationBy` with the equality that X's enumeration decides; for a
-coset space a cheaper decider than the enumeration's is at hand
+Everything below is about one action `A` of a finite group `𝔾` on a finite
+setoid `X`, in two modules.  `RepresentationOf A F` holds what asks no decision
+of `X`'s equality: `π`, `φ`, the homomorphism, the image and the map of `G` onto
+it.  `RepresentationBy A F _≟_` takes a decision procedure `_≟_` for `X`'s
+equality besides, as `Groups.Permutations.Orbits`' `OrbitsBy` does; it opens
+`RepresentationOf A F` publicly, as `OrbitsBy` opens `Stabilizers`, and adds
+what asks the decider or rests on it: the kernel as a decidable subgroup, the
+orders, the quotient and faithful actions.  So the image, and the group it is
+taken as, do not depend on the decider: `RepresentationBy.image A F d` is
+`RepresentationOf.image A F`, whatever `d` is.  The module `Representation A F`,
+at the end, is `RepresentationBy` with the equality that `X`'s enumeration
+decides; for a coset space a cheaper decider than the enumeration's is at hand
 (`Groups.Permutations.Actions`' `sameRightCoset?`).
 
 <!--
@@ -214,17 +208,16 @@ module RepresentationOf
 
 #### The permutation of an element
 
-`toRightAction A F` reads the action on the positions of X's
-enumeration: `act g i` is the position of e(i) · g.  π(g) is that map,
-stored as a permutation of `Fin n`: its images are `act g`, and the
-images of its inverse are `act (g ⁻¹)`, the two composing to the
-identity by the Agda Universal Algebra Library's `act-invʳ` and
-`act-invˡ`.  It is `Groups.Permutations.Symmetric`'s `tabulateₚ` of the
-bijection that the two maps give, by `refl`, and it is written out here
-for what the other spelling costs: defined through `tabulateₚ` and
-agda-stdlib's `permutation`, the probes at the induced group
-(`probes/Scratch/Induced.agda`) took up to 40% longer (a⁻¹b 116 ms
-against 83, `∼-congˡ` 3.0 s against 2.6; 2026-12-23, the least of three
+`toRightAction A F` reads the action on the positions of `X`'s enumeration:
+`act g i` is the position of `e(i) · g`.  `π(g)` is that map, stored as a
+permutation of `Fin n`: its images are `act g`, and the images of its inverse
+are `act (g ⁻¹)`, the two composing to the identity by the Agda Universal
+Algebra Library's `act-invʳ` and `act-invˡ`.  It is
+`Groups.Permutations.Symmetric`'s `tabulateₚ` of the bijection that the two maps
+give, by `refl`, and it is written out here for what the other spelling costs:
+defined through `tabulateₚ` and agda-stdlib's `permutation`, the probes at the
+induced group (`probes/Scratch/Induced.agda`) took up to 40% longer (`a⁻¹b`
+116 ms against 83, `∼-congˡ` 3.0 s against 2.6; 2026-12-23, the least of three
 passes each).
 
 ```agda
@@ -250,9 +243,9 @@ passes each).
            (idx-cong F (·-cong (enum-idx F x) ≈ᴳrefl))
 ```
 
-π respects equality, π(1) is the identity, and π(g h) = π(h) ∘ π(g): the
-product of Sym(n) applies its right factor first, and g h acts by g
-first, by the law of a right action.
+`π` respects equality, `π(1)` is the identity, and `π(g h) = π(h) ∘ π(g)`: the
+product of `Sym(n)` applies its right factor first, and `g h` acts by `g` first,
+by the law of a right action.
 
 ```agda
   -- π respects equality ...
@@ -309,11 +302,11 @@ point, since the enumeration reaches every point.
 
 #### The homomorphism into Sym(n)
 
-φ(g) is the inverse of π(g), the permutation with the two vectors of
-π(g) exchanged, so its images are those of π(g⁻¹), by definition.  The
-natural action of Sym(n) reads the vector of preimages, which for φ(g)
-is the vector of images of π(g): so i · φ(g) is `act g i`, the action of
-g on the positions.
+`φ(g)` is the inverse of `π(g)`, the permutation with the two vectors of `π(g)`
+exchanged, so its images are those of `π(g⁻¹)`, by definition.  The natural
+action of `Sym(n)` reads the vector of preimages, which for `φ(g)` is the vector
+of images of `π(g)`: so `i · φ(g)` is `act g i`, the action of `g` on the
+positions.
 
 ```agda
   -- The permutation that represents g: φ(g) = π(g)⁻¹.
@@ -336,8 +329,8 @@ g on the positions.
   natural-represent i g = lookup∘tabulate (act g) i
 ```
 
-φ respects equality, φ(1) is the identity, and φ(g h) = φ(g) ∘ φ(h),
-since (g h)⁻¹ = h⁻¹ g⁻¹ and π reverses products.
+`φ` respects equality, `φ(1)` is the identity, and `φ(g h) = φ(g) ∘ φ(h)`, since
+`(g h)⁻¹ = h⁻¹ g⁻¹` and `π` reverses products.
 
 ```agda
   -- φ respects equality ...
@@ -356,12 +349,12 @@ since (g h)⁻¹ = h⁻¹ g⁻¹ and π reverses products.
            (permutation-∙ (h ⁻¹) (g ⁻¹))
 ```
 
-So φ is a homomorphism of G into Sym(n), in the Agda Universal Algebra
-Library's sense.  The product of the group Sym(n) is opaque
-(`Groups.Permutations.Symmetric`, `_∙ₛ_`), so the lemmas that read it
-unfold it in three blocks of their own, as `Groups.Permutations.Cayley`'s
-do: that φ preserves it, here; the three closure laws of the image; and
-that g ↦ φ(g) preserves the product of the image, below.
+So `φ` is a homomorphism of `G` into `Sym(n)`, in the Agda Universal Algebra
+Library's sense.  The product of the group `Sym(n)` is opaque
+(`Groups.Permutations.Symmetric`, `_∙ₛ_`), so the lemmas that read it unfold it
+in three blocks of their own, as `Groups.Permutations.Cayley`'s do: that `φ`
+preserves it, here; the three closure laws of the image; and that `g ↦ φ(g)`
+preserves the product of the image, below.
 
 ```agda
   -- φ as a map of setoids.
@@ -384,20 +377,19 @@ that g ↦ φ(g) preserves the product of the image, below.
 
 #### The image
 
-The image of φ is the set of the permutations φ(g), g in G: the
-textbook's predicate.  It is a subgroup of Sym(n), since φ preserves
-products, the identity and inverses.  A member of the image is a pair
-of a witness g and the equation φ(g) = σ, and the image is taken as a
-group below, whose elements carry those pairs: so the witness of a
-product is the product of the witnesses, transparent, since it is read
-below, and the equation of a product is one opaque lemma applied to the
-equations of the factors.  With the equations written out (a chain of
-`trans` and `cong` through `∙ₛ≡∘ₚ`), Agda compared two spellings of
-a⁻¹b in the image by the chains, and gave no answer in a minute
-(`probes/README.md`); with a name for each law it compares the
-elements.  Its decider searches G for a g with φ(g) = σ, comparing
-vectors of images: only for a regular action can g be read off σ at one
-point, as `Groups.Permutations.Cayley`'s decider reads it.
+The image of `φ` is the set of the permutations `φ(g)`, `g` in `G`: the
+textbook's predicate.  It is a subgroup of `Sym(n)`, since `φ` preserves
+products, the identity and inverses.  A member of the image is a pair of a
+witness `g` and the equation `φ(g) = σ`, and the image is taken as a group
+below, whose elements carry those pairs: so the witness of a product is the
+product of the witnesses, transparent, since it is read below, and the equation
+of a product is one opaque lemma applied to the equations of the factors.  With
+the equations written out (a chain of `trans` and `cong` through `∙ₛ≡∘ₚ`), Agda
+compared two spellings of `a⁻¹b` in the image by the chains, and gave no answer
+in a minute (`probes/README.md`); with a name for each law it compares the
+elements.  Its decider searches `G` for a `g` with `φ(g) = σ`, comparing vectors
+of images: only for a regular action can `g` be read off `σ` at one point, as
+`Groups.Permutations.Cayley`'s decider reads it.
 
 ```agda
   -- The image of φ: the permutations φ(g).
@@ -443,9 +435,9 @@ point, as `Groups.Permutations.Cayley`'s decider reads it.
 
 #### The map onto the image
 
-The image is a group (`Groups.Subgroups.Group`), and g ↦ φ(g) is a
-homomorphism of G onto it: g goes to the triple (φ(g), g, refl), and an
-element (σ, g, p) of the image is the image of its witness g.
+The image is a group (`Groups.Subgroups.Group`), and `g ↦ φ(g)` is a
+homomorphism of `G` onto it: `g` goes to the triple `(φ(g), g, refl)`, and an
+element `(σ, g, p)` of the image is the image of its witness `g`.
 
 ```agda
   -- g goes to φ(g), an element of the image.
@@ -472,8 +464,8 @@ element (σ, g, p) of the image is the image of its witness g.
     }
 ```
 
-The rest is about the same action with a decision procedure `_≟_` for
-X's equality, the third parameter of `RepresentationBy`.
+The rest is about the same action with a decision procedure `_≟_` for `X`'s
+equality, the third parameter of `RepresentationBy`.
 
 <!--
 ```agda
@@ -521,11 +513,11 @@ module RepresentationBy
 
 #### The kernel
 
-The kernel of the action is the set of the g that fix every point
-(Isaacs, p. 2: "the set of elements g ∈ G that act trivially on Ω").  It
-is a subgroup by the action's laws, decided at the enumerated points by
-X's equality, and it is the intersection of the point stabilizers (Rose
-4.9), by definition: g is in G_x when x · g ≈ x.
+The kernel of the action is the set of the `g` that fix every point (Isaacs,
+p. 2: "the set of elements `g ∈ G` that act trivially on `Ω`").  It is a
+subgroup by the action's laws, decided at the enumerated points by `X`'s
+equality, and it is the intersection of the point stabilizers (Rose 4.9), by
+definition: `g` is in `G_x` when `x · g ≈ x`.
 
 ```agda
   -- g fixes every point.
@@ -555,12 +547,11 @@ X's equality, and it is the intersection of the point stabilizers (Rose
   kernel⇔stabilizers g = mk⇔ id id
 ```
 
-The kernel is normal: an element k of the kernel fixes x · g, so
-g k g⁻¹ fixes x, which is `Groups.Permutations.Orbits`' `stabilizer-·`
-(the stabilizer of x · g is the conjugate of the stabilizer of x;
-Aschbacher (5.6)) at each point.  And it is the kernel of φ, the set of
-the g with φ(g) the identity of Sym(n), since φ(g) is the identity
-exactly when g⁻¹ acts as 1 does.
+The kernel is normal: an element `k` of the kernel fixes `x · g`, so `g k g⁻¹`
+fixes `x`, which is `Groups.Permutations.Orbits`' `stabilizer-·` (the stabilizer
+of `x · g` is the conjugate of the stabilizer of `x`; Aschbacher (5.6)) at each
+point.  And it is the kernel of `φ`, the set of the `g` with `φ(g)` the identity
+of `Sym(n)`, since `φ(g)` is the identity exactly when `g⁻¹` acts as 1 does.
 
 ```agda
   -- The kernel is normal.
@@ -598,9 +589,9 @@ exactly when g⁻¹ acts as 1 does.
         (trans e (trans (cong images εₛ≡idₚ) (sym permutation-ε)))))
 ```
 
-φ(g) = φ(h) exactly when g and h lie in one right coset of the kernel,
-that is, when g h⁻¹ fixes every point: x · g⁻¹ ≈ x · h⁻¹ for every x
-says that (x · g) · h⁻¹ ≈ x for every x.
+`φ(g) = φ(h)` exactly when `g` and `h` lie in one right coset of the kernel,
+that is, when `g h⁻¹` fixes every point: `x · g⁻¹ ≈ x · h⁻¹` for every `x` says
+that `(x · g) · h⁻¹ ≈ x` for every `x`.
 
 ```agda
   -- g and h have one image exactly when they lie in one right coset of
@@ -627,12 +618,12 @@ says that (x · g) · h⁻¹ ≈ x for every x.
 
 #### The order of the image
 
-So K g ↦ φ(g) is a bijection of the right coset space of the kernel K
-with the image; its inverse sends a member (σ, g, p) of the image, with
-its witness g, to the coset of g.  The image has as many elements as K
-has right cosets, |image| = |G : K|, and by Lagrange's theorem
-|G| = |image| |K|: the order of the image is |G| divided by the order of
-the kernel, stated without the division.
+So `K g ↦ φ(g)` is a bijection of the right coset space of the kernel `K` with
+the image; its inverse sends a member `(σ, g, p)` of the image, with its witness
+`g`, to the coset of `g`.  The image has as many elements as `K` has right
+cosets, `|image| = |G : K|`, and by Lagrange's theorem `|G| = |image| |K|`: the
+order of the image is `|G|` divided by the order of the kernel, stated without
+the division.
 
 ```agda
   -- K g ↦ φ(g), a bijection of the right cosets of the kernel with the
@@ -675,30 +666,29 @@ the kernel, stated without the division.
 
 #### G modulo the kernel is isomorphic to the image
 
-g ↦ φ(g), the map of G onto the image above, respects the congruence of
-the kernel K, and an element (σ, g, p) of the image goes back to the
-coset of g; so the quotient group G/K of `Groups.Homomorphisms.Quotients`
-is isomorphic to the image: the first isomorphism theorem for φ (Kurzweil
-and Stellmacher, § 3.1, p. 56: "G/Ker π is isomorphic to a subgroup of
-S_Ω").  The quotient is that module's, by a normal decidable subgroup:
-its elements are enumerated, and its order is the index.  The Agda
-Universal Algebra Library has the first isomorphism theorem for algebras
-(`Setoid.Homomorphisms.Noether`, `FirstIsoTheorem`), which applies to the
-map of G onto the image (`toImage-epi`) and gives an isomorphism with the
-image of that library's `kerquo`, the quotient of G by the kernel
-congruence of the map, g and h related when φ(g) = φ(h).  That
-congruence relates the pairs that the congruence of K relates
-(`represent≈⇔`), but the two quotients are different terms, so the
-isomorphism here is proved for the quotient group, not taken from there.
+`g ↦ φ(g)`, the map of `G` onto the image above, respects the congruence of the
+kernel `K`, and an element `(σ, g, p)` of the image goes back to the coset of
+`g`; so the quotient group `G/K` of `Groups.Homomorphisms.Quotients` is
+isomorphic to the image: the first isomorphism theorem for `φ` (Kurzweil and
+Stellmacher, § 3.1, p. 56: "`G/Ker π` is isomorphic to a subgroup of `S_Ω`").
+The quotient is that module's, by a normal decidable subgroup: its elements are
+enumerated, and its order is the index.  The Agda Universal Algebra Library has
+the first isomorphism theorem for algebras (`Setoid.Homomorphisms.Noether`,
+`FirstIsoTheorem`), which applies to the map of `G` onto the image
+(`toImage-epi`) and gives an isomorphism with the image of that library's
+`kerquo`, the quotient of `G` by the kernel congruence of the map, `g` and `h`
+related when `φ(g) = φ(h)`.  That congruence relates the pairs that the
+congruence of `K` relates (`represent≈⇔`), but the two quotients are different
+terms, so the isomorphism here is proved for the quotient group, not taken from
+there.
 
-It is proved for every normal decidable subgroup N with the elements of
-the kernel (`≐kernel⇒quotient≅image`), and `quotient≅image` is the case
-N = K.  The general form is the one to state at a concrete group: at
-Sym(3) on the cosets of a subgroup, `quotient≅image` took the type `_`,
-or a written type that gives the level of the kernel at the quotient,
-and the general form took a written type as it stands.
-`Groups.Permutations.CosetRepresentations` ("How the statements are
-spelled") has the measurements.
+It is proved for every normal decidable subgroup `N` with the elements of the
+kernel (`≐kernel⇒quotient≅image`), and `quotient≅image` is the case `N = K`.
+The general form is the one to state at a concrete group: at `Sym(3)` on the
+cosets of a subgroup, `quotient≅image` took the type `_`, or a written type that
+gives the level of the kernel at the quotient, and the general form took a
+written type as it stands.  `Groups.Permutations.CosetRepresentations` ("How the
+statements are spelled") has the measurements.
 
 ```agda
   private
@@ -760,11 +750,11 @@ every position.
               (act-ε i)))
 ```
 
-For a faithful action φ is one-to-one, since φ(g) = φ(h) puts g h⁻¹ in
-the kernel; so φ is a monomorphism, G is isomorphic to its image
-(Dixon and Mortimer, § 1.3: "when the action is faithful, the image Im ρ
-is isomorphic to G"; Aschbacher, § 4), g going to φ(g) and (σ, g, p)
-back to g, and the image has the order of G.
+For a faithful action `φ` is one-to-one, since `φ(g) = φ(h)` puts `g h⁻¹` in the
+kernel; so `φ` is a monomorphism, `G` is isomorphic to its image (Dixon and
+Mortimer, § 1.3: "when the action is faithful, the image `Im ρ` is isomorphic to
+`G`"; Aschbacher, § 4), `g` going to `φ(g)` and `(σ, g, p)` back to `g`, and the
+image has the order of `G`.
 
 ```agda
   module _ (faithful : Faithful) where
@@ -805,8 +795,8 @@ back to g, and the image has the order of G.
                ∣trivial∣≡1
 ```
 
-The representation of A on the finite setoid X, with the equality that
-X's enumeration decides.
+The representation of `A` on the finite setoid `X`, with the equality that `X`'s
+enumeration decides.
 
 ```agda
 -- The representation, with X's equality decided by its enumeration.

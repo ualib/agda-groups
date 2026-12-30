@@ -11,19 +11,18 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.Examples.Actions` module of the
 agda-groups library.
 
-It evaluates the actions of `Groups.Permutations.Actions` and applies
-each of its theorems: Sym(3) on the points 0, 1, 2, with the laws of an
-action at σ = (0 1 2); S₃ (`Groups.Examples.Small.Symmetric3`, e, r, r²,
-s, rs, r²s on 0 to 5) on itself by right multiplication and by
-conjugation, on the right and the left cosets of ⟨s⟩, read as an Agda
-Universal Algebra Library right action on the positions of the cosets,
-on the conjugates of ⟨s⟩, on its decidable subsets, and by conjugation
-on its normal subgroup A₃; and the subgroup ⟨(0 1)⟩ of Sym(3) on the
-points, by restriction.  Each check is a named
-definition proved by `refl` (or by a theorem whose instance Agda reduces
-to an equation of points), so that `--profile=definitions` reports its
-time; a membership that a theorem needs is supplied by its decider,
-through agda-stdlib's `toWitness`.
+It evaluates the actions of `Groups.Permutations.Actions` and applies each of
+its theorems: `Sym(3)` on the points 0, 1, 2, with the laws of an action at
+`σ = (0 1 2)`; `S₃` (`Groups.Examples.Small.Symmetric3`, `e`, `r`, `r²`, `s`,
+`rs`, `r²s` on 0 to 5) on itself by right multiplication and by conjugation, on
+the right and the left cosets of `⟨s⟩`, read as an Agda Universal Algebra
+Library right action on the positions of the cosets, on the conjugates of `⟨s⟩`,
+on its decidable subsets, and by conjugation on its normal subgroup `A₃`; and
+the subgroup `⟨(0 1)⟩` of `Sym(3)` on the points, by restriction.  Each check is
+a named definition proved by `refl` (or by a theorem whose instance Agda reduces
+to an equation of points), so that `--profile=definitions` reports its time; a
+membership that a theorem needs is supplied by its decider, through
+agda-stdlib's `toWitness`.
 
 <!--
 ```agda
@@ -85,12 +84,12 @@ open FiniteSetoid using ( enum )
 
 #### Sym(3) on three points
 
-Sym(3) acts on the points by i · σ = σ⁻¹(i).  With σ = (0 1 2), the
+`Sym(3)` acts on the points by `i · σ = σ⁻¹(i)`.  With `σ = (0 1 2)`, the
 permutation at position 3 of the numbering, whose images are 1, 2, 0:
-0 · σ = 2, 0 · σ² = 1, and the laws of an action at 0 and σ, each an
-equation of points that Agda checks by reducing both sides.  The
-subgroup ⟨(0 1)⟩, taken as a finite group, acts by restriction, so that
-(0 1) sends 0 to 1.
+`0 · σ = 2`, `0 · σ² = 1`, and the laws of an action at 0 and `σ`, each an
+equation of points that Agda checks by reducing both sides.  The subgroup
+`⟨(0 1)⟩`, taken as a finite group, acts by restriction, so that `(0 1)` sends 0
+to 1.
 
 ```agda
 module Sym₃-on-points where
@@ -161,16 +160,15 @@ module Sym₃-on-points where
 
 #### S₃ on itself and on cosets
 
-S₃ acts on itself by right multiplication, r · s = rs, and by
-conjugation, s · r = r⁻¹ s r = rs.  It acts on the right cosets of ⟨s⟩,
-{e, s}, {r, r²s} and {r², rs}, by right multiplication, and so by
-permutations of their positions 0, 1, 2 (the first members e, r and r²):
-r sends them to 1, 2, 0, and s to 0, 2, 1; the positions' action is an
-Agda Universal Algebra Library right action, and back again, equivalent
-to the action on the cosets through the index map.  On the left cosets,
-agda-algebras' coset space, g ⟨s⟩ · k = k⁻¹ g ⟨s⟩, so that ⟨s⟩ · r =
-r² ⟨s⟩, and inversion, which sends r ⟨s⟩ to ⟨s⟩ r², is an equivalence of
-the two coset actions.
+`S₃` acts on itself by right multiplication, `r · s = rs`, and by conjugation,
+`s · r = r⁻¹ s r = rs`.  It acts on the right cosets of `⟨s⟩`, `{e, s}`,
+`{r, r²s}` and `{r², rs}`, by right multiplication, and so by permutations of
+their positions 0, 1, 2 (the first members `e`, `r` and `r²`): `r` sends them to
+1, 2, 0, and `s` to 0, 2, 1; the positions' action is an Agda Universal Algebra
+Library right action, and back again, equivalent to the action on the cosets
+through the index map.  On the left cosets, agda-algebras' coset space,
+`g ⟨s⟩ · k = k⁻¹ g ⟨s⟩`, so that `⟨s⟩ · r = r² ⟨s⟩`, and inversion, which sends
+`r ⟨s⟩` to `⟨s⟩ r²`, is an equivalence of the two coset actions.
 
 ```agda
 module S₃-on-itself-and-cosets where
@@ -240,13 +238,13 @@ module S₃-on-itself-and-cosets where
 
 #### S₃ on the conjugates of ⟨s⟩
 
-e and s give the same conjugate of ⟨s⟩, since s normalizes ⟨s⟩, and e
-and r do not: ⟨s⟩^r = r⁻¹ ⟨s⟩ r = ⟨rs⟩.  The decisions are the
-normalizer's; the two directions of `sameConjugate⇔` turn each into the
-other; the relation is an equivalence; equal elements give one
-conjugate; and the conjugate by r s is the conjugate by s of the
-conjugate by r.  There are three conjugates, and S₃ acts on them by
-right multiplication on representatives.
+`e` and `s` give the same conjugate of `⟨s⟩`, since `s` normalizes `⟨s⟩`, and
+`e` and `r` do not: `⟨s⟩^r = r⁻¹ ⟨s⟩ r = ⟨rs⟩`.  The decisions are the
+normalizer's; the two directions of `sameConjugate⇔` turn each into the other;
+the relation is an equivalence; equal elements give one conjugate; and the
+conjugate by `r s` is the conjugate by `s` of the conjugate by `r`.  There are
+three conjugates, and `S₃` acts on them by right multiplication on
+representatives.
 
 ```agda
 module S₃-conjugates where
@@ -315,9 +313,9 @@ module S₃-conjugates where
 #### S₃ on its subsets
 
 The action on the decidable subsets that right multiplication induces
-(Aschbacher (5.3)) sends ⟨s⟩ = {e, s} to ⟨s⟩ r = {r, r²s}, decided as
-the set of the z with z r⁻¹ in ⟨s⟩, which `onSubsets-≐` says is the
-textbook's set of the h r, h in ⟨s⟩.
+(Aschbacher (5.3)) sends `⟨s⟩ = {e, s}` to `⟨s⟩ r = {r, r²s}`, decided as the
+set of the `z` with `z r⁻¹` in `⟨s⟩`, which `onSubsets-≐` says is the textbook's
+set of the `h r`, `h` in `⟨s⟩`.
 
 ```agda
 module S₃-on-subsets where
@@ -351,10 +349,10 @@ module S₃-on-subsets where
 
 #### S₃ on A₃ by conjugation
 
-A₃ = ⟨r⟩ = {e, r, r²} is normal in S₃, which its generator decides, so
-S₃ acts on A₃'s members by conjugation (`conjugationOn`), the action
-on an invariant subset (`onInvariant`): s sends r to s⁻¹ r s = r², and r
-fixes r.
+`A₃ = ⟨r⟩ = {e, r, r²}` is normal in `S₃`, which its generator decides, so `S₃`
+acts on `A₃`'s members by conjugation (`conjugationOn`), the action on an
+invariant subset (`onInvariant`): `s` sends `r` to `s⁻¹ r s = r²`, and `r` fixes
+`r`.
 
 ```agda
 module S₃-on-A₃ where

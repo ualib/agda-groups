@@ -11,31 +11,29 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.Examples.Cores` module of the
 agda-groups library.
 
-It evaluates `Groups.Permutations.CosetRepresentations` where the action
-on the cosets is not faithful: the dihedral group of order 8,
-D₄ = ⟨(0 1 2 3), (0 2)⟩ in Sym(4)
-(`Groups.Permutations.Examples.Blocks`' `D₄-on-square`), on the right
-cosets of its center Z = {1, (0 2)(1 3)}.  The center is given by
-its generator, ⟨(0 2)(1 3)⟩, so that its decider is a lookup; a
-comparison with `Groups.Subgroups.Normalizers`' `center`, whose decider
-tests every element of D₄, says that it is the center.  Z is normal, so
-it is its own core: the kernel of the action has the elements of Z, by
-the two inclusions of the decided core (it lies in Z, and it holds every
-normal subgroup inside Z), and so order 2.  The action is not faithful,
-since (0 2)(1 3) fixes every coset and is not 1; and |D₄| = |image|
-|kernel| gives the image order 4, with D₄ modulo Z isomorphic to it.
-What is evaluated is about Z and D₄ themselves (the order of each,
-that Z is the center and is normal, and that its generator lies in it
-and is not 1); the kernel and the image are reached through the
-theorems.
+It evaluates `Groups.Permutations.CosetRepresentations` where the action on the
+cosets is not faithful: the dihedral group of order 8, `D₄ = ⟨(0 1 2 3), (0 2)⟩`
+in `Sym(4)` (`Groups.Permutations.Examples.Blocks`' `D₄-on-square`), on the
+right cosets of its center `Z = {1, (0 2)(1 3)}`.  The center is given by its
+generator, `⟨(0 2)(1 3)⟩`, so that its decider is a lookup; a comparison with
+`Groups.Subgroups.Normalizers`' `center`, whose decider tests every element of
+`D₄`, says that it is the center.  `Z` is normal, so it is its own core: the
+kernel of the action has the elements of `Z`, by the two inclusions of the
+decided core (it lies in `Z`, and it holds every normal subgroup inside `Z`),
+and so order 2.  The action is not faithful, since `(0 2)(1 3)` fixes every
+coset and is not 1; and `|D₄| = |image| |kernel|` gives the image order 4, with
+`D₄` modulo `Z` isomorphic to it.  What is evaluated is about `Z` and `D₄`
+themselves (the order of each, that `Z` is the center and is normal, and that
+its generator lies in it and is not 1); the kernel and the image are reached
+through the theorems.
 
-Each check is a named definition, so that `--profile=definitions`
-reports its time; what computes through the operations of Sym(4) sits in
-an `opaque` block that unfolds them, and a lemma applied here takes its
-own type, `_`, where a statement written again would be compared by
-evaluation (`Groups.Permutations.Examples.Representations` says why).
-Counting the kernel took 2.4 s, and the image is counted over Sym(4)
-with a search of D₄ at each permutation, so neither is evaluated.
+Each check is a named definition, so that `--profile=definitions` reports its
+time; what computes through the operations of `Sym(4)` sits in an `opaque` block
+that unfolds them, and a lemma applied here takes its own type, `_`, where a
+statement written again would be compared by evaluation
+(`Groups.Permutations.Examples.Representations` says why).  Counting the kernel
+took 2.4 s, and the image is counted over `Sym(4)` with a search of `D₄` at each
+permutation, so neither is evaluated.
 
 <!--
 ```agda
@@ -146,11 +144,10 @@ module D₄-on-center-cosets where
     Z-normal = from-yes (Notions.normalGen? D₄ ℤ)
 ```
 
-The kernel is the center.  The decided core of Z, the kernel of the
-action, lies in Z, and it holds Z, since Z is normal.  So (0 2)(1 3)
-fixes every coset, and the action is not faithful; the kernel has the
-order of Z, 2; and |D₄| = |image| |kernel| reads 8 = |image| · 2, so the
-image has order 4.
+The kernel is the center.  The decided core of `Z`, the kernel of the action,
+lies in `Z`, and it holds `Z`, since `Z` is normal.  So `(0 2)(1 3)` fixes every
+coset, and the action is not faithful; the kernel has the order of `Z`, 2; and
+`|D₄| = |image| |kernel|` reads `8 = |image| · 2`, so the image has order 4.
 
 ```agda
   -- The kernel of the action, the decided core of Z, is Z.

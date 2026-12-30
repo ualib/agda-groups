@@ -11,62 +11,60 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.CosetRepresentations` module of the
 agda-groups library.
 
-A finite group G acts on the right cosets of a subgroup H by right
-multiplication, H x · g = H x g (`Groups.Permutations.Actions`'
-`cosetAction`), and most transitive groups of permutations are given so:
-as G on the cosets of a subgroup.  This module applies
-`Groups.Permutations.Representations` and `Groups.Permutations.Induced`
-to that action, and gives the following:
+A finite group `G` acts on the right cosets of a subgroup `H` by right
+multiplication, `H x · g = H x g` (`Groups.Permutations.Actions`'
+`cosetAction`), and most transitive groups of permutations are given so: as `G`
+on the cosets of a subgroup.  This module applies
+`Groups.Permutations.Representations` and `Groups.Permutations.Induced` to that
+action, and gives the following:
 
-+  **the kernel is the core** (Dixon and Mortimer, *Permutation Groups*,
-   Example 1.3.4 and Exercise 1.3.3; Aschbacher (5.7); Cameron,
-   *Permutation Groups*, § 1.4; Isaacs, p. 3; Rose, *A Course on Group
-   Theory*, 4.13; Kurzweil and Stellmacher 3.1.2; Rotman, Exercise 3.26,
-   for left cosets).  g fixes the coset H x exactly when x g x⁻¹ lies in
-   H, so g fixes every coset exactly when every conjugate of g lies in
-   H, which is membership in the *core* of H, the intersection of the
-   conjugates of H and the largest normal subgroup of G that lies in H
-   (the Agda Universal Algebra Library's `Core`).  That library's core
-   is a predicate; the kernel is a decidable subgroup, the *decided
-   core* `coreᵈ H`, whose decider tests one member of each coset,
-   |G : H| elements where a search of the conjugates would test |G|.
-   The textbook's form is the library's, and `coreᵈ-≐` says that the two
++  **the kernel is the core** (Dixon and Mortimer, *Permutation Groups*, Example
+   1.3.4 and Exercise 1.3.3; Aschbacher (5.7); Cameron, *Permutation Groups*,
+   § 1.4; Isaacs, p. 3; Rose, *A Course on Group Theory*, 4.13; Kurzweil and
+   Stellmacher 3.1.2; Rotman, Exercise 3.26, for left cosets).  `g` fixes the
+   coset `H x` exactly when `x g x⁻¹` lies in `H`, so `g` fixes every coset
+   exactly when every conjugate of `g` lies in `H`, which is membership in the
+   *core* of `H`, the intersection of the conjugates of `H` and the largest
+   normal subgroup of `G` that lies in `H` (the Agda Universal Algebra Library's
+   `Core`).  That library's core is a predicate; the kernel is a decidable
+   subgroup, the *decided core* `coreᵈ H`, whose decider tests one member of
+   each coset, `|G : H|` elements where a search of the conjugates would test
+   `|G|`.  The textbook's form is the library's, and `coreᵈ-≐` says that the two
    have the same elements (ADR 0001, § 5);
-+  **faithful exactly when core-free**: the action on the cosets of H is
-   faithful exactly when the core of H is trivial (Cameron, § 1.4);
++  **faithful exactly when core-free**: the action on the cosets of `H` is
+   faithful exactly when the core of `H` is trivial (Cameron, § 1.4);
 +  **the group of permutations of the cosets**: the image is a decidable
-   subgroup of Sym(n), n the number of right cosets, which is |G : H|;
-   |G| = |image| |core|, and G modulo the core is isomorphic to the
-   image (Isaacs 1.1; Rose 4.14; Kurzweil and Stellmacher 3.1.2: "G/U_G
-   is isomorphic to a subgroup of S_n").  The image is transitive on the
-   positions of the cosets, and the stabilizer of the position of the
-   coset H is the image of H (Aschbacher (5.4): "H is the stabilizer of
-   the coset H"); for a core-free H, G is isomorphic to the image.  So
-   a core-free subgroup H gives a transitive group of permutations of
-   the n positions, isomorphic to G, whose point stabilizer is the image
-   of H.  That is one direction of a classification that Cameron states
-   (§ 1.4): "the transitive permutation groups isomorphic to G (that is,
-   the faithful transitive actions) are classified by the conjugacy
-   classes of core free subgroups (those whose core is the identity)".
-   The other direction, that two such actions are isomorphic exactly
-   when the subgroups are conjugate, is not proved here;
-+  **Cayley's theorem again**: the case H = 1, on G's own setoid with
-   G's enumeration, where the degree is |G| by definition.  G acts on
-   itself by right multiplication, x · k = x k, and by x · k = k⁻¹ x
-   (Dixon and Mortimer, Example 1.3.3 and Exercise 1.3.2: the right and
-   the left regular representation), both faithfully.  Under the first,
-   φ(k) is the right translation x ↦ x k⁻¹ (Rotman, Exercise 3.27), and
-   G is isomorphic to the group of the right translations: Cayley's
-   theorem as Dixon and Mortimer, Isaacs (p. 2) and Rose (4.23, 4.24)
-   prove it.  Under the second, φ(k) is the left translation λ(k) of
-   `Groups.Permutations.Cayley`, and the image is the image there.  The
-   two images are conjugate in Sym(|G|) by the inversion x ↦ x⁻¹ of the
-   points (Cameron, § 1.6: "the map x ↦ x⁻¹ is an isomorphism" of the
-   two regular actions; that the images are conjugate, with no element
-   named, is Dixon and Mortimer's Exercise 4.2.2 and, for S₃, Rotman's
-   Exercise 3.27 (ii)), and they are equal exactly when G is abelian.
-   The regular actions are the coset actions of the trivial subgroup, up
-   to equivalence.
+   subgroup of `Sym(n)`, `n` the number of right cosets, which is `|G : H|`;
+   `|G| = |image| |core|`, and `G` modulo the core is isomorphic to the image
+   (Isaacs 1.1; Rose 4.14; Kurzweil and Stellmacher 3.1.2: "`G/U_G` is
+   isomorphic to a subgroup of `S_n`").  The image is transitive on the
+   positions of the cosets, and the stabilizer of the position of the coset `H`
+   is the image of `H` (Aschbacher (5.4): "`H` is the stabilizer of the coset
+   `H`"); for a core-free `H`, `G` is isomorphic to the image.  So a core-free
+   subgroup `H` gives a transitive group of permutations of the `n` positions,
+   isomorphic to `G`, whose point stabilizer is the image of `H`.  That is one
+   direction of a classification that Cameron states (§ 1.4): "the transitive
+   permutation groups isomorphic to `G` (that is, the faithful transitive
+   actions) are classified by the conjugacy classes of core free subgroups
+   (those whose core is the identity)".  The other direction, that two such
+   actions are isomorphic exactly when the subgroups are conjugate, is not
+   proved here;
++  **Cayley's theorem again**: the case `H = 1`, on `G`'s own setoid with `G`'s
+   enumeration, where the degree is `|G|` by definition.  `G` acts on itself by
+   right multiplication, `x · k = x k`, and by `x · k = k⁻¹ x` (Dixon and
+   Mortimer, Example 1.3.3 and Exercise 1.3.2: the right and the left regular
+   representation), both faithfully.  Under the first, `φ(k)` is the right
+   translation `x ↦ x k⁻¹` (Rotman, Exercise 3.27), and `G` is isomorphic to the
+   group of the right translations: Cayley's theorem as Dixon and Mortimer,
+   Isaacs (p. 2) and Rose (4.23, 4.24) prove it.  Under the second, `φ(k)` is
+   the left translation `λ(k)` of `Groups.Permutations.Cayley`, and the image is
+   the image there.  The two images are conjugate in `Sym(|G|)` by the inversion
+   `x ↦ x⁻¹` of the points (Cameron, § 1.6: "the map `x ↦ x⁻¹` is an
+   isomorphism" of the two regular actions; that the images are conjugate, with
+   no element named, is Dixon and Mortimer's Exercise 4.2.2 and, for `S₃`,
+   Rotman's Exercise 3.27 (ii)), and they are equal exactly when `G` is abelian.
+   The regular actions are the coset actions of the trivial subgroup, up to
+   equivalence.
 
 **How the statements are spelled**.  A coset space is a concrete finite
 setoid, enumerated by first members, and Agda compares a statement about
@@ -75,61 +73,55 @@ differ as written, it evaluates both, through the enumeration (ADR 0001,
 § 10; ADR 0003, § 6).  Three things made them differ, measured on
 2026-12-23 under a 3 GB heap, as follows:
 
-+  **In this module's own proofs, modules opened at the coset action**.
-   A name opened from a module applied to arguments is a copy, which
-   Agda keeps in a type and replaces by the original in a proof.  The
-   first version of this module opened `RepresentationBy`, `InducedBy`
-   and the induced action's `OrbitsBy` at the coset action, itself named
-   through `Actions 𝔾`, and stated each result through the names so
-   opened: the isomorphism of G modulo the core with the image then took
-   11 s, and the module exhausted the heap after 30 s.  So the types
-   below name each action, its finite structure and its decider by the
-   library's own names (`cosetAction 𝔾 H`, `rightCosets 𝔾 H` and
++  **In this module's own proofs, modules opened at the coset action**.  A name
+   opened from a module applied to arguments is a copy, which Agda keeps in a
+   type and replaces by the original in a proof.  The first version of this
+   module opened `RepresentationBy`, `InducedBy` and the induced action's
+   `OrbitsBy` at the coset action, itself named through `Actions 𝔾`, and stated
+   each result through the names so opened: the isomorphism of `G` modulo the
+   core with the image then took 11 s, and the module exhausted the heap after
+   30 s.  So the types below name each action, its finite structure and its
+   decider by the library's own names (`cosetAction 𝔾 H`, `rightCosets 𝔾 H` and
    `sameRightCoset? 𝔾 H`, from modules opened without their parameters),
-   abbreviated by a `let`, which Agda expands in place; the slowest
-   statement then takes a third of a second.
-+  **In a restatement, the quotient by the core**.  With the group still
-   a variable, five theorems were restated through names opened at 𝔾:
-   the quotient, the transitivity of the image, the isomorphism for a
-   core-free subgroup, the order, and faithful exactly when core-free.
-   Each takes 20 ms or less, but for the quotient: a statement whose
-   quotient is by `coreᵈ` and `coreᵈ-normal` from `open
-   CosetRepresentations 𝔾` takes 12 to 18 s, and one that writes
-   `CosetRepresentations.coreᵈ 𝔾 H` in full under 20 ms, whether it
-   applies `quotient≅cosetImage` or
-   `Groups.Permutations.Representations`' general form,
-   `≐kernel⇒quotient≅image`.
-+  **At a concrete group, the level of the core**.  The level of
-   `coreᵈ H` is α ⊔ ℓ₀, from the levels of G and of H, and it is the
-   level that `Quotients.quotientAlgebra` takes as an implicit argument.
-   At a group over the levels `0ℓ`, as a group of permutations is,
-   `quotient≅cosetImage` took a written type only when the type gave
-   that argument, spelled as the group's own type spells its levels
-   (`Quotients.quotientAlgebra {ℓ = 0ℓ} …`): 16 ms at the dihedral group
-   of order 8 on the cosets of a point stabilizer.
-   Left for Agda to solve, the level is not the one of the theorem's
-   instance as far as the comparison goes, and Agda compares the two
-   quotients by evaluating them: 12 to 13 s for an arbitrary group over
-   such levels, and a heap exhausted in 4 to 5 s at that group.  What
-   the two types print does not tell: with `--show-implicit` they show
-   `0ℓ` against `Level.zero` at a group over `0ℓ`, and the same level at
-   a group over `Level.zero`, where the cost is the same.  The level in
-   the other spelling does not do (13 s), and where the level of H is a
-   variable no spelling that was tried did.  The general form takes the
-   subgroup that the statement writes, with its level: 30 to 40 ms at
-   the same written type, in every case tried.  The same difference of
-   levels is cheap outside a quotient: `∣G∣≡∣image∣*∣core∣` takes a
-   written type at that group in 30 ms.
+   abbreviated by a `let`, which Agda expands in place; the slowest statement
+   then takes a third of a second.
++  **In a restatement, the quotient by the core**.  With the group still a
+   variable, five theorems were restated through names opened at `𝔾`: the
+   quotient, the transitivity of the image, the isomorphism for a core-free
+   subgroup, the order, and faithful exactly when core-free.  Each takes 20 ms
+   or less, but for the quotient: a statement whose quotient is by `coreᵈ` and
+   `coreᵈ-normal` from `open CosetRepresentations 𝔾` takes 12 to 18 s, and one
+   that writes `CosetRepresentations.coreᵈ 𝔾 H` in full under 20 ms, whether it
+   applies `quotient≅cosetImage` or `Groups.Permutations.Representations`'
+   general form, `≐kernel⇒quotient≅image`.
++  **At a concrete group, the level of the core**.  The level of `coreᵈ H` is
+   `α ⊔ ℓ₀`, from the levels of `G` and of `H`, and it is the level that
+   `Quotients.quotientAlgebra` takes as an implicit argument.  At a group over
+   the levels `0ℓ`, as a group of permutations is, `quotient≅cosetImage` took a
+   written type only when the type gave that argument, spelled as the group's
+   own type spells its levels (`Quotients.quotientAlgebra {ℓ = 0ℓ} …`): 16 ms at
+   the dihedral group of order 8 on the cosets of a point stabilizer.  Left for
+   Agda to solve, the level is not the one of the theorem's instance as far as
+   the comparison goes, and Agda compares the two quotients by evaluating them:
+   12 to 13 s for an arbitrary group over such levels, and a heap exhausted in 4
+   to 5 s at that group.  What the two types print does not tell: with
+   `--show-implicit` they show `0ℓ` against `Level.zero` at a group over `0ℓ`,
+   and the same level at a group over `Level.zero`, where the cost is the same.
+   The level in the other spelling does not do (13 s), and where the level of
+   `H` is a variable no spelling that was tried did.  The general form takes the
+   subgroup that the statement writes, with its level: 30 to 40 ms at the same
+   written type, in every case tried.  The same difference of levels is cheap
+   outside a quotient: `∣G∣≡∣image∣*∣core∣` takes a written type at that group
+   in 30 ms.
 
-So a statement of these results at a concrete group writes the library's
-own names, in full; and for G modulo the core it applies
-`≐kernel⇒quotient≅image` at `coreᵈ H`, or gives the level of the
-quotient, or gives `quotient≅cosetImage` the type `_`
-(`Groups.Permutations.Examples.CosetRepresentations` does all three).
-The image as a group is written `FiniteGroup.algebra (inducedGroup A F
-d)` in every type below: with `Groups.Subgroups.Group`'s `asGroup` of
-the image written in its place, each of two statements at Sym(3)
-exhausted the heap in 6 s
+So a statement of these results at a concrete group writes the library's own
+names, in full; and for `G` modulo the core it applies `≐kernel⇒quotient≅image`
+at `coreᵈ H`, or gives the level of the quotient, or gives `quotient≅cosetImage`
+the type `_` (`Groups.Permutations.Examples.CosetRepresentations` does all
+three).  The image as a group is written
+`FiniteGroup.algebra (inducedGroup A F d)` in every type below: with
+`Groups.Subgroups.Group`'s `asGroup` of the image written in its place, each of
+two statements at `Sym(3)` exhausted the heap in 6 s
 (`Groups.Permutations.Examples.Representations`).
 
 <!--
@@ -221,9 +213,9 @@ open InducedBy         using  ( inducedGroup ; inducedAction
 ```
 -->
 
-Everything below is about one finite group 𝔾, the parameter of the
-module `CosetRepresentations`, and, in the first two parts, one decidable
-subgroup H of it.
+Everything below is about one finite group `𝔾`, the parameter of the module
+`CosetRepresentations`, and, in the first two parts, one decidable subgroup `H`
+of it.
 
 <!--
 ```agda
@@ -255,13 +247,13 @@ module CosetRepresentations (𝔾 : FiniteGroup α ρ) where
 
 #### The kernel is the core
 
-The action on the right cosets of H is given the equality of the coset
-space that H's decider decides, x y⁻¹ ∈ H (`sameRightCoset?`), not the
-one its enumeration decides, which finds first members.  Its kernel is
-then the set of the g with (x g) x⁻¹ in H for every x, decided at the
-first member of each coset; and (x g) x⁻¹ is the conjugate g ^ x of the
-Agda Universal Algebra Library, so that library's `conj-mem-core` and
-`core-mem-conj` are the two inclusions.
+The action on the right cosets of `H` is given the equality of the coset space
+that `H`'s decider decides, `x y⁻¹ ∈ H` (`sameRightCoset?`), not the one its
+enumeration decides, which finds first members.  Its kernel is then the set of
+the `g` with `(x g) x⁻¹` in `H` for every `x`, decided at the first member of
+each coset; and `(x g) x⁻¹` is the conjugate `g ^ x` of the Agda Universal
+Algebra Library, so that library's `conj-mem-core` and `core-mem-conj` are the
+two inclusions.
 
 <!--
 ```agda
@@ -284,13 +276,13 @@ Agda Universal Algebra Library, so that library's `conj-mem-core` and
             ,  (λ {g} c → core-mem-conj {g} c)
 ```
 
-So the decided core has the properties of the core: it is normal, as
-the kernel of an action is; it lies in H; and it holds every normal
-subgroup that lies in H (Dixon and Mortimer, Exercise 1.3.3; Aschbacher
-(5.7): "the largest normal subgroup of G contained in H").  The last is
-stated for a predicate N that is closed under conjugation, as the Agda
-Universal Algebra Library's `core-greatest` is: no more of a normal
-subgroup is used, and N need not be decidable.
+So the decided core has the properties of the core: it is normal, as the kernel
+of an action is; it lies in `H`; and it holds every normal subgroup that lies in
+`H` (Dixon and Mortimer, Exercise 1.3.3; Aschbacher (5.7): "the largest normal
+subgroup of `G` contained in `H`").  The last is stated for a predicate `N` that
+is closed under conjugation, as the Agda Universal Algebra Library's
+`core-greatest` is: no more of a normal subgroup is used, and `N` need not be
+decidable.
 
 ```agda
     -- It is normal ...
@@ -310,14 +302,13 @@ subgroup is used, and N need not be decidable.
       proj₂ coreᵈ-≐ {g} (core-greatest N◁G (λ {y} → N⊆H {y}) g∈N)
 ```
 
-H is *core-free* when its core is trivial (Cameron, § 1.4: "those whose
-core is the identity"), stated for the library's core, the textbook's
-form.  The action on the cosets of H is faithful exactly when H is
-core-free, since the kernel has the elements of the core.  (The Agda
-Universal Algebra Library proves the same of any right action that
-satisfies its `IsCosetAction`, as `coreFree→faithful` and
-`faithful→coreFree`.  The proof here does not go through them: it reads
-the two inclusions of `coreᵈ-≐`.)
+`H` is *core-free* when its core is trivial (Cameron, § 1.4: "those whose core
+is the identity"), stated for the library's core, the textbook's form.  The
+action on the cosets of `H` is faithful exactly when `H` is core-free, since the
+kernel has the elements of the core.  (The Agda Universal Algebra Library proves
+the same of any right action that satisfies its `IsCosetAction`, as
+`coreFree→faithful` and `faithful→coreFree`.  The proof here does not go through
+them: it reads the two inclusions of `coreᵈ-≐`.)
 
 ```agda
     -- H is core-free: its core is trivial.
@@ -336,12 +327,11 @@ the two inclusions of `coreᵈ-≐`.)
 
 #### The group of permutations of the cosets
 
-The image of the representation is a decidable subgroup of Sym(n), n
-the number of right cosets of H, which is the index |G : H|
+The image of the representation is a decidable subgroup of `Sym(n)`, `n` the
+number of right cosets of `H`, which is the index `|G : H|`
 (`Groups.Subgroups.Cosets`' `index≡indexʳ`).  Its order is that of
-`Groups.Permutations.Representations`, at this action; the induced
-group and its natural action on `Fin n` are those of
-`Groups.Permutations.Induced`.
+`Groups.Permutations.Representations`, at this action; the induced group and its
+natural action on `Fin n` are those of `Groups.Permutations.Induced`.
 
 ```agda
     -- |G| = |image| |core|.
@@ -357,14 +347,13 @@ group and its natural action on `Fin n` are those of
     degree = sym (index≡indexʳ H)
 ```
 
-G modulo the core is isomorphic to the image (Isaacs 1.1; Rose 4.14;
-Kurzweil and Stellmacher 3.1.2).  This is the first isomorphism theorem
-of `Groups.Permutations.Representations`, with the quotient taken by
-`coreᵈ H`: its general form, `≐kernel⇒quotient≅image`, at the subgroup
-`coreᵈ H`, which is the kernel.  The general form is applied, not
-`quotient≅image`, so that Agda never compares the quotient by `coreᵈ H`
-with the quotient by the kernel under its own name, which took 13 to
-16 s.
+`G` modulo the core is isomorphic to the image (Isaacs 1.1; Rose 4.14; Kurzweil
+and Stellmacher 3.1.2).  This is the first isomorphism theorem of
+`Groups.Permutations.Representations`, with the quotient taken by `coreᵈ H`: its
+general form, `≐kernel⇒quotient≅image`, at the subgroup `coreᵈ H`, which is the
+kernel.  The general form is applied, not `quotient≅image`, so that Agda never
+compares the quotient by `coreᵈ H` with the quotient by the kernel under its own
+name, which took 13 to 16 s.
 
 ```agda
     -- G modulo the core of H is isomorphic to the image, a group of
@@ -378,11 +367,11 @@ with the quotient by the kernel under its own name, which took 13 to
       ≐kernel⇒quotient≅image A F d coreᵈ coreᵈ-normal (id , id)
 ```
 
-G is transitive on the cosets of H, and H is the stabilizer of the coset
-H (`Groups.Permutations.Orbits`' `cosetAction-transitive` and
-`stabilizer-coset`, Aschbacher (5.4)); both pass to the induced group,
-across the equivalence of the two actions.  For a core-free H the
-action is faithful, so G is isomorphic to the induced group.
+`G` is transitive on the cosets of `H`, and `H` is the stabilizer of the coset
+`H` (`Groups.Permutations.Orbits`' `cosetAction-transitive` and
+`stabilizer-coset`, Aschbacher (5.4)); both pass to the induced group, across
+the equivalence of the two actions.  For a core-free `H` the action is faithful,
+so `G` is isomorphic to the induced group.
 
 ```agda
     -- The image is transitive on the positions of the cosets ...
@@ -423,17 +412,16 @@ action is faithful, so G is isomorphic to the induced group.
 
 #### Cayley's theorem again
 
-The regular actions are the case H = 1.  Their coset spaces are
-enumerated by first members, on `Fin |G : 1|`, while
-`Groups.Permutations.Cayley` works on G's own setoid with G's
-enumeration, on `Fin |G|`; so the two regular actions are taken on G's
-setoid, where the degree is |G| by definition, and related to the coset
-actions of the trivial subgroup at the end.  G acts on itself by right
-multiplication (`Groups.Permutations.Actions`' `rightRegular`) and by
-x · k = k⁻¹ x, the formula of `leftCosetAction`, which Dixon and
-Mortimer (Exercise 1.3.2) call the left regular representation.  Both
-are faithful: an element that fixes 1 is 1.  The types name G's
-enumeration and its decider as F and d.
+The regular actions are the case `H = 1`.  Their coset spaces are enumerated by
+first members, on `Fin |G : 1|`, while `Groups.Permutations.Cayley` works on
+`G`'s own setoid with `G`'s enumeration, on `Fin |G|`; so the two regular
+actions are taken on `G`'s setoid, where the degree is `|G|` by definition, and
+related to the coset actions of the trivial subgroup at the end.  `G` acts on
+itself by right multiplication (`Groups.Permutations.Actions`' `rightRegular`)
+and by `x · k = k⁻¹ x`, the formula of `leftCosetAction`, which Dixon and
+Mortimer (Exercise 1.3.2) call the left regular representation.  Both are
+faithful: an element that fixes 1 is 1.  The types name `G`'s enumeration and
+its decider as `F` and `d`.
 
 ```agda
   -- G acting on itself by x · k = k⁻¹ x.
@@ -462,12 +450,12 @@ enumeration and its decider as F and d.
                      ε⁻¹≈ε)
 ```
 
-Under right multiplication, φ(k) sends the position of x to the
-position of x k⁻¹: it is the right translation by k⁻¹, Rotman's R_k
-(Exercise 3.27).  Under x · k = k⁻¹ x it sends the position of x to
-that of (k⁻¹)⁻¹ x, so it is the left translation λ(k) of
-`Groups.Permutations.Cayley`, and the image is the image there, found
-here by a search of G and there by reading k off one point.
+Under right multiplication, `φ(k)` sends the position of `x` to the position of
+`x k⁻¹`: it is the right translation by `k⁻¹`, Rotman's `R_k` (Exercise 3.27).
+Under `x · k = k⁻¹ x` it sends the position of `x` to that of `(k⁻¹)⁻¹ x`, so it
+is the left translation `λ(k)` of `Groups.Permutations.Cayley`, and the image is
+the image there, found here by a search of `G` and there by reading `k` off one
+point.
 
 ```agda
   -- The permutation that represents k under right multiplication is the
@@ -507,11 +495,11 @@ here by a search of G and there by reading k off one point.
     faithful⇒≅ (rightRegular 𝔾) F d (λ {g} → rightRegular-faithful {g})
 ```
 
-The *inversion* of the points sends the position of x to the position
-of x⁻¹; it is its own inverse, so it is a bijection of `Fin |G|` with
-itself, stored as a permutation by `Groups.Permutations.Symmetric`'s
-`tabulateₚ`.  Conjugating a left translation by it gives a right
-translation: x ↦ x⁻¹ ↦ k x⁻¹ ↦ (k x⁻¹)⁻¹ = x k⁻¹.
+The *inversion* of the points sends the position of `x` to the position of
+`x⁻¹`; it is its own inverse, so it is a bijection of `Fin |G|` with itself,
+stored as a permutation by `Groups.Permutations.Symmetric`'s `tabulateₚ`.
+Conjugating a left translation by it gives a right translation:
+`x ↦ x⁻¹ ↦ k x⁻¹ ↦ (k x⁻¹)⁻¹ = x k⁻¹`.
 
 ```agda
   private
@@ -568,13 +556,12 @@ translation: x ↦ x⁻¹ ↦ k x⁻¹ ↦ (k x⁻¹)⁻¹ = x k⁻¹.
                        (∙-cong (⁻¹-involutive (enum p)) ≈refl))
 ```
 
-So the image of the right regular representation is the conjugate of
-the image of the left one by the inversion, in Sym(|G|)
-(`Groups.Subgroups.Basic`'s decided conjugate, with its theorem that it
-is the textbook's).  The conjugate there is written with the opaque
-operations of the group Sym(|G|), so one equation that reads them is
-proved in a block that unfolds them, and the proof of the inclusions
-stays transparent.
+So the image of the right regular representation is the conjugate of the image
+of the left one by the inversion, in `Sym(|G|)` (`Groups.Subgroups.Basic`'s
+decided conjugate, with its theorem that it is the textbook's).  The conjugate
+there is written with the opaque operations of the group `Sym(|G|)`, so one
+equation that reads them is proved in a block that unfolds them, and the proof
+of the inclusions stays transparent.
 
 ```agda
   private opaque
@@ -613,11 +600,11 @@ stays transparent.
                                      (sym e))))
 ```
 
-The two images are equal exactly when G is abelian.  If G is abelian,
-the right translation by k is the left translation by k, so each φ(k)
-of one representation is φ(k⁻¹) of the other.  Conversely, if the left
-translation λ(k) is a right translation, x ↦ x h⁻¹, then at x = 1 it
-gives h⁻¹ = k, so x k = k x for every x.
+The two images are equal exactly when `G` is abelian.  If `G` is abelian, the
+right translation by `k` is the left translation by `k`, so each `φ(k)` of one
+representation is `φ(k⁻¹)` of the other.  Conversely, if the left translation
+`λ(k)` is a right translation, `x ↦ x h⁻¹`, then at `x = 1` it gives `h⁻¹ = k`,
+so `x k = k x` for every `x`.
 
 ```agda
   private
@@ -681,15 +668,14 @@ gives h⁻¹ = k, so x k = k x for every x.
                      p))
 ```
 
-The regular actions are the coset actions of the trivial subgroup: the
-right coset space of 1 is G's carrier with x and y the same when
-x y⁻¹ ≈ 1, that is, when x ≈ y, so the identity map is an equivalence
-of the action on it with right multiplication; and likewise on the left
-coset space, with x · k = k⁻¹ x.  The images of the coset actions are
-subgroups of Sym(|G : 1|), on first members, and those above subgroups
-of Sym(|G|), on G's enumeration; an equality between them would need a
-transport along |G : 1| = |G|, so the actions are compared, not the
-images.
+The regular actions are the coset actions of the trivial subgroup: the right
+coset space of 1 is `G`'s carrier with `x` and `y` the same when `x y⁻¹ ≈ 1`,
+that is, when `x ≈ y`, so the identity map is an equivalence of the action on it
+with right multiplication; and likewise on the left coset space, with
+`x · k = k⁻¹ x`.  The images of the coset actions are subgroups of
+`Sym(|G : 1|)`, on first members, and those above subgroups of `Sym(|G|)`, on
+`G`'s enumeration; an equality between them would need a transport along
+`|G : 1| = |G|`, so the actions are compared, not the images.
 
 ```agda
   -- The regular actions are the coset actions of the trivial subgroup.

@@ -10,31 +10,30 @@ author: "the agda-groups development team"
 
 This is the `Groups.Permutations.Pairs` module of the agda-groups library.
 
-An action of a finite group G on a setoid X (`Groups.Permutations.Actions`,
-x · g, a right action) induces actions on the pairs of distinct points of
-X, ordered and unordered, and these define two degrees of transitivity
-(Cameron, *Permutation Groups*, 1999, § 1.8 and § 5.2), as follows:
+An action of a finite group `G` on a setoid `X` (`Groups.Permutations.Actions`,
+`x · g`, a right action) induces actions on the pairs of distinct points of `X`,
+ordered and unordered, and these define two degrees of transitivity (Cameron,
+*Permutation Groups*, 1999, § 1.8 and § 5.2), as follows:
 
-+  **the ordered pairs** (x, y) of points with x ≠ y, compared
-   componentwise, on which G acts by (x, y) · g = (x · g, y · g); G is
-   *2-transitive* on X when it is transitive on them (Cameron, § 1.8);
-+  **the unordered pairs** {x, y} of distinct points: the same pairs, with
-   (x, y) and (y, x) the same, on which G acts by the same rule; G is
-   *2-homogeneous* on X when it is transitive on them, which Cameron
-   (§ 5.2) calls 2-set-transitive, the number f₂(G) of orbits on the
-   2-element subsets being 1;
-+  **the setwise stabilizer** G_{a,b} of the pair {a, b}: its stabilizer in
-   the action on unordered pairs, the g that fix a and b or exchange them,
++  **the ordered pairs** `(x, y)` of points with `x ≠ y`, compared
+   componentwise, on which `G` acts by `(x, y) · g = (x · g, y · g)`; `G` is
+   *2-transitive* on `X` when it is transitive on them (Cameron, § 1.8);
++  **the unordered pairs** `{x, y}` of distinct points: the same pairs, with
+   `(x, y)` and `(y, x)` the same, on which `G` acts by the same rule; `G` is
+   *2-homogeneous* on `X` when it is transitive on them, which Cameron (§ 5.2)
+   calls 2-set-transitive, the number `f₂(G)` of orbits on the 2-element subsets
+   being 1;
++  **the setwise stabilizer** `G_{a,b}` of the pair `{a, b}`: its stabilizer in
+   the action on unordered pairs, the `g` that fix `a` and `b` or exchange them,
    a decidable subgroup.
 
-Both setoids are finite: the ordered pairs are a decidable subset of
-X × X (`Groups.Finite.Sum`'s `_×ᶠ_`), and the unordered pairs are its
-classes under "the same pair" (`Partition`), enumerated by first members.
-Both transitivities are decided by `Groups.Permutations.Orbits`'
-searches.  A 2-transitive group is 2-homogeneous, since an ordered pair
-carried to another carries its unordered pair along (Cameron, § 5.2:
-f₂(G) ≤ F₂(G)), and transitive, since (x, y) carried to (y, x) carries x
-to y.
+Both setoids are finite: the ordered pairs are a decidable subset of `X × X`
+(`Groups.Finite.Sum`'s `_×ᶠ_`), and the unordered pairs are its classes under
+"the same pair" (`Partition`), enumerated by first members.  Both transitivities
+are decided by `Groups.Permutations.Orbits`' searches.  A 2-transitive group is
+2-homogeneous, since an ordered pair carried to another carries its unordered
+pair along (Cameron, § 5.2: `f₂(G) ≤ F₂(G)`), and transitive, since `(x, y)`
+carried to `(y, x)` carries `x` to `y`.
 
 <!--
 ```agda
@@ -76,10 +75,10 @@ private variable α ρ ξ ℓ : Level
 ```
 -->
 
-Everything below is about one action A of a finite group 𝔾 on a finite
-setoid X with a decision procedure `_≟_` for its equality, the
-parameters of the module `Pairs`, as they are of
-`Groups.Permutations.Orbits`' `OrbitsBy`; `FiniteSetoid`'s `_≟_` is one.
+Everything below is about one action `A` of a finite group `𝔾` on a finite
+setoid `X` with a decision procedure `_≟_` for its equality, the parameters of
+the module `Pairs`, as they are of `Groups.Permutations.Orbits`' `OrbitsBy`;
+`FiniteSetoid`'s `_≟_` is one.
 
 <!--
 ```agda
@@ -106,9 +105,9 @@ module Pairs
 
 #### Ordered pairs
 
-The pairs (x, y) with x ≠ y are a decidable subset of X × X, and so a
-finite setoid, compared componentwise.  G acts on them componentwise:
-x · g and y · g are distinct, since each element acts one to one.
+The pairs `(x, y)` with `x ≠ y` are a decidable subset of `X × X`, and so a
+finite setoid, compared componentwise.  `G` acts on them componentwise: `x · g`
+and `y · g` are distinct, since each element acts one to one.
 
 ```agda
   -- The pairs (x, y) of X × X with x ≠ y.
@@ -157,11 +156,11 @@ x · g and y · g are distinct, since each element acts one to one.
 #### Unordered pairs
 
 Two pairs are the same unordered pair when they agree componentwise or
-crosswise.  This is an equivalence, decided by four comparisons and
-coarser than the componentwise equality, so the unordered pairs are the
-classes of the ordered ones (`Partition`), a finite setoid enumerated by
-first members.  G acts on them by the same rule, since it carries
-crosswise agreement to crosswise agreement.
+crosswise.  This is an equivalence, decided by four comparisons and coarser than
+the componentwise equality, so the unordered pairs are the classes of the
+ordered ones (`Partition`), a finite setoid enumerated by first members.  `G`
+acts on them by the same rule, since it carries crosswise agreement to crosswise
+agreement.
 
 ```agda
   -- (x, y) and (u, v) are the same unordered pair.
@@ -213,12 +212,12 @@ crosswise agreement to crosswise agreement.
 
 #### 2-transitivity, 2-homogeneity and the stabilizer of a pair
 
-G is 2-transitive when it is transitive on the ordered pairs, and
+`G` is 2-transitive when it is transitive on the ordered pairs, and
 2-homogeneous when it is transitive on the unordered pairs; both are
-`OrbitsBy`'s `Transitive`, decided by its `transitive?`.  The setwise
-stabilizer G_{a,b} of {a, b} is the stabilizer of the pair in the action
-on unordered pairs: g lies in it when a · g ≈ a and b · g ≈ b, or
-a · g ≈ b and b · g ≈ a.
+`OrbitsBy`'s `Transitive`, decided by its `transitive?`.  The setwise stabilizer
+`G_{a,b}` of `{a, b}` is the stabilizer of the pair in the action on unordered
+pairs: `g` lies in it when `a · g ≈ a` and `b · g ≈ b`, or `a · g ≈ b` and
+`b · g ≈ a`.
 
 ```agda
   private
@@ -246,10 +245,10 @@ a · g ≈ b and b · g ≈ a.
   pairStabilizer a b a≉b = U₂.stabilizer (pair a b a≉b)
 ```
 
-A 2-transitive group is 2-homogeneous: the g that carries (x, y) to
-(u, v) componentwise carries {x, y} to {u, v}.  And it is transitive: x
-is carried to x by 1, and, when x ≠ y, to y by the g that carries
-(x, y) to (y, x).
+A 2-transitive group is 2-homogeneous: the `g` that carries `(x, y)` to `(u, v)`
+componentwise carries `{x, y}` to `{u, v}`.  And it is transitive: `x` is
+carried to `x` by 1, and, when `x ≠ y`, to `y` by the `g` that carries `(x, y)`
+to `(y, x)`.
 
 ```agda
   -- A 2-transitive group is 2-homogeneous ...

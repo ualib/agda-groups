@@ -11,15 +11,15 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.Examples.Homogeneity` module of the
 agda-groups library.
 
-It applies `Groups.Permutations.Homogeneity` to S₄ = Sym(4) on the points
-0 to 3 (`Groups.Permutations.Actions`' `natural`), with {a, b} = {0, 1}.
-The stabilizer G₀₁ of {0, 1} is transitive on {2, 3}, by a search, and
-S₄ is primitive (Cameron's Theorem 1.7(a)), so the lemma says that S₄ is
-2-homogeneous, with H = G₀₁ and in its form with the stabilizer.  Here
-every pair is an image of {0, 1}: the graph Γ is complete, every point
-has degree 3, and the point 2 outside {0, 1} is adjacent to both 0 and
-1, the case t = 2.  Each check is a named definition, so that
-`--profile=definitions` reports its time.
+It applies `Groups.Permutations.Homogeneity` to `S₄ = Sym(4)` on the points 0 to
+3 (`Groups.Permutations.Actions`' `natural`), with `{a, b} = {0, 1}`.  The
+stabilizer `G₀₁` of `{0, 1}` is transitive on `{2, 3}`, by a search, and `S₄` is
+primitive (Cameron's Theorem 1.7(a)), so the lemma says that `S₄` is
+2-homogeneous, with `H = G₀₁` and in its form with the stabilizer.  Here every
+pair is an image of `{0, 1}`: the graph `Γ` is complete, every point has degree
+3, and the point 2 outside `{0, 1}` is adjacent to both 0 and 1, the case
+`t = 2`.  Each check is a named definition, so that `--profile=definitions`
+reports its time.
 
 <!--
 ```agda
@@ -71,12 +71,12 @@ open import Groups.Subgroups.Basic         using  ( module Subgroups )
 
 #### S₄ and the pair {0, 1}
 
-S₄ is 2-transitive, by a search, so transitive and primitive.  G₀₁ has
-order 4 and is transitive on {2, 3}, by a search; with 3 ≤ 4 points, the
-lemma gives 2-homogeneity, in both forms.  The point outside {0, 1} that
-the search finds is 2, which is adjacent to 0 and to 1, so the case is
-t = 2 (read off the sum that `adjacent-cases` computes), and every two
-distinct points are adjacent.
+`S₄` is 2-transitive, by a search, so transitive and primitive.  `G₀₁` has order
+4 and is transitive on `{2, 3}`, by a search; with `3 ≤ 4` points, the lemma
+gives 2-homogeneity, in both forms.  The point outside `{0, 1}` that the search
+finds is 2, which is adjacent to 0 and to 1, so the case is `t = 2` (read off
+the sum that `adjacent-cases` computes), and every two distinct points are
+adjacent.
 
 ```agda
 module S₄-lemma where
@@ -174,12 +174,12 @@ module S₄-lemma where
   h″ = bothAdjacent⇒2-homogeneous 0F 1F 0≉1 tr both
 ```
 
-The graph Γ of {0, 1}: 0 has the three neighbors 1, 2, 3, as each point
-has, by `degree-regular`; 0 and 1 are adjacent, so 1 and 0 are, and
-they are distinct; (0 1 2 3) carries the edge {0, 1} to {3, 0}, and back;
-it maps the neighbors of 0 onto those of 3, sending 1 to 0; and the
-edge {2, 3}, which lies in the orbit of {0, 1} on unordered pairs, is
-carried onto {0, 1} by the element that `pull` finds.
+The graph `Γ` of `{0, 1}`: 0 has the three neighbors 1, 2, 3, as each point has,
+by `degree-regular`; 0 and 1 are adjacent, so 1 and 0 are, and they are
+distinct; `(0 1 2 3)` carries the edge `{0, 1}` to `{3, 0}`, and back; it maps
+the neighbors of 0 onto those of 3, sending 1 to 0; and the edge `{2, 3}`, which
+lies in the orbit of `{0, 1}` on unordered pairs, is carried onto `{0, 1}` by
+the element that `pull` finds.
 
 ```agda
   -- 0 and 3 have degree 3 ...

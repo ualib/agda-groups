@@ -10,55 +10,51 @@ author: "the agda-groups development team"
 
 This is the `Groups.Permutations.Orbits` module of the agda-groups library.
 
-For an action of a finite group G on a setoid X
-(`Groups.Permutations.Actions`, x · g, a right action), Aschbacher (§ 5)
-defines the following, each decided here over G's enumeration:
+For an action of a finite group `G` on a setoid `X`
+(`Groups.Permutations.Actions`, `x · g`, a right action), Aschbacher (§ 5)
+defines the following, each decided here over `G`'s enumeration:
 
-+  **the stabilizer** G_x of a point x, the g with x · g = x, a
-   decidable subgroup; **the fixed points** Fix(S) of a set S of
-   elements, the x with x · s = x for every s in S, a decidable subset
-   of X; and the conjugate stabilizer (5.6), G_{x g} = (G_x)^g, stated
-   as inclusions;
-+  **the orbit** xG of x, the y with x · g = y for some g, decided by a
-   search of G's enumeration, which finds g.  The relation "y is in the
-   orbit of x" is an equivalence coarser than X's equality, so the
-   orbits partition X (`Groups.Finite.Sum`'s `Partition`), and they form
-   a finite setoid, counted by their first members, the least position
-   of X's enumeration in each, which are the set of representatives of
-   the orbits; no representative is chosen by a choice principle;
-+  **transitive and regular actions**: G is transitive on X when any
-   point is carried to any other, and regular when it is transitive and
-   every stabilizer is trivial; both are decided.
++  **the stabilizer** `G_x` of a point `x`, the `g` with `x · g = x`, a
+   decidable subgroup; **the fixed points** `Fix(S)` of a set `S` of elements,
+   the `x` with `x · s = x` for every `s` in `S`, a decidable subset of `X`; and
+   the conjugate stabilizer (5.6), `G_{x g} = (G_x)^g`, stated as inclusions;
++  **the orbit** `xG` of `x`, the `y` with `x · g = y` for some `g`, decided by
+   a search of `G`'s enumeration, which finds `g`.  The relation "`y` is in the
+   orbit of `x`" is an equivalence coarser than `X`'s equality, so the orbits
+   partition `X` (`Groups.Finite.Sum`'s `Partition`), and they form a finite
+   setoid, counted by their first members, the least position of `X`'s
+   enumeration in each, which are the set of representatives of the orbits; no
+   representative is chosen by a choice principle;
++  **transitive and regular actions**: `G` is transitive on `X` when any point
+   is carried to any other, and regular when it is transitive and every
+   stabilizer is trivial; both are decided.
 
 Then the theorems, as follows:
 
 +  **the orbit-stabilizer theorem** (Aschbacher (5.11); Isaacs 1.4, the
-   Fundamental Counting Principle; Kurzweil and Stellmacher 3.1.5;
-   Rotman 3.19): the orbit of x is in bijection with the right cosets of
-   G_x, by G_x g ↦ x · g, whose inverse sends y to the coset of the g
-   that the search finds; so |xG| = |G : G_x|, which divides |G|.
-   Aschbacher states it for a transitive G, and Rotman for left actions
-   and left cosets;
-+  **the orbit equation**: |X| is the sum of the sizes of the orbits,
-   `Partition`'s `size≡∑∣class∣`, and so the sum of |G : G_x| over the
-   first members x of the orbits; the fixed points are the orbits of
-   size 1;
-+  **transitive actions are coset actions** (Aschbacher (5.8) and
-   (5.9)(1); Gorenstein 2.7.1): a transitive action is equivalent to
-   G's action on the right cosets of G_x, and its action on the
-   positions of X's enumeration satisfies the Agda Universal Algebra
-   Library's `IsCosetAction`; so |X| = |G : G_x| (Aschbacher (5.11)),
-   and |G| = |X| |G_x|;
-+  **the actions of `Groups.Permutations.Actions`**: G is transitive on
-   the right cosets of H, with H the stabilizer of the coset H
-   (Aschbacher (5.4)), and on the conjugates of H, with N_G(H) the
-   stabilizer of H (5.5);
-+  **the stabilizer of a subset** S of G under right multiplication, the
-   g with S g = S, in two forms, the textbook's (the stabilizer of S in
-   G's action on its decidable subsets, Aschbacher (5.3)) and the
-   decided one (s g and s g⁻¹ lie in S for every s in S), with the
-   theorem that they agree.  S is the union of the cosets s D of its
-   stabilizer D, s in S, so |D| divides |S|.
+   Fundamental Counting Principle; Kurzweil and Stellmacher 3.1.5; Rotman 3.19):
+   the orbit of `x` is in bijection with the right cosets of `G_x`, by
+   `G_x g ↦ x · g`, whose inverse sends `y` to the coset of the `g` that the
+   search finds; so `|xG| = |G : G_x|`, which divides `|G|`.  Aschbacher states
+   it for a transitive `G`, and Rotman for left actions and left cosets;
++  **the orbit equation**: `|X|` is the sum of the sizes of the orbits,
+   `Partition`'s `size≡∑∣class∣`, and so the sum of `|G : G_x|` over the first
+   members `x` of the orbits; the fixed points are the orbits of size 1;
++  **transitive actions are coset actions** (Aschbacher (5.8) and (5.9)(1);
+   Gorenstein 2.7.1): a transitive action is equivalent to `G`'s action on the
+   right cosets of `G_x`, and its action on the positions of `X`'s enumeration
+   satisfies the Agda Universal Algebra Library's `IsCosetAction`; so
+   `|X| = |G : G_x|` (Aschbacher (5.11)), and `|G| = |X| |G_x|`;
++  **the actions of `Groups.Permutations.Actions`**: `G` is transitive on the
+   right cosets of `H`, with `H` the stabilizer of the coset `H` (Aschbacher
+   (5.4)), and on the conjugates of `H`, with `N_G(H)` the stabilizer of `H`
+   (5.5);
++  **the stabilizer of a subset** `S` of `G` under right multiplication, the `g`
+   with `S g = S`, in two forms, the textbook's (the stabilizer of `S` in `G`'s
+   action on its decidable subsets, Aschbacher (5.3)) and the decided one (`s g`
+   and `s g⁻¹` lie in `S` for every `s` in `S`), with the theorem that they
+   agree.  `S` is the union of the cosets `s D` of its stabilizer `D`, `s` in
+   `S`, so `|D|` divides `|S|`.
 
 <!--
 ```agda
@@ -135,10 +131,10 @@ open FiniteSetoid using ( size ; enum ; idx ; enum-idx ; idx-cong ; idx-enum
 
 #### Stabilizers and fixed points
 
-Everything in this part is about one action A of a finite group 𝔾 on a
-setoid X with a decidable equality, the parameters of the module
-`Stabilizers`; a finite setoid has one (`FiniteSetoid`'s `_≟_`), and so
-does the setoid of the decidable subsets of a finite setoid (its `_≐?_`).
+Everything in this part is about one action `A` of a finite group `𝔾` on a
+setoid `X` with a decidable equality, the parameters of the module
+`Stabilizers`; a finite setoid has one (`FiniteSetoid`'s `_≟_`), and so does the
+setoid of the decidable subsets of a finite setoid (its `_≐?_`).
 
 <!--
 ```agda
@@ -169,8 +165,8 @@ module Stabilizers
 ```
 -->
 
-The stabilizer G_x of x is the set of the g with x · g ≈ x, a subgroup
-by the action's laws, decided by X's equality.  Equal points have equal
+The stabilizer `G_x` of `x` is the set of the `g` with `x · g ≈ x`, a subgroup
+by the action's laws, decided by `X`'s equality.  Equal points have equal
 stabilizers.
 
 ```agda
@@ -200,10 +196,10 @@ stabilizers.
     (λ {g} p → ≈trans (·-cong x≈y ≈ᴳrefl) (≈trans p (≈sym x≈y)))
 ```
 
-The fixed points of a decidable subset S of G, Fix(S), are the x with
-x · s ≈ x for every s in S, that is, the x whose stabilizer holds S;
-they are decided by a search of G's enumeration.  The fixed points of
-the action are Fix(G), the x fixed by every element.
+The fixed points of a decidable subset `S` of `G`, `Fix(S)`, are the `x` with
+`x · s ≈ x` for every `s` in `S`, that is, the `x` whose stabilizer holds `S`;
+they are decided by a search of `G`'s enumeration.  The fixed points of the
+action are `Fix(G)`, the `x` fixed by every element.
 
 ```agda
   -- The fixed points of S: the x with x · s ≈ x for every s in S.
@@ -238,11 +234,10 @@ the action are Fix(G), the x fixed by every element.
     resp x g≈h f = ≈trans (·-cong ≈refl (≈ᴳsym g≈h)) f
 ```
 
-The stabilizer of x · g is the conjugate of the stabilizer of x by g,
-G_{x g} = (G_x)^g = g⁻¹ G_x g (Aschbacher (5.6)), stated as inclusions.
-The conjugate is `Groups.Subgroups.Basic`'s `preimage g`, the set of the
-h with h ^ g = g h g⁻¹ in G_x: (x g) h = x g exactly when
-x (g h g⁻¹) = x.
+The stabilizer of `x · g` is the conjugate of the stabilizer of `x` by `g`,
+`G_{x g} = (G_x)^g = g⁻¹ G_x g` (Aschbacher (5.6)), stated as inclusions.  The
+conjugate is `Groups.Subgroups.Basic`'s `preimage g`, the set of the `h` with
+`h ^ g = g h g⁻¹` in `G_x`: `(x g) h = x g` exactly when `x (g h g⁻¹) = x`.
 
 ```agda
   -- G_{x g} = (G_x)^g (Aschbacher (5.6)).
@@ -269,18 +264,17 @@ x (g h g⁻¹) = x.
 
 #### Orbits
 
-From here on the setoid is finite: everything is about one action A of a
-finite group 𝔾 on a finite setoid X with a decision procedure `_≟_` for
-its equality, the parameters of the module `OrbitsBy`, which re-exports
-the stabilizers and fixed points above.  The module `Orbits A F`, at the
-end of this part, is `OrbitsBy` with the equality that X's enumeration
-decides, `FiniteSetoid`'s `_≟_`, which compares positions.  For a coset
-space, or the conjugates of a subgroup, that equality finds the first
-member of a class at each comparison, a search of G's enumeration, while
-the relation itself costs one membership test (`Groups.Permutations.Actions`'
-`sameRightCoset?` and `sameConjugate?`); a computation passes those to
-`OrbitsBy`.  The sets, and so every theorem, are the same with any
-decider.
+From here on the setoid is finite: everything is about one action `A` of a
+finite group `𝔾` on a finite setoid `X` with a decision procedure `_≟_` for its
+equality, the parameters of the module `OrbitsBy`, which re-exports the
+stabilizers and fixed points above.  The module `Orbits A F`, at the end of this
+part, is `OrbitsBy` with the equality that `X`'s enumeration decides,
+`FiniteSetoid`'s `_≟_`, which compares positions.  For a coset space, or the
+conjugates of a subgroup, that equality finds the first member of a class at
+each comparison, a search of `G`'s enumeration, while the relation itself costs
+one membership test (`Groups.Permutations.Actions`' `sameRightCoset?` and
+`sameConjugate?`); a computation passes those to `OrbitsBy`.  The sets, and so
+every theorem, are the same with any decider.
 
 <!--
 ```agda
@@ -322,12 +316,11 @@ module OrbitsBy
 ```
 -->
 
-y lies in the orbit of x when x · g ≈ y for some g.  This is an
-equivalence, by the identity, inverses and products of G, and it is
-coarser than `≈`; it is decided by a search of G's enumeration.  So
-`Partition` applies: the orbits are its classes, the orbit of x is the
-class of x, and the orbits form a finite setoid enumerated by their
-first members.
+`y` lies in the orbit of `x` when `x · g ≈ y` for some `g`.  This is an
+equivalence, by the identity, inverses and products of `G`, and it is coarser
+than `≈`; it is decided by a search of `G`'s enumeration.  So `Partition`
+applies: the orbits are its classes, the orbit of `x` is the class of `x`, and
+the orbits form a finite setoid enumerated by their first members.
 
 ```agda
   -- y is in the orbit of x: x · g ≈ y for some g.
@@ -371,10 +364,10 @@ first members.
 
 #### Transitive and regular actions
 
-G is *transitive* on X when any point is carried to any other
-(Aschbacher, § 5: for each x and y there is g with x g = y), and
-*regular* when it is transitive and every stabilizer is trivial.  Both
-are decided by searches of X's enumeration.
+`G` is *transitive* on `X` when any point is carried to any other (Aschbacher,
+§ 5: for each `x` and `y` there is `g` with `x g = y`), and *regular* when it is
+transitive and every stabilizer is trivial.  Both are decided by searches of
+`X`'s enumeration.
 
 ```agda
   -- G is transitive on X.
@@ -404,11 +397,11 @@ are decided by searches of X's enumeration.
 
 #### The orbit-stabilizer theorem
 
-x · g ≈ x · h exactly when g h⁻¹ fixes x, that is, when g and h lie in
-one right coset of G_x.  So G_x g ↦ x · g is a bijection of the right
-coset space of G_x with the orbit of x; its inverse sends a member y of
-the orbit, with its witness g, to the coset of g, the element that the
-search found.
+`x · g ≈ x · h` exactly when `g h⁻¹` fixes `x`, that is, when `g` and `h` lie in
+one right coset of `G_x`.  So `G_x g ↦ x · g` is a bijection of the right coset
+space of `G_x` with the orbit of `x`; its inverse sends a member `y` of the
+orbit, with its witness `g`, to the coset of `g`, the element that the search
+found.
 
 ```agda
   private
@@ -443,10 +436,10 @@ search found.
     }
 ```
 
-So the orbit of x has |G : G_x| elements, counted as right cosets
+So the orbit of `x` has `|G : G_x|` elements, counted as right cosets
 (Aschbacher's index) or as left cosets (the library's `index`, by
-`Groups.Subgroups.Cosets`' `index≡indexʳ`); so |G| = |xG| |G_x|, by
-Lagrange's theorem, and |xG| divides |G|.
+`Groups.Subgroups.Cosets`' `index≡indexʳ`); so `|G| = |xG| |G_x|`, by Lagrange's
+theorem, and `|xG|` divides `|G|`.
 
 ```agda
   -- The orbit of x has as many elements as G_x has right cosets ...
@@ -476,13 +469,13 @@ Lagrange's theorem, and |xG| divides |G|.
 
 #### The orbit equation
 
-The orbits partition X, so |X| is the sum of the sizes of the orbits
-(`Partition`'s `size≡∑∣class∣`), for any finite structure C on the
-orbits, and so the sum of |G : G_x| over the orbits' representatives,
-the elements of X that C enumerates.  With C the first members, `orbits`,
-these are the least positions of the orbits.  A later module splits the
-sum by `Groups.Finite.Sum`'s `sumOn`, whose sums are agda-stdlib's `sum`
-of a function on `Fin (size C)`, which `∑[ c < size C ]` is.
+The orbits partition `X`, so `|X|` is the sum of the sizes of the orbits
+(`Partition`'s `size≡∑∣class∣`), for any finite structure `C` on the orbits, and
+so the sum of `|G : G_x|` over the orbits' representatives, the elements of `X`
+that `C` enumerates.  With `C` the first members, `orbits`, these are the least
+positions of the orbits.  A later module splits the sum by `Groups.Finite.Sum`'s
+`sumOn`, whose sums are agda-stdlib's `sum` of a function on `Fin (size C)`,
+which `∑[ c < size C ]` is.
 
 ```agda
   module _ (C : FiniteSetoid orbitSetoid) where
@@ -498,10 +491,10 @@ of a function on `Fin (size C)`, which `∑[ c < size C ]` is.
       trans size≡∑∣orbit∣ (sum-cong-≗ (orbit-stabilizer ∘ enum C))
 ```
 
-The fixed points are the orbits of size 1 (Aschbacher, proof of (5.14)).
-The orbit of a fixed point x holds only x, and holds x, so it has one
-element; and if the orbit of x has one element, then G_x has index 1, so
-it is G, by `Groups.Subgroups.Cosets`' `index≡1⇒∈H`.
+The fixed points are the orbits of size 1 (Aschbacher, proof of (5.14)).  The
+orbit of a fixed point `x` holds only `x`, and holds `x`, so it has one element;
+and if the orbit of `x` has one element, then `G_x` has index 1, so it is `G`,
+by `Groups.Subgroups.Cosets`' `index≡1⇒∈H`.
 
 ```agda
   -- x is a fixed point exactly when its orbit has one element.
@@ -522,15 +515,15 @@ it is G, by `Groups.Subgroups.Cosets`' `index≡1⇒∈H`.
     from e = index≡1⇒∈H (stabilizer x) (trans (sym (orbit-stabilizer x)) e)
 ```
 
-So the orbits of one point number |Fix(G)|.  With the orbits counted by
-their first members, the c-th orbit is a fixed point when its first
-member is one, decided by the fixed points' decider.  The first member
-of the orbit of a fixed point x is x itself, since that orbit holds only
-x; so c ↦ the c-th first member is a bijection of the orbits whose first
-member is fixed with the fixed points, whose inverse sends x to the
-position of its orbit.  Counted by `Groups.Finite.Sum`'s `sumOn`, the
-orbits of one point number |Fix(G)|: in a sum over the orbits, the terms
-of the fixed points are split off by `sumOn fixedOrbit?`.
+So the orbits of one point number `|Fix(G)|`.  With the orbits counted by their
+first members, the c-th orbit is a fixed point when its first member is one,
+decided by the fixed points' decider.  The first member of the orbit of a fixed
+point `x` is `x` itself, since that orbit holds only `x`; so `c ↦` the c-th
+first member is a bijection of the orbits whose first member is fixed with the
+fixed points, whose inverse sends `x` to the position of its orbit.  Counted by
+`Groups.Finite.Sum`'s `sumOn`, the orbits of one point number `|Fix(G)|`: in a
+sum over the orbits, the terms of the fixed points are split off by
+`sumOn fixedOrbit?`.
 
 ```agda
   -- The c-th orbit is a fixed point: its first member is fixed.
@@ -616,13 +609,13 @@ of the fixed points are split off by `sumOn fixedOrbit?`.
 
 #### Transitive actions are coset actions
 
-When G is transitive on X, the orbit of any point x is X, and the
-bijection of the orbit-stabilizer theorem is an equivalence of G's
-action on the right cosets of G_x (Aschbacher (5.4)) with the given one:
-G_x g ↦ x · g commutes with the actions, since x · (g k) ≈ (x · g) · k
-(Aschbacher (5.8); so every transitive action is equivalent to a coset
-action, (5.9)(1); Gorenstein 2.7.1).  Its inverse sends y to the g that
-transitivity gives for x and y.  So |X| = |G : G_x| (Aschbacher (5.11)).
+When `G` is transitive on `X`, the orbit of any point `x` is `X`, and the
+bijection of the orbit-stabilizer theorem is an equivalence of `G`'s action on
+the right cosets of `G_x` (Aschbacher (5.4)) with the given one: `G_x g ↦ x · g`
+commutes with the actions, since `x · (g k) ≈ (x · g) · k` (Aschbacher (5.8); so
+every transitive action is equivalent to a coset action, (5.9)(1); Gorenstein
+2.7.1).  Its inverse sends `y` to the `g` that transitivity gives for `x` and
+`y`.  So `|X| = |G : G_x|` (Aschbacher (5.11)).
 
 ```agda
   module _ (tr : Transitive) (x : Carrier) where
@@ -651,12 +644,11 @@ transitivity gives for x and y.  So |X| = |G : G_x| (Aschbacher (5.11)).
              (sym (index≡indexʳ (stabilizer x)))
 ```
 
-The Agda Universal Algebra Library states a coset action as
-`IsCosetAction`, for a right action on a bare type: a basepoint whose
-stabilizer is H, from which every point is reached.  A transitive action
-on X, read on the positions of X's enumeration
-(`Groups.Permutations.Actions`' `toRightAction`), is one, with the
-position of x as the basepoint and H = G_x.
+The Agda Universal Algebra Library states a coset action as `IsCosetAction`, for
+a right action on a bare type: a basepoint whose stabilizer is `H`, from which
+every point is reached.  A transitive action on `X`, read on the positions of
+`X`'s enumeration (`Groups.Permutations.Actions`' `toRightAction`), is one, with
+the position of `x` as the basepoint and `H = G_x`.
 
 ```agda
     -- On the positions of X, it is agda-algebras' coset action of G_x.
@@ -677,7 +669,7 @@ position of x as the basepoint and H = G_x.
       }
 ```
 
-The orbits of A on the finite setoid X, decided by the equality that X's
+The orbits of `A` on the finite setoid `X`, decided by the equality that `X`'s
 enumeration decides.
 
 ```agda
@@ -693,9 +685,9 @@ module Orbits
 
 #### The coset action and the conjugates
 
-Everything in this part and the next is about one finite group 𝔾, the
-parameter of the modules `OnCosets` and `SetStabilizers`, and here one
-decidable subgroup H of it.
+Everything in this part and the next is about one finite group `𝔾`, the
+parameter of the modules `OnCosets` and `SetStabilizers`, and here one decidable
+subgroup `H` of it.
 
 <!--
 ```agda
@@ -726,12 +718,12 @@ module OnCosets (𝔾 : FiniteGroup α ρ) where
 ```
 -->
 
-G is transitive on the right cosets of H, since H x · x⁻¹ y = H y, and
-the stabilizer of the coset H itself, the coset of 1, is H (Aschbacher
-(5.4)).  G is transitive on the conjugates of H the same way, and the
-stabilizer of H, the conjugate by 1, is the set of the g with H^g ≐ H,
-which is N_G(H), by `sameConjugate⇔` (Aschbacher (5.5): the global
-stabilizer of a subset under conjugation is its normalizer).
+`G` is transitive on the right cosets of `H`, since `H x · x⁻¹ y = H y`, and the
+stabilizer of the coset `H` itself, the coset of 1, is `H` (Aschbacher (5.4)).
+`G` is transitive on the conjugates of `H` the same way, and the stabilizer of
+`H`, the conjugate by 1, is the set of the `g` with `H^g ≐ H`, which is
+`N_G(H)`, by `sameConjugate⇔` (Aschbacher (5.5): the global stabilizer of a
+subset under conjugation is its normalizer).
 
 ```agda
   module _ (H : DecSubgroup 𝒢 ℓ₀) where
@@ -771,10 +763,10 @@ stabilizer of a subset under conjugation is its normalizer).
 
 #### A transitive action counts the group
 
-For a transitive action, |X| = |G : G_x| above and Lagrange's theorem
-give |G| = |X| |G_x|.  The lemma is stated outside `OrbitsBy`, at the
-top level, so that its type names `OrbitsBy`'s definitions in full, as a
-statement of it at a concrete group can write them (ADR 0003, § 6).
+For a transitive action, `|X| = |G : G_x|` above and Lagrange's theorem give
+`|G| = |X| |G_x|`.  The lemma is stated outside `OrbitsBy`, at the top level, so
+that its type names `OrbitsBy`'s definitions in full, as a statement of it at a
+concrete group can write them (ADR 0003, § 6).
 
 ```agda
 -- For a transitive action, |G| = |X| |G_x| (the orbit-stabilizer theorem
@@ -792,16 +784,16 @@ transitive⇒order {𝔾 = 𝔾} A F _≟_ tr x =
 
 #### The stabilizer of a subset
 
-G acts on its decidable subsets by right multiplication: the action that
-its right regular action induces (`Groups.Permutations.Actions`'
-`onSubsets`, Aschbacher (5.3)), S · g = S g, the set of the s g for s
-in S.  The textbook's stabilizer of S is the set of the g with S g ≐ S,
-its stabilizer in that action, decided by the equality of decidable
-subsets of a finite setoid (`Groups.Finite.Subset`'s `_≐?_`).  The
-decided form is the set of the g with s g ∈ S and s g⁻¹ ∈ S for every s
-in S, by a search of G's enumeration; the theorems `Stabilizes⇔` and
-`setStabilizerᵈ-≐` say that it agrees with the textbook's, and so it is
-a decidable subgroup for every finite group.
+`G` acts on its decidable subsets by right multiplication: the action that its
+right regular action induces (`Groups.Permutations.Actions`' `onSubsets`,
+Aschbacher (5.3)), `S · g = S g`, the set of the `s g` for `s` in `S`.  The
+textbook's stabilizer of `S` is the set of the `g` with `S g ≐ S`, its
+stabilizer in that action, decided by the equality of decidable subsets of a
+finite setoid (`Groups.Finite.Subset`'s `_≐?_`).  The decided form is the set of
+the `g` with `s g ∈ S` and `s g⁻¹ ∈ S` for every `s` in `S`, by a search of
+`G`'s enumeration; the theorems `Stabilizes⇔` and `setStabilizerᵈ-≐` say that it
+agrees with the textbook's, and so it is a decidable subgroup for every finite
+group.
 
 <!--
 ```agda
@@ -839,12 +831,12 @@ module SetStabilizers (𝔾 : FiniteGroup α ρ) where
   Stabilizes S g = ∀ {s} → s ∈ setˢ S → (s ∙ g ∈ setˢ S) × (s ∙ g ⁻¹ ∈ setˢ S)
 ```
 
-The decided form agrees with the textbook's S g ≐ S: if s g and s g⁻¹
-lie in S for every s in S, then S g ⊆ S, and s = (s g⁻¹) g gives
-S ⊆ S g; conversely S g ⊆ S puts s g in S, and S ⊆ S g writes s as
-t g with t in S, so that s g⁻¹ ≈ t.  It agrees with the stabilizer in
-the action as well, whose S · g is decided as the set of the z with
-z g⁻¹ in S.
+The decided form agrees with the textbook's `S g ≐ S`: if `s g` and `s g⁻¹` lie
+in `S` for every `s` in `S`, then `S g ⊆ S`, and `s = (s g⁻¹) g` gives
+`S ⊆ S g`; conversely `S g ⊆ S` puts `s g` in `S`, and `S ⊆ S g` writes `s` as
+`t g` with `t` in `S`, so that `s g⁻¹ ≈ t`.  It agrees with the stabilizer in
+the action as well, whose `S · g` is decided as the set of the `z` with `z g⁻¹`
+in `S`.
 
 ```agda
   -- g stabilizes S exactly when S g ≐ S, the textbook's condition.
@@ -874,8 +866,8 @@ z g⁻¹ in S.
        S⊆S·g s∈S)
 ```
 
-So the decided form is a subgroup, by `≐-isSubgroup`, and decided by a
-search of G's enumeration, as the normalizer's textbook decider is.
+So the decided form is a subgroup, by `≐-isSubgroup`, and decided by a search of
+`G`'s enumeration, as the normalizer's textbook decider is.
 
 ```agda
   -- The elements that stabilize S form a subgroup.
@@ -901,13 +893,13 @@ search of G's enumeration, as the normalizer's textbook decider is.
   setStabilizerᵈ S = (Stabilizes S , stabilizes-isSubgroup S) , stabilizes? S
 ```
 
-S is the union of the cosets s D of its stabilizer D, for s in S: each
-s d lies in S, and each s in S is s 1.  Two members s and t of S lie in
-one coset of D when s⁻¹ t ∈ D, agda-algebras' coset relation, an
-equivalence on S's members decided by D's decider; so they are
-partitioned by it (`Partition`), and the class of s is s D, which
-h ↦ s⁻¹ h maps one to one onto D.  So |S| is |D| times the number of
-cosets, and |D| divides |S|; when S is not empty, |D| ≤ |S|.
+`S` is the union of the cosets `s D` of its stabilizer `D`, for `s` in `S`: each
+`s d` lies in `S`, and each `s` in `S` is `s 1`.  Two members `s` and `t` of `S`
+lie in one coset of `D` when `s⁻¹ t ∈ D`, agda-algebras' coset relation, an
+equivalence on `S`'s members decided by `D`'s decider; so they are partitioned
+by it (`Partition`), and the class of `s` is `s D`, which `h ↦ s⁻¹ h` maps one
+to one onto `D`.  So `|S|` is `|D|` times the number of cosets, and `|D|`
+divides `|S|`; when `S` is not empty, `|D| ≤ |S|`.
 
 ```agda
   module _ (S : DecSubset setoid p) where

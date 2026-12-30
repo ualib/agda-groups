@@ -15,51 +15,48 @@ It proves one criterion for a primitive group to be 2-homogeneous
 (`Groups.Permutations.Pairs`; Cameron, *Permutation Groups*, 1999,
 § 5.2, says 2-set-transitive), from the definitions alone, as follows.
 
-**Lemma.**  Let G act primitively on a finite set X with at least 3
-points, and let a and b be distinct points of X.  If some subgroup H of
-G maps {a, b} to itself and is transitive on X ∖ {a, b}, then G is
-2-homogeneous.  In particular, G is 2-homogeneous when the setwise
-stabilizer G_{a,b} is transitive on X ∖ {a, b}.
+**Lemma.**  Let `G` act primitively on a finite set `X` with at least 3 points,
+and let `a` and `b` be distinct points of `X`.  If some subgroup `H` of `G` maps
+`{a, b}` to itself and is transitive on `X ∖ {a, b}`, then `G` is 2-homogeneous.
+In particular, `G` is 2-homogeneous when the setwise stabilizer `G_{a,b}` is
+transitive on `X ∖ {a, b}`.
 
-The proof follows the idea of Higman's theorem (Cameron, Theorem 1.9),
-that a connected component of an orbital graph is a block.  Let Γ be the
-graph on X whose edges are the images under G of {a, b}: x and y are
-*adjacent* when {x, y} is an image of {a, b}, that is, when it lies in
-the orbit of {a, b} in the action on unordered pairs.  G acts on Γ,
-transitively on its vertices, so every vertex has the same degree d: an
-element that carries x to y carries the neighbors of x one to one onto
-those of y.  H maps {a, b} to itself and is transitive on the other
-points, so each point c outside {a, b} has the same number t of
-neighbors in {a, b}: an element of H that carries c to x carries its
-neighbors in {a, b} to those of x.  The three cases are as follows:
+The proof follows the idea of Higman's theorem (Cameron, Theorem 1.9), that a
+connected component of an orbital graph is a block.  Let `Γ` be the graph on `X`
+whose edges are the images under `G` of `{a, b}`: `x` and `y` are *adjacent*
+when `{x, y}` is an image of `{a, b}`, that is, when it lies in the orbit of
+`{a, b}` in the action on unordered pairs.  `G` acts on `Γ`, transitively on its
+vertices, so every vertex has the same degree `d`: an element that carries `x`
+to `y` carries the neighbors of `x` one to one onto those of `y`.  `H` maps
+`{a, b}` to itself and is transitive on the other points, so each point `c`
+outside `{a, b}` has the same number `t` of neighbors in `{a, b}`: an element of
+`H` that carries `c` to `x` carries its neighbors in `{a, b}` to those of `x`.
+The three cases are as follows:
 
-1.  **t = 0**: a and b have no neighbor but each other, so every vertex
-    has exactly one neighbor, and "x = y, or x and y are adjacent" is a
-    congruence whose classes are the edges.  It relates a and b, and not
-    a third point to a, so it is nontrivial, and G is not primitive.
-2.  **t = 1**: no point is adjacent to both a and b, so the edge {a, b},
-    and with it every edge, lies in no triangle.  The neighbors N(a) and
-    N(b) are disjoint, cover X, and hold no edge.  A point of N(b) has
-    its d neighbors in N(a), which has d points, so it is adjacent to
-    all of N(a): Γ is the complete bipartite graph with parts N(a) and
-    N(b), and "x = y, or x and y are not adjacent" is a congruence with
-    those two classes, nontrivial, so G is not primitive.
-3.  **t = 2**: every point other than a is adjacent to a.  An element
-    that carries a to x carries this to x, so every two distinct points
-    are adjacent: every pair is an image of {a, b}, and G is
-    2-homogeneous.
+1.  **`t = 0`**: `a` and `b` have no neighbor but each other, so every vertex
+    has exactly one neighbor, and "`x = y`, or `x` and `y` are adjacent" is a
+    congruence whose classes are the edges.  It relates `a` and `b`, and not a
+    third point to `a`, so it is nontrivial, and `G` is not primitive.
+2.  **`t = 1`**: no point is adjacent to both `a` and `b`, so the edge `{a, b}`,
+    and with it every edge, lies in no triangle.  The neighbors `N(a)` and
+    `N(b)` are disjoint, cover `X`, and hold no edge.  A point of `N(b)` has its
+    `d` neighbors in `N(a)`, which has `d` points, so it is adjacent to all of
+    `N(a)`: `Γ` is the complete bipartite graph with parts `N(a)` and `N(b)`,
+    and "`x = y`, or `x` and `y` are not adjacent" is a congruence with those
+    two classes, nontrivial, so `G` is not primitive.
+3.  **`t = 2`**: every point other than `a` is adjacent to `a`.  An element that
+    carries `a` to `x` carries this to `x`, so every two distinct points are
+    adjacent: every pair is an image of `{a, b}`, and `G` is 2-homogeneous.
 
-So in a primitive group only t = 2 occurs.  The congruences of cases 1
-and 2 are given explicitly, as `matching` and `bipartition`, each
-decided by a search of G.  The counting is in case 2 alone, by
-`Groups.Finite.Subset`'s `P⊆Q∧∣Q∣≤∣P∣⇒Q⊆P` (a decidable subset that
-holds another and is no larger lies inside it), with P the neighbors of
-a point of N(b) and Q = N(a); case 3 needs no counting, since the
-element that carries a to x does the work.
+So in a primitive group only `t = 2` occurs.  The congruences of cases 1 and 2
+are given explicitly, as `matching` and `bipartition`, each decided by a search
+of `G`.  The counting is in case 2 alone, by `Groups.Finite.Subset`'s
+`P⊆Q∧∣Q∣≤∣P∣⇒Q⊆P` (a decidable subset that holds another and is no larger lies
+inside it), with `P` the neighbors of a point of `N(b)` and `Q = N(a)`; case 3
+needs no counting, since the element that carries `a` to `x` does the work.
 
-The graph is not a structure of its own: adjacency, the neighbors of a
-point and its degree, on the one finite setoid X, are all that the proof
-needs.
+The graph is not a structure of its own: adjacency, the neighbors of a point and
+its degree, on the one finite setoid `X`, are all that the proof needs.
 
 <!--
 ```agda
@@ -115,10 +112,10 @@ private variable α ρ ξ ℓ : Level
 ```
 -->
 
-Everything below is about one action A of a finite group 𝔾 on a finite
-setoid X with a decision procedure `_≟_` for its equality, the
-parameters of the module `Homogeneity`, and two distinct points a and b,
-the parameters of the module inside it.
+Everything below is about one action `A` of a finite group `𝔾` on a finite
+setoid `X` with a decision procedure `_≟_` for its equality, the parameters of
+the module `Homogeneity`, and two distinct points `a` and `b`, the parameters of
+the module inside it.
 
 <!--
 ```agda
@@ -162,11 +159,11 @@ module Homogeneity
 
 #### Adjacency
 
-x and y are adjacent when some g carries {a, b} to {x, y}, a search of
-G.  This is, by definition, "{x, y} lies in the orbit of {a, b}" in the
-action on unordered pairs (`adjacent⇔`).  Adjacency is symmetric,
-irreflexive (a · g and b · g are distinct), respects equality, and is
-preserved and reflected by G.
+`x` and `y` are adjacent when some `g` carries `{a, b}` to `{x, y}`, a search of
+`G`.  This is, by definition, "`{x, y}` lies in the orbit of `{a, b}`" in the
+action on unordered pairs (`adjacent⇔`).  Adjacency is symmetric, irreflexive
+(`a · g` and `b · g` are distinct), respects equality, and is preserved and
+reflected by `G`.
 
 ```agda
   module _ (a b : Carrier) (a≉b : ¬ a ≈ b) where
@@ -247,10 +244,9 @@ preserved and reflected by G.
 
 #### Neighbors and degrees
 
-The neighbors of x are a decidable subset of X, and the degree of x is
-their number.  An element g with x · g ≈ y maps the neighbors of x one
-to one onto those of y, so in a transitive group every point has the
-same degree.
+The neighbors of `x` are a decidable subset of `X`, and the degree of `x` is
+their number.  An element `g` with `x · g ≈ y` maps the neighbors of `x` one to
+one onto those of `y`, so in a transitive group every point has the same degree.
 
 ```agda
     -- The neighbors of x.
@@ -292,11 +288,11 @@ same degree.
 
 #### The points outside {a, b}
 
-A point is *outside* {a, b} when it is neither a nor b.  When X has at
-least three points there is one, found by a search: if every point were
-a or b, then sending a to 0 and every other point to 1 would map X one
-to one into `Fin 2`.  H is transitive outside {a, b} when it carries any
-point outside {a, b} to any other, decided by searches of X and G.
+A point is *outside* `{a, b}` when it is neither `a` nor `b`.  When `X` has at
+least three points there is one, found by a search: if every point were `a` or
+`b`, then sending `a` to 0 and every other point to 1 would map `X` one to one
+into `Fin 2`.  `H` is transitive outside `{a, b}` when it carries any point
+outside `{a, b}` to any other, decided by searches of `X` and `G`.
 
 ```agda
     -- x is outside {a, b}.
@@ -368,14 +364,15 @@ point outside {a, b} to any other, decided by searches of X and G.
 
 #### The three cases
 
-Let H map {a, b} to itself (H ⊆ G_{a,b}) and be transitive outside
-{a, b}, and let c be a point outside {a, b}.  Whether c is adjacent to a
-and to b is decided, and an h in H that carries c to another point x
-outside {a, b} fixes a and b or exchanges them, so carries the neighbors
-of c in {a, b} to those of x.  So the number t of neighbors in {a, b} is
-the same for every point outside {a, b}, and one of three statements
-holds: no such point is adjacent to a or to b (t = 0), each is adjacent
-to exactly one of them (t = 1), or each is adjacent to both (t = 2).
+Let `H` map `{a, b}` to itself (`H ⊆ G_{a,b}`) and be transitive outside
+`{a, b}`, and let `c` be a point outside `{a, b}`.  Whether `c` is adjacent to
+`a` and to `b` is decided, and an `h` in `H` that carries `c` to another point
+`x` outside `{a, b}` fixes `a` and `b` or exchanges them, so carries the
+neighbors of `c` in `{a, b}` to those of `x`.  So the number `t` of neighbors in
+`{a, b}` is the same for every point outside `{a, b}`, and one of three
+statements holds: no such point is adjacent to `a` or to `b` (`t = 0`), each is
+adjacent to exactly one of them (`t = 1`), or each is adjacent to both
+(`t = 2`).
 
 ```agda
     -- t = 0: no point outside {a, b} is adjacent to a or to b ...
@@ -446,11 +443,11 @@ to exactly one of them (t = 1), or each is adjacent to both (t = 2).
 
 #### Case t = 0: a perfect matching
 
-If no point outside {a, b} is adjacent to a or to b, the only neighbor
-of a is b and the only neighbor of b is a.  An edge {x, y} is carried
-onto {a, b}, so y has no neighbor but x: two neighbors of y are equal.
-So "x = y, or x and y are adjacent" is transitive, a congruence whose
-classes are the edges; it relates a and b, and not c and a.
+If no point outside `{a, b}` is adjacent to `a` or to `b`, the only neighbor of
+`a` is `b` and the only neighbor of `b` is `a`.  An edge `{x, y}` is carried
+onto `{a, b}`, so `y` has no neighbor but `x`: two neighbors of `y` are equal.
+So "`x = y`, or `x` and `y` are adjacent" is transitive, a congruence whose
+classes are the edges; it relates `a` and `b`, and not `c` and `a`.
 
 ```agda
     module _ (none : NoneAdjacent) where
@@ -510,16 +507,16 @@ classes are the edges; it relates a and b, and not c and a.
 
 #### Case t = 1: a complete bipartite graph
 
-If each point outside {a, b} is adjacent to exactly one of a and b, then
-no point is adjacent to both, so no edge lies in a triangle (an edge
-{x, y} carried onto {a, b} would carry a common neighbor of x and y to
-one of a and b).  Every point is a neighbor of a or of b, and two
-neighbors of one point are not adjacent.  For G transitive, every point
-has the degree of a; so a neighbor y of b, whose neighbors all lie in
-N(a), has every point of N(a) as a neighbor, by
-`P⊆Q∧∣Q∣≤∣P∣⇒Q⊆P` with P = N(y) and Q = N(a).  So "x = y, or x and y are
-not adjacent" holds exactly when x and y lie in one of N(a) and N(b):
-it is a congruence, which relates c to a or to b, and not a to b.
+If each point outside `{a, b}` is adjacent to exactly one of `a` and `b`, then
+no point is adjacent to both, so no edge lies in a triangle (an edge `{x, y}`
+carried onto `{a, b}` would carry a common neighbor of `x` and `y` to one of `a`
+and `b`).  Every point is a neighbor of `a` or of `b`, and two neighbors of one
+point are not adjacent.  For `G` transitive, every point has the degree of `a`;
+so a neighbor `y` of `b`, whose neighbors all lie in `N(a)`, has every point of
+`N(a)` as a neighbor, by `P⊆Q∧∣Q∣≤∣P∣⇒Q⊆P` with `P = N(y)` and `Q = N(a)`.  So
+"`x = y`, or `x` and `y` are not adjacent" holds exactly when `x` and `y` lie in
+one of `N(a)` and `N(b)`: it is a congruence, which relates `c` to `a` or to
+`b`, and not `a` to `b`.
 
 ```agda
     -- "x = y, or x and y are not adjacent".
@@ -632,11 +629,11 @@ it is a congruence, which relates c to a or to b, and not a to b.
 
 #### Case t = 2: a complete graph
 
-If each point outside {a, b} is adjacent to both a and b, then every
-point other than a is adjacent to a.  For distinct x and y, an element g
-with a · g ≈ x carries y · g⁻¹, which is not a, so is adjacent to a, to
-y, adjacent to x.  So every two distinct points are adjacent: every
-unordered pair lies in the orbit of {a, b}, and G is 2-homogeneous.
+If each point outside `{a, b}` is adjacent to both `a` and `b`, then every point
+other than `a` is adjacent to `a`.  For distinct `x` and `y`, an element `g`
+with `a · g ≈ x` carries `y · g⁻¹`, which is not `a`, so is adjacent to `a`, to
+`y`, adjacent to `x`.  So every two distinct points are adjacent: every
+unordered pair lies in the orbit of `{a, b}`, and `G` is 2-homogeneous.
 
 ```agda
     module _ (tr : Transitive) (both : BothAdjacent) where
@@ -672,10 +669,10 @@ unordered pair lies in the orbit of {a, b}, and G is 2-homogeneous.
 
 #### The lemma
 
-In a primitive group the first two cases give nontrivial congruences,
-which primitivity refutes (at any level, by `primitive-relevel`), so the
-third holds.  The lemma is stated with any subgroup H that maps {a, b}
-to itself, and with H the setwise stabilizer G_{a,b}, the largest one.
+In a primitive group the first two cases give nontrivial congruences, which
+primitivity refutes (at any level, by `primitive-relevel`), so the third holds.
+The lemma is stated with any subgroup `H` that maps `{a, b}` to itself, and with
+`H` the setwise stabilizer `G_{a,b}`, the largest one.
 
 ```agda
     -- A primitive G on at least 3 points, with a subgroup H that maps {a, b}

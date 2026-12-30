@@ -12,16 +12,15 @@ This is the `Groups.Permutations.Examples.Orbits` module of the
 agda-groups library.
 
 It evaluates the orbits, stabilizers and fixed points of
-`Groups.Permutations.Orbits` on actions of S₃, and applies each of its
-theorems: Sym(3) on the points 0, 1, 2 (the issue's acceptance check)
-and the subgroup ⟨(0 1)⟩ on them; S₃ (`Groups.Examples.Small.Symmetric3`,
-e, r, r², s, rs, r²s on 0 to 5) on the right cosets of ⟨s⟩, on itself by
-conjugation, and on the conjugates of ⟨s⟩; and the stabilizer of a
-subset of S₃.  Each check is a named definition proved by `refl` (or by
-a theorem whose instance Agda reduces to numbers), so that
-`--profile=definitions` reports its time; a membership or a decision
-that a theorem needs is supplied by its decider, through agda-stdlib's
-`toWitness`.
+`Groups.Permutations.Orbits` on actions of `S₃`, and applies each of its
+theorems: `Sym(3)` on the points 0, 1, 2 (the issue's acceptance check) and the
+subgroup `⟨(0 1)⟩` on them; `S₃` (`Groups.Examples.Small.Symmetric3`, `e`, `r`,
+`r²`, `s`, `rs`, `r²s` on 0 to 5) on the right cosets of `⟨s⟩`, on itself by
+conjugation, and on the conjugates of `⟨s⟩`; and the stabilizer of a subset of
+`S₃`.  Each check is a named definition proved by `refl` (or by a theorem whose
+instance Agda reduces to numbers), so that `--profile=definitions` reports its
+time; a membership or a decision that a theorem needs is supplied by its
+decider, through agda-stdlib's `toWitness`.
 
 <!--
 ```agda
@@ -89,14 +88,13 @@ open FiniteSetoid using ( size ; enum )
 
 #### Sym(3) on three points
 
-Sym(3) acts on the points 0, 1, 2 by i · σ = σ⁻¹(i)
-(`Groups.Permutations.Actions`' `natural`).  The acceptance check of the
-issue: one orbit, whose first member is 0, of three points; the
-stabilizer of each point has two permutations, the identity and the
-transposition of the other two points, listed over the six permutations
-in the order of the numbering, whose images are 0 1 2, 0 2 1, 1 0 2,
-1 2 0, 2 0 1 and 2 1 0.  The action is transitive and not regular, and
-it has no fixed point.
+`Sym(3)` acts on the points 0, 1, 2 by `i · σ = σ⁻¹(i)`
+(`Groups.Permutations.Actions`' `natural`).  The acceptance check of the issue:
+one orbit, whose first member is 0, of three points; the stabilizer of each
+point has two permutations, the identity and the transposition of the other two
+points, listed over the six permutations in the order of the numbering, whose
+images are 0 1 2, 0 2 1, 1 0 2, 1 2 0, 2 0 1 and 2 1 0.  The action is
+transitive and not regular, and it has no fixed point.
 
 ```agda
 module S₃-on-points where
@@ -179,16 +177,15 @@ equivalence; and equal points lie in one orbit.
   orbit-of-1 = 1F
 ```
 
-The theorems, applied to the point 0 and to σ = (0 1 2), the
-permutation at position 3, whose images are 1, 2, 0, so that
-0 · σ = σ⁻¹(0) = 2.  The orbit-stabilizer theorem says 3 = |S₃ : G₀|,
-counted as left and as right cosets, and 6 = 3 · 2; the orbit equation,
-over one orbit, says 3 = 3; G₂ lies in the conjugate of G₀ by σ (5.6);
-the bijection of the cosets of G₀ with the orbit sends the coset of σ to
-2; transitivity carries 0 to 1 by (0 1), the first permutation of the
-numbering that does, whose images are 1, 0, 2; and on the positions of
-the points, the action is agda-algebras' coset action of G₀, with
-basepoint 0, and 2 reached by (0 1 2).
+The theorems, applied to the point 0 and to `σ = (0 1 2)`, the permutation at
+position 3, whose images are 1, 2, 0, so that `0 · σ = σ⁻¹(0) = 2`.  The
+orbit-stabilizer theorem says `3 = |S₃ : G₀|`, counted as left and as right
+cosets, and `6 = 3 · 2`; the orbit equation, over one orbit, says `3 = 3`; `G₂`
+lies in the conjugate of `G₀` by `σ` (5.6); the bijection of the cosets of `G₀`
+with the orbit sends the coset of `σ` to 2; transitivity carries 0 to 1 by
+`(0 1)`, the first permutation of the numbering that does, whose images are 1,
+0, 2; and on the positions of the points, the action is agda-algebras' coset
+action of `G₀`, with basepoint 0, and 2 reached by `(0 1 2)`.
 
 ```agda
   -- σ = (0 1 2), the permutation at position 3.
@@ -263,11 +260,11 @@ basepoint 0, and 2 reached by (0 1 2).
 
 #### ⟨(0 1)⟩ on three points
 
-The subgroup H = ⟨(0 1)⟩ of Sym(3), taken as a finite group, acts on the
-points by restriction (`Actions`' `restrict`).  Its orbits are {0, 1}
-and {2}, with first members 0 and 2; G₀ in H is trivial, and G₂ is H;
-the one fixed point is 2, whose orbit has one point; and the fixed
-points of H, as a subset of Sym(3) acting on the points, are the same.
+The subgroup `H = ⟨(0 1)⟩` of `Sym(3)`, taken as a finite group, acts on the
+points by restriction (`Actions`' `restrict`).  Its orbits are `{0, 1}` and
+`{2}`, with first members 0 and 2; `G₀` in `H` is trivial, and `G₂` is `H`; the
+one fixed point is 2, whose orbit has one point; and the fixed points of `H`, as
+a subset of `Sym(3)` acting on the points, are the same.
 
 ```agda
 module Transposition-on-points where
@@ -335,11 +332,11 @@ module Transposition-on-points where
 
 #### S₃ on the cosets of ⟨s⟩
 
-S₃ acts on the right cosets of ⟨s⟩, {e, s}, {r, r²s} and {r², rs}, by
-right multiplication (Aschbacher (5.4)), computed by `OrbitsBy` with the
-coset space's equality decided by ⟨s⟩'s decider.  It is transitive,
-with one orbit, of three cosets; the stabilizer of the coset ⟨s⟩ is
-⟨s⟩ = {e, s}, of order 2, as `stabilizer-coset` says.
+`S₃` acts on the right cosets of `⟨s⟩`, `{e, s}`, `{r, r²s}` and `{r², rs}`, by
+right multiplication (Aschbacher (5.4)), computed by `OrbitsBy` with the coset
+space's equality decided by `⟨s⟩`'s decider.  It is transitive, with one orbit,
+of three cosets; the stabilizer of the coset `⟨s⟩` is `⟨s⟩ = {e, s}`, of order
+2, as `stabilizer-coset` says.
 
 ```agda
 module S₃-on-cosets where
@@ -386,13 +383,13 @@ module S₃-on-cosets where
 
 #### S₃ by conjugation
 
-S₃ acts on itself by conjugation (Aschbacher (5.5)).  Its orbits are
-the three conjugacy classes, {e}, {r, r²} and {s, rs, r²s}, with first
-members e, r and s and sizes 1, 2 and 3; the stabilizers of e, r and s
-(their centralizers) have orders 6, 3 and 2, and indices 1, 2 and 3,
-which sum to 6, the orbit equation (the class equation of S₃); the one
-fixed point is e (the center of S₃ is trivial), so the one orbit of a
-single point is the first, and the orbits of one point number 1.
+`S₃` acts on itself by conjugation (Aschbacher (5.5)).  Its orbits are the three
+conjugacy classes, `{e}`, `{r, r²}` and `{s, rs, r²s}`, with first members `e`,
+`r` and `s` and sizes 1, 2 and 3; the stabilizers of `e`, `r` and `s` (their
+centralizers) have orders 6, 3 and 2, and indices 1, 2 and 3, which sum to 6,
+the orbit equation (the class equation of `S₃`); the one fixed point is `e` (the
+center of `S₃` is trivial), so the one orbit of a single point is the first, and
+the orbits of one point number 1.
 
 ```agda
 module S₃-by-conjugation where
@@ -442,13 +439,13 @@ module S₃-by-conjugation where
 
 #### S₃ on the conjugates of ⟨s⟩
 
-The conjugates of ⟨s⟩ are ⟨s⟩, ⟨rs⟩ and ⟨r²s⟩: three, the elements of
-S₃ with g and h the same when ⟨s⟩^g ≐ ⟨s⟩^h, counted by their first
-members e, r and r², which are the first members of the right cosets of
-N(⟨s⟩) = ⟨s⟩.  S₃ is transitive on them, and the stabilizer of ⟨s⟩ is
-N(⟨s⟩), of order 2; `OrbitsBy` computes them with the conjugates'
-equality decided by the normalizer's decider.  A₃ = ⟨r⟩ is normal, so it
-has one conjugate.
+The conjugates of `⟨s⟩` are `⟨s⟩`, `⟨rs⟩` and `⟨r²s⟩`: three, the elements of
+`S₃` with `g` and `h` the same when `⟨s⟩^g ≐ ⟨s⟩^h`, counted by their first
+members `e`, `r` and `r²`, which are the first members of the right cosets of
+`N(⟨s⟩) = ⟨s⟩`.  `S₃` is transitive on them, and the stabilizer of `⟨s⟩` is
+`N(⟨s⟩)`, of order 2; `OrbitsBy` computes them with the conjugates' equality
+decided by the normalizer's decider.  `A₃ = ⟨r⟩` is normal, so it has one
+conjugate.
 
 ```agda
 module S₃-on-conjugates where
@@ -492,11 +489,11 @@ module S₃-on-conjugates where
 
 #### The stabilizer of a subset of S₃
 
-S = {e, r, s, rs} is the union ⟨s⟩ ∪ r⟨s⟩, so its stabilizer under right
-multiplication is D = ⟨s⟩ = {e, s}, in both forms, the textbook's (the g
-with S g ≐ S, decided as equality of decidable subsets) and the decided
-one (s g and s g⁻¹ in S for each s in S).  |D| = 2 divides |S| = 4, with
-quotient 2, the number of cosets s D in S, and 2 ≤ 4.
+`S = {e, r, s, rs}` is the union `⟨s⟩ ∪ r⟨s⟩`, so its stabilizer under right
+multiplication is `D = ⟨s⟩ = {e, s}`, in both forms, the textbook's (the `g`
+with `S g ≐ S`, decided as equality of decidable subsets) and the decided one
+(`s g` and `s g⁻¹` in `S` for each `s` in `S`).  `|D| = 2` divides `|S| = 4`,
+with quotient 2, the number of cosets `s D` in `S`, and `2 ≤ 4`.
 
 ```agda
 module S₃-set-stabilizer where

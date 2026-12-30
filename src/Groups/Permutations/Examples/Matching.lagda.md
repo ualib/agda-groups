@@ -11,17 +11,16 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.Examples.Matching` module of the
 agda-groups library.
 
-It evaluates the first case of `Groups.Permutations.Homogeneity`, t = 0,
-on the dihedral group of order 8, D₄ = ⟨(0 1 2 3), (0 2)⟩ in Sym(4),
-acting on the vertices 0, 1, 2, 3 of a square, in that cyclic order,
-with {a, b} the diagonal {0, 2}.  Its stabilizer is transitive on the
-other two vertices, by a search, so the lemma's hypotheses hold but for
-primitivity.  The images of {0, 2} are the two diagonals, so the graph Γ
-is a perfect matching, every vertex of degree 1, and the vertex 1
-outside {0, 2} is adjacent to neither 0 nor 2; the congruence
-`matching`, "x = y, or x and y are adjacent", has the two diagonals as
-its classes, so D₄ is imprimitive, and, as a search finds, not
-2-homogeneous.  Each check is a named definition, so that
+It evaluates the first case of `Groups.Permutations.Homogeneity`, `t = 0`, on
+the dihedral group of order 8, `D₄ = ⟨(0 1 2 3), (0 2)⟩` in `Sym(4)`, acting on
+the vertices 0, 1, 2, 3 of a square, in that cyclic order, with `{a, b}` the
+diagonal `{0, 2}`.  Its stabilizer is transitive on the other two vertices, by a
+search, so the lemma's hypotheses hold but for primitivity.  The images of
+`{0, 2}` are the two diagonals, so the graph `Γ` is a perfect matching, every
+vertex of degree 1, and the vertex 1 outside `{0, 2}` is adjacent to neither 0
+nor 2; the congruence `matching`, "`x = y`, or `x` and `y` are adjacent", has
+the two diagonals as its classes, so `D₄` is imprimitive, and, as a search
+finds, not 2-homogeneous.  Each check is a named definition, so that
 `--profile=definitions` reports its time.
 
 <!--
@@ -76,8 +75,8 @@ open FiniteSetoid using ( size )
 
 #### D₄ on the square
 
-D₄ is transitive on the vertices, by a search, and not 2-homogeneous:
-no element carries a diagonal to a side.
+`D₄` is transitive on the vertices, by a search, and not 2-homogeneous: no
+element carries a diagonal to a side.
 
 ```agda
 module D₄-matching where
@@ -122,10 +121,10 @@ module D₄-matching where
 
 #### A diagonal: t = 0
 
-The stabilizer of {0, 2} has order 4 and is transitive on {1, 3}; at the
-vertex 1, the case is t = 0.  The perfect matching of the diagonals has
-every vertex of degree 1, and its congruence has two classes of two
-vertices, so it is nontrivial, as `trivial⊎nonTrivial`'s searches find.
+The stabilizer of `{0, 2}` has order 4 and is transitive on `{1, 3}`; at the
+vertex 1, the case is `t = 0`.  The perfect matching of the diagonals has every
+vertex of degree 1, and its congruence has two classes of two vertices, so it is
+nontrivial, as `trivial⊎nonTrivial`'s searches find.
 
 ```agda
 module Diagonal where
