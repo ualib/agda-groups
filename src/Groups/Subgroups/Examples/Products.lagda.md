@@ -11,22 +11,21 @@ author: "the agda-groups development team"
 This is the `Groups.Subgroups.Examples.Products` module of the agda-groups
 library.
 
-It evaluates `Groups.Subgroups.Products` on S₃, on the Klein four-group
-V₄ and on ℤ/6 (`Groups.Examples.Small`), and the product of decidable
-subsets of `Groups.Subgroups.Basic`.  Each check is a named definition,
-so that `--profile=definitions` reports the time of each.  A theorem
-applied to concrete subgroups is given a type with numerals where it
-states an equation of numbers (`formula : 4 * 1 ≡ 2 * 2` for the product
-formula), so that Agda computes both sides while it checks the
-instance; a decision is checked by its Boolean, `does`, and a membership
-or an inclusion that a theorem takes comes from its decider, by
-`toWitness`.  The subgroups of S₃ are `Groups.Subgroups.Examples.Basic`'s
-`S₃-decisions`, on `Fin 6` as e, r, r², s, rs, r²s, whose `product` and
-`complements` evaluate |A₃⟨s⟩| = 6 and decide that ⟨s⟩ is a complement
-to A₃; the theorems here are applied to those.  A₅'s case, a product of
-two subgroups neither of which is normal, is
-`Groups.Subgroups.Examples.Permuting`'s, since A₅ took this module over
-three seconds.
+It evaluates `Groups.Subgroups.Products` on `S₃`, on the Klein four-group `V₄`
+and on `ℤ/6` (`Groups.Examples.Small`), and the product of decidable subsets of
+`Groups.Subgroups.Basic`.  Each check is a named definition, so that
+`--profile=definitions` reports the time of each.  A theorem applied to concrete
+subgroups is given a type with numerals where it states an equation of numbers
+(`formula : 4 * 1 ≡ 2 * 2` for the product formula), so that Agda computes both
+sides while it checks the instance; a decision is checked by its Boolean,
+`does`, and a membership or an inclusion that a theorem takes comes from its
+decider, by `toWitness`.  The subgroups of `S₃` are
+`Groups.Subgroups.Examples.Basic`'s `S₃-decisions`, on `Fin 6` as `e`, `r`,
+`r²`, `s`, `rs`, `r²s`, whose `product` and `complements` evaluate `|A₃⟨s⟩| = 6`
+and decide that `⟨s⟩` is a complement to `A₃`; the theorems here are applied to
+those.  `A₅`'s case, a product of two subgroups neither of which is normal, is
+`Groups.Subgroups.Examples.Permuting`'s, since `A₅` took this module over three
+seconds.
 
 <!--
 ```agda
@@ -77,10 +76,10 @@ open import Groups.Subgroups.Products        using  ( module Products )
 
 #### Products in S₃
 
-⟨s⟩⟨rs⟩ = {e, r², s, rs} and ⟨rs⟩⟨s⟩ = {e, r, s, rs} are two sets of
-four elements, each by its table, so ⟨s⟩ and ⟨rs⟩ do not permute, and
-their product is not a subgroup, nor closed under inverses; the product
-formula reads 4 · 1 = 2 · 2.
+`⟨s⟩⟨rs⟩ = {e, r², s, rs}` and `⟨rs⟩⟨s⟩ = {e, r, s, rs}` are two sets of four
+elements, each by its table, so `⟨s⟩` and `⟨rs⟩` do not permute, and their
+product is not a subgroup, nor closed under inverses; the product formula reads
+`4 · 1 = 2 · 2`.
 
 ```agda
 module S₃-products where
@@ -142,11 +141,11 @@ module S₃-products where
     (⁻¹-closed⇒permutes ⟨ 𝕊 ⟩ ⟨ ℝ𝕊 ⟩ inv)
 ```
 
-A₃⟨s⟩ = S₃ (`S₃-decisions`' `product`, |A₃⟨s⟩| = 6).  A₃ is normal, so
-it permutes with ⟨s⟩, by the Agda Universal Algebra Library's
-`normal-permutes`; it does again by `normalizes⇒permutes`, since ⟨s⟩
-lies in the normalizer of A₃, and by the one inclusion A₃⟨s⟩ ⊆ ⟨s⟩A₃,
-decided.  The subgroup A₃⟨s⟩ has order 6.
+`A₃⟨s⟩ = S₃` (`S₃-decisions`' `product`, `|A₃⟨s⟩| = 6`).  `A₃` is normal, so it
+permutes with `⟨s⟩`, by the Agda Universal Algebra Library's `normal-permutes`;
+it does again by `normalizes⇒permutes`, since `⟨s⟩` lies in the normalizer of
+`A₃`, and by the one inclusion `A₃⟨s⟩ ⊆ ⟨s⟩A₃`, decided.  The subgroup `A₃⟨s⟩`
+has order 6.
 
 ```agda
   -- A₃ and ⟨s⟩ permute, since A₃ is normal ...
@@ -168,10 +167,10 @@ decided.  The subgroup A₃⟨s⟩ has order 6.
   A₃S-order = ∣product∣≡∣HK∣ ⟨ 𝔸₃ ⟩ ⟨ 𝕊 ⟩ A₃⇄S
 ```
 
-⟨s⟩ is a complement to A₃ (`S₃-decisions`' `complements`), so the
-theorems on complements apply: |A₃ ∩ ⟨s⟩| = 1, |A₃⟨s⟩| = 6, |A₃| |⟨s⟩|
-= 6 and |⟨s⟩| = |S₃ : A₃| = 2.  The orders give ⟨rs⟩ as another
-complement, and N(⟨s⟩), which holds ⟨s⟩ and is a complement too, is ⟨s⟩.
+`⟨s⟩` is a complement to `A₃` (`S₃-decisions`' `complements`), so the theorems
+on complements apply: `|A₃ ∩ ⟨s⟩| = 1`, `|A₃⟨s⟩| = 6`, `|A₃| |⟨s⟩| = 6` and
+`|⟨s⟩| = |S₃ : A₃| = 2`.  The orders give `⟨rs⟩` as another complement, and
+`N(⟨s⟩)`, which holds `⟨s⟩` and is a complement too, is `⟨s⟩`.
 
 ```agda
   -- ⟨s⟩ is a complement to A₃.
@@ -208,13 +207,13 @@ complement, and N(⟨s⟩), which holds ⟨s⟩ and is a complement too, is ⟨s
 
 #### Internal direct products: V₄ and ℤ/6
 
-V₄, on `Fin 4` under the exclusive or of the two-bit codes, is the
-internal direct product of ⟨a⟩ and ⟨b⟩ for the codes a = 1 and b = 2,
-whose product is 3: the two are normal and meet trivially, decided by
-`isDirect?`, so ⟨a⟩⟨b⟩ is a normal subgroup of order 2 · 2, the whole
-group, and the isomorphism ⟨a⟩ × ⟨b⟩ ≅ ⟨a⟩⟨b⟩ sends (a, b) to 3.  ℤ/6
-is the internal direct product of ⟨3⟩ and ⟨2⟩, of orders 2 and 3, and
-⟨2⟩ is a complement to ⟨3⟩, by the orders.
+`V₄`, on `Fin 4` under the exclusive or of the two-bit codes, is the internal
+direct product of `⟨a⟩` and `⟨b⟩` for the codes `a = 1` and `b = 2`, whose
+product is 3: the two are normal and meet trivially, decided by `isDirect?`, so
+`⟨a⟩⟨b⟩` is a normal subgroup of order `2 · 2`, the whole group, and the
+isomorphism `⟨a⟩ × ⟨b⟩ ≅ ⟨a⟩⟨b⟩` sends `(a, b)` to 3.  `ℤ/6` is the internal
+direct product of `⟨3⟩` and `⟨2⟩`, of orders 2 and 3, and `⟨2⟩` is a complement
+to `⟨3⟩`, by the orders.
 
 ```agda
 module V₄-direct where
@@ -304,11 +303,11 @@ module ℤ₆-direct where
 
 #### Products and translates of decidable subsets
 
-Z = ⟨s⟩⟨rs⟩ = {e, r², s, rs} is a decidable subset of S₃ that is not a
-subgroup, and Z Z, the product of decidable subsets, is S₃.  The
-translate of Z by r is r Z = {e, r, rs, r²s}, of the size of Z, the
-bijection z ↦ r z sending s to rs; it lies in A₃ Z, since r ∈ A₃, and
-A₃ Z is S₃.
+`Z = ⟨s⟩⟨rs⟩ = {e, r², s, rs}` is a decidable subset of `S₃` that is not a
+subgroup, and `Z Z`, the product of decidable subsets, is `S₃`.  The translate
+of `Z` by `r` is `r Z = {e, r, rs, r²s}`, of the size of `Z`, the bijection
+`z ↦ r z` sending `s` to `rs`; it lies in `A₃ Z`, since `r ∈ A₃`, and `A₃ Z` is
+`S₃`.
 
 ```agda
 module S₃-translates where

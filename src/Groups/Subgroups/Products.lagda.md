@@ -10,52 +10,48 @@ author: "the agda-groups development team"
 
 This is the `Groups.Subgroups.Products` module of the agda-groups library.
 
-For subgroups H and K of a finite group G, the set HK of the products
-h k is the Agda Universal Algebra Library's complex product, decided as
-`Groups.Subgroups.Basic`'s `H ∙ᵈ K` (Aschbacher, § 1: "For X, Y ⊆ G
-define XY = {xy : x ∈ X, y ∈ Y}").  This module counts it and says when
-it is a subgroup, as Aschbacher's (1.7) does, then applies the count to
-complements and to internal direct products.  The results are the
-following:
+For subgroups `H` and `K` of a finite group `G`, the set `HK` of the products
+`h k` is the Agda Universal Algebra Library's complex product, decided as
+`Groups.Subgroups.Basic`'s `H ∙ᵈ K` (Aschbacher, § 1: "For `X, Y ⊆ G` define
+`XY = {xy : x ∈ X, y ∈ Y}`").  This module counts it and says when it is a
+subgroup, as Aschbacher's (1.7) does, then applies the count to complements and
+to internal direct products.  The results are the following:
 
-+  **The product formula** (Aschbacher (1.7)(3); Gorenstein 1.2.2;
-   Isaacs X.2; Kurzweil and Stellmacher 1.1.6; Rotman 2.20): |HK|
-   |H ∩ K| = |H| |K|, and |HK| = |H| |K| / |H ∩ K|, Aschbacher's form.
-   The proof is Isaacs's and Kurzweil and Stellmacher's: the pairs
-   (h, k) form a finite setoid of size |H| |K|, two pairs are related
-   when they have one product, the classes correspond to the elements
-   of HK, and each class has |H ∩ K| elements.  So |HK| = |KH|
-   (Gorenstein 1.2.2).
-+  **When HK is a subgroup** (Aschbacher (1.7)(1); Gorenstein 1.2.2;
-   Isaacs X.1; Kurzweil and Stellmacher 1.1.5; Rotman, Exercise 2.47):
-   exactly when HK = KH, that library's `_permutes_`.  It proves that
-   permuting subgroups have a subgroup for their product
-   (`permuting-∙ᶜ-isSubgroup`); the converse needs only that HK is
-   closed under inverses.  H and K permute when every element of K
-   normalizes H (Aschbacher (1.7)(2)), and so when H is normal (that
-   library's `normal-permutes`).  The product of two permuting
-   subgroups is the decidable subgroup `product`, decided by the
-   decider of HK.  Since |HK| = |KH|, the one inclusion HK ⊆ KH gives
-   HK = KH, so a decider of permuting tests one inclusion.
-+  **Complements** (Aschbacher, § 10): for K a complement to N, N ∩ K =
-   1 and NK = G (`Groups.Subgroups.Notions`' `IsComplement`), |N| |K| =
-   |G| and |K| = |G : N|; conversely, N ∩ K = 1 and |N| |K| = |G| make
-   K a complement.  Of two complements to N, one inside the other, each
-   contains the other: that library's `complement-⊆-collapse`, for every
-   group, by Dedekind's law.
-+  **Internal direct products** (Aschbacher (1.9); Gorenstein 1.2.12;
-   Isaacs X.22 and X.23; Kurzweil and Stellmacher 1.6.1; Rotman 2.29):
-   for M and N normal with M ∩ N = 1, every element of M commutes with
-   every element of N (that library's `normals-centralize`), MN is a
-   normal subgroup of order |M| |N|, each of its elements is m n in
-   exactly one way, and (m, n) ↦ m n is an isomorphism of the direct
-   product M × N of M and N as groups (that library's `×ᵍ-Group`) with
-   MN.
-+  **Products and translates of decidable subsets**: the set YZ of the
-   products of two decidable subsets is `Groups.Subgroups.Basic`'s
-   `Y ∙ˢ Z`; the translate y Z is decided as the set of the x with y⁻¹ x
-   in Z, it has the elements of the textbook's set of the y z, z ↦ y z
-   is a bijection of Z with y Z, and y Z ⊆ Y Z for y in Y.
++  **The product formula** (Aschbacher (1.7)(3); Gorenstein 1.2.2; Isaacs X.2;
+   Kurzweil and Stellmacher 1.1.6; Rotman 2.20): `|HK| |H ∩ K| = |H| |K|`, and
+   `|HK| = |H| |K| / |H ∩ K|`, Aschbacher's form.  The proof is Isaacs's and
+   Kurzweil and Stellmacher's: the pairs `(h, k)` form a finite setoid of size
+   `|H| |K|`, two pairs are related when they have one product, the classes
+   correspond to the elements of `HK`, and each class has `|H ∩ K|` elements.
+   So `|HK| = |KH|` (Gorenstein 1.2.2).
++  **When `HK` is a subgroup** (Aschbacher (1.7)(1); Gorenstein 1.2.2; Isaacs
+   X.1; Kurzweil and Stellmacher 1.1.5; Rotman, Exercise 2.47): exactly when
+   `HK = KH`, that library's `_permutes_`.  It proves that permuting subgroups
+   have a subgroup for their product (`permuting-∙ᶜ-isSubgroup`); the converse
+   needs only that `HK` is closed under inverses.  `H` and `K` permute when
+   every element of `K` normalizes `H` (Aschbacher (1.7)(2)), and so when `H` is
+   normal (that library's `normal-permutes`).  The product of two permuting
+   subgroups is the decidable subgroup `product`, decided by the decider of
+   `HK`.  Since `|HK| = |KH|`, the one inclusion `HK ⊆ KH` gives `HK = KH`, so a
+   decider of permuting tests one inclusion.
++  **Complements** (Aschbacher, § 10): for `K` a complement to `N`, `N ∩ K = 1`
+   and `NK = G` (`Groups.Subgroups.Notions`' `IsComplement`), `|N| |K| = |G|`
+   and `|K| = |G : N|`; conversely, `N ∩ K = 1` and `|N| |K| = |G|` make `K` a
+   complement.  Of two complements to `N`, one inside the other, each contains
+   the other: that library's `complement-⊆-collapse`, for every group, by
+   Dedekind's law.
++  **Internal direct products** (Aschbacher (1.9); Gorenstein 1.2.12; Isaacs
+   X.22 and X.23; Kurzweil and Stellmacher 1.6.1; Rotman 2.29): for `M` and `N`
+   normal with `M ∩ N = 1`, every element of `M` commutes with every element of
+   `N` (that library's `normals-centralize`), `MN` is a normal subgroup of order
+   `|M| |N|`, each of its elements is `m n` in exactly one way, and
+   `(m, n) ↦ m n` is an isomorphism of the direct product `M × N` of `M` and `N`
+   as groups (that library's `×ᵍ-Group`) with `MN`.
++  **Products and translates of decidable subsets**: the set `YZ` of the
+   products of two decidable subsets is `Groups.Subgroups.Basic`'s `Y ∙ˢ Z`; the
+   translate `y Z` is decided as the set of the `x` with `y⁻¹ x` in `Z`, it has
+   the elements of the textbook's set of the `y z`, `z ↦ y z` is a bijection of
+   `Z` with `y Z`, and `y Z ⊆ Y Z` for `y` in `Y`.
 
 Dedekind's law (Aschbacher (1.14); Isaacs X.3) is that library's
 `dedekindˡ` and `dedekindʳ`, which `complement-⊆-collapse` applies; no
@@ -128,8 +124,8 @@ private variable α ρ : Level
 ```
 -->
 
-Everything below is about one finite group 𝔾, the parameter of the
-module `Products`.
+Everything below is about one finite group `𝔾`, the parameter of the module
+`Products`.
 
 <!--
 ```agda
@@ -206,12 +202,11 @@ module Products (𝔾 : FiniteGroup α ρ) where
 
 #### The product formula
 
-The pairs (h, k), h in H and k in K, compared in each place, form the
-finite setoid `Pairs` of size |H| |K| (`Groups.Finite.Sum`'s `_×ᶠ_` of
-the subsetoids of H and K).  Two pairs are related when they have one
-product, a decidable equivalence coarser than the setoid's, so
-`Partition` of `Groups.Finite.Sum` holds its classes, the *fibers* of
-the map (h, k) ↦ h k.
+The pairs `(h, k)`, `h` in `H` and `k` in `K`, compared in each place, form the
+finite setoid `Pairs` of size `|H| |K|` (`Groups.Finite.Sum`'s `_×ᶠ_` of the
+subsetoids of `H` and `K`).  Two pairs are related when they have one product, a
+decidable equivalence coarser than the setoid's, so `Partition` of
+`Groups.Finite.Sum` holds its classes, the *fibers* of the map `(h, k) ↦ h k`.
 
 ```agda
   module _ (H : DecSubgroup 𝒢 ℓ) (K : DecSubgroup 𝒢 ℓ′) where
@@ -240,15 +235,15 @@ the map (h, k) ↦ h k.
                            (λ (e₁ , e₂) → ∙-cong e₁ e₂)
 ```
 
-The pairs with the product of a pair (h₀, k₀) correspond to the elements
-t of H ∩ K, by t ↦ (h₀ t, t⁻¹ k₀), with inverse (h, k) ↦ h₀⁻¹ h, which
-lies in K since h₀ k₀ = h k gives h₀⁻¹ h = k₀ k⁻¹ (Isaacs X.2: "The pairs
-(hd, d⁻¹k) are distinct for distinct elements d ∈ D").  So each fiber
-has |H ∩ K| elements.  The fibers correspond to the elements of HK by
-(h, k) ↦ h k, whose inverse reads off the factors that a member of HK
-carries, so no factorization is chosen.  `Partition`'s
-`size≡#classes*k` then gives |H| |K| = |HK| |H ∩ K|, and the cancellation
-of |H ∩ K|, which is positive, gives Aschbacher's form.
+The pairs with the product of a pair `(h₀, k₀)` correspond to the elements `t`
+of `H ∩ K`, by `t ↦ (h₀ t, t⁻¹ k₀)`, with inverse `(h, k) ↦ h₀⁻¹ h`, which lies
+in `K` since `h₀ k₀ = h k` gives `h₀⁻¹ h = k₀ k⁻¹` (Isaacs X.2: "The pairs
+`(hd, d⁻¹k)` are distinct for distinct elements `d ∈ D`").  So each fiber has
+`|H ∩ K|` elements.  The fibers correspond to the elements of `HK` by
+`(h, k) ↦ h k`, whose inverse reads off the factors that a member of `HK`
+carries, so no factorization is chosen.  `Partition`'s `size≡#classes*k` then
+gives `|H| |K| = |HK| |H ∩ K|`, and the cancellation of `|H ∩ K|`, which is
+positive, gives Aschbacher's form.
 
 ```agda
     private
@@ -322,13 +317,14 @@ of |H ∩ K|, which is positive, gives Aschbacher's form.
 
 #### When HK is a subgroup
 
-The product formula for H and K and for K and H, with |H ∩ K| = |K ∩ H|,
-gives |HK| = |KH| (Gorenstein 1.2.2: "|XY| = |YX| = |X||Y|/|X ∩ Y|").
-HK is a subgroup exactly when HK = KH (Isaacs X.1).  If HK is closed
-under inverses, then x in HK gives x⁻¹ = h k, so x = k⁻¹ h⁻¹ lies in KH;
-and k h = (h⁻¹ k⁻¹)⁻¹ lies in HK.  If every element k of K normalizes H,
-then h k = k (k⁻¹ h k) and k h = (k h k⁻¹) k (Aschbacher (1.7)(2), which
-says that XY is then a subgroup).
+The product formula for `H` and `K` and for `K` and `H`, with
+`|H ∩ K| = |K ∩ H|`, gives `|HK| = |KH|` (Gorenstein 1.2.2:
+"`|XY| = |YX| = |X||Y|/|X ∩ Y|`").  `HK` is a subgroup exactly when `HK = KH`
+(Isaacs X.1).  If `HK` is closed under inverses, then `x` in `HK` gives
+`x⁻¹ = h k`, so `x = k⁻¹ h⁻¹` lies in `KH`; and `k h = (h⁻¹ k⁻¹)⁻¹` lies in
+`HK`.  If every element `k` of `K` normalizes `H`, then `h k = k (k⁻¹ h k)` and
+`k h = (k h k⁻¹) k` (Aschbacher (1.7)(2), which says that `XY` is then a
+subgroup).
 
 ```agda
   module _ (H : DecSubgroup 𝒢 ℓ) (K : DecSubgroup 𝒢 ℓ′) where
@@ -389,12 +385,12 @@ says that XY is then a subgroup).
          h ^ k , k , N k∈K h∈H .proj₁ , k∈K , ≈trans x≈kh (swapʳ k h))
 ```
 
-The product HK of two permuting subgroups is a decidable subgroup, with
-the predicate of the set HK and its decider; its order is the size of
-HK by definition.  For a normal N, `product N K (normal-permutes (set K)
-N-normal)` is NK.  Since |HK| = |KH|, an inclusion HK ⊆ KH is an
-equality (`Groups.Finite.Subset`'s `P⊆Q∧∣P∣≡∣Q∣⇒P≐Q`), so permuting is
-decided by one inclusion of decidable subsets.
+The product `HK` of two permuting subgroups is a decidable subgroup, with the
+predicate of the set `HK` and its decider; its order is the size of `HK` by
+definition.  For a normal `N`, `product N K (normal-permutes (set K) N-normal)`
+is `NK`.  Since `|HK| = |KH|`, an inclusion `HK ⊆ KH` is an equality
+(`Groups.Finite.Subset`'s `P⊆Q∧∣P∣≡∣Q∣⇒P≐Q`), so permuting is decided by one
+inclusion of decidable subsets.
 
 ```agda
     -- The subgroup HK, for H and K that permute.
@@ -419,11 +415,11 @@ decided by one inclusion of decidable subsets.
 
 #### Complements
 
-For K a complement to N, N ∩ K is trivial, so |N ∩ K| = 1, and NK is the
-whole group, so |NK| = |G|; the product formula gives |N| |K| = |G|, and
-Lagrange's theorem, |G| = |G : N| |N|, gives |K| = |G : N| after the
-cancellation of |N|, which is positive.  Conversely, N ∩ K = 1 and |N|
-|K| = |G| give |NK| = |G|, so every element is in NK.
+For `K` a complement to `N`, `N ∩ K` is trivial, so `|N ∩ K| = 1`, and `NK` is
+the whole group, so `|NK| = |G|`; the product formula gives `|N| |K| = |G|`, and
+Lagrange's theorem, `|G| = |G : N| |N|`, gives `|K| = |G : N|` after the
+cancellation of `|N|`, which is positive.  Conversely, `N ∩ K = 1` and
+`|N| |K| = |G|` give `|NK| = |G|`, so every element is in `NK`.
 
 ```agda
   module _ (N : DecSubgroup 𝒢 ℓ) (K : DecSubgroup 𝒢 ℓ′) where
@@ -471,13 +467,13 @@ cancellation of |N|, which is positive.  Conversely, N ∩ K = 1 and |N|
       }
 ```
 
-Of two complements to N, one inside the other, each contains the other:
-that library's `complement-⊆-collapse` (for subgroups H ⊆ B₁ ⊆ B₂ and A
-with A ∩ B₂ ⊆ H and B₁A = G, B₂ ⊆ B₁, by Dedekind's law), with H the
-trivial subgroup and A = N, after `Factors-sym` turns NK₁ = G into
-K₁N = G.  It takes B₁ and B₂ at one level, so K₁ and K₂ are lifted to
-the larger of theirs (`liftᵈ`).  The orders would give it again for a
-finite group; one proof is enough.
+Of two complements to `N`, one inside the other, each contains the other: that
+library's `complement-⊆-collapse` (for subgroups `H ⊆ B₁ ⊆ B₂` and `A` with
+`A ∩ B₂ ⊆ H` and `B₁A = G`, `B₂ ⊆ B₁`, by Dedekind's law), with `H` the trivial
+subgroup and `A = N`, after `Factors-sym` turns `NK₁ = G` into `K₁N = G`.  It
+takes `B₁` and `B₂` at one level, so `K₁` and `K₂` are lifted to the larger of
+theirs (`liftᵈ`).  The orders would give it again for a finite group; one proof
+is enough.
 
 ```agda
   module _ (N : DecSubgroup 𝒢 ℓ)
@@ -501,13 +497,13 @@ finite group; one proof is enough.
 
 #### Internal direct products
 
-`IsDirect M N` says that M and N are normal and meet trivially, the
+`IsDirect M N` says that `M` and `N` are normal and meet trivially, the
 hypotheses of Aschbacher's (1.9)(2) for two factors; it is decided by
-`Groups.Subgroups.Notions`' `normal?` and an inclusion.  Then M and N
-permute (`normal-permutes`), and the subgroup MN is `product M N
-(direct-permutes M N D)`.  Its order is |M| |N|, by the product formula
-with |M ∩ N| = 1; it is normal, since (m n)ᵍ = mᵍ nᵍ; and m n = m′ n′
-gives m⁻¹ m′ = n n′⁻¹ in M ∩ N, so m = m′ and n = n′.
+`Groups.Subgroups.Notions`' `normal?` and an inclusion.  Then `M` and `N`
+permute (`normal-permutes`), and the subgroup `MN` is
+`product M N (direct-permutes M N D)`.  Its order is `|M| |N|`, by the product
+formula with `|M ∩ N| = 1`; it is normal, since `(m n)ᵍ = mᵍ nᵍ`; and
+`m n = m′ n′` gives `m⁻¹ m′ = n n′⁻¹` in `M ∩ N`, so `m = m′` and `n = n′`.
 
 ```agda
   -- M and N are normal and meet trivially.
@@ -573,15 +569,14 @@ gives m⁻¹ m′ = n n′⁻¹ in M ∩ N, so m = m′ and n = n′.
                               (N.∙-closed n∈N (N.⁻¹-closed n′∈N)) )
 ```
 
-The map (m, n) ↦ m n is an isomorphism of the direct product M × N of M
-and N as groups (that library's `×ᵍ-Group` of `asGroup M` and `asGroup
-N`) with MN as a group (Isaacs X.23).  Its inverse reads off the factors
-that a member of MN carries, and respects equality by the uniqueness of
-the factors; the map preserves the product since n₁ and m₂ commute, so
-`Groups.Homomorphisms.Basic`'s `groupIso` makes the pair an isomorphism.
-The isomorphism is between groups, not finite groups:
-`Groups.Products.Direct`'s `direct-≅ᴳ` restates it between finite
-groups.
+The map `(m, n) ↦ m n` is an isomorphism of the direct product `M × N` of `M`
+and `N` as groups (that library's `×ᵍ-Group` of `asGroup M` and `asGroup N`)
+with `MN` as a group (Isaacs X.23).  Its inverse reads off the factors that a
+member of `MN` carries, and respects equality by the uniqueness of the factors;
+the map preserves the product since `n₁` and `m₂` commute, so
+`Groups.Homomorphisms.Basic`'s `groupIso` makes the pair an isomorphism.  The
+isomorphism is between groups, not finite groups: `Groups.Products.Direct`'s
+`direct-≅ᴳ` restates it between finite groups.
 
 ```agda
     private
@@ -625,14 +620,14 @@ groups.
 
 #### Products and translates of decidable subsets
 
-The set YZ of the products of two decidable subsets Y and Z is
-`Groups.Subgroups.Basic`'s `Y ∙ˢ Z`, of which `H ∙ᵈ K` is the case of
-two subgroups.  The translate y Z of a decidable subset Z by an element
-y is given in the two forms of `Groups.Subgroups.Cosets`' left cosets:
-the textbook's set of the products y z, z in Z, and the decided set of
-the x with y⁻¹ x in Z, with the theorem that they have the same
-elements.  The map z ↦ y z is a bijection of Z with y Z, with inverse
-x ↦ y⁻¹ x, so y Z has the size of Z; and y Z lies in Y Z for y in Y.
+The set `YZ` of the products of two decidable subsets `Y` and `Z` is
+`Groups.Subgroups.Basic`'s `Y ∙ˢ Z`, of which `H ∙ᵈ K` is the case of two
+subgroups.  The translate `y Z` of a decidable subset `Z` by an element `y` is
+given in the two forms of `Groups.Subgroups.Cosets`' left cosets: the textbook's
+set of the products `y z`, `z` in `Z`, and the decided set of the `x` with
+`y⁻¹ x` in `Z`, with the theorem that they have the same elements.  The map
+`z ↦ y z` is a bijection of `Z` with `y Z`, with inverse `x ↦ y⁻¹ x`, so `y Z`
+has the size of `Z`; and `y Z` lies in `Y Z` for `y` in `Y`.
 
 ```agda
   module _ {p} (y : Carrier) (Z : DecSubset setoid p) where

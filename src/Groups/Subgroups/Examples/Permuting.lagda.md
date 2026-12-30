@@ -11,16 +11,15 @@ author: "the agda-groups development team"
 This is the `Groups.Subgroups.Examples.Permuting` module of the
 agda-groups library.
 
-It evaluates the case of `Groups.Subgroups.Products` that Sylow's third
-theorem uses, a subgroup normalized by another, neither of them normal,
-on A₅ (`Groups.Examples.Small`).  The subgroups are
-`Groups.Subgroups.Examples.Basic`'s `A₅`: the Sylow 2-subgroup V =
-⟨v₁, v₂⟩, the double transpositions that fix the point 4, with 1, and
-the Sylow 3-subgroup ⟨t⟩.  Neither is normal, decided by their
-generators; t normalizes V, decided by t alone, so V and ⟨t⟩ permute,
-and the subgroup V⟨t⟩ has order 12 = 4 · 3 / 1: it is the stabilizer
-A₄ of the point 4.  The product formula itself is checked on S₃ by
-`Groups.Subgroups.Examples.Products`.
+It evaluates the case of `Groups.Subgroups.Products` that Sylow's third theorem
+uses, a subgroup normalized by another, neither of them normal, on `A₅`
+(`Groups.Examples.Small`).  The subgroups are
+`Groups.Subgroups.Examples.Basic`'s `A₅`: the Sylow 2-subgroup `V = ⟨v₁, v₂⟩`,
+the double transpositions that fix the point 4, with 1, and the Sylow 3-subgroup
+`⟨t⟩`.  Neither is normal, decided by their generators; `t` normalizes `V`,
+decided by `t` alone, so `V` and `⟨t⟩` permute, and the subgroup `V⟨t⟩` has
+order `12 = 4 · 3 / 1`: it is the stabilizer `A₄` of the point 4.  The product
+formula itself is checked on `S₃` by `Groups.Subgroups.Examples.Products`.
 
 <!--
 ```agda

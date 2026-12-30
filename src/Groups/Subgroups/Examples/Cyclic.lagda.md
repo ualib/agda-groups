@@ -12,12 +12,11 @@ This is the `Groups.Subgroups.Examples.Cyclic` module of the agda-groups
 library.
 
 It evaluates the orders of elements and the cyclic subgroups of
-`Groups.Subgroups.Cyclic` on S₃ and A₅ (`Groups.Examples.Small`), and
-applies each of the module's theorems.  Each check is a named definition
-proved by `refl`, or by a theorem whose instance Agda reduces to
-numbers, so that `--profile=definitions` reports its time.  The groups'
-equality is agda-stdlib's `_≡_` on `Fin n`, so a power that is 1 is
-proved by `refl`.
+`Groups.Subgroups.Cyclic` on `S₃` and `A₅` (`Groups.Examples.Small`), and
+applies each of the module's theorems.  Each check is a named definition proved
+by `refl`, or by a theorem whose instance Agda reduces to numbers, so that
+`--profile=definitions` reports its time.  The groups' equality is agda-stdlib's
+`_≡_` on `Fin n`, so a power that is 1 is proved by `refl`.
 
 <!--
 ```agda
@@ -54,10 +53,10 @@ open Equivalence using ( to ; from )
 
 #### S₃
 
-In S₃, encoded as e, r, r², s, rs, r²s on 0 to 5 (in agda-algebras'
-table, r r = r², r r² = e, and each reflection squared is e), the orders
-of the six elements are 1, 3, 3, 2, 2, 2: the acceptance check of the
-issue.  ⟨r⟩ and ⟨s⟩ have orders 3 and 2.
+In `S₃`, encoded as `e`, `r`, `r²`, `s`, `rs`, `r²s` on 0 to 5 (in
+agda-algebras' table, `r r = r²`, `r r² = e`, and each reflection squared is
+`e`), the orders of the six elements are 1, 3, 3, 2, 2, 2: the acceptance check
+of the issue.  `⟨r⟩` and `⟨s⟩` have orders 3 and 2.
 
 ```agda
 module S₃-orders where
@@ -78,12 +77,12 @@ module S₃-orders where
   cyclic-orders = refl
 ```
 
-The theorems, applied to r, of order 3, and to s, of order 2: the order
-of r is positive and r³ = e; r³ = e bounds the order by 3; r² lies in
-⟨r⟩, as the power r² below the order; a power below the order names one
-exponent; |⟨r⟩| = 3, the order of r, which divides 6; s⁴ = e, so the
-order of s divides 4; r⁶ = e; e has order 1; and r ≠ e with r³ = e has
-the prime order 3.
+The theorems, applied to `r`, of order 3, and to `s`, of order 2: the order of
+`r` is positive and `r³ = e`; `r³ = e` bounds the order by 3; `r²` lies in
+`⟨r⟩`, as the power `r²` below the order; a power below the order names one
+exponent; `|⟨r⟩| = 3`, the order of `r`, which divides 6; `s⁴ = e`, so the order
+of `s` divides 4; `r⁶ = e`; `e` has order 1; and `r ≠ e` with `r³ = e` has the
+prime order 3.
 
 ```agda
   -- The order of r is positive ...
@@ -137,8 +136,8 @@ the prime order 3.
 
 #### A₅
 
-A₅'s generators s = (0 1 2 3 4) and t = (0 1 2), and the double
-transposition v₁, have orders 5, 3 and 2, and ⟨s⟩ has order 5.
+`A₅`'s generators `s = (0 1 2 3 4)` and `t = (0 1 2)`, and the double
+transposition `v₁`, have orders 5, 3 and 2, and `⟨s⟩` has order 5.
 
 ```agda
 module A₅-orders where

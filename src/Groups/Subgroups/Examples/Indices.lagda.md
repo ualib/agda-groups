@@ -11,12 +11,11 @@ author: "the agda-groups development team"
 This is the `Groups.Subgroups.Examples.Indices` module of the agda-groups
 library.
 
-It evaluates the index of `Groups.Subgroups.Cosets`, in each of its
-three forms, and the index in a subgroup of `Groups.Subgroups.Tower`, on
-four subgroups of A₅ given by generators (`Groups.Subgroups.Examples.Basic`).
-Each check is a named definition proved by `refl`, or by the tower law,
-whose instance Agda reduces to numbers, so that `--profile=definitions`
-reports its time.
+It evaluates the index of `Groups.Subgroups.Cosets`, in each of its three forms,
+and the index in a subgroup of `Groups.Subgroups.Tower`, on four subgroups of
+`A₅` given by generators (`Groups.Subgroups.Examples.Basic`).  Each check is a
+named definition proved by `refl`, or by the tower law, whose instance Agda
+reduces to numbers, so that `--profile=definitions` reports its time.
 
 <!--
 ```agda
@@ -47,12 +46,12 @@ open import Groups.Subgroups.Tower      using  ( module Tower )
 
 #### The indices of four subgroups of A₅
 
-A₅'s Sylow 5-subgroup ⟨s⟩, Sylow 3-subgroup ⟨t⟩, Sylow 2-subgroup V
-and the point stabilizer A₄ (`Groups.Subgroups.Examples.Basic`), of
-orders 5, 3, 4 and 12, have indices 12, 20, 15 and 5, by each form.  In
-A₄, V has index 3 and ⟨t⟩ index 4, and the tower law for V ⊆ A₄ says
-15 = 5 · 3; the inclusions V ⊆ A₄ and ⟨t⟩ ⊆ A₄ that |A₄ : V|, |A₄ : ⟨t⟩|
-and the tower law take are decided by the generators (`gen⊆?`).
+`A₅`'s Sylow 5-subgroup `⟨s⟩`, Sylow 3-subgroup `⟨t⟩`, Sylow 2-subgroup `V` and
+the point stabilizer `A₄` (`Groups.Subgroups.Examples.Basic`), of orders 5, 3, 4
+and 12, have indices 12, 20, 15 and 5, by each form.  In `A₄`, `V` has index 3
+and `⟨t⟩` index 4, and the tower law for `V ⊆ A₄` says `15 = 5 · 3`; the
+inclusions `V ⊆ A₄` and `⟨t⟩ ⊆ A₄` that `|A₄ : V|`, `|A₄ : ⟨t⟩|` and the tower
+law take are decided by the generators (`gen⊆?`).
 
 ```agda
 module A₅-indices where

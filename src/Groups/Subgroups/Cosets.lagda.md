@@ -10,46 +10,44 @@ author: "the agda-groups development team"
 
 This is the `Groups.Subgroups.Cosets` module of the agda-groups library.
 
-For a subgroup H of a finite group G and an element g, the **left coset**
-g H is the set of the products g h, h in H, and the **right coset** H g
-the set of the h g.  Aschbacher (§ 1) works with right cosets; the Agda
-Universal Algebra Library's `Coset` works with left ones: x and y lie in
-one left coset when x⁻¹ y ∈ H.  This module gives both, as follows:
+For a subgroup `H` of a finite group `G` and an element `g`, the **left coset**
+`g H` is the set of the products `g h`, `h` in `H`, and the **right coset**
+`H g` the set of the `h g`.  Aschbacher (§ 1) works with right cosets; the Agda
+Universal Algebra Library's `Coset` works with left ones: `x` and `y` lie in one
+left coset when `x⁻¹ y ∈ H`.  This module gives both, as follows:
 
-+  **The cosets**.  The left coset g H is decided as the set of the x with
-   g⁻¹ x in H, the class of g under agda-algebras' coset relation, and the
-   theorem `leftCosetᵈ-≐` says that it has the elements of the textbook's
-   g H.  The map h ↦ g h is a bijection of H with g H, so every left
-   coset has |H| elements.  The same for H g, decided as the set of the y
-   with g y⁻¹ in H (agda-algebras' `SubgroupRel`, the relation of a
-   normal subgroup's congruence, which is an equivalence for every
-   subgroup), with the bijection h ↦ h g.
++  **The cosets**.  The left coset `g H` is decided as the set of the `x` with
+   `g⁻¹ x` in `H`, the class of `g` under agda-algebras' coset relation, and the
+   theorem `leftCosetᵈ-≐` says that it has the elements of the textbook's `g H`.
+   The map `h ↦ g h` is a bijection of `H` with `g H`, so every left coset has
+   `|H|` elements.  The same for `H g`, decided as the set of the `y` with
+   `g y⁻¹` in `H` (agda-algebras' `SubgroupRel`, the relation of a normal
+   subgroup's congruence, which is an equivalence for every subgroup), with the
+   bijection `h ↦ h g`.
 +  **The coset spaces**.  The left cosets form agda-algebras' coset space
-   `cosetSetoid`, G's carrier under the coset relation, and the right
-   cosets the space of G's carrier under the right relation.  Each is a
-   finite setoid, enumerated by the *first members* of its classes, the
-   least index of G's enumeration in each (`Groups.Finite.Sum`'s
-   `Partition`), so that no representative is chosen by a choice
-   principle.  The map x ↦ x⁻¹ carries g H to H g⁻¹, a bijection of the
-   two spaces.
-+  **The index** |G : H|, in three forms, the textbook's first (ADR 0001,
-   § 5): the number of left cosets, the size of the finite setoid G/H
-   (`index`); the size of agda-algebras' coset space with the
-   enumeration that library derives from its finiteness witness
-   (`indexᶜ`); and |G|/|H|, Gorenstein's definition (`index/`).  The
-   number of right cosets, Aschbacher's |G : H| (`indexʳ`), is the number
-   of left cosets, by the bijection of the spaces.
-+  **Lagrange's theorem** (Aschbacher (1.5); Gorenstein 1.2.1; Isaacs
-   X.8; Kurzweil and Stellmacher 1.1.7; Rotman 2.11): |G| = |G : H| |H|,
-   so |H| and |G : H| divide |G|.  It is the partition lemma of
-   `Groups.Finite.Sum`, `size≡#classes*k`, applied to the left cosets,
-   each of size |H|, and again to the right cosets, Aschbacher's form.
-   So the index |G|/|H| is the number of cosets.
-+  **Indices force inclusions**: a subgroup of index 1 is G, and a
-   subgroup K of H with |G : K| = |G : H| contains H; and subgroups with
-   the same elements have the same index.  (The form with
-   orders, that K ⊆ H and |K| = |H| give H ⊆ K, is
-   `Groups.Subgroups.Basic`'s `H⊆K∧∣H∣≡∣K∣⇒H≐K`.)
+   `cosetSetoid`, `G`'s carrier under the coset relation, and the right cosets
+   the space of `G`'s carrier under the right relation.  Each is a finite
+   setoid, enumerated by the *first members* of its classes, the least index of
+   `G`'s enumeration in each (`Groups.Finite.Sum`'s `Partition`), so that no
+   representative is chosen by a choice principle.  The map `x ↦ x⁻¹` carries
+   `g H` to `H g⁻¹`, a bijection of the two spaces.
++  **The index** `|G : H|`, in three forms, the textbook's first (ADR 0001,
+   § 5): the number of left cosets, the size of the finite setoid `G/H`
+   (`index`); the size of agda-algebras' coset space with the enumeration that
+   library derives from its finiteness witness (`indexᶜ`); and `|G|/|H|`,
+   Gorenstein's definition (`index/`).  The number of right cosets, Aschbacher's
+   `|G : H|` (`indexʳ`), is the number of left cosets, by the bijection of the
+   spaces.
++  **Lagrange's theorem** (Aschbacher (1.5); Gorenstein 1.2.1; Isaacs X.8;
+   Kurzweil and Stellmacher 1.1.7; Rotman 2.11): `|G| = |G : H| |H|`, so `|H|`
+   and `|G : H|` divide `|G|`.  It is the partition lemma of
+   `Groups.Finite.Sum`, `size≡#classes*k`, applied to the left cosets, each of
+   size `|H|`, and again to the right cosets, Aschbacher's form.  So the index
+   `|G|/|H|` is the number of cosets.
++  **Indices force inclusions**: a subgroup of index 1 is `G`, and a subgroup
+   `K` of `H` with `|G : K| = |G : H|` contains `H`; and subgroups with the same
+   elements have the same index.  (The form with orders, that `K ⊆ H` and
+   `|K| = |H|` give `H ⊆ K`, is `Groups.Subgroups.Basic`'s `H⊆K∧∣H∣≡∣K∣⇒H≐K`.)
 
 <!--
 ```agda
@@ -108,8 +106,8 @@ open FiniteSetoid using ( size ; idx )
 ```
 -->
 
-Everything below is about one finite group 𝔾, the parameter of the
-module `Cosets`, and, in each part, one decidable subgroup H of it.
+Everything below is about one finite group `𝔾`, the parameter of the module
+`Cosets`, and, in each part, one decidable subgroup `H` of it.
 
 <!--
 ```agda
@@ -154,12 +152,11 @@ module Cosets (𝔾 : FiniteGroup α ρ) where
 
 #### Left cosets
 
-x and y lie in one left coset when x⁻¹ y ∈ H, agda-algebras' relation
-`_∼_`, decided by H's decider; the left cosets are its classes, and the
-module `L` holds `Partition`'s theorems about them.  The left coset of g,
-decided, is the class of g, the set of the x with g⁻¹ x in H; the
-textbook's g H is the set of the products g h, h in H; they have the
-same elements.
+`x` and `y` lie in one left coset when `x⁻¹ y ∈ H`, agda-algebras' relation
+`_∼_`, decided by `H`'s decider; the left cosets are its classes, and the module
+`L` holds `Partition`'s theorems about them.  The left coset of `g`, decided, is
+the class of `g`, the set of the `x` with `g⁻¹ x` in `H`; the textbook's `g H`
+is the set of the products `g h`, `h` in `H`; they have the same elements.
 
 ```agda
     private
@@ -182,9 +179,8 @@ same elements.
                      h∈H)
 ```
 
-The map h ↦ g h is a bijection of H with g H, with inverse x ↦ g⁻¹ x;
-so g H has the order of H (Isaacs X.8(c), which states it for right
-cosets).
+The map `h ↦ g h` is a bijection of `H` with `g H`, with inverse `x ↦ g⁻¹ x`; so
+`g H` has the order of `H` (Isaacs X.8(c), which states it for right cosets).
 
 ```agda
     -- h ↦ g h, a bijection of H with g H.
@@ -210,10 +206,9 @@ cosets).
 
 #### The coset space and the index
 
-The coset space G/H is agda-algebras' `cosetSetoid`, G's carrier under
-`_∼_`.  It is a finite setoid enumerated by the first members of the
-left cosets, and the **index** |G : H| is its size, the number of left
-cosets.
+The coset space `G/H` is agda-algebras' `cosetSetoid`, `G`'s carrier under
+`_∼_`.  It is a finite setoid enumerated by the first members of the left
+cosets, and the **index** `|G : H|` is its size, the number of left cosets.
 
 ```agda
     -- The coset space G/H, enumerated by the first members of the cosets.
@@ -225,14 +220,14 @@ cosets.
     index = size cosets
 ```
 
-The second computation is agda-algebras' own: its coset space is an
-algebra (`cosetAlgebra`, G acting by left multiplication) on
-`cosetSetoid`, finite with G's enumeration and the decided coset relation
+The second computation is agda-algebras' own: its coset space is an algebra
+(`cosetAlgebra`, `G` acting by left multiplication) on `cosetSetoid`, finite
+with `G`'s enumeration and the decided coset relation
 (`cosetAlgebra-FiniteAlgebra`), and that library's deduplication
-(`irredundantEnumeration`) makes it a finite setoid.  Two finite
-structures on one setoid have one size, so the two counts agree.  The
-deduplicated enumeration is slow to look up in (ADR 0001, § 1); its size
-alone is cheap, and is all that `indexᶜ` evaluates.
+(`irredundantEnumeration`) makes it a finite setoid.  Two finite structures on
+one setoid have one size, so the two counts agree.  The deduplicated enumeration
+is slow to look up in (ADR 0001, § 1); its size alone is cheap, and is all that
+`indexᶜ` evaluates.
 
 ```agda
     -- agda-algebras' coset space, finite by deduplication.
@@ -252,13 +247,13 @@ alone is cheap, and is all that `indexᶜ` evaluates.
 
 #### Right cosets
 
-x and y lie in one right coset when x y⁻¹ ∈ H, agda-algebras'
-`SubgroupRel`, decided by H's decider; the right cosets are its classes,
-held by the module `R`.  The right coset of g, decided, is the class of
-g, the set of the y with g y⁻¹ in H; the textbook's H g is the set of
-the h g, h in H; they have the same elements, and h ↦ h g is a bijection
-of H with H g (Aschbacher, § 1: "the map h ↦ hx is a bijection of H with
-Hx").
+`x` and `y` lie in one right coset when `x y⁻¹ ∈ H`, agda-algebras'
+`SubgroupRel`, decided by `H`'s decider; the right cosets are its classes, held
+by the module `R`.  The right coset of `g`, decided, is the class of `g`, the
+set of the `y` with `g y⁻¹` in `H`; the textbook's `H g` is the set of the
+`h g`, `h` in `H`; they have the same elements, and `h ↦ h g` is a bijection of
+`H` with `H g` (Aschbacher, § 1: "the map `h ↦ hx` is a bijection of `H` with
+`Hx`").
 
 ```agda
     -- The right coset relation, as an equivalence.
@@ -306,12 +301,12 @@ Hx").
       sym (inverse⇒≡ (finiteˢ (subset H)) (finiteˢ (rightCosetᵈ g)) (H↔Hg g))
 ```
 
-The right coset space is G's carrier under the right relation, a finite
-setoid enumerated by first members, and the number of right cosets is
-its size.  Inversion carries the left coset g H to the right coset H g⁻¹
-and back (Isaacs, after X.9), so it is a bijection of the two spaces, and
-the two numbers of cosets are equal: Aschbacher's |G : H|, the number of
-right cosets, is the index.
+The right coset space is `G`'s carrier under the right relation, a finite setoid
+enumerated by first members, and the number of right cosets is its size.
+Inversion carries the left coset `g H` to the right coset `H g⁻¹` and back
+(Isaacs, after X.9), so it is a bijection of the two spaces, and the two numbers
+of cosets are equal: Aschbacher's `|G : H|`, the number of right cosets, is the
+index.
 
 ```agda
     -- The right coset space.
@@ -347,10 +342,10 @@ right cosets, is the index.
 
 #### Lagrange's theorem
 
-The left cosets partition G, each with |H| elements, so |G| is |H| times
-their number: `Partition`'s `size≡#classes*k`, with every class of size
-|H|.  The same lemma over the right cosets gives Aschbacher's form, with
-|G : H| the number of right cosets.
+The left cosets partition `G`, each with `|H|` elements, so `|G|` is `|H|` times
+their number: `Partition`'s `size≡#classes*k`, with every class of size `|H|`.
+The same lemma over the right cosets gives Aschbacher's form, with `|G : H|` the
+number of right cosets.
 
 ```agda
     -- Lagrange's theorem (Aschbacher (1.5)): |G| = |G : H| |H|.
@@ -366,8 +361,8 @@ their number: `Partition`'s `size≡#classes*k`, with every class of size
     order≡∣H∣*index = trans lagrange (*-comm index ∣ H ∣)
 ```
 
-So |H| and |G : H| divide |G| (Aschbacher (1.5); Kurzweil and
-Stellmacher 1.1.7).
+So `|H|` and `|G : H|` divide `|G|` (Aschbacher (1.5); Kurzweil and Stellmacher
+1.1.7).
 
 ```agda
     -- The order of H divides the order of G ...
@@ -379,9 +374,9 @@ Stellmacher 1.1.7).
     index∣∣G∣ = divides ∣ H ∣ (trans lagrange (*-comm index ∣ H ∣))
 ```
 
-H holds 1, so |H| is not 0, and |G|/|H| is defined: it is Gorenstein's
-index (Gorenstein 1.2.1: "Thus |G|/|H| is an integer, which we designate
-|G : H| and call the index of H in G"), and by Lagrange's theorem it is
+`H` holds 1, so `|H|` is not 0, and `|G|/|H|` is defined: it is Gorenstein's
+index (Gorenstein 1.2.1: "Thus `|G|/|H|` is an integer, which we designate
+`|G : H|` and call the index of `H` in `G`"), and by Lagrange's theorem it is
 the number of cosets (Isaacs X.8(d)).
 
 ```agda
@@ -402,7 +397,7 @@ the number of cosets (Isaacs X.8(d)).
 
 #### Indices force inclusions
 
-A subgroup of index 1 has the order of G, so it is G.
+A subgroup of index 1 has the order of `G`, so it is `G`.
 
 ```agda
     -- A subgroup of index 1 is the whole group.
@@ -413,12 +408,12 @@ A subgroup of index 1 has the order of G, so it is G.
                                                (*-identityˡ ∣ H ∣))))
 ```
 
-A subgroup K of H with the index of H has the order of H, by Lagrange's
-theorem in G, cancelling the index, which is positive since the coset
-space holds the coset of 1; so K contains H, by the form with orders.
-Conversely, subgroups with the same elements have the same index, since
-their coset spaces are the classes of equivalent relations, and the
-identity is a bijection of the two.
+A subgroup `K` of `H` with the index of `H` has the order of `H`, by Lagrange's
+theorem in `G`, cancelling the index, which is positive since the coset space
+holds the coset of 1; so `K` contains `H`, by the form with orders.  Conversely,
+subgroups with the same elements have the same index, since their coset spaces
+are the classes of equivalent relations, and the identity is a bijection of the
+two.
 
 ```agda
   module _ (K : DecSubgroup 𝒢 ℓ) (H : DecSubgroup 𝒢 ℓ′) where

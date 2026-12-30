@@ -10,34 +10,32 @@ author: "the agda-groups development team"
 
 This is the `Groups.Subgroups.Basic` module of the agda-groups library.
 
-A **subgroup** of a finite group G is the Agda Universal Algebra
-Library's decidable subgroup, `DecSubgroup`: a predicate on the carrier,
-a proof that it is a subgroup (it respects `≈` and is closed under the
-operations), and a decision procedure for membership, its *decider*
-(ADR 0001, § 2).  Two subgroups are equal when they have the same
-elements, `H ≐ K`, the pair of inclusions H ⊆ K and K ⊆ H; never `≡`,
-since two subgroups with the same elements are not propositionally equal
-under `--without-K --safe` (ADR 0001, § 3).
+A **subgroup** of a finite group `G` is the Agda Universal Algebra Library's
+decidable subgroup, `DecSubgroup`: a predicate on the carrier, a proof that it
+is a subgroup (it respects `≈` and is closed under the operations), and a
+decision procedure for membership, its *decider* (ADR 0001, § 2).  Two subgroups
+are equal when they have the same elements, `H ≐ K`, the pair of inclusions
+`H ⊆ K` and `K ⊆ H`; never `≡`, since two subgroups with the same elements are
+not propositionally equal under `--without-K --safe` (ADR 0001, § 3).
 
-Over a finite group a decidable subgroup is a decidable subset of the
-carrier (`Groups.Finite.Subset`), so its **order** |H| is the size of
-that subset, the number of enumerated elements its decider accepts, and
-inclusion and `≐` are decided at the enumerated elements, with a witness
-when an inclusion fails.  The module then gives the subgroups that later
-modules build, each with its decider: the trivial subgroup, of order 1,
-and the whole group, of order |G|; intersections; conjugates and
-normalizers; the decider remembered as a table (`memo`); and the
-subgroups that the Agda Universal Algebra Library defines, decided over
-a finite group: the centralizer of a decidable subset, the normal
-closure of an element, and the set YZ of products of two decidable
-subsets, with the set HK of products of two subgroups its case.
+Over a finite group a decidable subgroup is a decidable subset of the carrier
+(`Groups.Finite.Subset`), so its **order** `|H|` is the size of that subset, the
+number of enumerated elements its decider accepts, and inclusion and `≐` are
+decided at the enumerated elements, with a witness when an inclusion fails.  The
+module then gives the subgroups that later modules build, each with its decider:
+the trivial subgroup, of order 1, and the whole group, of order `|G|`;
+intersections; conjugates and normalizers; the decider remembered as a table
+(`memo`); and the subgroups that the Agda Universal Algebra Library defines,
+decided over a finite group: the centralizer of a decidable subset, the normal
+closure of an element, and the set `YZ` of products of two decidable subsets,
+with the set `HK` of products of two subgroups its case.
 
-Where a notion has a textbook definition and a computed one, both are
-given, the textbook's first, with the theorem that they agree (ADR 0001,
-§ 5): the conjugate g H g⁻¹ is the set of the g h g⁻¹ for h in H, and is
-decided as the set of the x with g⁻¹ x g in H; the normalizer is the set
-of the g with g H g⁻¹ = H, and is decided as the set of the g for which
-conjugation by g and by g⁻¹ maps H into H.
+Where a notion has a textbook definition and a computed one, both are given, the
+textbook's first, with the theorem that they agree (ADR 0001, § 5): the
+conjugate `g H g⁻¹` is the set of the `g h g⁻¹` for `h` in `H`, and is decided
+as the set of the `x` with `g⁻¹ x g` in `H`; the normalizer is the set of the
+`g` with `g H g⁻¹ = H`, and is decided as the set of the `g` for which
+conjugation by `g` and by `g⁻¹` maps `H` into `H`.
 
 <!--
 ```agda
@@ -90,8 +88,8 @@ private variable α ρ : Level
 ```
 -->
 
-Everything below is about one finite group 𝔾, the parameter of the
-module `Subgroups`; a later module opens `Subgroups 𝔾`.
+Everything below is about one finite group `𝔾`, the parameter of the module
+`Subgroups`; a later module opens `Subgroups 𝔾`.
 
 <!--
 ```agda
@@ -126,10 +124,10 @@ module Subgroups (𝔾 : FiniteGroup α ρ) where
 
 #### The parts of a subgroup, and its order
 
-A decidable subgroup H is a triple: its predicate `set H`, the proof
-`isSubgroup H`, and its decider, `x ∈? H`.  Its subset is the decidable
-subset of the carrier with the same predicate, and its order `∣ H ∣` is
-that subset's size.
+A decidable subgroup `H` is a triple: its predicate `set H`, the proof
+`isSubgroup H`, and its decider, `x ∈? H`.  Its subset is the decidable subset
+of the carrier with the same predicate, and its order `∣ H ∣` is that subset's
+size.
 
 ```agda
   -- The predicate of a subgroup ...
@@ -184,13 +182,13 @@ same order is equal to it.
 
 #### Inclusion and equality, decided
 
-Inclusion is decided at the enumerated elements and carried to every
-element by the respect of `≈`; equality, `≐`, is decided as two
-inclusions; and a failed inclusion has a witness, an element of H outside
-K, found by a search of the enumeration.  So the decidable subgroups of a
-finite group form a discrete setoid under `≐`.  (The Agda Universal
-Algebra Library's `Classify.sub⊆-dec` and `sub⊈-witness` decide the same
-for two subgroups at one level; these take any two levels.)
+Inclusion is decided at the enumerated elements and carried to every element by
+the respect of `≈`; equality, `≐`, is decided as two inclusions; and a failed
+inclusion has a witness, an element of `H` outside `K`, found by a search of the
+enumeration.  So the decidable subgroups of a finite group form a discrete
+setoid under `≐`.  (The Agda Universal Algebra Library's `Classify.sub⊆-dec` and
+`sub⊈-witness` decide the same for two subgroups at one level; these take any
+two levels.)
 
 ```agda
   infix 4 _⊆?_ _≐?_
@@ -236,12 +234,12 @@ subgroup carried to a higher level is the same subgroup.
 
 #### The trivial subgroup and the whole group
 
-The trivial subgroup {1} and the whole group are the Agda Universal
-Algebra Library's `trivialSubgroup` and `fullSubgroup`, each with a
-decider: membership in {1} is decided by the enumeration's equality, and
-every element is in the whole group.  Their orders are 1 and |G|: the
-trivial subgroup holds 1, and any two of its elements are equal, so its
-members map one-to-one into a set with one element.
+The trivial subgroup `{1}` and the whole group are the Agda Universal Algebra
+Library's `trivialSubgroup` and `fullSubgroup`, each with a decider: membership
+in `{1}` is decided by the enumeration's equality, and every element is in the
+whole group.  Their orders are 1 and `|G|`: the trivial subgroup holds 1, and
+any two of its elements are equal, so its members map one-to-one into a set with
+one element.
 
 ```agda
   -- The trivial subgroup {1}.
@@ -289,14 +287,14 @@ deciders.
 
 #### Conjugates
 
-Write x ^ g for g x g⁻¹, the Agda Universal Algebra Library's
-conjugation.  The *preimage* of H under conjugation by g, the set of the
-x with g x g⁻¹ in H, is a subgroup for every H, since conjugation by g is
-an endomorphism of the group, and its decider asks H's at g x g⁻¹.  The
-conjugate g H g⁻¹ is the preimage under conjugation by g⁻¹, the x with
-g⁻¹ x g in H.  The textbook's conjugate is the set of the h ^ g for h in
-H, that library's `[ H ]^ g`; the theorem `conjugateᵈ-≐` says that the
-two have the same elements.
+Write `x ^ g` for `g x g⁻¹`, the Agda Universal Algebra Library's conjugation.
+The *preimage* of `H` under conjugation by `g`, the set of the `x` with
+`g x g⁻¹` in `H`, is a subgroup for every `H`, since conjugation by `g` is an
+endomorphism of the group, and its decider asks `H`'s at `g x g⁻¹`.  The
+conjugate `g H g⁻¹` is the preimage under conjugation by `g⁻¹`, the `x` with
+`g⁻¹ x g` in `H`.  The textbook's conjugate is the set of the `h ^ g` for `h` in
+`H`, that library's `[ H ]^ g`; the theorem `conjugateᵈ-≐` says that the two
+have the same elements.
 
 ```agda
   -- The preimage of H under conjugation by g:
@@ -337,13 +335,12 @@ two have the same elements.
 
 #### Normalizers
 
-g *normalizes* H when conjugation by g and by g⁻¹ maps H into H, that
-is, g H g⁻¹ ⊆ H and g⁻¹ H g ⊆ H.  For every H this is a subgroup, by one
-proof, and its textbook decider tests every enumerated element of H.  The
-textbook's normalizer N_G(H) is the set of the g with g H g⁻¹ = H
-(Aschbacher, § 1, defines it by g⁻¹ H g = H, the same condition); the
-theorem `Normalizes⇔` says that the two predicates agree, for every
-group.
+`g` *normalizes* `H` when conjugation by `g` and by `g⁻¹` maps `H` into `H`,
+that is, `g H g⁻¹ ⊆ H` and `g⁻¹ H g ⊆ H`.  For every `H` this is a subgroup, by
+one proof, and its textbook decider tests every enumerated element of `H`.  The
+textbook's normalizer `N_G(H)` is the set of the `g` with `g H g⁻¹ = H`
+(Aschbacher, § 1, defines it by `g⁻¹ H g = H`, the same condition); the theorem
+`Normalizes⇔` says that the two predicates agree, for every group.
 
 ```agda
   -- g normalizes H: conjugation by g and by g⁻¹ maps H into H.
@@ -404,15 +401,15 @@ group.
 #### A decider remembered as a table
 
 A decider is a function, and Agda does not remember what a function has
-answered, so a computation that asks one decider about every element many
-times asks it again each time.  `memo H` is H with its decider remembered
-as its table over the enumeration (`Groups.Finite.Subset`'s `fromTable`),
-the same subgroup up to `≐`.  The table reaches the decider as an
-argument, so that one evaluation computes each of its entries once.  On
-A₅, the order of N(N(P)) for a Sylow 5-subgroup P, whose decider asks
-N(P)'s about each element of N(P) for each element of the group, took
-2,332 ms with N(P)'s textbook decider asked afresh and 148 ms with it
-remembered (2026-11-27, by `--profile=definitions`).
+answered, so a computation that asks one decider about every element many times
+asks it again each time.  `memo H` is `H` with its decider remembered as its
+table over the enumeration (`Groups.Finite.Subset`'s `fromTable`), the same
+subgroup up to `≐`.  The table reaches the decider as an argument, so that one
+evaluation computes each of its entries once.  On `A₅`, the order of `N(N(P))`
+for a Sylow 5-subgroup `P`, whose decider asks `N(P)`'s about each element of
+`N(P)` for each element of the group, took 2,332 ms with `N(P)`'s textbook
+decider asked afresh and 148 ms with it remembered (2026-11-27, by
+`--profile=definitions`).
 
 ```agda
   private
@@ -432,11 +429,11 @@ remembered (2026-11-27, by `--profile=definitions`).
 
 #### Centralizers, normal closures and products
 
-The Agda Universal Algebra Library defines the centralizer C[ S ] of a
-predicate S, the g with g x = x g for every x in S (Aschbacher's C_G(S),
-§ 1), and proves it a subgroup (`Centralizer`).  Over a finite group,
-when S is a decidable subset (so it respects `≈`), the centralizer is
-decided by testing every enumerated element of S.
+The Agda Universal Algebra Library defines the centralizer `C[ S ]` of a
+predicate `S`, the `g` with `g x = x g` for every `x` in `S` (Aschbacher's
+`C_G(S)`, § 1), and proves it a subgroup (`Centralizer`).  Over a finite group,
+when `S` is a decidable subset (so it respects `≈`), the centralizer is decided
+by testing every enumerated element of `S`.
 
 ```agda
   -- The centralizer of a decidable subset S.
@@ -450,12 +447,11 @@ decided by testing every enumerated element of S.
               (≈trans (c (DecSubset.respects S (≈sym x≈y) y∈S)) (∙-cong x≈y ≈refl))
 ```
 
-The normal closure of an element y, the least normal subgroup that holds
-y, is that library's `NormalClosureᵈ`: the identity class of the
-congruence generated by the pair (y, 1), with a decider computed over the
-library's finiteness witness, which `toFiniteAlgebra` supplies.  Its
-decider is sealed there (`abstract`), so a check by evaluation does not
-run it.
+The normal closure of an element `y`, the least normal subgroup that holds `y`,
+is that library's `NormalClosureᵈ`: the identity class of the congruence
+generated by the pair `(y, 1)`, with a decider computed over the library's
+finiteness witness, which `toFiniteAlgebra` supplies.  Its decider is sealed
+there (`abstract`), so a check by evaluation does not run it.
 
 ```agda
   open NormalClosureᵈ 𝒢 toFiniteAlgebra using ( ⟪_⟫ ; ⟪⟫-dec ; ⟪⟫-mem ; ⟪⟫-least )
@@ -481,13 +477,13 @@ run it.
   normalClosure-least y N nrm = ⟪⟫-least y (set N , isSubgroup N , nrm)
 ```
 
-The set YZ of the products y z, y in Y and z in Z, of two decidable
-subsets of the group is that library's complex product `set Y ∙ᶜ set Z`.
-It is a decidable subset: x is in YZ exactly when some y in Y has y⁻¹ x
-in Z, which a search of the enumeration decides.  The set HK of the
-products h k of two subgroups is its case for their subsets.  HK is a
-subgroup only when H and K permute (`Groups.Subgroups.Products`), so it
-is given as a subset.
+The set `YZ` of the products `y z`, `y` in `Y` and `z` in `Z`, of two decidable
+subsets of the group is that library's complex product `set Y ∙ᶜ set Z`.  It is
+a decidable subset: `x` is in `YZ` exactly when some `y` in `Y` has `y⁻¹ x` in
+`Z`, which a search of the enumeration decides.  The set `HK` of the products
+`h k` of two subgroups is its case for their subsets.  `HK` is a subgroup only
+when `H` and `K` permute (`Groups.Subgroups.Products`), so it is given as a
+subset.
 
 ```agda
   infixl 7 _∙ˢ_ _∙ᵈ_

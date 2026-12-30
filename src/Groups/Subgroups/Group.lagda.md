@@ -10,20 +10,19 @@ author: "the agda-groups development team"
 
 This is the `Groups.Subgroups.Group` module of the agda-groups library.
 
-A subgroup H of a finite group G is a finite group in its own right (ADR
-0001, § 6), so that a theorem about finite groups applies to a subgroup:
-a Sylow subgroup of a subgroup, or a p-subgroup as a p-group.  Its
-carrier is the set of the members of H, each with its proof of
-membership, compared as elements of G; its operations and its equations
-are G's, closed by the closure of H (the Agda Universal Algebra Library's
-`setoidEqsToGroup`).  Its enumeration lists the indices of G whose
-elements H's decider accepts, in increasing order, and its index map
-reads an element's rank among them off H's table, walking G's index set
-once and normalizing no proof (`Groups.Finite.Subset`'s `finite`).  So
-the order of H as a finite group is |H|, by definition.
+A subgroup `H` of a finite group `G` is a finite group in its own right (ADR
+0001, § 6), so that a theorem about finite groups applies to a subgroup: a Sylow
+subgroup of a subgroup, or a p-subgroup as a p-group.  Its carrier is the set of
+the members of `H`, each with its proof of membership, compared as elements of
+`G`; its operations and its equations are `G`'s, closed by the closure of `H`
+(the Agda Universal Algebra Library's `setoidEqsToGroup`).  Its enumeration
+lists the indices of `G` whose elements `H`'s decider accepts, in increasing
+order, and its index map reads an element's rank among them off `H`'s table,
+walking `G`'s index set once and normalizing no proof (`Groups.Finite.Subset`'s
+`finite`).  So the order of `H` as a finite group is `|H|`, by definition.
 
-A subgroup of G restricts to a subgroup of H, and a subgroup of H, as a
-group, is a subgroup of G (its *image*) of the same order.
+A subgroup of `G` restricts to a subgroup of `H`, and a subgroup of `H`, as a
+group, is a subgroup of `G` (its *image*) of the same order.
 
 <!--
 ```agda
@@ -54,8 +53,8 @@ private variable α ρ : Level
 ```
 -->
 
-Everything below is about one finite group 𝔾, the parameter of the
-module `AsGroup`, and one decidable subgroup H of it.
+Everything below is about one finite group `𝔾`, the parameter of the module
+`AsGroup`, and one decidable subgroup `H` of it.
 
 <!--
 ```agda
@@ -107,10 +106,10 @@ module AsGroup (𝔾 : FiniteGroup α ρ) where
 
 #### Subgroups of the subgroup
 
-A subgroup K of G restricts to the subgroup of H of the members of H
-that lie in K, decided by K's decider.  A subgroup K of H, as a group, is
-a subgroup of G, its image: the x in H with x, as a member of H, in K.
-Their members correspond one to one, so the image has the order of K.
+A subgroup `K` of `G` restricts to the subgroup of `H` of the members of `H`
+that lie in `K`, decided by `K`'s decider.  A subgroup `K` of `H`, as a group,
+is a subgroup of `G`, its image: the `x` in `H` with `x`, as a member of `H`, in
+`K`.  Their members correspond one to one, so the image has the order of `K`.
 
 ```agda
     -- A subgroup of G, restricted to H.

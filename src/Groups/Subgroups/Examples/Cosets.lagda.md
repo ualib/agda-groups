@@ -11,15 +11,14 @@ author: "the agda-groups development team"
 This is the `Groups.Subgroups.Examples.Cosets` module of the agda-groups
 library.
 
-It evaluates the cosets and indices of `Groups.Subgroups.Cosets` and the
-index in a subgroup of `Groups.Subgroups.Tower` on S₃
-(`Groups.Examples.Small.Symmetric3`), and applies each of their theorems
-to a subgroup of S₃; `Groups.Subgroups.Examples.Indices` evaluates the
-indices of four subgroups of A₅.  Each check is a named definition proved by
-`refl` (or by a theorem whose instance Agda reduces to numbers), so that
-`--profile=definitions` reports its time.  A membership or an inclusion
-that a theorem needs is supplied by its decider, through agda-stdlib's
-`toWitness`.
+It evaluates the cosets and indices of `Groups.Subgroups.Cosets` and the index
+in a subgroup of `Groups.Subgroups.Tower` on `S₃`
+(`Groups.Examples.Small.Symmetric3`), and applies each of their theorems to a
+subgroup of `S₃`; `Groups.Subgroups.Examples.Indices` evaluates the indices of
+four subgroups of `A₅`.  Each check is a named definition proved by `refl` (or
+by a theorem whose instance Agda reduces to numbers), so that
+`--profile=definitions` reports its time.  A membership or an inclusion that a
+theorem needs is supplied by its decider, through agda-stdlib's `toWitness`.
 
 <!--
 ```agda
@@ -63,12 +62,12 @@ open FiniteSetoid using ( enum )
 
 #### The indices of the subgroups of S₃
 
-In S₃, encoded as e, r, r², s, rs, r²s on 0 to 5, the subgroups are 1,
-the three of order 2, ⟨s⟩, ⟨rs⟩ and ⟨r²s⟩, A₃ = ⟨r⟩ and S₃.  Their
-indices are 6, 3, 3, 3, 2 and 1, by each form: the number of left cosets
-counted by their first members, the size of agda-algebras' coset space,
-the number of right cosets, and |G|/|H|.  The first is the acceptance
-check of the issue: a subgroup of order 2 has index 3.
+In `S₃`, encoded as `e`, `r`, `r²`, `s`, `rs`, `r²s` on 0 to 5, the subgroups
+are 1, the three of order 2, `⟨s⟩`, `⟨rs⟩` and `⟨r²s⟩`, `A₃ = ⟨r⟩` and `S₃`.
+Their indices are 6, 3, 3, 3, 2 and 1, by each form: the number of left cosets
+counted by their first members, the size of agda-algebras' coset space, the
+number of right cosets, and `|G|/|H|`.  The first is the acceptance check of the
+issue: a subgroup of order 2 has index 3.
 
 ```agda
 module S₃-cosets where
@@ -126,12 +125,11 @@ module S₃-cosets where
 
 #### Cosets in S₃
 
-The left cosets of ⟨s⟩ are {e, s}, {r, rs} and {r², r²s}, so their
-first members are e, r and r² (0, 1 and 2), in the coset space and in
-agda-algebras' deduplicated one alike; the right cosets are {e, s},
-{r, r²s} and {r², rs}.  So r⟨s⟩ holds rs and ⟨s⟩r does not, while ⟨s⟩r
-holds r²s; each coset has two elements; and inversion takes r⟨s⟩ to
-⟨s⟩r².
+The left cosets of `⟨s⟩` are `{e, s}`, `{r, rs}` and `{r², r²s}`, so their first
+members are `e`, `r` and `r²` (0, 1 and 2), in the coset space and in
+agda-algebras' deduplicated one alike; the right cosets are `{e, s}`, `{r, r²s}`
+and `{r², rs}`.  So `r⟨s⟩` holds `rs` and `⟨s⟩r` does not, while `⟨s⟩r` holds
+`r²s`; each coset has two elements; and inversion takes `r⟨s⟩` to `⟨s⟩r²`.
 
 ```agda
   -- The first members of the left cosets of ⟨s⟩, and of the right cosets.
@@ -157,10 +155,10 @@ holds r²s; each coset has two elements; and inversion takes r⟨s⟩ to
   inversion = refl
 ```
 
-The theorems about cosets, each applied to ⟨s⟩ and the element r: rs
-is r s, as the textbook's r⟨s⟩ says, and r²s is s r; the bijections
-send s to rs and to r²s; r and r²s lie in one right coset, since r
-(r²s)⁻¹ = s; and r is a point of the right coset space of ⟨s⟩.
+The theorems about cosets, each applied to `⟨s⟩` and the element `r`: `rs` is
+`r s`, as the textbook's `r⟨s⟩` says, and `r²s` is `s r`; the bijections send
+`s` to `rs` and to `r²s`; `r` and `r²s` lie in one right coset, since
+`r (r²s)⁻¹ = s`; and `r` is a point of the right coset space of `⟨s⟩`.
 
 ```agda
   -- s lies in ⟨s⟩, by its decider.
@@ -209,12 +207,11 @@ send s to rs and to r²s; r and r²s lie in one right coset, since r
 
 #### Lagrange's theorem in S₃
 
-Each statement about the index, applied, is a statement about numbers
-that Agda checks by reducing both sides: Lagrange's theorem for ⟨s⟩
-says 6 = 3 · 2, by left and by right cosets; |A₃| and |S₃ : A₃| divide
-6; the three forms of the index of ⟨s⟩ agree.  Two inclusions follow
-from indices: S₃, of index 1, holds rs; and ⟨s⟩ ⊆ N(⟨s⟩) with equal
-indices gives N(⟨s⟩) ⊆ ⟨s⟩.
+Each statement about the index, applied, is a statement about numbers that Agda
+checks by reducing both sides: Lagrange's theorem for `⟨s⟩` says `6 = 3 · 2`, by
+left and by right cosets; `|A₃|` and `|S₃ : A₃|` divide 6; the three forms of
+the index of `⟨s⟩` agree.  Two inclusions follow from indices: `S₃`, of index 1,
+holds `rs`; and `⟨s⟩ ⊆ N(⟨s⟩)` with equal indices gives `N(⟨s⟩) ⊆ ⟨s⟩`.
 
 ```agda
   -- Lagrange's theorem for ⟨s⟩: 6 = 3 · 2, by left and by right cosets.
@@ -256,11 +253,11 @@ indices gives N(⟨s⟩) ⊆ ⟨s⟩.
                (toWitness {a? = ⟨ 𝕊 ⟩ ⊆? normalizer ⟨ 𝕊 ⟩} tt) refl
 ```
 
-The tower law in S₃, for 1 ⊆ A₃: |S₃ : 1| = |S₃ : A₃| |A₃ : 1|, 6 = 2 · 3,
-with |A₃ : 1| = 3 counted in A₃ as a group; ⟨s⟩ does not lie in A₃,
-so |A₃ : ⟨s⟩| is not defined, and the index of A₃ ∩ ⟨s⟩ = 1 in A₃ is
-3; and A₃ remembered as a table lies in A₃ with index 1 there, so it
-contains A₃.
+The tower law in `S₃`, for `1 ⊆ A₃`: `|S₃ : 1| = |S₃ : A₃| |A₃ : 1|`,
+`6 = 2 · 3`, with `|A₃ : 1| = 3` counted in `A₃` as a group; `⟨s⟩` does not lie
+in `A₃`, so `|A₃ : ⟨s⟩|` is not defined, and the index of `A₃ ∩ ⟨s⟩ = 1` in `A₃`
+is 3; and `A₃` remembered as a table lies in `A₃` with index 1 there, so it
+contains `A₃`.
 
 ```agda
   -- 1 ⊆ A₃, by A₃'s decider.
