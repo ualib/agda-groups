@@ -10,23 +10,23 @@ author: "the agda-groups development team"
 
 This is the `Fields.PrimeField` module of the agda-groups library.
 
-For a prime p, the integers modulo p form a field (Rotman, Corollary
-VI.6(i): "If p is a prime, then ℤ_p = ℤ/(p) is a field"; Hungerford, p.
-116: "If p is prime, then ℤ_p is a field by Exercise I.1.7", whose
-Exercise I.1.7 reads "If p is prime, then the nonzero elements of ℤ_p
-form a group of order p − 1 under multiplication").  Here the field is
-`Fin p` with the operations of `Groups.Tables.Cyclic`: addition, negation
-and multiplication modulo `p`, whose laws, those of a commutative ring,
-are proved there modulo every `n ≥ 1`.  What is left for a prime `p` is
-that `0 ≠ 1` and that every nonzero element has an inverse.
+For a prime `p`, the integers modulo `p` form a field (Rotman, Corollary
+VI.6(i): "If `p` is a prime, then `ℤ_p = ℤ/(p)` is a field"; Hungerford, p. 116:
+"If `p` is prime, then `ℤ_p` is a field by Exercise I.1.7", whose Exercise I.1.7
+reads "If `p` is prime, then the nonzero elements of `ℤ_p` form a group of order
+`p − 1` under multiplication").  Here the field is `Fin p` with the operations
+of `Groups.Tables.Cyclic`: addition, negation and multiplication modulo `p`,
+whose laws, those of a commutative ring, are proved there modulo every `n ≥ 1`.
+What is left for a prime `p` is that `0 ≠ 1` and that every nonzero element has
+an inverse.
 
-The inverse of a is found by a search, the first x with x a = 1, and the
-search succeeds when a ≠ 0, which is where p is prime: the map x ↦ x a
-of `Fin p` to itself is one to one, since x a = y a gives p ∣ (x − y) a,
-and Euclid's lemma (agda-stdlib's `euclidsLemma`) gives p ∣ x − y or p ∣
-a, so x = y as both values are below p; and a one-to-one map of `Fin p`
-to itself is onto (`Groups.Finite.Setoid`'s `injective⇒onto-Fin`), so some
-x has x a = 1.
+The inverse of `a` is found by a search, the first `x` with `x a = 1`, and the
+search succeeds when `a ≠ 0`, which is where `p` is prime: the map `x ↦ x a` of
+`Fin p` to itself is one to one, since `x a = y a` gives `p ∣ (x − y) a`, and
+Euclid's lemma (agda-stdlib's `euclidsLemma`) gives `p ∣ x − y` or `p ∣ a`, so
+`x = y` as both values are below `p`; and a one-to-one map of `Fin p` to itself
+is onto (`Groups.Finite.Setoid`'s `injective⇒onto-Fin`), so some `x` has
+`x a = 1`.
 
 The field's multiplicative group, `FinField.units (primeField p pr)`, is the
 group of units `U(ℤ/p)`, on the nonzero elements of `Fin p`; it is the one the
@@ -105,7 +105,7 @@ module _ (p : ℕ) (pr : Prime p) where
   ... | ()
 ```
 
-A value below p that p divides is 0, so x ↦ x a is one to one for a ≠ 0,
+A value below `p` that `p` divides is 0, so `x ↦ x a` is one to one for `a ≠ 0`,
 by Euclid's lemma.
 
 ```agda
@@ -148,8 +148,8 @@ by Euclid's lemma.
   ... | inj₂ p∣a  = ⊥-elim (a≢0 (toℕ≡0⇒≡0ₘ a (∣⇒0 (toℕ<n a) p∣a)))
 ```
 
-The inverse is the first x with x a = 1, found by agda-stdlib's `any?`,
-and 0 where there is none, which happens only for a = 0.
+The inverse is the first `x` with `x a = 1`, found by agda-stdlib's `any?`, and
+0 where there is none, which happens only for `a = 0`.
 
 ```agda
   private

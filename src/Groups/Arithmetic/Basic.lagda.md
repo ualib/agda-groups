@@ -13,33 +13,32 @@ This is the `Groups.Arithmetic.Basic` module of the agda-groups library.
 It holds the arithmetic on which the other modules of `Groups.Arithmetic`
 build, all of it on agda-stdlib's natural numbers, as follows:
 
-+  **Prime divisors**.  A number n > 1 has a prime divisor, read off its
-   prime factorization (agda-stdlib's `factorise`); and a number n ≥ 1
-   that is not a power of a prime p has a prime divisor other than p, by
-   induction on n: if p divides n, then n = q p with q < n not a power
-   of p, and a prime divisor of q other than p, which q has by
-   induction, will do; if not, n > 1 and any prime divisor of n will do.
-+  **Powers less one**.  For natural numbers, aⁿ − 1 is `a ^ n ∸ 1`,
-   which is the integer aⁿ − 1 when a ≥ 1.  The identity
-   aᵐ⁺ᵏ − 1 = aᵏ (aᵐ − 1) + (aᵏ − 1) holds for every a, and from it
-   aᵐ − 1 divides aʲ − 1 when m divides j, and a number d that divides
-   aᵐ − 1 divides aᵐ⁺ᵏ − 1 exactly when it divides aᵏ − 1.
-+  **The order of a modulo m**: the least k ≥ 1 with m ∣ aᵏ − 1
-   (Huppert and Blackburn, *Finite Groups II*, IX.8.1, write f for the
-   order of a modulo a prime q).  The module defines the relation "a has
-   order n modulo m", `OrderModulo a n m`, rather than a function that
-   computes the order, and proves that m divides aʲ − 1 exactly when n
-   divides j, that the order is unique, and that a has an order modulo m
-   as soon as m divides some aʲ − 1 with j ≥ 1.  For a = 0 the
-   definition gives 0 the order 1 modulo every m, since m divides
-   0¹ − 1 = 0.  The relation serves every modulus m; for a prime p that
-   does not divide a it is the order of the class of a in the group of
-   units U(ℤ/p), `Groups.Subgroups.Cyclic`'s `ord`, as
-   `Groups.Arithmetic.Fermat` proves.
++  **Prime divisors**.  A number `n > 1` has a prime divisor, read off its prime
+   factorization (agda-stdlib's `factorise`); and a number `n ≥ 1` that is not a
+   power of a prime `p` has a prime divisor other than `p`, by induction on `n`:
+   if `p` divides `n`, then `n = q p` with `q < n` not a power of `p`, and a
+   prime divisor of `q` other than `p`, which `q` has by induction, will do; if
+   not, `n > 1` and any prime divisor of `n` will do.
++  **Powers less one**.  For natural numbers, `aⁿ − 1` is `a ^ n ∸ 1`, which is
+   the integer `aⁿ − 1` when `a ≥ 1`.  The identity
+   `aᵐ⁺ᵏ − 1 = aᵏ (aᵐ − 1) + (aᵏ − 1)` holds for every `a`, and from it `aᵐ − 1`
+   divides `aʲ − 1` when `m` divides `j`, and a number `d` that divides `aᵐ − 1`
+   divides `aᵐ⁺ᵏ − 1` exactly when it divides `aᵏ − 1`.
++  **The order of `a` modulo `m`**: the least `k ≥ 1` with `m ∣ aᵏ − 1` (Huppert
+   and Blackburn, *Finite Groups II*, IX.8.1, write `f` for the order of `a`
+   modulo a prime `q`).  The module defines the relation "`a` has order `n`
+   modulo `m`", `OrderModulo a n m`, rather than a function that computes the
+   order, and proves that `m` divides `aʲ − 1` exactly when `n` divides `j`,
+   that the order is unique, and that `a` has an order modulo `m` as soon as `m`
+   divides some `aʲ − 1` with `j ≥ 1`.  For `a = 0` the definition gives 0 the
+   order 1 modulo every `m`, since `m` divides `0¹ − 1 = 0`.  The relation
+   serves every modulus `m`; for a prime `p` that does not divide `a` it is the
+   order of the class of `a` in the group of units `U(ℤ/p)`,
+   `Groups.Subgroups.Cyclic`'s `ord`, as `Groups.Arithmetic.Fermat` proves.
 
-The second fact about the order is the textbook's argument: write
-j = q n + s with s < n; m divides aᵠⁿ − 1, so it divides aʲ − 1 exactly
-when it divides aˢ − 1, and s < n forces s = 0.
+The second fact about the order is the textbook's argument: write `j = q n + s`
+with `s < n`; `m` divides `aᵠⁿ − 1`, so it divides `aʲ − 1` exactly when it
+divides `aˢ − 1`, and `s < n` forces `s = 0`.
 
 <!--
 ```agda
@@ -91,8 +90,8 @@ open PrimeFactorisation using ( factors ; isFactorisation ; factorsPrime )
 
 #### Prime divisors
 
-A number n > 1 has a prime divisor: its prime factorization is not empty,
-since the empty product is 1, and its first factor divides n.
+A number `n > 1` has a prime divisor: its prime factorization is not empty,
+since the empty product is 1, and its first factor divides `n`.
 
 ```agda
 -- A number n > 1 has a prime divisor.
@@ -109,11 +108,11 @@ since the empty product is 1, and its first factor divides n.
     r , pr , subst (r ∣_) (sym n≡Π) (m∣m*n (product rs))
 ```
 
-A number n ≥ 1 that is not a power of a prime p has a prime divisor other
-than p.  The proof is an induction on n: if p divides n, then n = q p,
-where q < n, q ≥ 1, and q is not a power of p (else n would be one), so a
-prime divisor of q other than p divides n; if p does not divide n, then
-n ≠ 1 = p⁰, so n > 1, and a prime divisor of n is not p.
+A number `n ≥ 1` that is not a power of a prime `p` has a prime divisor other
+than `p`.  The proof is an induction on `n`: if `p` divides `n`, then `n = q p`,
+where `q < n`, `q ≥ 1`, and `q` is not a power of `p` (else `n` would be one),
+so a prime divisor of `q` other than `p` divides `n`; if `p` does not divide
+`n`, then `n ≠ 1 = p⁰`, so `n > 1`, and a prime divisor of `n` is not `p`.
 
 <!--
 ```agda
@@ -162,9 +161,9 @@ private
 
 #### Powers less one
 
-For every a, aᵐ⁺ᵏ − 1 = aᵏ (aᵐ − 1) + (aᵏ − 1).  For a ≥ 1 it is the
-identity y x − 1 = x (y − 1) + (x − 1) for x = aᵏ ≥ 1 and y = aᵐ ≥ 1; for
-a = 0 both sides are 0, since 0ⁱ − 1 is 0 for every i.
+For every `a`, `aᵐ⁺ᵏ − 1 = aᵏ (aᵐ − 1) + (aᵏ − 1)`.  For `a ≥ 1` it is the
+identity `y x − 1 = x (y − 1) + (x − 1)` for `x = aᵏ ≥ 1` and `y = aᵐ ≥ 1`; for
+`a = 0` both sides are 0, since `0ⁱ − 1` is 0 for every `i`.
 
 <!--
 ```agda
@@ -190,8 +189,8 @@ private
          (*∸1 (a ^ k) (a ^ m) ⦃ m^n≢0 a k ⦄ ⦃ m^n≢0 a m ⦄)
 ```
 
-So aᵐ − 1 divides a^(qm) − 1, by induction on q, and so aʲ − 1 whenever
-m divides j.
+So `aᵐ − 1` divides `a^(qm) − 1`, by induction on `q`, and so `aʲ − 1` whenever
+`m` divides `j`.
 
 <!--
 ```agda
@@ -213,9 +212,9 @@ private
   subst (λ j → a ^ m ∸ 1 ∣ a ^ j ∸ 1) (sym j≡qm) (^∸1∣^*∸1 a m q)
 ```
 
-A number d that divides aᵐ − 1 divides the first term aᵏ (aᵐ − 1) of
-aᵐ⁺ᵏ − 1, so it divides aᵐ⁺ᵏ − 1 exactly when it divides the second,
-aᵏ − 1.
+A number `d` that divides `aᵐ − 1` divides the first term `aᵏ (aᵐ − 1)` of
+`aᵐ⁺ᵏ − 1`, so it divides `aᵐ⁺ᵏ − 1` exactly when it divides the second,
+`aᵏ − 1`.
 
 ```agda
 -- If d divides aᵐ − 1, then d divides aᵐ⁺ᵏ − 1 exactly when it divides
@@ -234,9 +233,9 @@ aᵏ − 1.
 
 #### The order of a modulo m
 
-a has order n modulo m when n is the least k ≥ 1 with m ∣ aᵏ − 1.  The
-record holds the three clauses of that sentence.  For a = 0 they make
-the order 1 modulo every m: m divides 0¹ − 1 = 0, and no i lies strictly
+`a` has order `n` modulo `m` when `n` is the least `k ≥ 1` with `m ∣ aᵏ − 1`.
+The record holds the three clauses of that sentence.  For `a = 0` they make the
+order 1 modulo every `m`: `m` divides `0¹ − 1 = 0`, and no `i` lies strictly
 between 0 and 1.
 
 ```agda
@@ -248,11 +247,11 @@ record OrderModulo (a n m : ℕ) : Type where
     least     : ∀ {i} → 0 < i → i < n → m ∤ a ^ i ∸ 1
 ```
 
-If a has order n modulo m, then m divides aʲ − 1 exactly when n divides
-j.  If n divides j, then aⁿ − 1 divides aʲ − 1.  If m divides aʲ − 1,
-write j = q n + s with s < n (`_/_` and `_%_`); m divides aᵠⁿ − 1, so it
-divides aˢ − 1, and s is 0, since a positive s < n would contradict the
-least clause.
+If `a` has order `n` modulo `m`, then `m` divides `aʲ − 1` exactly when `n`
+divides `j`.  If `n` divides `j`, then `aⁿ − 1` divides `aʲ − 1`.  If `m`
+divides `aʲ − 1`, write `j = q n + s` with `s < n` (`_/_` and `_%_`); `m`
+divides `aᵠⁿ − 1`, so it divides `aˢ − 1`, and `s` is 0, since a positive
+`s < n` would contradict the least clause.
 
 ```agda
 -- If a has order n modulo m, then m divides aʲ − 1 exactly when n divides j.
@@ -287,7 +286,8 @@ order-∣⇔ {a} {n} {m} o j = mk⇔ to′ from′
       from′′ n∣ = ∣-trans m∣aⁿ∸1 (^∸1∣^∸1 a n∣)
 ```
 
-The order is unique: two orders n and n′ of a modulo m divide each other.
+The order is unique: two orders `n` and `n′` of `a` modulo `m` divide each
+other.
 
 ```agda
 -- The order of a modulo m is unique.
@@ -298,9 +298,9 @@ order-unique o o′ =
              ((order-∣⇔ o′ _) .to (OrderModulo.divisor o))
 ```
 
-If m divides aʲ − 1 for some j ≥ 1, then a has an order modulo m: the
-least such j, found by an induction on j that asks agda-stdlib's
-`anyUpTo?` whether a smaller one exists.
+If `m` divides `aʲ − 1` for some `j ≥ 1`, then `a` has an order modulo `m`: the
+least such `j`, found by an induction on `j` that asks agda-stdlib's `anyUpTo?`
+whether a smaller one exists.
 
 ```agda
 -- If m divides aʲ − 1 for some j ≥ 1, then a has an order modulo m.

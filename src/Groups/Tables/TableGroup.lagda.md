@@ -46,17 +46,17 @@ open import Groups.Tables.Basic  using  ( FinGroup )
 
 #### Table groups
 
-The Agda Universal Algebra Library's `TableGroupBuilder n d elt mul inv
-e` takes a table on `Fin n` whose element i is the permutation `elt i` of
-`Fin d`, given as its vector of images, and decides two hypotheses: the
-action is faithful (`elt-inj?`) and the table computes composition
-(`mul-hom?`, `elt (mul i j) ≡ elt i ⨁ elt j`, where `u ⨁ v` applies v
-first).  Its `Build` takes them with the four linear laws of the identity
-and the inverse, and builds the group `theGroup`, whose associativity
-comes from the faithful action.  `TableGroup` takes the same arguments,
-re-exports the builder's names, and adds the finite group.  A Boolean
-subgroup, `boolSubgroup chi c∙ cε c⁻¹`, is a decidable subgroup of
-`theGroup`, and so of `FiniteGroup.group finiteGroup`, the same group.
+The Agda Universal Algebra Library's `TableGroupBuilder n d elt mul inv e` takes
+a table on `Fin n` whose element `i` is the permutation `elt i` of `Fin d`,
+given as its vector of images, and decides two hypotheses: the action is
+faithful (`elt-inj?`) and the table computes composition (`mul-hom?`,
+`elt (mul i j) ≡ elt i ⨁ elt j`, where `u ⨁ v` applies `v` first).  Its `Build`
+takes them with the four linear laws of the identity and the inverse, and builds
+the group `theGroup`, whose associativity comes from the faithful action.
+`TableGroup` takes the same arguments, re-exports the builder's names, and adds
+the finite group.  A Boolean subgroup, `boolSubgroup chi c∙ cε c⁻¹`, is a
+decidable subgroup of `theGroup`, and so of `FiniteGroup.group finiteGroup`, the
+same group.
 
 ```agda
 -- The Agda Universal Algebra Library's table groups, as finite groups.

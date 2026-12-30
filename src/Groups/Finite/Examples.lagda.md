@@ -10,15 +10,14 @@ author: "the agda-groups development team"
 
 This is the `Groups.Finite.Examples` module of the agda-groups library.
 
-It applies each public lemma of `Groups.Finite.Setoid`,
-`Groups.Finite.Subset` and `Groups.Finite.Sum` to small finite setoids,
-and checks by `refl` what the lemma states there: Agda computes both sides
-of each equation while it checks the module, and a lemma that returns a
-witness (a pair of colliding indices, a preimage, an element outside a
-subset, a quotient) has the witness computed.  The setoids are `Fin 6`,
-under propositional equality, and its quotient by congruence modulo 3,
-the finite setoid Z₃ of its three classes, counted by their first
-members 0, 1 and 2.  Each evaluation is a named definition, so that
+It applies each public lemma of `Groups.Finite.Setoid`, `Groups.Finite.Subset`
+and `Groups.Finite.Sum` to small finite setoids, and checks by `refl` what the
+lemma states there: Agda computes both sides of each equation while it checks
+the module, and a lemma that returns a witness (a pair of colliding indices, a
+preimage, an element outside a subset, a quotient) has the witness computed.
+The setoids are `Fin 6`, under propositional equality, and its quotient by
+congruence modulo 3, the finite setoid `Z₃` of its three classes, counted by
+their first members 0, 1 and 2.  Each evaluation is a named definition, so that
 `--profile=definitions` can report its time.
 
 <!--
@@ -103,9 +102,9 @@ open FiniteSetoid using ( size ; enum ; idx )
 
 #### The setoids
 
-`Fin 6` under propositional equality, enumerated by the identity, and
-congruence modulo 3 on it, a decidable equivalence coarser than
-equality.  Its classes are Z₃.
+`Fin 6` under propositional equality, enumerated by the identity, and congruence
+modulo 3 on it, a decidable equivalence coarser than equality.  Its classes are
+`Z₃`.
 
 ```agda
 -- Fin 6, enumerated by the identity.
@@ -136,9 +135,9 @@ Z₃ = classes
 
 #### `Groups.Finite.Setoid`
 
-The size, the enumeration and the index map of Z₃; decidable equality
-and the searches; the passages; sizes under maps; and the pigeonhole
-principle with its corollary.
+The size, the enumeration and the index map of `Z₃`; decidable equality and the
+searches; the passages; sizes under maps; and the pigeonhole principle with its
+corollary.
 
 ```agda
 -- Z₃ has three elements.
@@ -223,10 +222,10 @@ pigeonholeˢ-Z₃ :
 pigeonholeˢ-Z₃ = refl , refl
 ```
 
-A one-to-one map from Z₃ to itself, x ↦ x + 1 within each half of
-`Fin 6` (so 2 and 5 go to the class of 0), is onto: the preimage of the
-class of 0 that the corollary finds is the first member 2.  Its
-injectivity is decided over the 36 pairs.
+A one-to-one map from `Z₃` to itself, `x ↦ x + 1` within each half of `Fin 6`
+(so 2 and 5 go to the class of 0), is onto: the preimage of the class of 0 that
+the corollary finds is the first member 2.  Its injectivity is decided over the
+36 pairs.
 
 ```agda
 -- x ↦ x + 1 modulo 3, on representatives.
@@ -249,9 +248,9 @@ injective⇒onto-Z₃ :
 injective⇒onto-Z₃ = refl
 ```
 
-The laws of the index map at 1, 2, 4 and 5; the decidable setoid; the
-size under a bijection; and the corollary for `Fin 3`, where the
-rotation 0 ↦ 1 ↦ 2 ↦ 0 sends 2 to 0.
+The laws of the index map at 1, 2, 4 and 5; the decidable setoid; the size under
+a bijection; and the corollary for `Fin 3`, where the rotation `0 ↦ 1 ↦ 2 ↦ 0`
+sends 2 to 0.
 
 ```agda
 -- The element at the position of 4 is congruent to 4.
@@ -298,10 +297,10 @@ injective⇒onto-Fin-rot = refl
 
 #### `Groups.Finite.Subset`
 
-On `Fin 6`: the multiples of 3, {0, 3}, inside the indices below 4,
-{0, 1, 2, 3}; their tables, sizes and complements; the decided
-inclusions and the witness of the failed one; the size lemmas; the
-multiples of 3 as a finite setoid; and a table read back as a subset.
+On `Fin 6`: the multiples of 3, `{0, 3}`, inside the indices below 4,
+`{0, 1, 2, 3}`; their tables, sizes and complements; the decided inclusions and
+the witness of the failed one; the size lemmas; the multiples of 3 as a finite
+setoid; and a table read back as a subset.
 
 ```agda
 open Counting F₆ using  ( table ; ∣_∣ ; lookup-table ; T-table⇒∈ ; ∈⇒T-table

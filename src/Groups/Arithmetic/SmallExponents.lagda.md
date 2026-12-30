@@ -11,54 +11,54 @@ author: "the agda-groups development team"
 This is the `Groups.Arithmetic.SmallExponents` module of the agda-groups
 library.
 
-Zsigmondy's theorem says that for a ≥ 2 and n ≥ 1, aⁿ − 1 has a primitive
-prime divisor (`Groups.Arithmetic.PrimitiveDivisors`) unless (a, n) is
-(2, 1), or (2, 6), or n = 2 and a + 1 is a power of 2 (Kleidman and
-Liebeck 5.2.14, for n ≥ 3; Huppert and Blackburn, *Finite Groups II*,
-IX.8.3, for n ≥ 2; Cameron, *Permutation Groups*, 6.11, for n ≥ 2).
-This module proves it for the exponents 1, 2, 3, 4 and 6, by the factors
-of aⁿ − 1, with no cyclotomic polynomial, as follows:
+Zsigmondy's theorem says that for `a ≥ 2` and `n ≥ 1`, `aⁿ − 1` has a primitive
+prime divisor (`Groups.Arithmetic.PrimitiveDivisors`) unless `(a, n)` is
+`(2, 1)`, or `(2, 6)`, or `n = 2` and `a + 1` is a power of 2 (Kleidman and
+Liebeck 5.2.14, for `n ≥ 3`; Huppert and Blackburn, *Finite Groups II*, IX.8.3,
+for `n ≥ 2`; Cameron, *Permutation Groups*, 6.11, for `n ≥ 2`).  This module
+proves it for the exponents 1, 2, 3, 4 and 6, by the factors of `aⁿ − 1`, with
+no cyclotomic polynomial, as follows:
 
-+  **n = 1**: a primitive prime divisor of a − 1 is a prime divisor of
-   a − 1, and for a ≥ 2, a − 1 has one exactly when a − 1 > 1, that is,
-   a ≠ 2.
-+  **n = 2**: a² − 1 = (a − 1)(a + 1).  An odd prime r that divides
-   a + 1 is primitive, since it would otherwise divide
-   (a + 1) − (a − 1) = 2; and a + 1 has an odd prime divisor unless it
-   is a power of 2 (Huppert and Blackburn, the proof of IX.8.3, from
-   (a + 1, a − 1) ≤ 2).  Conversely, if a + 1 is a power of 2, a prime
-   divisor of a² − 1 divides a − 1 or is 2, and 2 then divides a − 1 as
++  **`n = 1`**: a primitive prime divisor of `a − 1` is a prime divisor of
+   `a − 1`, and for `a ≥ 2`, `a − 1` has one exactly when `a − 1 > 1`, that is,
+   `a ≠ 2`.
++  **`n = 2`**: `a² − 1 = (a − 1)(a + 1)`.  An odd prime `r` that divides
+   `a + 1` is primitive, since it would otherwise divide
+   `(a + 1) − (a − 1) = 2`; and `a + 1` has an odd prime divisor unless it is a
+   power of 2 (Huppert and Blackburn, the proof of IX.8.3, from
+   `(a + 1, a − 1) ≤ 2`).  Conversely, if `a + 1` is a power of 2, a prime
+   divisor of `a² − 1` divides `a − 1` or is 2, and 2 then divides `a − 1` as
    well.
-+  **n = 3**: a³ − 1 = (a − 1)(a² + a + 1).  A prime r ≠ 3 that divides
-   a² + a + 1 is primitive: if it divided a − 1, it would divide
-   a² + a + 1 − (a − 1)(a + 2) = 3.  And one exists for a ≥ 2:
-   a² + a + 1 ≥ 7, and 9 never divides a² + a + 1, since
-   4(a² + a + 1) = (2a + 1)² + 3, so a² + a + 1 is not a power of 3.
-+  **n = 4**: a⁴ − 1 = (a² − 1)(a² + 1).  An odd prime that divides
-   a² + 1 is primitive, since it would otherwise divide a² − 1 and so 2;
-   and one exists for a ≥ 2: a² + 1 ≥ 5, and 4 never divides a² + 1, so
-   a² + 1 is not a power of 2.
-+  **n = 6**: a⁶ − 1 = (a³ − 1)(a + 1)(a² − a + 1).  A prime r ≠ 3 that
-   divides a² − a + 1 is primitive: it does not divide a − 1, since
-   a² − a + 1 = (a − 1) a + 1; nor a + 1, since
-   (a² − a + 1) + (a + 1) = (a − 1)(a + 1) + 3; so not a² − 1; and not
-   a³ − 1, since it divides a³ + 1 and a² − a + 1 is odd.  For a = b + 1,
-   a² − a + 1 = b² + b + 1, the factor of the exponent 3, so one exists
-   when b ≥ 2, that is, a ≠ 2; and 2⁶ − 1 = 63 = 3² · 7 has none, since
-   3 divides 2² − 1 and 7 divides 2³ − 1.
++  **`n = 3`**: `a³ − 1 = (a − 1)(a² + a + 1)`.  A prime `r ≠ 3` that divides
+   `a² + a + 1` is primitive: if it divided `a − 1`, it would divide
+   `a² + a + 1 − (a − 1)(a + 2) = 3`.  And one exists for `a ≥ 2`:
+   `a² + a + 1 ≥ 7`, and 9 never divides `a² + a + 1`, since
+   `4(a² + a + 1) = (2a + 1)² + 3`, so `a² + a + 1` is not a power of 3.
++  **`n = 4`**: `a⁴ − 1 = (a² − 1)(a² + 1)`.  An odd prime that divides `a² + 1`
+   is primitive, since it would otherwise divide `a² − 1` and so 2; and one
+   exists for `a ≥ 2`: `a² + 1 ≥ 5`, and 4 never divides `a² + 1`, so `a² + 1`
+   is not a power of 2.
++  **`n = 6`**: `a⁶ − 1 = (a³ − 1)(a + 1)(a² − a + 1)`.  A prime `r ≠ 3` that
+   divides `a² − a + 1` is primitive: it does not divide `a − 1`, since
+   `a² − a + 1 = (a − 1) a + 1`; nor `a + 1`, since
+   `(a² − a + 1) + (a + 1) = (a − 1)(a + 1) + 3`; so not `a² − 1`; and not
+   `a³ − 1`, since it divides `a³ + 1` and `a² − a + 1` is odd.  For
+   `a = b + 1`, `a² − a + 1 = b² + b + 1`, the factor of the exponent 3, so one
+   exists when `b ≥ 2`, that is, `a ≠ 2`; and `2⁶ − 1 = 63 = 3² · 7` has none,
+   since 3 divides `2² − 1` and 7 divides `2³ − 1`.
 
-Huppert and Blackburn treat n = 3 and n = 6 the same way in their proof
-of IX.8.3, from a² + a + 1 > 3 for a > 1 and a² − a + 1 > 6 for a ≥ 3.
-The test that a prime is primitive is `ppd-divisors`: it divides aⁿ − 1
-and no aᵈ − 1 for a proper divisor d of n.  The identities between
-polynomials in a are proved by agda-stdlib's ring solver, for a = b + 1
-where a subtraction occurs, so that `∸` is exact.
+Huppert and Blackburn treat `n = 3` and `n = 6` the same way in their proof of
+IX.8.3, from `a² + a + 1 > 3` for `a > 1` and `a² − a + 1 > 6` for `a ≥ 3`.  The
+test that a prime is primitive is `ppd-divisors`: it divides `aⁿ − 1` and no
+`aᵈ − 1` for a proper divisor `d` of `n`.  The identities between polynomials in
+`a` are proved by agda-stdlib's ring solver, for `a = b + 1` where a subtraction
+occurs, so that `∸` is exact.
 
-The equivalences for n = 1 and n = 2 hold for every a.  For a ≤ 1,
-a¹ − 1 and a² − 1 are 0 in ℕ: every prime is a primitive prime divisor
-of a¹ − 1, and a ≠ 2; and none is one of a² − 1, since every prime
-divides a¹ − 1, and a + 1, which is 1 or 2, is a power of 2.  The
-existence for n = 3, 4 and 6 needs a ≥ 2.
+The equivalences for `n = 1` and `n = 2` hold for every `a`.  For `a ≤ 1`,
+`a¹ − 1` and `a² − 1` are 0 in `ℕ`: every prime is a primitive prime divisor of
+`a¹ − 1`, and `a ≠ 2`; and none is one of `a² − 1`, since every prime divides
+`a¹ − 1`, and `a + 1`, which is 1 or 2, is a power of 2.  The existence for
+`n = 3`, 4 and 6 needs `a ≥ 2`.
 
 <!--
 ```agda
@@ -186,8 +186,8 @@ private
 ```
 -->
 
-The factors of aⁿ − 1, for n = 2, 3, 4 and 6, and the factor a³ + 1 of
-a⁶ − 1.
+The factors of `aⁿ − 1`, for `n = 2`, 3, 4 and 6, and the factor `a³ + 1` of
+`a⁶ − 1`.
 
 ```agda
 -- a² − 1 = (a − 1)(a + 1).
@@ -226,11 +226,10 @@ factor₆ a =
          (trans (sq∸1 (a ^ 3)) (cong ((a ^ 3 ∸ 1) *_) (factor³⁺¹ a)))
 ```
 
-The factor a² + a + 1 of a³ − 1: a prime that divides it and a − 1
-divides 3, since a² + a + 1 = (a − 1)(a + 2) + 3; and 9 never divides it,
-since 4(a² + a + 1) = (2a + 1)² + 3: if 9 divided it, 3 would divide
-(2a + 1)², so 3 would divide 2a + 1, and 9 would divide (2a + 1)² and so
-3.
+The factor `a² + a + 1` of `a³ − 1`: a prime that divides it and `a − 1` divides
+3, since `a² + a + 1 = (a − 1)(a + 2) + 3`; and 9 never divides it, since
+`4(a² + a + 1) = (2a + 1)² + 3`: if 9 divided it, 3 would divide `(2a + 1)²`, so
+3 would divide `2a + 1`, and 9 would divide `(2a + 1)²` and so 3.
 
 ```agda
 private
@@ -274,9 +273,9 @@ private
     9∣3 = ∣m+n∣m⇒∣n (subst (9 ∣_) eq (∣n⇒∣m*n 4 9∣X)) (*-pres-∣ 3∣t 3∣t)
 ```
 
-The factor a² + 1 of a⁴ − 1: 4 never divides it.  If it did, 2 would
-divide (a + 1)² = (a² + 1) + 2a, so 2 would divide a + 1, 4 would divide
-(a + 1)² and so 2a, and 2 would divide a, and so 1.
+The factor `a² + 1` of `a⁴ − 1`: 4 never divides it.  If it did, 2 would divide
+`(a + 1)² = (a² + 1) + 2a`, so 2 would divide `a + 1`, 4 would divide `(a + 1)²`
+and so `2a`, and 2 would divide `a`, and so 1.
 
 ```agda
 private
@@ -305,8 +304,8 @@ private
                                     4∣Y)
 ```
 
-So a² + a + 1 has a prime divisor other than 3 when a ≥ 2, since it is
-at least 7 and 9 does not divide it, so it is not a power of 3
+So `a² + a + 1` has a prime divisor other than 3 when `a ≥ 2`, since it is at
+least 7 and 9 does not divide it, so it is not a power of 3
 (`Groups.Sylow.PrimePowers`' `¬powerOf`).
 
 ```agda
@@ -337,15 +336,15 @@ exceptional? a n =  a ≟ 2 ×? n ≟ 1
                     ⊎? a ≟ 2 ×? n ≟ 6
 ```
 
-`Exceptional` lists the exceptions for a ≥ 2 alone.  For a ≤ 1 and
-n ≥ 3, aⁿ − 1 has no primitive prime divisor, since every prime divides
-a¹ − 1 = 0, and (a, n) is not exceptional: 1³ − 1 and 0⁴ − 1, say.  So
-`zsigmondy-small` assumes a ≥ 2.
+`Exceptional` lists the exceptions for `a ≥ 2` alone.  For `a ≤ 1` and `n ≥ 3`,
+`aⁿ − 1` has no primitive prime divisor, since every prime divides `a¹ − 1 = 0`,
+and `(a, n)` is not exceptional: `1³ − 1` and `0⁴ − 1`, say.  So
+`zsigmondy-small` assumes `a ≥ 2`.
 
-For (2, 1) and (2, 6) the decision `∃ppd?` finds no primitive prime
-divisor.  If a + 1 is a power of 2, a prime r that divides
-a² − 1 = (a − 1)(a + 1) divides a − 1, or divides a + 1 and so is 2; then
-2 divides a + 1, so it divides a − 1 too.
+For `(2, 1)` and `(2, 6)` the decision `∃ppd?` finds no primitive prime divisor.
+If `a + 1` is a power of 2, a prime `r` that divides `a² − 1 = (a − 1)(a + 1)`
+divides `a − 1`, or divides `a + 1` and so is 2; then 2 divides `a + 1`, so it
+divides `a − 1` too.
 
 ```agda
 -- In the exceptional cases aⁿ − 1 has no primitive prime divisor.
@@ -538,8 +537,8 @@ ppd₆ {a@(suc b@(suc _))} {r}   pr r≢3  r∣Z  = ppd-divisors pr z<s r∣a⁶
     (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s ()))))))
 ```
 
-For a = b + 1, a² − a + 1 = b² + b + 1, so a⁶ − 1 has a primitive prime
-divisor when b ≥ 2.
+For `a = b + 1`, `a² − a + 1 = b² + b + 1`, so `a⁶ − 1` has a primitive prime
+divisor when `b ≥ 2`.
 
 ```agda
 -- ... so for a ≥ 2, a⁶ − 1 has one exactly when a ≠ 2.

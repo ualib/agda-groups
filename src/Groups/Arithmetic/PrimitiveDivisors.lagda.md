@@ -11,45 +11,43 @@ author: "the agda-groups development team"
 This is the `Groups.Arithmetic.PrimitiveDivisors` module of the agda-groups
 library.
 
-The orders of the finite groups of Lie type are products of a power of q
-and of factors qⁱ ± 1, and many arguments of finite group theory are
-arguments about which primes divide such an order.  They run on
-primitive prime divisors.  For a ≥ 2 and n ≥ 1, a **primitive prime
-divisor** of aⁿ − 1 is a prime r that divides aⁿ − 1 and divides no
-aⁱ − 1 with 1 ≤ i < n (Kleidman and Liebeck, *The Subgroup Structure of
-the Finite Classical Groups*, the definition after 5.2.14; Huppert and
-Blackburn, *Finite Groups II*, IX.8.3(1) and (2)).  The module gives the
-definition, for every a and n, and the following:
+The orders of the finite groups of Lie type are products of a power of `q` and
+of factors `qⁱ ± 1`, and many arguments of finite group theory are arguments
+about which primes divide such an order.  They run on primitive prime divisors.
+For `a ≥ 2` and `n ≥ 1`, a **primitive prime divisor** of `aⁿ − 1` is a prime
+`r` that divides `aⁿ − 1` and divides no `aⁱ − 1` with `1 ≤ i < n` (Kleidman and
+Liebeck, *The Subgroup Structure of the Finite Classical Groups*, the definition
+after 5.2.14; Huppert and Blackburn, *Finite Groups II*, IX.8.3(1) and (2)).
+The module gives the definition, for every `a` and `n`, and the following:
 
-+  **Its decisions**: whether r is a primitive prime divisor of aⁿ − 1,
-   for every a, n and r, and, for a ≥ 2 and n ≥ 1, whether aⁿ − 1 has
-   one, by a search of the r < aⁿ, since a divisor of aⁿ − 1 ≥ 1 is at
-   most aⁿ − 1; and the list of them, the computed form of the
-   definition, with the theorem that they agree.
-+  **The order of a modulo r**: a prime r is a primitive prime divisor
-   of aⁿ − 1, n ≥ 1, exactly when a has order n modulo r (Huppert and
-   Blackburn IX.8.3, "In particular, n is the order of a modulo q"), so
++  **Its decisions**: whether `r` is a primitive prime divisor of `aⁿ − 1`, for
+   every `a`, `n` and `r`, and, for `a ≥ 2` and `n ≥ 1`, whether `aⁿ − 1` has
+   one, by a search of the `r < aⁿ`, since a divisor of `aⁿ − 1 ≥ 1` is at most
+   `aⁿ − 1`; and the list of them, the computed form of the definition, with the
+   theorem that they agree.
++  **The order of `a` modulo `r`**: a prime `r` is a primitive prime divisor of
+   `aⁿ − 1`, `n ≥ 1`, exactly when `a` has order `n` modulo `r` (Huppert and
+   Blackburn IX.8.3, "In particular, `n` is the order of `a` modulo `q`"), so
    `Groups.Arithmetic.Basic` and `Groups.Arithmetic.Fermat` give the two
-   properties of Kleidman and Liebeck's 5.2.15: r divides aʲ − 1
-   exactly when n divides j (5.2.15(i), as an equivalence), and
-   r ≡ 1 (mod n) (5.2.15(ii)), stated as n ∣ r − 1; and so r does not
-   divide n (Huppert and Blackburn IX.8.3(3)).  Kleidman and Liebeck
-   assume q ≥ 2, n ≥ 3 and (q, n) ≠ (2, 6) in 5.2.15, the conditions of
-   5.2.14 under which a primitive prime divisor exists; the properties
-   hold of every primitive prime divisor, and the module assumes only
-   n ≥ 1.
-+  **A test by the divisors of n**: a prime that divides aⁿ − 1 and no
-   aᵈ − 1 for a proper divisor d of n is primitive, since the order of a
-   modulo r divides n.  `Groups.Arithmetic.SmallExponents` applies it.
+   properties of Kleidman and Liebeck's 5.2.15: `r` divides `aʲ − 1` exactly
+   when `n` divides `j` (5.2.15(i), as an equivalence), and `r ≡ 1 (mod n)`
+   (5.2.15(ii)), stated as `n ∣ r − 1`; and so `r` does not divide `n` (Huppert
+   and Blackburn IX.8.3(3)).  Kleidman and Liebeck assume `q ≥ 2`, `n ≥ 3` and
+   `(q, n) ≠ (2, 6)` in 5.2.15, the conditions of 5.2.14 under which a primitive
+   prime divisor exists; the properties hold of every primitive prime divisor,
+   and the module assumes only `n ≥ 1`.
++  **A test by the divisors of `n`**: a prime that divides `aⁿ − 1` and no
+   `aᵈ − 1` for a proper divisor `d` of `n` is primitive, since the order of `a`
+   modulo `r` divides `n`.  `Groups.Arithmetic.SmallExponents` applies it.
 
-For natural numbers, aⁿ − 1 is `a ^ n ∸ 1`, the integer aⁿ − 1 for
-a ≥ 1.  For a = 0 or a = 1 every prime divides a¹ − 1 = 0, so the
-definition makes every prime a primitive prime divisor of a¹ − 1, and
-none of aⁿ − 1 for n ≥ 2.  For n = 0, a⁰ − 1 = 0 and no i satisfies
-1 ≤ i < 0, so the definition makes every prime a primitive prime divisor
-of a⁰ − 1 for every a, while the list `ppds a 0` is empty.  The books
-take a ≥ 2 and n ≥ 1, and so do the search `∃ppd?` and the theorem
-`∈ppds⇔` on the list; the properties assume n ≥ 1.
+For natural numbers, `aⁿ − 1` is `a ^ n ∸ 1`, the integer `aⁿ − 1` for `a ≥ 1`.
+For `a = 0` or `a = 1` every prime divides `a¹ − 1 = 0`, so the definition makes
+every prime a primitive prime divisor of `a¹ − 1`, and none of `aⁿ − 1` for
+`n ≥ 2`.  For `n = 0`, `a⁰ − 1 = 0` and no `i` satisfies `1 ≤ i < 0`, so the
+definition makes every prime a primitive prime divisor of `a⁰ − 1` for every
+`a`, while the list `ppds a 0` is empty.  The books take `a ≥ 2` and `n ≥ 1`,
+and so do the search `∃ppd?` and the theorem `∈ppds⇔` on the list; the
+properties assume `n ≥ 1`.
 
 <!--
 ```agda
@@ -109,12 +107,12 @@ PrimitivePrimeDivisor a n r =
   Prime r × r ∣ a ^ n ∸ 1 × (∀ {i} → 0 < i → i < n → r ∤ a ^ i ∸ 1)
 ```
 
-The decision asks the cheap questions first: whether r divides aⁿ − 1,
-one remainder, then whether r divides none of the aⁱ − 1 with
-1 ≤ i < n, n remainders (agda-stdlib's `allUpTo?`), and only then whether
-r is prime, which tests every number below r.  So a search over many r
-tests few for primality: a divisor of aⁿ − 1 that is not primitive is
-dropped before the test.
+The decision asks the cheap questions first: whether `r` divides `aⁿ − 1`, one
+remainder, then whether `r` divides none of the `aⁱ − 1` with `1 ≤ i < n`, `n`
+remainders (agda-stdlib's `allUpTo?`), and only then whether `r` is prime, which
+tests every number below `r`.  So a search over many `r` tests few for
+primality: a divisor of `aⁿ − 1` that is not primitive is dropped before the
+test.
 
 ```agda
 -- Being a primitive prime divisor is decidable ...
@@ -174,9 +172,9 @@ ppds a n = reverse (filter (ppd? a n) (downFrom (a ^ n)))
 
 #### The order of a modulo r, and the two properties
 
-A prime r is a primitive prime divisor of aⁿ − 1, n ≥ 1, exactly when a
-has order n modulo r: the two definitions say the same, the order adding
-only n ≥ 1.
+A prime `r` is a primitive prime divisor of `aⁿ − 1`, `n ≥ 1`, exactly when `a`
+has order `n` modulo `r`: the two definitions say the same, the order adding
+only `n ≥ 1`.
 
 ```agda
 -- A prime r is a primitive prime divisor of aⁿ − 1, n ≥ 1, exactly when a
@@ -190,8 +188,8 @@ ppd⇔order 0<n =
        (λ (pr , o) → pr , OrderModulo.divisor o , OrderModulo.least o)
 ```
 
-So the properties of the order apply: r divides aʲ − 1 exactly when n
-divides j (`order-∣⇔`), and n divides r − 1 (`order∣p∸1`, from Fermat's
+So the properties of the order apply: `r` divides `aʲ − 1` exactly when `n`
+divides `j` (`order-∣⇔`), and `n` divides `r − 1` (`order∣p∸1`, from Fermat's
 little theorem).
 
 ```agda
@@ -206,7 +204,7 @@ ppd≡1 : ∀ {a n r} → 0 < n → PrimitivePrimeDivisor a n r → n ∣ r ∸ 
 ppd≡1 0<n ppd@(pr , _) = order∣p∸1 pr ((ppd⇔order 0<n) .to ppd .proj₂)
 ```
 
-As n ≥ 1 divides r − 1 ≥ 1, n < r, so r does not divide n.
+As `n ≥ 1` divides `r − 1 ≥ 1`, `n < r`, so `r` does not divide `n`.
 
 ```agda
 -- ... so r does not divide n.
@@ -228,9 +226,9 @@ ppd∤n {a} {n} {r} 0<n ppd@(pr , _) r∣n =
 
 #### A test by the divisors of n
 
-If a prime r divides aⁿ − 1 and aⁱ − 1 with 1 ≤ i < n, then a has an
-order f modulo r (`∣⇒∃order`), which divides both n and i, so it is a
-proper divisor of n with r ∣ aᶠ − 1.
+If a prime `r` divides `aⁿ − 1` and `aⁱ − 1` with `1 ≤ i < n`, then `a` has an
+order `f` modulo `r` (`∣⇒∃order`), which divides both `n` and `i`, so it is a
+proper divisor of `n` with `r ∣ aᶠ − 1`.
 
 ```agda
 -- A prime r that divides aⁿ − 1, n ≥ 1, and no aᵈ − 1 for a proper

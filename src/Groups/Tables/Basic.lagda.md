@@ -10,16 +10,15 @@ author: "the agda-groups development team"
 
 This is the `Groups.Tables.Basic` module of the agda-groups library.
 
-A **group on `Fin n`** is a group whose carrier is `Fin n` under
-propositional equality: a multiplication table, an identity and an
-inverse map on `Fin n`, with the group laws.  The groups of the Agda
-Universal Algebra Library's `Examples.Classical.Groups` (the Klein
-four-group, ℤ/2, ℤ/3, ℤ/6, S₃ and A₅) are of this kind, built by that
-library's `eqsToGroup`, and so are the groups its `TableGroupBuilder`
-builds.  Such a group is a finite group with the **identity
-enumeration**, whose index map is the identity, so it normalizes no
+A **group on `Fin n`** is a group whose carrier is `Fin n` under propositional
+equality: a multiplication table, an identity and an inverse map on `Fin n`,
+with the group laws.  The groups of the Agda Universal Algebra Library's
+`Examples.Classical.Groups` (the Klein four-group, `ℤ/2`, `ℤ/3`, `ℤ/6`, `S₃` and
+`A₅`) are of this kind, built by that library's `eqsToGroup`, and so are the
+groups its `TableGroupBuilder` builds.  Such a group is a finite group with the
+**identity enumeration**, whose index map is the identity, so it normalizes no
 proof (ADR 0001, § 1).  `FinGroup` is the record of the data, and
-`FinGroup.finiteGroup` the finite group, of order n by definition.
+`FinGroup.finiteGroup` the finite group, of order `n` by definition.
 
 Two constructions on groups on `Fin n` are in modules of their own, as
 follows:
@@ -106,9 +105,9 @@ record FinGroup : Type where
 
 A group that the Agda Universal Algebra Library builds on `Fin n`, with
 `eqsToGroup`, is a finite group by its laws alone: their type names the
-operations, so Agda finds them.  `onFin (proj₂ 𝒢)` is the finite group
-whose group is 𝒢 itself, up to Agda's own equality of records, so that
-library's theorems about 𝒢 apply to it unchanged.
+operations, so Agda finds them.  `onFin (proj₂ 𝒢)` is the finite group whose
+group is `𝒢` itself, up to Agda's own equality of records, so that library's
+theorems about `𝒢` apply to it unchanged.
 
 ```agda
 -- A group built on Fin n, as a finite group with the identity enumeration,

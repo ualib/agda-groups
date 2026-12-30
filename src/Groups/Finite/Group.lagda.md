@@ -11,14 +11,13 @@ author: "the agda-groups development team"
 This is the `Groups.Finite.Group` module of the agda-groups library.
 
 A **finite group** is a group of the Agda Universal Algebra Library
-(`Group α ρ`, an algebra of the signature of groups on a setoid that
-satisfies the group equations) together with an *irredundant enumeration*
-of its carrier: a size n and a map from `Fin n` that reaches every element,
-up to the group's equality, exactly once (that library's
-`IrredundantEnumeration`).  The **order** of the group is n.  In the
-vocabulary of Mines, Richman and Ruitenburg (*A Course in Constructive
-Algebra*, Chapter I, § 2), the carrier is then a finite set: discrete, and
-in bijection with {1, ..., n}.
+(`Group α ρ`, an algebra of the signature of groups on a setoid that satisfies
+the group equations) together with an *irredundant enumeration* of its carrier:
+a size `n` and a map from `Fin n` that reaches every element, up to the group's
+equality, exactly once (that library's `IrredundantEnumeration`).  The **order**
+of the group is `n`.  In the vocabulary of Mines, Richman and Ruitenburg (*A
+Course in Constructive Algebra*, Chapter I, § 2), the carrier is then a finite
+set: discrete, and in bijection with `{1, ..., n}`.
 
 The enumeration is part of the data, not something derived on demand (ADR
 0001, § 1).  From it come the carrier as a finite setoid
@@ -111,16 +110,16 @@ of `toFiniteAlgebra`, by definition.
 
 #### A finite group from a finiteness witness
 
-A group known only through a `FiniteAlgebra` witness (decidable equality
-and an enumeration that may repeat elements) is a finite group with the
-enumeration that the Agda Universal Algebra Library derives by
-deduplication, `irredundantEnumeration`.  Every theorem about finite
-groups holds of it.  Its order alone is cheap to evaluate (A₅'s, 60, in 45
-ms), but every lookup of its index map normalizes a proof of membership
-in the deduplicated list (141 to 195 ms a lookup on A₅, and 20 to 24 s for
-the sixty lookups of one table, against 23 ms through an enumeration given
-directly; ADR 0001, § 1).  So a concrete group is given its enumeration
-directly, and a computation never looks up the index map of this one.
+A group known only through a `FiniteAlgebra` witness (decidable equality and an
+enumeration that may repeat elements) is a finite group with the enumeration
+that the Agda Universal Algebra Library derives by deduplication,
+`irredundantEnumeration`.  Every theorem about finite groups holds of it.  Its
+order alone is cheap to evaluate (`A₅`'s, 60, in 45 ms), but every lookup of its
+index map normalizes a proof of membership in the deduplicated list (141 to
+195 ms a lookup on `A₅`, and 20 to 24 s for the sixty lookups of one table,
+against 23 ms through an enumeration given directly; ADR 0001, § 1).  So a
+concrete group is given its enumeration directly, and a computation never looks
+up the index map of this one.
 
 ```agda
 -- A finite group from a group and agda-algebras' finiteness witness, by deduplication.

@@ -10,23 +10,23 @@ author: "the agda-groups development team"
 
 This is the `Groups.Arithmetic.Fermat` module of the agda-groups library.
 
-**Fermat's little theorem** (Rotman 2.14) says that aᵖ ≡ a (mod p) for a
-prime p and every a.  Rotman proves it in the group of units U(ℤ/p), of
-order p − 1: if p does not divide a, the class [a] lies in U(ℤ/p), so
-[a]ᵖ⁻¹ = 1 by Rotman 2.12, the corollary of Lagrange's theorem that the
-order of an element divides the order of the group, and that says that
-aᵖ⁻¹ ≡ 1 (mod p); and if p divides a, both sides are 0 modulo p.  The
-module follows that proof, with `Groups.Tables.Units`' U(ℤ/p) and
-`Groups.Subgroups.Cyclic`'s `^∣G∣≈ε`, g^|G| = 1.  It states each congruence as a divisibility:
-aᵖ ≡ a (mod p) is p ∣ aᵖ − a, which is a product, where agda-stdlib's
-`_≡%[_]_` compares remainders.
+**Fermat's little theorem** (Rotman 2.14) says that `aᵖ ≡ a (mod p)` for a prime
+`p` and every `a`.  Rotman proves it in the group of units `U(ℤ/p)`, of order
+`p − 1`: if `p` does not divide `a`, the class `[a]` lies in `U(ℤ/p)`, so
+`[a]ᵖ⁻¹ = 1` by Rotman 2.12, the corollary of Lagrange's theorem that the order
+of an element divides the order of the group, and that says that
+`aᵖ⁻¹ ≡ 1 (mod p)`; and if `p` divides `a`, both sides are 0 modulo `p`.  The
+module follows that proof, with `Groups.Tables.Units`' `U(ℤ/p)` and
+`Groups.Subgroups.Cyclic`'s `^∣G∣≈ε`, `g^|G| = 1`.  It states each congruence as
+a divisibility: `aᵖ ≡ a (mod p)` is `p ∣ aᵖ − a`, which is a product, where
+agda-stdlib's `_≡%[_]_` compares remainders.
 
-Three consequences for the order of a modulo p (`Groups.Arithmetic.Basic`)
-follow: a has an order modulo p when p does not divide a, since p
-divides aᵖ⁻¹ − 1; that order divides p − 1, since it divides every j
-with p ∣ aʲ − 1; and it is the order of [a] in U(ℤ/p),
-`Groups.Subgroups.Cyclic`'s `ord`, since p divides aᵏ − 1 exactly when
-[a]ᵏ = 1.
+Three consequences for the order of `a` modulo `p` (`Groups.Arithmetic.Basic`)
+follow: `a` has an order modulo `p` when `p` does not divide `a`, since `p`
+divides `aᵖ⁻¹ − 1`; that order divides `p − 1`, since it divides every `j` with
+`p ∣ aʲ − 1`; and it is the order of `[a]` in `U(ℤ/p)`,
+`Groups.Subgroups.Cyclic`'s `ord`, since `p` divides `aᵏ − 1` exactly when
+`[a]ᵏ = 1`.
 
 <!--
 ```agda
@@ -73,9 +73,9 @@ open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; _∎ )
 
 #### The theorem
 
-If p does not divide a, the class g = [a] lies in U(ℤ/p), of order p − 1,
-so gᵖ⁻¹ = 1 (`^∣G∣≈ε`); the residue of gᵖ⁻¹ is aᵖ⁻¹ % p and that of 1 is
-1, so aᵖ⁻¹ leaves the remainder 1, and p divides aᵖ⁻¹ − 1.
+If `p` does not divide `a`, the class `g = [a]` lies in `U(ℤ/p)`, of order
+`p − 1`, so `gᵖ⁻¹ = 1` (`^∣G∣≈ε`); the residue of `gᵖ⁻¹` is `aᵖ⁻¹ % p` and that
+of 1 is 1, so `aᵖ⁻¹` leaves the remainder 1, and `p` divides `aᵖ⁻¹ − 1`.
 
 <!--
 ```agda
@@ -121,7 +121,7 @@ fermat-∤ {p} {a} pr p∤a = %≡1⇒∣∸1 a^[p-1]%p≡1
            (trans (cong residue (^∣G∣≈ε ([ a ]ᵤ p∤a))) residue-1ᵤ)
 ```
 
-For every a, aᵖ − a = a (aᵖ⁻¹ − 1), and p divides the second factor when
+For every `a`, `aᵖ − a = a (aᵖ⁻¹ − 1)`, and `p` divides the second factor when
 it does not divide the first.
 
 ```agda
@@ -156,9 +156,9 @@ fermat {p} a pr = subst (p ∣_) a[a^[p-1]-1]≡a^p-a p∣a[a^[p-1]-1]
            (fermat-∤ pr p∤a)
 ```
 
-If a has order n modulo p, then p does not divide a unless a = 0, when
-n = 1: p divides 0ⁱ − 1 = 0 for every i, so no i with 1 ≤ i < n exists.
-Otherwise p divides aᵖ⁻¹ − 1, and n divides p − 1.
+If `a` has order `n` modulo `p`, then `p` does not divide `a` unless `a = 0`,
+when `n = 1`: `p` divides `0ⁱ − 1 = 0` for every `i`, so no `i` with `1 ≤ i < n`
+exists.  Otherwise `p` divides `aᵖ⁻¹ − 1`, and `n` divides `p − 1`.
 
 <!--
 ```agda
@@ -193,14 +193,14 @@ order∣p∸1 {p} {a@(suc _)} {n}           pr o =
 
 #### The order of a modulo p and the order of [a] in U(ℤ/p)
 
-For a prime p that does not divide a, the class g = [a] lies in U(ℤ/p),
-and the residue of gᵏ is aᵏ % p (`residue-^ⁿ`).  Since a ≥ 1, aᵏ ≥ 1,
-so p divides aᵏ − 1 exactly when aᵏ leaves the remainder 1, that is,
-when the residue of gᵏ is that of 1, which, residues being injective, is
-when gᵏ = 1.  So the three clauses of the order of a modulo p are those
-of the order of g, `Groups.Subgroups.Cyclic`'s `ord g`: it is positive,
-gᵒʳᵈ ᵍ = 1, and no smaller positive power of g is 1.  With
-`order-unique`, every order of a modulo p is then `ord g`.
+For a prime `p` that does not divide `a`, the class `g = [a]` lies in `U(ℤ/p)`,
+and the residue of `gᵏ` is `aᵏ % p` (`residue-^ⁿ`).  Since `a ≥ 1`, `aᵏ ≥ 1`, so
+`p` divides `aᵏ − 1` exactly when `aᵏ` leaves the remainder 1, that is, when the
+residue of `gᵏ` is that of 1, which, residues being injective, is when `gᵏ = 1`.
+So the three clauses of the order of `a` modulo `p` are those of the order of
+`g`, `Groups.Subgroups.Cyclic`'s `ord g`: it is positive, `gᵒʳᵈ ᵍ = 1`, and no
+smaller positive power of `g` is 1.  With `order-unique`, every order of `a`
+modulo `p` is then `ord g`.
 
 <!--
 ```agda
