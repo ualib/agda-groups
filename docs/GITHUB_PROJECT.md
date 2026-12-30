@@ -770,6 +770,65 @@ The pass touches the prose of every module, so it conflicts with any open pull r
 [#81]: https://github.com/ualib/agda-groups/pull/81
 [#82]: https://github.com/ualib/agda-groups/pull/82
 
+---
+
+### Issue M1-9: The guard reads a garbage collection as a probe's time (#90)
+
+**Labels**: `enhancement`, `milestone-1-toolchain`
+
+## Description
+
+The guard of [#59] reads each probe's time from Agda's `--profile=definitions` and holds it to a bound.  That time includes any garbage collection that runs while the definition is checked, so a probe that takes under 10 ms can read 100 ms or more, and the reading moves from one definition to another with the size of the module and with the runtime's settings.  [#87] met it when it added seven groups to `Scratch.Views`, and went around it by giving them a module of their own (`Scratch.ViewsProducts`).  This issue is to make the guard read a probe's own time, or to say how much of a reading may be a collection.
+
+**What was measured** (2026-12-29 and 30, an i9-12900H on mains power, Agda 2.9.0, a heap of 4 GB, the guard's script on one module, `bash scripts/check-probe-times.sh --report probes probes/Scratch/Views.agda`), as follows:
+
+| The module | The runtime | What the profile listed at a view |
+| --- | --- | --- |
+| `Scratch.Views` with 42 sections | the default | one probe at the view of SL₂(2) in each of six runs, at 95 to 99 ms, against the module's bound of 100 ms; `five`, `two`, `three`, `four`, `three`, `three` in turn |
+| the same | `GHCRTS=-A2m` | one probe at a subgroup of ℤ/6, 64 ms |
+| the same | `GHCRTS=-A8m` | one probe at ℤ/2, 39 ms |
+| the same | `GHCRTS=-A64m` | one probe at V₄, 16 ms; the module took 7.5 s against 9.5 s |
+| `Scratch.Views` with 35 sections, as it is | the default | none in six runs |
+| `Scratch.ViewsProducts`, 7 sections | the default | none of 56 in six runs |
+
+With `+RTS -s`, Agda run directly on the module of 42 sections, pinned to one core, spent 5.7 s of 10.9 s in the collector: 4,242 minor collections and 21 major ones, the major ones 43 ms on average and 240 ms at most.
+
+Two definitions of `Scratch.Views` that are over 100 ms read one of two values, about 120 ms apart, and which one goes with how a run is set up, not with the module's text, as follows:
+
++  `CyclicOrderS3.restated` read 362 and 363 ms in the two passes of 2026-12-28, from which its bound of 1,500 ms was taken.  In 31 runs since it read 206 to 269 ms in 22, and 333 to 381 ms in nine.  Six runs one after another of the committed module, from a copy in another directory, read 343 to 381 ms, where the passes of `make probe-report` over the same text read 234 to 266 ms; and with the allocation area at 2, 8 and 64 MB it read 259, 227 and 363 ms.
++  `A5SubOfView.five` read 240 to 318 ms in the six passes of `make probe-report` over the module of 35 sections since [#81] merged, and 102 to 137 ms in 19 other runs at the default allocation area (the two passes over 42 sections, and the module alone); 134 ms on 2026-12-28.
+
+That a collection is what these readings hold is an inference from the allocation area moving them; it was not read from the collector's own log.  `probes/README.md` and ADR 0001 say of `restated` that about 125 ms of its first reading was a collection, and give fewer of these readings than are here.
+
+So a figure in `probes/README.md` may be about 130 ms more than the definition took, and the module's bound of 100 ms, which covers every probe the profile does not list, is within the reach of one collection in a module the size of `Scratch.Views`.  The local guard would have failed now and then with 42 sections; CI doubles every bound (`PROBE_SCALE=2`).
+
+**What this issue is to do**.  The candidates, each to be measured over all the probe modules before one is chosen, are the following:
+
++  **A larger allocation area for the guard's Agda** (`+RTS -A64m`, say; `make check` already runs Agda under `-A128M`): fewer collections, and a smaller charge where one lands.  It changes every time the guard reads, so the figures of the README's tables would no longer be the guard's, and the bounds, which are four times those figures, would be looser than the rule says until they are measured again.
++  **A second reading before a failure**: a definition over its bound is read again, and fails only if it is over twice.  A probe that is slow is slow both times, and a collection moves.  It costs a second check of a module only when something is over.
++  **Smaller modules**, which [#87] did by hand for one family, as a rule with a size.
++  **Nothing in the guard, and the reach of a collection said beside the bounds**, if the first three cost more than they save.
+
+**Dependencies**: M1-6.
+
+## Tasks
+
++  [ ] The collector's share and the largest pause of each probe module (`+RTS -s`), and how many of two passes' listed times differ by more than 50 ms between the passes
++  [ ] The two readings of `CyclicOrderS3.restated` and of `A5SubOfView.five` set against the collector's log (`+RTS -S`), and the account of them in `probes/README.md` and ADR 0001 confirmed or corrected
++  [ ] Each candidate measured on `Scratch.Views` with the seven sections of `Scratch.ViewsProducts` put back, which is the case that failed
++  [ ] The one chosen, in `scripts/check-probe-times.sh` with its cases in `scripts/test-check-probe-times.sh`, or in `CONTRIBUTING.md` and `probes/README.md` if the guard stays as it is
++  [ ] If the guard's times change, the bounds and the README's tables measured again in one sitting
+
+## Acceptance criteria
+
++  [ ] `make check`, `make probes`, `make probe-times` and `make probe-times-test` pass
++  [ ] `Scratch.Views` with all 42 sections passes the guard in ten runs of ten, or the README says why the views are two modules and what size a module of probes may reach
++  [ ] `probes/README.md` says what a listed time includes
+
+[#59]: https://github.com/ualib/agda-groups/issues/59
+[#81]: https://github.com/ualib/agda-groups/pull/81
+[#87]: https://github.com/ualib/agda-groups/pull/87
+
 <!-- END GENERATED: milestone-1 -->
 
 ## Milestone 2: Finite groups and counting
@@ -1563,7 +1622,7 @@ The first row is one sitting of 2026-12-20 on a loaded machine, the second a qui
 
 ---
 
-### Issue M2-8: Lemmas at a concrete group through agda-algebras' sealed views (#66)
+### Issue M2-8: Lemmas at a concrete group through agda-algebras' sealed views (#66, closed)
 
 **Labels**: `enhancement`, `milestone-2-finite-groups`, `design`
 
