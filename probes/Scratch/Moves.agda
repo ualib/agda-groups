@@ -10,14 +10,19 @@
 -- bound: 100 ms
 module Scratch.Moves where
 
+open import Data.Bool.Base              using  ( Bool )
+open import Data.Fin.Properties         using  ( 2↔Bool )
 open import Data.Nat.Base               using  ( ℕ ; NonZero ; nonZero )
 open import Data.Nat.Primality          using  ( Prime ; prime? )
 open import Data.Product.Base           using  ( proj₁ ; proj₂ )
+open import Function.Properties.Inverse using  ( ↔-sym )
 open import Level                       using  ( 0ℓ )
 open import Relation.Binary.Bundles     using  ( Setoid )
 open import Relation.Binary.Definitions using  ( Decidable )
 open import Relation.Unary              using  ( Pred ; _∈_ )
 open import Relation.Nullary.Decidable  using  ( from-yes )
+
+import Relation.Binary.PropositionalEquality as ≡
 
 open import Classical.Sealed.Group
   using  ( Sealedᵍᵖ ; sealed-∙-group ; sealed-⁻¹-group ; sealed-∙-cong-group
@@ -37,7 +42,8 @@ open import Groups.Examples.Small.Cyclic6       using  ( z6 )
 open import Groups.Examples.Small.KleinFour     using  ( v4 )
 open import Groups.Examples.Small.Symmetric3    using  ( s3 )
 open import Groups.Finite.Group                 using  ( FiniteGroup )
-open import Groups.Finite.Setoid                using  ( FiniteSetoid )
+open import Groups.Finite.Setoid                using  ( FiniteSetoid
+                                                       ; fromInverse )
 open import Groups.Homomorphisms.Examples.Quotients
                                                 using  ( module S₃-quotient
                                                        ; module ℤ/6-quotients )
@@ -52,6 +58,8 @@ open import Groups.Permutations.Examples.CosetRepresentations
                                                 using  ( module D₄-on-cosets )
 open import Groups.Permutations.Induced         using  ( module InducedBy )
 open import Groups.Permutations.Symmetric       using  ( Sym )
+open import Groups.Products.Direct              using  ( _×ᴳ_ )
+open import Groups.Products.Powers              using  ( _^ᴳ_ ; _^ᴳ[_] )
 open import Groups.Subgroups.Cosets             using  ( module Cosets )
 open import Groups.Subgroups.Examples.Basic     using  ( module A₅ )
 open import Groups.Subgroups.Generated          using  ( module Generated )
@@ -71,6 +79,10 @@ prime7 = from-yes (prime? 7)
 -- The field ℤ/2.
 𝔽₂ : FinField
 𝔽₂ = primeField 2 (from-yes (prime? 2))
+
+-- Bool, a finite set.
+Boolᶠ : FiniteSetoid (≡.setoid Bool)
+Boolᶠ = fromInverse (↔-sym 2↔Bool)
 
 -- The Klein four-group, by its table.
 module V4 where
@@ -1411,6 +1423,277 @@ module InducedD₄ where
               (Actions.cosetAction D₄-on-square.D₄ D₄-on-cosets.G₀)
               (Cosets.rightCosets D₄-on-square.D₄ D₄-on-cosets.G₀)
               (Actions.sameRightCoset? D₄-on-square.D₄ D₄-on-cosets.G₀))
+  private C = 𝕌[ proj₁ 𝒢 ]
+  open Setoid 𝔻[ proj₁ 𝒢 ]  using  ( _≈_ ; refl )
+
+  module _ (let 𝒱 = Sealedᵍᵖ 𝒢) where
+
+    -- a⁻¹b, from the view to the group.
+    move-two : (a b : C) → mul 𝒱 (inv 𝒱 a) b ≈ mul 𝒢 (inv 𝒢 a) b
+    move-two a b =
+      sealed-∙-cong-group 𝒢 (inv 𝒱 a) (inv 𝒢 a) b b
+        (sealed-⁻¹-group 𝒢 a) (refl {b})
+
+    -- (((ab)c)d)e, one factor at a time.
+    move-five : (a b c d e : C)
+      → mul 𝒱 (mul 𝒱 (mul 𝒱 (mul 𝒱 a b) c) d) e
+      ≈ mul 𝒢 (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e
+    move-five a b c d e =
+      sealed-∙-cong-group 𝒢
+        (mul 𝒱 (mul 𝒱 (mul 𝒱 a b) c) d) (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e e
+        (sealed-∙-cong-group 𝒢
+          (mul 𝒱 (mul 𝒱 a b) c) (mul 𝒢 (mul 𝒢 a b) c) d d
+          (sealed-∙-cong-group 𝒢 (mul 𝒱 a b) (mul 𝒢 a b) c c
+            (sealed-∙-group 𝒢 a b) (refl {c}))
+          (refl {d}))
+        (refl {e})
+
+    -- (ga)⁻¹(gb), the conclusion of `∼-congˡ`.
+    move-cong : (g a b : C)
+      → mul 𝒱 (inv 𝒱 (mul 𝒱 g a)) (mul 𝒱 g b)
+      ≈ mul 𝒢 (inv 𝒢 (mul 𝒢 g a)) (mul 𝒢 g b)
+    move-cong g a b =
+      sealed-∙-cong-group 𝒢
+        (inv 𝒱 (mul 𝒱 g a)) (inv 𝒢 (mul 𝒢 g a)) (mul 𝒱 g b) (mul 𝒢 g b)
+        (sealed-⁻¹-cong-group 𝒢 (mul 𝒱 g a) (mul 𝒢 g a) (sealed-∙-group 𝒢 g a))
+        (sealed-∙-group 𝒢 g b)
+
+-- A subgroup of G × K, G and K any finite groups, as a group.
+module AnyProductSub
+  (𝔾 𝕂 : FiniteGroup 0ℓ 0ℓ)
+  (G : DecSubgroup (FiniteGroup.group (𝔾 ×ᴳ 𝕂)) 0ℓ) where
+  private 𝒢 = FiniteGroup.group (AsGroup.asFiniteGroup (𝔾 ×ᴳ 𝕂) G)
+  private C = 𝕌[ proj₁ 𝒢 ]
+  open Setoid 𝔻[ proj₁ 𝒢 ]  using  ( _≈_ ; refl )
+
+  module _ (let 𝒱 = Sealedᵍᵖ 𝒢) where
+
+    -- a⁻¹b, from the view to the group.
+    move-two : (a b : C) → mul 𝒱 (inv 𝒱 a) b ≈ mul 𝒢 (inv 𝒢 a) b
+    move-two a b =
+      sealed-∙-cong-group 𝒢 (inv 𝒱 a) (inv 𝒢 a) b b
+        (sealed-⁻¹-group 𝒢 a) (refl {b})
+
+    -- (((ab)c)d)e, one factor at a time.
+    move-five : (a b c d e : C)
+      → mul 𝒱 (mul 𝒱 (mul 𝒱 (mul 𝒱 a b) c) d) e
+      ≈ mul 𝒢 (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e
+    move-five a b c d e =
+      sealed-∙-cong-group 𝒢
+        (mul 𝒱 (mul 𝒱 (mul 𝒱 a b) c) d) (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e e
+        (sealed-∙-cong-group 𝒢
+          (mul 𝒱 (mul 𝒱 a b) c) (mul 𝒢 (mul 𝒢 a b) c) d d
+          (sealed-∙-cong-group 𝒢 (mul 𝒱 a b) (mul 𝒢 a b) c c
+            (sealed-∙-group 𝒢 a b) (refl {c}))
+          (refl {d}))
+        (refl {e})
+
+    -- (ga)⁻¹(gb), the conclusion of `∼-congˡ`.
+    move-cong : (g a b : C)
+      → mul 𝒱 (inv 𝒱 (mul 𝒱 g a)) (mul 𝒱 g b)
+      ≈ mul 𝒢 (inv 𝒢 (mul 𝒢 g a)) (mul 𝒢 g b)
+    move-cong g a b =
+      sealed-∙-cong-group 𝒢
+        (inv 𝒱 (mul 𝒱 g a)) (inv 𝒢 (mul 𝒢 g a)) (mul 𝒱 g b) (mul 𝒢 g b)
+        (sealed-⁻¹-cong-group 𝒢 (mul 𝒱 g a) (mul 𝒢 g a) (sealed-∙-group 𝒢 g a))
+        (sealed-∙-group 𝒢 g b)
+
+-- ℤ/2 × S₃, both by their tables.
+module Z2×S3 where
+  private 𝒢 = FiniteGroup.group (z2 ×ᴳ s3)
+  private C = 𝕌[ proj₁ 𝒢 ]
+  open Setoid 𝔻[ proj₁ 𝒢 ]  using  ( _≈_ ; refl )
+
+  module _ (let 𝒱 = Sealedᵍᵖ 𝒢) where
+
+    -- a⁻¹b, from the view to the group.
+    move-two : (a b : C) → mul 𝒱 (inv 𝒱 a) b ≈ mul 𝒢 (inv 𝒢 a) b
+    move-two a b =
+      sealed-∙-cong-group 𝒢 (inv 𝒱 a) (inv 𝒢 a) b b
+        (sealed-⁻¹-group 𝒢 a) (refl {b})
+
+    -- (((ab)c)d)e, one factor at a time.
+    move-five : (a b c d e : C)
+      → mul 𝒱 (mul 𝒱 (mul 𝒱 (mul 𝒱 a b) c) d) e
+      ≈ mul 𝒢 (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e
+    move-five a b c d e =
+      sealed-∙-cong-group 𝒢
+        (mul 𝒱 (mul 𝒱 (mul 𝒱 a b) c) d) (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e e
+        (sealed-∙-cong-group 𝒢
+          (mul 𝒱 (mul 𝒱 a b) c) (mul 𝒢 (mul 𝒢 a b) c) d d
+          (sealed-∙-cong-group 𝒢 (mul 𝒱 a b) (mul 𝒢 a b) c c
+            (sealed-∙-group 𝒢 a b) (refl {c}))
+          (refl {d}))
+        (refl {e})
+
+    -- (ga)⁻¹(gb), the conclusion of `∼-congˡ`.
+    move-cong : (g a b : C)
+      → mul 𝒱 (inv 𝒱 (mul 𝒱 g a)) (mul 𝒱 g b)
+      ≈ mul 𝒢 (inv 𝒢 (mul 𝒢 g a)) (mul 𝒢 g b)
+    move-cong g a b =
+      sealed-∙-cong-group 𝒢
+        (inv 𝒱 (mul 𝒱 g a)) (inv 𝒢 (mul 𝒢 g a)) (mul 𝒱 g b) (mul 𝒢 g b)
+        (sealed-⁻¹-cong-group 𝒢 (mul 𝒱 g a) (mul 𝒢 g a) (sealed-∙-group 𝒢 g a))
+        (sealed-∙-group 𝒢 g b)
+
+-- A subgroup of ℤ/2 × S₃, as a group.
+module Z2×S3Sub
+  (G : DecSubgroup (FiniteGroup.group (z2 ×ᴳ s3)) 0ℓ) where
+  private 𝒢 = FiniteGroup.group (AsGroup.asFiniteGroup (z2 ×ᴳ s3) G)
+  private C = 𝕌[ proj₁ 𝒢 ]
+  open Setoid 𝔻[ proj₁ 𝒢 ]  using  ( _≈_ ; refl )
+
+  module _ (let 𝒱 = Sealedᵍᵖ 𝒢) where
+
+    -- a⁻¹b, from the view to the group.
+    move-two : (a b : C) → mul 𝒱 (inv 𝒱 a) b ≈ mul 𝒢 (inv 𝒢 a) b
+    move-two a b =
+      sealed-∙-cong-group 𝒢 (inv 𝒱 a) (inv 𝒢 a) b b
+        (sealed-⁻¹-group 𝒢 a) (refl {b})
+
+    -- (((ab)c)d)e, one factor at a time.
+    move-five : (a b c d e : C)
+      → mul 𝒱 (mul 𝒱 (mul 𝒱 (mul 𝒱 a b) c) d) e
+      ≈ mul 𝒢 (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e
+    move-five a b c d e =
+      sealed-∙-cong-group 𝒢
+        (mul 𝒱 (mul 𝒱 (mul 𝒱 a b) c) d) (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e e
+        (sealed-∙-cong-group 𝒢
+          (mul 𝒱 (mul 𝒱 a b) c) (mul 𝒢 (mul 𝒢 a b) c) d d
+          (sealed-∙-cong-group 𝒢 (mul 𝒱 a b) (mul 𝒢 a b) c c
+            (sealed-∙-group 𝒢 a b) (refl {c}))
+          (refl {d}))
+        (refl {e})
+
+    -- (ga)⁻¹(gb), the conclusion of `∼-congˡ`.
+    move-cong : (g a b : C)
+      → mul 𝒱 (inv 𝒱 (mul 𝒱 g a)) (mul 𝒱 g b)
+      ≈ mul 𝒢 (inv 𝒢 (mul 𝒢 g a)) (mul 𝒢 g b)
+    move-cong g a b =
+      sealed-∙-cong-group 𝒢
+        (inv 𝒱 (mul 𝒱 g a)) (inv 𝒢 (mul 𝒢 g a)) (mul 𝒱 g b) (mul 𝒢 g b)
+        (sealed-⁻¹-cong-group 𝒢 (mul 𝒱 g a) (mul 𝒢 g a) (sealed-∙-group 𝒢 g a))
+        (sealed-∙-group 𝒢 g b)
+
+-- (ℤ/3)², ℤ/3 by its table.
+module Z3² where
+  private 𝒢 = FiniteGroup.group (z3 ^ᴳ 2)
+  private C = 𝕌[ proj₁ 𝒢 ]
+  open Setoid 𝔻[ proj₁ 𝒢 ]  using  ( _≈_ ; refl )
+
+  module _ (let 𝒱 = Sealedᵍᵖ 𝒢) where
+
+    -- a⁻¹b, from the view to the group.
+    move-two : (a b : C) → mul 𝒱 (inv 𝒱 a) b ≈ mul 𝒢 (inv 𝒢 a) b
+    move-two a b =
+      sealed-∙-cong-group 𝒢 (inv 𝒱 a) (inv 𝒢 a) b b
+        (sealed-⁻¹-group 𝒢 a) (refl {b})
+
+    -- (((ab)c)d)e, one factor at a time.
+    move-five : (a b c d e : C)
+      → mul 𝒱 (mul 𝒱 (mul 𝒱 (mul 𝒱 a b) c) d) e
+      ≈ mul 𝒢 (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e
+    move-five a b c d e =
+      sealed-∙-cong-group 𝒢
+        (mul 𝒱 (mul 𝒱 (mul 𝒱 a b) c) d) (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e e
+        (sealed-∙-cong-group 𝒢
+          (mul 𝒱 (mul 𝒱 a b) c) (mul 𝒢 (mul 𝒢 a b) c) d d
+          (sealed-∙-cong-group 𝒢 (mul 𝒱 a b) (mul 𝒢 a b) c c
+            (sealed-∙-group 𝒢 a b) (refl {c}))
+          (refl {d}))
+        (refl {e})
+
+    -- (ga)⁻¹(gb), the conclusion of `∼-congˡ`.
+    move-cong : (g a b : C)
+      → mul 𝒱 (inv 𝒱 (mul 𝒱 g a)) (mul 𝒱 g b)
+      ≈ mul 𝒢 (inv 𝒢 (mul 𝒢 g a)) (mul 𝒢 g b)
+    move-cong g a b =
+      sealed-∙-cong-group 𝒢
+        (inv 𝒱 (mul 𝒱 g a)) (inv 𝒢 (mul 𝒢 g a)) (mul 𝒱 g b) (mul 𝒢 g b)
+        (sealed-⁻¹-cong-group 𝒢 (mul 𝒱 g a) (mul 𝒢 g a) (sealed-∙-group 𝒢 g a))
+        (sealed-∙-group 𝒢 g b)
+
+-- A subgroup of (ℤ/3)², as a group.
+module Z3²Sub
+  (G : DecSubgroup (FiniteGroup.group (z3 ^ᴳ 2)) 0ℓ) where
+  private 𝒢 = FiniteGroup.group (AsGroup.asFiniteGroup (z3 ^ᴳ 2) G)
+  private C = 𝕌[ proj₁ 𝒢 ]
+  open Setoid 𝔻[ proj₁ 𝒢 ]  using  ( _≈_ ; refl )
+
+  module _ (let 𝒱 = Sealedᵍᵖ 𝒢) where
+
+    -- a⁻¹b, from the view to the group.
+    move-two : (a b : C) → mul 𝒱 (inv 𝒱 a) b ≈ mul 𝒢 (inv 𝒢 a) b
+    move-two a b =
+      sealed-∙-cong-group 𝒢 (inv 𝒱 a) (inv 𝒢 a) b b
+        (sealed-⁻¹-group 𝒢 a) (refl {b})
+
+    -- (((ab)c)d)e, one factor at a time.
+    move-five : (a b c d e : C)
+      → mul 𝒱 (mul 𝒱 (mul 𝒱 (mul 𝒱 a b) c) d) e
+      ≈ mul 𝒢 (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e
+    move-five a b c d e =
+      sealed-∙-cong-group 𝒢
+        (mul 𝒱 (mul 𝒱 (mul 𝒱 a b) c) d) (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e e
+        (sealed-∙-cong-group 𝒢
+          (mul 𝒱 (mul 𝒱 a b) c) (mul 𝒢 (mul 𝒢 a b) c) d d
+          (sealed-∙-cong-group 𝒢 (mul 𝒱 a b) (mul 𝒢 a b) c c
+            (sealed-∙-group 𝒢 a b) (refl {c}))
+          (refl {d}))
+        (refl {e})
+
+    -- (ga)⁻¹(gb), the conclusion of `∼-congˡ`.
+    move-cong : (g a b : C)
+      → mul 𝒱 (inv 𝒱 (mul 𝒱 g a)) (mul 𝒱 g b)
+      ≈ mul 𝒢 (inv 𝒢 (mul 𝒢 g a)) (mul 𝒢 g b)
+    move-cong g a b =
+      sealed-∙-cong-group 𝒢
+        (inv 𝒱 (mul 𝒱 g a)) (inv 𝒢 (mul 𝒢 g a)) (mul 𝒱 g b) (mul 𝒢 g b)
+        (sealed-⁻¹-cong-group 𝒢 (mul 𝒱 g a) (mul 𝒢 g a) (sealed-∙-group 𝒢 g a))
+        (sealed-∙-group 𝒢 g b)
+
+-- (ℤ/3)^Bool, ℤ/3 by its table.
+module Z3^Bool where
+  private 𝒢 = FiniteGroup.group (z3 ^ᴳ[ Boolᶠ ])
+  private C = 𝕌[ proj₁ 𝒢 ]
+  open Setoid 𝔻[ proj₁ 𝒢 ]  using  ( _≈_ ; refl )
+
+  module _ (let 𝒱 = Sealedᵍᵖ 𝒢) where
+
+    -- a⁻¹b, from the view to the group.
+    move-two : (a b : C) → mul 𝒱 (inv 𝒱 a) b ≈ mul 𝒢 (inv 𝒢 a) b
+    move-two a b =
+      sealed-∙-cong-group 𝒢 (inv 𝒱 a) (inv 𝒢 a) b b
+        (sealed-⁻¹-group 𝒢 a) (refl {b})
+
+    -- (((ab)c)d)e, one factor at a time.
+    move-five : (a b c d e : C)
+      → mul 𝒱 (mul 𝒱 (mul 𝒱 (mul 𝒱 a b) c) d) e
+      ≈ mul 𝒢 (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e
+    move-five a b c d e =
+      sealed-∙-cong-group 𝒢
+        (mul 𝒱 (mul 𝒱 (mul 𝒱 a b) c) d) (mul 𝒢 (mul 𝒢 (mul 𝒢 a b) c) d) e e
+        (sealed-∙-cong-group 𝒢
+          (mul 𝒱 (mul 𝒱 a b) c) (mul 𝒢 (mul 𝒢 a b) c) d d
+          (sealed-∙-cong-group 𝒢 (mul 𝒱 a b) (mul 𝒢 a b) c c
+            (sealed-∙-group 𝒢 a b) (refl {c}))
+          (refl {d}))
+        (refl {e})
+
+    -- (ga)⁻¹(gb), the conclusion of `∼-congˡ`.
+    move-cong : (g a b : C)
+      → mul 𝒱 (inv 𝒱 (mul 𝒱 g a)) (mul 𝒱 g b)
+      ≈ mul 𝒢 (inv 𝒢 (mul 𝒢 g a)) (mul 𝒢 g b)
+    move-cong g a b =
+      sealed-∙-cong-group 𝒢
+        (inv 𝒱 (mul 𝒱 g a)) (inv 𝒢 (mul 𝒢 g a)) (mul 𝒱 g b) (mul 𝒢 g b)
+        (sealed-⁻¹-cong-group 𝒢 (mul 𝒱 g a) (mul 𝒢 g a) (sealed-∙-group 𝒢 g a))
+        (sealed-∙-group 𝒢 g b)
+
+-- A subgroup of (ℤ/3)^Bool, as a group.
+module Z3^BoolSub
+  (G : DecSubgroup (FiniteGroup.group (z3 ^ᴳ[ Boolᶠ ])) 0ℓ) where
+  private 𝒢 = FiniteGroup.group (AsGroup.asFiniteGroup (z3 ^ᴳ[ Boolᶠ ]) G)
   private C = 𝕌[ proj₁ 𝒢 ]
   open Setoid 𝔻[ proj₁ 𝒢 ]  using  ( _≈_ ; refl )
 
