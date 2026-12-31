@@ -11,54 +11,50 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.Primitivity` module of the agda-groups
 library.
 
-Let a finite group G act transitively on a finite setoid X
-(`Groups.Permutations.Actions`, x · g, a right action).  Cameron
-(*Permutation Groups*, 1999, § 1.9) defines the following:
+Let a finite group `G` act transitively on a finite setoid `X`
+(`Groups.Permutations.Actions`, `x · g`, a right action).  Cameron (*Permutation
+Groups*, 1999, § 1.9) defines the following:
 
-+  **a congruence** is a G-invariant equivalence relation on X; here it
-   is also decidable, and it respects X's equality, since it holds
-   between equal points.  The *trivial* congruences are equality and the
-   universal relation;
-+  **a block** is a subset B of X with B g = B or B g ∩ B = ∅ for every g
-   in G.  Every class of a congruence is a block, and every nonempty
-   block is a class of a congruence (here, of the congruence "x and y lie
-   in one translate of B", decided by a search of G);
-+  G is **primitive** when it is transitive and every congruence is
-   trivial, and **imprimitive** when some congruence is not.
++  **a congruence** is a G-invariant equivalence relation on `X`; here it is
+   also decidable, and it respects `X`'s equality, since it holds between equal
+   points.  The *trivial* congruences are equality and the universal relation;
++  **a block** is a subset `B` of `X` with `B g = B` or `B g ∩ B = ∅` for every
+   `g` in `G`.  Every class of a congruence is a block, and every nonempty block
+   is a class of a congruence (here, of the congruence "`x` and `y` lie in one
+   translate of `B`", decided by a search of `G`);
++  `G` is **primitive** when it is transitive and every congruence is trivial,
+   and **imprimitive** when some congruence is not.
 
 Aschbacher (*Finite Group Theory*, § 5, p. 18) gives the same notions as
-partitions: a partition of X is G-invariant when G permutes its members,
-and a *system of imprimitivity* is a nontrivial G-invariant partition.
-The classes of a congruence are such a partition, here the finite setoid
-`classes θ`, and G acts on it (`onClasses θ`); conversely, the members of
-a G-invariant partition are the classes of "x and y lie in one member".
-So the library gives Cameron's congruences, which it computes with, and
-reads a system of imprimitivity as the classes of a nontrivial
-congruence, not as a second type.
+partitions: a partition of `X` is G-invariant when `G` permutes its members, and
+a *system of imprimitivity* is a nontrivial G-invariant partition.  The classes
+of a congruence are such a partition, here the finite setoid `classes θ`, and
+`G` acts on it (`onClasses θ`); conversely, the members of a G-invariant
+partition are the classes of "`x` and `y` lie in one member".  So the library
+gives Cameron's congruences, which it computes with, and reads a system of
+imprimitivity as the classes of a nontrivial congruence, not as a second type.
 
 Then the theorems, as follows:
 
 +  **Cameron's Theorem 1.7(a)**: a 2-transitive group
    (`Groups.Permutations.Pairs`) is primitive, since a congruence that
    relates two distinct points relates every two;
-+  **Cameron's Theorem 1.7(b)**: the orbits of a normal subgroup N are
-   the classes of a congruence, so in a primitive group N fixes every
-   point or is transitive.  Cameron's groups act faithfully, where N ≠ 1
-   moves a point; this action need not, so the first case is stated as
-   it is;
-+  **the correspondence of Aschbacher (5.18)**: for a point x, the
-   stabilizer of the class of x is a subgroup between G_x and G, and for
-   a subgroup H between them the orbit xH is a block (Cameron, proof of
-   1.7(c)), whose congruence has H as the stabilizer of its class of x;
-   and the congruence of the stabilizer of the class of x is the
-   congruence one started from;
-+  **Cameron's Theorem 1.7(c)**, Aschbacher (5.19): a transitive G is
-   primitive exactly when G_x is a maximal subgroup
-   (`Groups.Subgroups.Notions`' `Maximal`).  The direction to maximality
-   needs a second point: on one point every congruence is trivial, while
-   G_x = G is not proper;
-+  **Aschbacher (5.20)**: for G transitive and H a subgroup, H is
-   transitive exactly when G = G_x H.
++  **Cameron's Theorem 1.7(b)**: the orbits of a normal subgroup `N` are the
+   classes of a congruence, so in a primitive group `N` fixes every point or is
+   transitive.  Cameron's groups act faithfully, where `N ≠ 1` moves a point;
+   this action need not, so the first case is stated as it is;
++  **the correspondence of Aschbacher (5.18)**: for a point `x`, the stabilizer
+   of the class of `x` is a subgroup between `G_x` and `G`, and for a subgroup
+   `H` between them the orbit `xH` is a block (Cameron, proof of 1.7(c)), whose
+   congruence has `H` as the stabilizer of its class of `x`; and the congruence
+   of the stabilizer of the class of `x` is the congruence one started from;
++  **Cameron's Theorem 1.7(c)**, Aschbacher (5.19): a transitive `G` is
+   primitive exactly when `G_x` is a maximal subgroup
+   (`Groups.Subgroups.Notions`' `Maximal`).  The direction to maximality needs a
+   second point: on one point every congruence is trivial, while `G_x = G` is
+   not proper;
++  **Aschbacher (5.20)**: for `G` transitive and `H` a subgroup, `H` is
+   transitive exactly when `G = G_x H`.
 
 A congruence carries its decider, so it moves to any universe level
 (`relevel`), and primitivity at one level gives it at every other
@@ -121,10 +117,10 @@ private variable α ρ ξ ℓ : Level
 ```
 -->
 
-Everything below is about one action A of a finite group 𝔾 on a finite
-setoid X with a decision procedure `_≟_` for its equality, the
-parameters of the module `Primitivity`, as they are of
-`Groups.Permutations.Orbits`' `OrbitsBy`.
+Everything below is about one action `A` of a finite group `𝔾` on a finite
+setoid `X` with a decision procedure `_≟_` for its equality, the parameters of
+the module `Primitivity`, as they are of `Groups.Permutations.Orbits`'
+`OrbitsBy`.
 
 <!--
 ```agda
@@ -182,18 +178,17 @@ module Primitivity
 
 #### Congruences
 
-`Congruence ℓ′` is the type of the congruences of the action, with the
-relation at level ℓ′: a decidable equivalence relation `_∼_` that holds
-between equal points and is G-invariant, x ∼ y giving x · g ∼ y · g.
-Since it holds between equal points, it respects X's equality, so its
-classes are the classes of `Groups.Finite.Sum`'s `Partition`.
+`Congruence ℓ′` is the type of the congruences of the action, with the relation
+at level `ℓ′`: a decidable equivalence relation `_∼_` that holds between equal
+points and is G-invariant, `x ∼ y` giving `x · g ∼ y · g`.  Since it holds
+between equal points, it respects `X`'s equality, so its classes are the classes
+of `Groups.Finite.Sum`'s `Partition`.
 
-The relation is decidable, as the library's subgroups are.  In classical
-logic every relation on a finite set is decidable, so these are the
-books' congruences.  Without the decider, no group acting on two
-distinct points could be proved primitive: for any proposition P, the
-relation "x ≈ y or P" is a congruence, and it is trivial exactly when P
-or ¬ P holds.
+The relation is decidable, as the library's subgroups are.  In classical logic
+every relation on a finite set is decidable, so these are the books'
+congruences.  Without the decider, no group acting on two distinct points could
+be proved primitive: for any proposition `P`, the relation "`x ≈ y` or `P`" is a
+congruence, and it is trivial exactly when `P` or `¬ P` holds.
 
 ```agda
   record Congruence (ℓ′ : Level) : Type (α ⊔ ξ ⊔ ℓ ⊔ lsuc ℓ′) where
@@ -222,9 +217,9 @@ or ¬ P holds.
                         ; equivalence ; ∼-cancel )
 ```
 
-The classes of a congruence θ are a partition of X, a finite setoid
-enumerated by first members, and G acts on them, [x] · g = [x · g]: for
-a nontrivial θ, this is Aschbacher's system of imprimitivity with its
+The classes of a congruence `θ` are a partition of `X`, a finite setoid
+enumerated by first members, and `G` acts on them, `[x] · g = [x · g]`: for a
+nontrivial `θ`, this is Aschbacher's system of imprimitivity with its
 permutation representation.
 
 ```agda
@@ -255,10 +250,10 @@ permutation representation.
       }
 ```
 
-θ is *trivial* when it is equality (x ∼ y only for x ≈ y) or universal,
-and *nontrivial* when it relates two distinct points and fails to relate
-two points.  Two searches of X decide which: one for distinct points
-that θ relates, one for points that it does not.
+`θ` is *trivial* when it is equality (`x ∼ y` only for `x ≈ y`) or universal,
+and *nontrivial* when it relates two distinct points and fails to relate two
+points.  Two searches of `X` decide which: one for distinct points that `θ`
+relates, one for points that it does not.
 
 ```agda
     -- θ is equality ...
@@ -330,13 +325,12 @@ that θ relates, one for points that it does not.
 
 #### Primitivity
 
-G is *primitive* when it is transitive and every congruence, at the
-level ℓ′, is trivial (Cameron, § 1.9; Aschbacher, § 5: transitive and
-not imprimitive), and *imprimitive* when some congruence is nontrivial;
-a nontrivial congruence with its proof is Aschbacher's system of
-imprimitivity.  Primitivity quantifies over every congruence, which no
-search decides: a theorem refutes it with a nontrivial congruence, and
-proves it through 1.7(a) or 1.7(c) below.
+`G` is *primitive* when it is transitive and every congruence, at the level
+`ℓ′`, is trivial (Cameron, § 1.9; Aschbacher, § 5: transitive and not
+imprimitive), and *imprimitive* when some congruence is nontrivial; a nontrivial
+congruence with its proof is Aschbacher's system of imprimitivity.  Primitivity
+quantifies over every congruence, which no search decides: a theorem refutes it
+with a nontrivial congruence, and proves it through 1.7(a) or 1.7(c) below.
 
 ```agda
   -- G is primitive.
@@ -364,10 +358,9 @@ proves it through 1.7(a) or 1.7(c) below.
     ... | inj₂ nt  = ⊥-elim (¬imp (θ , nt))
 ```
 
-A congruence moves to any level ℓ″ through its decider: x ∼ y at ℓ″ is
-the proof, lifted to ℓ″, that the decider answers yes, which holds
-exactly when x ∼ y.  So primitivity at one level gives it at every
-other.
+A congruence moves to any level `ℓ″` through its decider: `x ∼ y` at `ℓ″` is the
+proof, lifted to `ℓ″`, that the decider answers yes, which holds exactly when
+`x ∼ y`.  So primitivity at one level gives it at every other.
 
 ```agda
   -- θ, with its relation at the level ℓ″.
@@ -413,12 +406,11 @@ other.
 
 #### Blocks
 
-The translate B g of a decidable subset B is its image under the action
-of G on decidable subsets (`Groups.Permutations.Actions`' `onSubsets`,
-Aschbacher (5.3)), decided as the set of the z with z · g⁻¹ in B; its
-`onSubsets-≐` says that it has the elements y · g, y in B.  B is a
-*block* when, for every g, B g ≐ B or B g and B have no element in
-common.
+The translate `B g` of a decidable subset `B` is its image under the action of
+`G` on decidable subsets (`Groups.Permutations.Actions`' `onSubsets`, Aschbacher
+(5.3)), decided as the set of the `z` with `z · g⁻¹` in `B`; its `onSubsets-≐`
+says that it has the elements `y · g`, `y` in `B`.  `B` is a *block* when, for
+every `g`, `B g ≐ B` or `B g` and `B` have no element in common.
 
 ```agda
   -- The translate B g of B.
@@ -431,10 +423,10 @@ common.
                   ⊎ (∀ x → x ∈ setˢ (B ·ˢ g) → x ∉ setˢ B)
 ```
 
-Every class of a congruence is a block (Cameron, § 1.9): the translate
-of the class of x by g is the class of x · g, which is the class of x
-when x ∼ x · g, and otherwise meets it nowhere.  Which case holds is
-decided by θ.
+Every class of a congruence is a block (Cameron, § 1.9): the translate of the
+class of `x` by `g` is the class of `x · g`, which is the class of `x` when
+`x ∼ x · g`, and otherwise meets it nowhere.  Which case holds is decided by
+`θ`.
 
 ```agda
   -- Every class of a congruence is a block.
@@ -455,12 +447,12 @@ decided by θ.
                                               (≈⇒∼ θ (⁻¹-· z g)))))
 ```
 
-Conversely, every nonempty block B of a transitive group is a class of
-a congruence (Cameron, § 1.9): x ∼ y when some g carries both x and y
-into B, that is, when x and y lie in one translate of B, decided by a
-search of G.  It is reflexive since G is transitive and B has a member b;
-it is transitive since two translates that meet are equal, B being a
-block; and its class of b is B.
+Conversely, every nonempty block `B` of a transitive group is a class of a
+congruence (Cameron, § 1.9): `x ∼ y` when some `g` carries both `x` and `y` into
+`B`, that is, when `x` and `y` lie in one translate of `B`, decided by a search
+of `G`.  It is reflexive since `G` is transitive and `B` has a member `b`; it is
+transitive since two translates that meet are equal, `B` being a block; and its
+class of `b` is `B`.
 
 ```agda
   module _  (tr : Transitive) (B : DecSubset X p) (blk : IsBlock B)
@@ -536,13 +528,12 @@ block; and its class of b is B.
 
 #### Congruences and the subgroups above a point stabilizer
 
-Fix a point x₀.  The stabilizer of the class of x₀ under a congruence θ
-is a subgroup between G_{x₀} and G (Aschbacher (5.18)(1): the stabilizer
-H of the member Y that holds x₀).  It has two forms: the textbook's, the
-g with (class of x₀) g ≐ class of x₀, the stabilizer in the action on
-decidable subsets, decided by `Counting`'s `_≐?_`; and the decided one,
-the g with x₀ · g ∼ x₀, decided by θ.  `classStabilizer-≐` says that
-they agree.
+Fix a point `x₀`.  The stabilizer of the class of `x₀` under a congruence `θ` is
+a subgroup between `G_{x₀}` and `G` (Aschbacher (5.18)(1): the stabilizer `H` of
+the member `Y` that holds `x₀`).  It has two forms: the textbook's, the `g` with
+(class of `x₀`) `g ≐` class of `x₀`, the stabilizer in the action on decidable
+subsets, decided by `Counting`'s `_≐?_`; and the decided one, the `g` with
+`x₀ · g ∼ x₀`, decided by `θ`.  `classStabilizer-≐` says that they agree.
 
 ```agda
   module _ (θ : Congruence ℓ′) (x₀ : Carrier) where
@@ -593,14 +584,13 @@ they agree.
     stabilizer⊆classStabilizer e = ≈⇒∼ θ e
 ```
 
-Conversely, for a subgroup H that holds G_{x₀}, the orbit x₀H of x₀
-under H (the action of H by restriction, `Groups.Permutations.Orbits`)
-is a block (Cameron, proof of Theorem 1.7(c)): when g lies in H,
-(x₀H) g = x₀H; when it does not, the two meet nowhere, since a common
-point x₀ h₁ g = x₀ h₂ puts h₁ g h₂⁻¹ in G_{x₀}, so in H, and with it g.
-Its congruence, for a transitive G, is the system of imprimitivity of
-Aschbacher (5.18)(2), {(x₀H) g : g ∈ G}, and the stabilizer of its class
-of x₀ is H.
+Conversely, for a subgroup `H` that holds `G_{x₀}`, the orbit `x₀H` of `x₀`
+under `H` (the action of `H` by restriction, `Groups.Permutations.Orbits`) is a
+block (Cameron, proof of Theorem 1.7(c)): when `g` lies in `H`, `(x₀H) g = x₀H`;
+when it does not, the two meet nowhere, since a common point `x₀ h₁ g = x₀ h₂`
+puts `h₁ g h₂⁻¹` in `G_{x₀}`, so in `H`, and with it `g`.  Its congruence, for a
+transitive `G`, is the system of imprimitivity of Aschbacher (5.18)(2),
+`{(x₀H) g : g ∈ G}`, and the stabilizer of its class of `x₀` is `H`.
 
 ```agda
   module _  (x₀ : Carrier) (H : DecSubgroup 𝒢 ℓ₀)
@@ -665,11 +655,11 @@ of x₀ is H.
                        (class≐orbit .proj₂ ((g , g∈H) , ≈refl)))
 ```
 
-The other round trip: the congruence of the stabilizer of the class of
-x₀ under θ is θ.  For H the decided stabilizer, x₀H is the class of x₀,
-since transitivity carries x₀ to each point; so x and y lie in one
-translate of it exactly when some g carries both into the class of x₀,
-which is x ∼ y.  So congruences and the subgroups between G_{x₀} and G
+The other round trip: the congruence of the stabilizer of the class of `x₀`
+under `θ` is `θ`.  For `H` the decided stabilizer, `x₀H` is the class of `x₀`,
+since transitivity carries `x₀` to each point; so `x` and `y` lie in one
+translate of it exactly when some `g` carries both into the class of `x₀`, which
+is `x ∼ y`.  So congruences and the subgroups between `G_{x₀}` and `G`
 correspond one to one (Aschbacher (5.18)).
 
 ```agda
@@ -711,16 +701,15 @@ correspond one to one (Aschbacher (5.18)).
 
 #### Cameron's Theorem 1.7
 
-**(c), Aschbacher (5.19)**: a transitive G is primitive exactly when the
-stabilizer G_{x₀} of a point is a maximal subgroup.  If G is primitive
-and L lies between G_{x₀} and G, the congruence of the block x₀L is
-trivial: equality puts L inside G_{x₀}, and the universal relation puts
-every g in L.  G_{x₀} is proper when X has a point y other than x₀,
-since an element carries x₀ to y; on one point every congruence is
-trivial, while G_{x₀} = G is not proper, so the hypothesis is needed.
-Conversely, if G_{x₀} is maximal, the stabilizer of the class of x₀
-under a congruence θ is G_{x₀}, which makes θ equality, or G, which
-makes it universal.
+**(c), Aschbacher (5.19)**: a transitive `G` is primitive exactly when the
+stabilizer `G_{x₀}` of a point is a maximal subgroup.  If `G` is primitive and
+`L` lies between `G_{x₀}` and `G`, the congruence of the block `x₀L` is trivial:
+equality puts `L` inside `G_{x₀}`, and the universal relation puts every `g` in
+`L`.  `G_{x₀}` is proper when `X` has a point `y` other than `x₀`, since an
+element carries `x₀` to `y`; on one point every congruence is trivial, while
+`G_{x₀} = G` is not proper, so the hypothesis is needed.  Conversely, if
+`G_{x₀}` is maximal, the stabilizer of the class of `x₀` under a congruence `θ`
+is `G_{x₀}`, which makes `θ` equality, or `G`, which makes it universal.
 
 ```agda
   module _ (x₀ : Carrier) where
@@ -804,10 +793,10 @@ makes it universal.
 ```
 
 **(a)**: a 2-transitive group is primitive.  It is transitive
-(`Groups.Permutations.Pairs`), and a congruence θ that is not equality
-relates two distinct points x and y, found by a search; for any other
-distinct u and v, the g that carries (x, y) to (u, v) gives u ∼ v, so θ
-is universal.
+(`Groups.Permutations.Pairs`), and a congruence `θ` that is not equality relates
+two distinct points `x` and `y`, found by a search; for any other distinct `u`
+and `v`, the `g` that carries `(x, y)` to `(u, v)` gives `u ∼ v`, so `θ` is
+universal.
 
 ```agda
   -- Cameron's Theorem 1.7(a): a 2-transitive group is primitive.
@@ -827,11 +816,11 @@ is universal.
         ∼trans θ (≈⇒∼ θ (≈sym xg≈u)) (∼trans θ (∼-· θ g x∼y) (≈⇒∼ θ yg≈v))
 ```
 
-**(b)**: the orbits of a normal subgroup N are the classes of a
-congruence, since N's orbits are permuted by G: x n = y gives
-(x g)(g⁻¹ n g) = y g, and g⁻¹ n g = n ^ g⁻¹ lies in N.  In a primitive
-group this congruence is trivial: equality, when N fixes every point, or
-universal, when N is transitive.
+**(b)**: the orbits of a normal subgroup `N` are the classes of a congruence,
+since `N`'s orbits are permuted by `G`: `x n = y` gives `(x g)(g⁻¹ n g) = y g`,
+and `g⁻¹ n g = n ^ g⁻¹` lies in `N`.  In a primitive group this congruence is
+trivial: equality, when `N` fixes every point, or universal, when `N` is
+transitive.
 
 ```agda
   module _ (N : DecSubgroup 𝒢 ℓ₀) (N⊴G : IsNormal (set N)) where
@@ -868,13 +857,13 @@ universal, when N is transitive.
 
 #### Transitive subgroups
 
-Aschbacher (5.20): for G transitive on X, a point x₀ and a subgroup H, H
-is transitive exactly when G = G_{x₀} H, that is, when every g lies in
-the set G_{x₀} H of products (`Groups.Subgroups.Basic`'s `_∙ᵈ_`).
-Aschbacher leaves the proof as an exercise.  If H is transitive, some h
-in H carries x₀ to x₀ g, so g h⁻¹ fixes x₀ and g = (g h⁻¹) h.
-Conversely, if g = s h with s in G_{x₀}, then x₀ g = x₀ h; so every
-point is x₀ h for some h in H, and h₁⁻¹ h₂ carries x₀ h₁ to x₀ h₂.
+Aschbacher (5.20): for `G` transitive on `X`, a point `x₀` and a subgroup `H`,
+`H` is transitive exactly when `G = G_{x₀} H`, that is, when every `g` lies in
+the set `G_{x₀} H` of products (`Groups.Subgroups.Basic`'s `_∙ᵈ_`).  Aschbacher
+leaves the proof as an exercise.  If `H` is transitive, some `h` in `H` carries
+`x₀` to `x₀ g`, so `g h⁻¹` fixes `x₀` and `g = (g h⁻¹) h`.  Conversely, if
+`g = s h` with `s` in `G_{x₀}`, then `x₀ g = x₀ h`; so every point is `x₀ h` for
+some `h` in `H`, and `h₁⁻¹ h₂` carries `x₀ h₁` to `x₀ h₂`.
 
 ```agda
   module _ (tr : Transitive) (x₀ : Carrier) (H : DecSubgroup 𝒢 ℓ₀) where

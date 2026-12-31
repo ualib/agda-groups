@@ -11,25 +11,24 @@ author: "the agda-groups development team"
 This is the `Groups.Factorization.Frattini` module of the agda-groups
 library.
 
-The Frattini argument, after Aschbacher (6.3): for subgroups X and H of
-a finite group G, G = N_G(X) H exactly when every conjugate X^g of X by
-an element of G is a conjugate X^h by an element h of H.  Here X^g =
-g⁻¹ X g is Aschbacher's conjugate, `Groups.Subgroups.Basic`'s
-`preimage g X`, and X^g = X^h is `Groups.Permutations.Actions`'
-`SameConjugate X g h`.  Aschbacher takes H normal and X any subset of H,
-and writes G = H N_G(X).  Here H is any subgroup, since neither of his
-hypotheses on H is needed for the factorization, and `Factors-sym` gives
-the other order; but X is a subgroup, since `preimage` and `normalizer`
-take one.  His second sentence, that H has |G : H N_G(X)| orbits of
-equal length on the conjugates of X, is not stated here.  The proof is
-the two directions of `Groups.Permutations.Actions`' `sameConjugate⇔`:
-X^g = X^h exactly when g h⁻¹ normalizes X, that is, when g lies in
-N_G(X) h.
+The Frattini argument, after Aschbacher (6.3): for subgroups `X` and `H` of a
+finite group `G`, `G = N_G(X) H` exactly when every conjugate `X^g` of `X` by an
+element of `G` is a conjugate `X^h` by an element `h` of `H`.  Here
+`X^g = g⁻¹ X g` is Aschbacher's conjugate, `Groups.Subgroups.Basic`'s
+`preimage g X`, and `X^g = X^h` is `Groups.Permutations.Actions`'
+`SameConjugate X g h`.  Aschbacher takes `H` normal and `X` any subset of `H`,
+and writes `G = H N_G(X)`.  Here `H` is any subgroup, since neither of his
+hypotheses on `H` is needed for the factorization, and `Factors-sym` gives the
+other order; but `X` is a subgroup, since `preimage` and `normalizer` take one.
+His second sentence, that `H` has `|G : H N_G(X)|` orbits of equal length on the
+conjugates of `X`, is not stated here.  The proof is the two directions of
+`Groups.Permutations.Actions`' `sameConjugate⇔`: `X^g = X^h` exactly when
+`g h⁻¹` normalizes `X`, that is, when `g` lies in `N_G(X) h`.
 
-Its best-known case, G = N_G(P) N for N normal and P a Sylow p-subgroup
-of N (Aschbacher (6.2); Gorenstein 1.3.7; Isaacs 1.13; Kurzweil and
-Stellmacher 3.2.7; Rotman 4.18), follows from it with Sylow's second
-theorem applied in N, and belongs with that theorem.
+Its best-known case, `G = N_G(P) N` for `N` normal and `P` a Sylow p-subgroup of
+`N` (Aschbacher (6.2); Gorenstein 1.3.7; Isaacs 1.13; Kurzweil and Stellmacher
+3.2.7; Rotman 4.18), follows from it with Sylow's second theorem applied in `N`,
+and belongs with that theorem.
 
 <!--
 ```agda
@@ -64,8 +63,8 @@ private variable α ρ : Level
 ```
 -->
 
-Everything below is about one finite group 𝔾, the parameter of the
-module `Frattini`.
+Everything below is about one finite group `𝔾`, the parameter of the module
+`Frattini`.
 
 <!--
 ```agda
@@ -90,9 +89,9 @@ module Frattini (𝔾 : FiniteGroup α ρ) where
 ```
 -->
 
-If g = n h with n in N_G(X) and h in H, then g h⁻¹ = n normalizes X, so
-X^g = X^h.  Conversely, if X^g = X^h with h in H, then g h⁻¹ lies in
-N_G(X), and g = (g h⁻¹) h.
+If `g = n h` with `n` in `N_G(X)` and `h` in `H`, then `g h⁻¹ = n` normalizes
+`X`, so `X^g = X^h`.  Conversely, if `X^g = X^h` with `h` in `H`, then `g h⁻¹`
+lies in `N_G(X)`, and `g = (g h⁻¹) h`.
 
 ```agda
   module _ (X : DecSubgroup 𝒢 ℓ) (H : DecSubgroup 𝒢 ℓ′) where

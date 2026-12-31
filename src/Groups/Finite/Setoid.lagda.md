@@ -168,10 +168,10 @@ open FiniteSetoid using  ( size ; enum ; enum-inj ; idx ; enum-idx
 
 #### Finite setoids from bijections
 
-A bijection with `Fin n` makes a finite setoid of size n, and a finite
-setoid carries its structure along a bijection to another setoid, with
-the same size.  `Fin n` itself, under propositional equality, is a finite
-setoid of size n, enumerated by the identity.
+A bijection with `Fin n` makes a finite setoid of size `n`, and a finite setoid
+carries its structure along a bijection to another setoid, with the same size.
+`Fin n` itself, under propositional equality, is a finite setoid of size `n`,
+enumerated by the identity.
 
 ```agda
 module _ {S : Setoid a ℓ} where
@@ -254,13 +254,13 @@ module _ {𝑆 : Signature 𝓞 𝓥} {𝑨 : Algebra {𝑆 = 𝑆} α ρ} where
 
 #### Sizes under injections and bijections
 
-A one-to-one map from a finite setoid S into a finite setoid T gives |S| ≤
-|T|: its positions form a one-to-one map from `Fin |S|` into `Fin |T|`,
-and agda-stdlib's `injective⇒≤` is that statement for `Fin`.  The map need
-not respect `≈`.  A bijection, a map that respects `≈` and is one-to-one
-and onto, gives one-to-one maps both ways, the map and a section of it, so
-two setoids in bijection have the same size; in particular the size of a
-finite setoid does not depend on its enumeration.
+A one-to-one map from a finite setoid `S` into a finite setoid `T` gives
+`|S| ≤ |T|`: its positions form a one-to-one map from `Fin |S|` into `Fin |T|`,
+and agda-stdlib's `injective⇒≤` is that statement for `Fin`.  The map need not
+respect `≈`.  A bijection, a map that respects `≈` and is one-to-one and onto,
+gives one-to-one maps both ways, the map and a section of it, so two setoids in
+bijection have the same size; in particular the size of a finite setoid does not
+depend on its enumeration.
 
 ```agda
 module _
@@ -308,15 +308,15 @@ size-unique F G = ≤-antisym  (injective⇒≤ F G id id) (injective⇒≤ G F 
 
 #### The pigeonhole principle
 
-The principle for `Fin` is agda-stdlib's `pigeonhole`: a map from `Fin m`
-into `Fin n` with n < m sends two indices i < j to the same place.
-Transported along the enumeration of T, it holds for maps from `Fin m`
-into a finite setoid T of size n < m.  With m = n + 1 it says that T *has
-at most n elements* in the sense of Mines, Richman and Ruitenburg (Chapter
-I, § 2): among any a₀, ..., aₙ in T there are i < j with aᵢ ≈ aⱼ.  That is
-the form that bounds the order of an element and the closing of a
-generated subgroup.  For a map between finite setoids, with |T| < |S|, it
-gives two distinct elements with equal images.
+The principle for `Fin` is agda-stdlib's `pigeonhole`: a map from `Fin m` into
+`Fin n` with `n < m` sends two indices `i < j` to the same place.  Transported
+along the enumeration of `T`, it holds for maps from `Fin m` into a finite
+setoid `T` of size `n < m`.  With `m = n + 1` it says that `T` *has at most `n`
+elements* in the sense of Mines, Richman and Ruitenburg (Chapter I, § 2): among
+any `a₀, ..., aₙ` in `T` there are `i < j` with `aᵢ ≈ aⱼ`.  That is the form
+that bounds the order of an element and the closing of a generated subgroup.
+For a map between finite setoids, with `|T| < |S|`, it gives two distinct
+elements with equal images.
 
 ```agda
 module _ {T : Setoid b ℓ′} (G : FiniteSetoid T) where
@@ -343,12 +343,11 @@ module _
                            (λ eq → Fin.<-irrefl (enum-inj F eq) i<j) , e
 ```
 
-Its corollary: a one-to-one map from a finite setoid into one of the same
-size is onto.  agda-stdlib 2.4.1 has no such lemma for `Fin`, so it is
-proved there first, from `pigeonhole`: if a one-to-one map of `Fin (suc
-n)` into itself missed some j, then removing j from its codomain
-(agda-stdlib's `punchOut`) would map `Fin (suc n)` one-to-one into `Fin
-n`.
+Its corollary: a one-to-one map from a finite setoid into one of the same size
+is onto.  agda-stdlib 2.4.1 has no such lemma for `Fin`, so it is proved there
+first, from `pigeonhole`: if a one-to-one map of `Fin (suc n)` into itself
+missed some `j`, then removing `j` from its codomain (agda-stdlib's `punchOut`)
+would map `Fin (suc n)` one-to-one into `Fin n`.
 
 ```agda
 private

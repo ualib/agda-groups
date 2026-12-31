@@ -11,25 +11,24 @@ author: "the agda-groups development team"
 This is the `Groups.Factorization.Transitivity` module of the agda-groups
 library.
 
-A subgroup A of a finite group G acts on the right cosets B x of another
-subgroup B by right multiplication, B x · a = B (x a), the restriction to
-A of G's action on the cosets of B (Aschbacher (5.4);
-`Groups.Permutations.Actions`' `cosetAction`).  Factorizations are
-exactly the transitive actions of this kind, as follows:
+A subgroup `A` of a finite group `G` acts on the right cosets `B x` of another
+subgroup `B` by right multiplication, `B x · a = B (x a)`, the restriction to
+`A` of `G`'s action on the cosets of `B` (Aschbacher (5.4);
+`Groups.Permutations.Actions`' `cosetAction`).  Factorizations are exactly the
+transitive actions of this kind, as follows:
 
-+  **The transitivity criterion** (Isaacs 8.5, in its proof; Aschbacher
-   (5.20)): A is transitive on the right cosets of B exactly when G = AB,
-   and so is B on the right cosets of A.  Isaacs and Aschbacher state it
-   for G transitive on any set; it is Aschbacher's (5.20), which
-   `Groups.Permutations.Primitivity` proves, applied to G acting on the
-   cosets of B, where the stabilizer of the coset B is B.
-+  **The stabilizer** (Isaacs 8.5, in its proof): the stabilizer in A of
-   the coset B is A ∩ B, as a subgroup of A (`Groups.Subgroups.Group`'s
++  **The transitivity criterion** (Isaacs 8.5, in its proof; Aschbacher (5.20)):
+   `A` is transitive on the right cosets of `B` exactly when `G = AB`, and so is
+   `B` on the right cosets of `A`.  Isaacs and Aschbacher state it for `G`
+   transitive on any set; it is Aschbacher's (5.20), which
+   `Groups.Permutations.Primitivity` proves, applied to `G` acting on the cosets
+   of `B`, where the stabilizer of the coset `B` is `B`.
++  **The stabilizer** (Isaacs 8.5, in its proof): the stabilizer in `A` of the
+   coset `B` is `A ∩ B`, as a subgroup of `A` (`Groups.Subgroups.Group`'s
    `restrict A B`).
-+  **The index** (Dixon 1.T.2): |A : A ∩ B| ≤ |G : B|, with equality
-   exactly when G = AB.  The orbit of the coset B under A has
-   |A : A ∩ B| members, by the orbit-stabilizer theorem, among the
-   |G : B| cosets.
++  **The index** (Dixon 1.T.2): `|A : A ∩ B| ≤ |G : B|`, with equality exactly
+   when `G = AB`.  The orbit of the coset `B` under `A` has `|A : A ∩ B|`
+   members, by the orbit-stabilizer theorem, among the `|G : B|` cosets.
 
 <!--
 ```agda
@@ -76,8 +75,8 @@ private variable α ρ : Level
 ```
 -->
 
-Everything below is about one finite group 𝔾, the parameter of the
-module `Transitivity`.
+Everything below is about one finite group `𝔾`, the parameter of the module
+`Transitivity`.
 
 <!--
 ```agda
@@ -104,17 +103,16 @@ module Transitivity (𝔾 : FiniteGroup α ρ) where
 
 #### A acting on the cosets of B
 
-`onCosets A B` is A acting on the right cosets of B by right
-multiplication.  `SubgroupOnCosets A B` holds its orbits and
-stabilizers, from `Groups.Permutations.Orbits`' `OrbitsBy`, with the
-right coset space enumerated by first members and compared by B's
-decider.  (`Groups.Permutations.Orbits`' `OnCosets` is G itself on the
-cosets of a subgroup.)  For a concrete
-group, use them through these names: a type that restates `onCosets A B`
-with `asFiniteGroup A` and `rightCosetSetoid B` from copies of
-`Groups.Subgroups.Group` and `Groups.Subgroups.Cosets` opened elsewhere
-makes Agda compare the copies by evaluating them, which for S₄ had not
-finished after five minutes (`Groups.Factorization.Examples.Transitivity`).
+`onCosets A B` is `A` acting on the right cosets of `B` by right multiplication.
+`SubgroupOnCosets A B` holds its orbits and stabilizers, from
+`Groups.Permutations.Orbits`' `OrbitsBy`, with the right coset space enumerated
+by first members and compared by `B`'s decider.  (`Groups.Permutations.Orbits`'
+`OnCosets` is `G` itself on the cosets of a subgroup.)  For a concrete group,
+use them through these names: a type that restates `onCosets A B` with
+`asFiniteGroup A` and `rightCosetSetoid B` from copies of
+`Groups.Subgroups.Group` and `Groups.Subgroups.Cosets` opened elsewhere makes
+Agda compare the copies by evaluating them, which for `S₄` had not finished
+after five minutes (`Groups.Factorization.Examples.Transitivity`).
 
 ```agda
   -- A acting on the right cosets of B: B x · a = B (x a).
@@ -130,20 +128,20 @@ finished after five minutes (`Groups.Factorization.Examples.Transitivity`).
 
 #### The transitivity criterion, the stabilizer and the index
 
-G is transitive on the right cosets of B, and the stabilizer of the coset
-B is B (`Groups.Permutations.Orbits`' `cosetAction-transitive` and
+`G` is transitive on the right cosets of `B`, and the stabilizer of the coset
+`B` is `B` (`Groups.Permutations.Orbits`' `cosetAction-transitive` and
 `stabilizer-coset`, Aschbacher (5.4)).  So Aschbacher (5.20), in
-`Groups.Permutations.Primitivity`'s `transitive⇔G≐GₓH`, says that A is
-transitive exactly when G = BA, which holds exactly when G = AB (the Agda
+`Groups.Permutations.Primitivity`'s `transitive⇔G≐GₓH`, says that `A` is
+transitive exactly when `G = BA`, which holds exactly when `G = AB` (the Agda
 Universal Algebra Library's `Factors-sym`).
 
-An element a of A fixes the coset B exactly when B a = B, that is, when
-a lies in B; so the stabilizer of the coset B in A is A ∩ B, as a
-subgroup of A: it is `stabilizer-coset`, read on the members of A.  By
-the orbit-stabilizer theorem (`Groups.Permutations.Orbits`'
-`orbit-stabilizer`, Aschbacher (5.11)), the orbit of the coset B under
-A has |A : A ∩ B| members, among the |G : B| right cosets of B; they
-are all of them exactly when A is transitive, that is, when G = AB.
+An element `a` of `A` fixes the coset `B` exactly when `B a = B`, that is, when
+`a` lies in `B`; so the stabilizer of the coset `B` in `A` is `A ∩ B`, as a
+subgroup of `A`: it is `stabilizer-coset`, read on the members of `A`.  By the
+orbit-stabilizer theorem (`Groups.Permutations.Orbits`' `orbit-stabilizer`,
+Aschbacher (5.11)), the orbit of the coset `B` under `A` has `|A : A ∩ B|`
+members, among the `|G : B|` right cosets of `B`; they are all of them exactly
+when `A` is transitive, that is, when `G = AB`.
 
 ```agda
   module _ (A : DecSubgroup 𝒢 ℓ) (B : DecSubgroup 𝒢 ℓ′) where
@@ -215,8 +213,8 @@ are all of them exactly when A is transitive, that is, when G = AB.
                 (trans ∣orbit∣≡indexᴬ (trans e (index≡indexʳ B)))
 ```
 
-The criterion with the two subgroups exchanged: B is transitive on the
-right cosets of A exactly when G = BA, which holds exactly when G = AB.
+The criterion with the two subgroups exchanged: `B` is transitive on the right
+cosets of `A` exactly when `G = BA`, which holds exactly when `G = AB`.
 
 ```agda
   -- Isaacs 8.5, in its proof: B is transitive on the right cosets of A

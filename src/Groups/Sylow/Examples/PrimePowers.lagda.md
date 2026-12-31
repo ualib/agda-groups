@@ -11,13 +11,12 @@ author: "the agda-groups development team"
 This is the `Groups.Sylow.Examples.PrimePowers` module of the
 agda-groups library.
 
-It applies each public lemma of `Groups.Sylow.PrimePowers` to small
-numbers, with p = 2 and p = 3, and checks by `refl` what the lemma
-returns: the exponent j of a divisor pʲ of pᵏ, and the quotient of each
-divisibility it proves.  Agda computes the exponent by running the
-proof, which decides at each step whether p divides the divisor.  Each
-check is a named definition, so that `--profile=definitions` reports its
-time.
+It applies each public lemma of `Groups.Sylow.PrimePowers` to small numbers,
+with `p = 2` and `p = 3`, and checks by `refl` what the lemma returns: the
+exponent `j` of a divisor `pʲ` of `pᵏ`, and the quotient of each divisibility it
+proves.  Agda computes the exponent by running the proof, which decides at each
+step whether `p` divides the divisor.  Each check is a named definition, so that
+`--profile=definitions` reports its time.
 
 <!--
 ```agda
@@ -50,12 +49,11 @@ open import Groups.Sylow.PrimePowers  using  ( PowerOf ; ¬powerOf ; ∤⇒copri
 
 #### Powers of 2 and 3
 
-8 = 2³ and 27 = 3³, as `PowerOf`; 3 is prime, which agda-stdlib's
-`prime?` decides.  `powerOf?` decides that 1, 8 and 32 are powers of 2,
-that 12 and 0 are not, and that 27 is a power of 3 and 18 is not, each by
-one test of divisibility (n ∣ pⁿ, `powerOf⇔∣p^n`), whose quotient for
-n = 8 is 2⁸/8 = 32.  And 21 is not a power of 3, since 3 < 21 and 9 does
-not divide 21 (`¬powerOf`).
+`8 = 2³` and `27 = 3³`, as `PowerOf`; 3 is prime, which agda-stdlib's `prime?`
+decides.  `powerOf?` decides that 1, 8 and 32 are powers of 2, that 12 and 0 are
+not, and that 27 is a power of 3 and 18 is not, each by one test of divisibility
+(`n ∣ pⁿ`, `powerOf⇔∣p^n`), whose quotient for `n = 8` is `2⁸/8 = 32`.  And 21
+is not a power of 3, since `3 < 21` and 9 does not divide 21 (`¬powerOf`).
 
 ```agda
 module Prime-powers where
@@ -95,11 +93,10 @@ module Prime-powers where
 
 #### The divisors of a prime power
 
-4 divides 8 = 2³, so it is 2ʲ with j ≤ 3, and the proof finds j = 2;
-conversely 2² divides 2³ with quotient 2.  9 divides 27 = 3³, so it is
-a power of 3 by `∣-powerOf`, namely 3².  2 divides
-the power 8 of 2, which is not 1, with quotient 4.  3 does not divide 4,
-so 4 is prime to 3.
+4 divides `8 = 2³`, so it is `2ʲ` with `j ≤ 3`, and the proof finds `j = 2`;
+conversely `2²` divides `2³` with quotient 2.  9 divides `27 = 3³`, so it is a
+power of 3 by `∣-powerOf`, namely `3²`.  2 divides the power 8 of 2, which is
+not 1, with quotient 4.  3 does not divide 4, so 4 is prime to 3.
 
 ```agda
 module Prime-power-divisors where

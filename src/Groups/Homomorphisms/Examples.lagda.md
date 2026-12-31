@@ -15,12 +15,12 @@ examples modules under `Groups/Homomorphisms/Examples/`, which evaluate
 the modules of `Groups.Homomorphisms`.  They are two modules, each under
 three seconds, rather than one, as follows:
 
-+  `Groups.Homomorphisms.Examples.Quotients`: S₃ by A₃ as a group of
-   order 2, the subgroups of S₃/A₃ and every theorem of
-   `Groups.Homomorphisms.Quotients` applied there, and quotients of ℤ/6
-   and V₄;
-+  `Groups.Homomorphisms.Examples.SecondIsomorphism`: the second
-   isomorphism theorem in S₃, for ⟨s⟩ and A₃, with every theorem of
++  `Groups.Homomorphisms.Examples.Quotients`: `S₃` by `A₃` as a group of order
+   2, the subgroups of `S₃/A₃` and every theorem of
+   `Groups.Homomorphisms.Quotients` applied there, and quotients of `ℤ/6` and
+   `V₄`;
++  `Groups.Homomorphisms.Examples.SecondIsomorphism`: the second isomorphism
+   theorem in `S₃`, for `⟨s⟩` and `A₃`, with every theorem of
    `Groups.Homomorphisms.SecondIsomorphism` applied.
 
 Like the examples modules it re-exports, it is imported by no barrel.

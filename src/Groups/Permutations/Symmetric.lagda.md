@@ -10,36 +10,34 @@ author: "the agda-groups development team"
 
 This is the `Groups.Permutations.Symmetric` module of the agda-groups library.
 
-The **symmetric group** Sym(X) on a set X is the group of all
-permutations of X under composition, and when X has n elements it has
-order n! (Aschbacher, § 15).  Here X is `Fin n`, and a permutation σ is
-stored as two vectors, the images σ(0), ..., σ(n − 1) and the images of
-σ⁻¹, with the two proofs that they compose to the identity, so that two
-permutations are compared by comparing vectors, a decided equality.  Two
-permutations are equal when their vectors of images are.  The product
-στ is the composite σ ∘ τ, which applies τ first: the Agda Universal
-Algebra Library's `_⨁_` on the vectors of images, with its `⨁-assoc`.
-(Aschbacher, § 5, writes permutations on the right, x(αβ) = (xα)β, so
-that his product applies α first.)
+The **symmetric group** `Sym(X)` on a set `X` is the group of all permutations
+of `X` under composition, and when `X` has `n` elements it has order `n!`
+(Aschbacher, § 15).  Here `X` is `Fin n`, and a permutation `σ` is stored as two
+vectors, the images `σ(0), ..., σ(n − 1)` and the images of `σ⁻¹`, with the two
+proofs that they compose to the identity, so that two permutations are compared
+by comparing vectors, a decided equality.  Two permutations are equal when their
+vectors of images are.  The product `στ` is the composite `σ ∘ τ`, which applies
+`τ` first: the Agda Universal Algebra Library's `_⨁_` on the vectors of images,
+with its `⨁-assoc`.  (Aschbacher, § 5, writes permutations on the right,
+`x(αβ) = (xα)β`, so that his product applies `α` first.)
 
-Sym(n) is a finite group of order n!, enumerated by a **factorial
-numbering**: a permutation σ of `Fin (n + 1)` is the image σ(0), one of
-n + 1 points, together with the permutation of `Fin n` that σ induces on
-the other points, agda-stdlib's `remove 0 σ`; and conversely agda-stdlib's
-`insert 0 j π` sends 0 to j and acts as π elsewhere.  So the index of σ is
-the digit σ(0) followed by the index of `remove 0 σ`, read in
-agda-stdlib's `combine`, a bijection of `Fin (n + 1) × Fin n!` with
-`Fin (n + 1)!`.  The index map computes σ's digits from its vector of
-images and normalizes no proof, as ADR 0001, § 1, asks; the enumeration is
-its inverse, which builds the vectors of images by `insert`.  Measured,
-the permutation at an index and the index of a permutation take about 0.5
-ms together in Sym(5), and 1.9 ms in Sym(6)
+`Sym(n)` is a finite group of order `n!`, enumerated by a **factorial
+numbering**: a permutation `σ` of `Fin (n + 1)` is the image `σ(0)`, one of
+`n + 1` points, together with the permutation of `Fin n` that `σ` induces on the
+other points, agda-stdlib's `remove 0 σ`; and conversely agda-stdlib's
+`insert 0 j π` sends 0 to `j` and acts as `π` elsewhere.  So the index of `σ` is
+the digit `σ(0)` followed by the index of `remove 0 σ`, read in agda-stdlib's
+`combine`, a bijection of `Fin (n + 1) × Fin n!` with `Fin (n + 1)!`.  The index
+map computes `σ`'s digits from its vector of images and normalizes no proof, as
+ADR 0001, § 1, asks; the enumeration is its inverse, which builds the vectors of
+images by `insert`.  Measured, the permutation at an index and the index of a
+permutation take about 0.5 ms together in `Sym(5)`, and 1.9 ms in `Sym(6)`
 (`Groups.Permutations.Examples.Symmetric` and the findings of issue 8).
 
-A **group of permutations** of `Fin n` is a subgroup of Sym(n); given by
-generators, as GAP gives one, it is `⟨ 𝔸 ⟩` for a record `𝔸 =
-mkGenerators A _` of `Groups.Subgroups.Generated`'s `Generated (Sym n)`,
-whose Schreier vector is indexed by this numbering.
+A **group of permutations** of `Fin n` is a subgroup of `Sym(n)`; given by
+generators, as GAP gives one, it is `⟨ 𝔸 ⟩` for a record `𝔸 = mkGenerators A _`
+of `Groups.Subgroups.Generated`'s `Generated (Sym n)`, whose Schreier vector is
+indexed by this numbering.
 
 <!--
 ```agda
@@ -100,9 +98,9 @@ open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; step-≡-⟨ ; _∎ )
 
 #### Vectors of images
 
-The identity permutation's vector is `ι`, the points in order; it is a
-two-sided identity for `_⨁_`.  A vector u with a vector v such that u ⨁
-v and v ⨁ u are `ι` is a permutation, and two such products cancel.
+The identity permutation's vector is `ι`, the points in order; it is a two-sided
+identity for `_⨁_`.  A vector `u` with a vector `v` such that `u ⨁ v` and
+`v ⨁ u` are `ι` is a permutation, and two such products cancel.
 
 ```agda
 module _ {n : ℕ} where
@@ -135,29 +133,26 @@ module _ {n : ℕ} where
 
 #### Permutations
 
-A permutation of `Fin n` is a vector of images with a vector of images
-of its inverse.  Two permutations are equal, `_≈_`, when their vectors of
-images are: the vector of the inverse is then equal too (`⁻¹-cong`
-below), so nothing is lost, and the equality is decided by comparing n
-points.
+A permutation of `Fin n` is a vector of images with a vector of images of its
+inverse.  Two permutations are equal, `_≈_`, when their vectors of images are:
+the vector of the inverse is then equal too (`⁻¹-cong` below), so nothing is
+lost, and the equality is decided by comparing `n` points.
 
-The two proofs that the vectors compose to the identity are
-**irrelevant** fields (a dot before the name): Agda checks them where a
-permutation is built and never compares them, so two permutations with
-the same vectors are one term, whatever their proofs.  Each is an
-equation between vectors, whose equality is decided, so any two of its
-proofs are equal anyway (agda-stdlib's
-`Axiom.UniquenessOfIdentityProofs.Decidable⇒UIP`), and nothing a proof
-could tell is lost.  Without the dots, Agda compares two spellings of
-one product of permutations field by field, the proofs included, and a
-product's proofs mention each factor again (`_∘ₚ_` below): a lemma about
-groups took seconds to apply in a subgroup of Sym(n) taken as a group,
-and still does, without them, wherever the group's operations unfold
-(the group below, ADR 0001, § 10).  An irrelevant field has no
-projection under `--safe`, so the two proofs are given back as functions
-of the same names and types, recomputed from the decided equality of
-vectors (agda-stdlib's `recompute`), and the record's module is opened
-for its two vectors alone.
+The two proofs that the vectors compose to the identity are **irrelevant**
+fields (a dot before the name): Agda checks them where a permutation is built
+and never compares them, so two permutations with the same vectors are one term,
+whatever their proofs.  Each is an equation between vectors, whose equality is
+decided, so any two of its proofs are equal anyway (agda-stdlib's
+`Axiom.UniquenessOfIdentityProofs.Decidable⇒UIP`), and nothing a proof could
+tell is lost.  Without the dots, Agda compares two spellings of one product of
+permutations field by field, the proofs included, and a product's proofs mention
+each factor again (`_∘ₚ_` below): a lemma about groups took seconds to apply in
+a subgroup of `Sym(n)` taken as a group, and still does, without them, wherever
+the group's operations unfold (the group below, ADR 0001, § 10).  An irrelevant
+field has no projection under `--safe`, so the two proofs are given back as
+functions of the same names and types, recomputed from the decided equality of
+vectors (agda-stdlib's `recompute`), and the record's module is opened for its
+two vectors alone.
 
 ```agda
 -- A permutation of Fin n, by its images and the images of its inverse.
@@ -240,21 +235,20 @@ irrelevant fields.
 
 #### The group Sym(n)
 
-The group's operations are the product, the identity and the inverse
-above, behind **opaque** names: `_∙ₛ_`, `εₛ` and `_⁻¹ₛ`.  An opaque
-definition does not unfold outside an `opaque` block that asks for it
-(`unfolding _∙ₛ_`), so Agda compares two products in the group by their
-factors, as it does in an arbitrary group, and never by the vectors of
-images and the proofs that the factors carry (ADR 0001, § 10).  So a
-lemma about groups costs nothing measurable to apply in Sym(n), and tens
-of milliseconds in a subgroup of it, whose elements still carry their
-proofs of membership (52 ms for five factors, against 28 s before); and,
-outside a block, agda-algebras' lemmas on cosets find their elements as
-they do in an arbitrary group.  Whatever computes in the
-group (an order by `refl`, a decision by `from-yes`, the certificate of
-a subgroup given by generators) does so inside a block that unfolds
-`_∙ₛ_`; `CONTRIBUTING.md` says how.  Unfolding any one of the names
-unfolds the whole block, so `unfolding _∙ₛ_` serves for all three.
+The group's operations are the product, the identity and the inverse above,
+behind **opaque** names: `_∙ₛ_`, `εₛ` and `_⁻¹ₛ`.  An opaque definition does not
+unfold outside an `opaque` block that asks for it (`unfolding _∙ₛ_`), so Agda
+compares two products in the group by their factors, as it does in an arbitrary
+group, and never by the vectors of images and the proofs that the factors carry
+(ADR 0001, § 10).  So a lemma about groups costs nothing measurable to apply in
+`Sym(n)`, and tens of milliseconds in a subgroup of it, whose elements still
+carry their proofs of membership (52 ms for five factors, against 28 s before);
+and, outside a block, agda-algebras' lemmas on cosets find their elements as
+they do in an arbitrary group.  Whatever computes in the group (an order by
+`refl`, a decision by `from-yes`, the certificate of a subgroup given by
+generators) does so inside a block that unfolds `_∙ₛ_`; `CONTRIBUTING.md` says
+how.  Unfolding any one of the names unfolds the whole block, so
+`unfolding _∙ₛ_` serves for all three.
 
 The group laws hold of the vectors of images: associativity is
 `⨁-assoc`, the identity laws are those of `ι`, and the inverse laws are
@@ -387,10 +381,9 @@ module _ {n : ℕ} where
   transposition i j = tabulateₚ (transpose i j)
 ```
 
-A permutation given by its vector of images alone has the vector of its
-inverse found by a search: at the point i, the first j with σ(j) = i.
-For a concrete vector the two proofs are `refl`, which Agda checks by
-evaluation.
+A permutation given by its vector of images alone has the vector of its inverse
+found by a search: at the point `i`, the first `j` with `σ(j) = i`.  For a
+concrete vector the two proofs are `refl`, which Agda checks by evaluation.
 
 ```agda
   -- The first point that a vector sends to i, or i if there is none.
@@ -408,13 +401,12 @@ evaluation.
 
 #### The factorial numbering
 
-The index of an agda-stdlib permutation π of `Fin (n + 1)` combines the
-image π(0) with the index of `remove 0 π`; the permutation at an index
-inserts its first digit at 0 into the permutation at the rest.  Both
-respect the equality of agda-stdlib's permutations, since `remove 0`
-does, and the two are inverse to each other, by agda-stdlib's
-`remove-insert`, `insert-remove`, `remQuot-combine` and
-`combine-remQuot`.
+The index of an agda-stdlib permutation `π` of `Fin (n + 1)` combines the image
+`π(0)` with the index of `remove 0 π`; the permutation at an index inserts its
+first digit at 0 into the permutation at the rest.  Both respect the equality of
+agda-stdlib's permutations, since `remove 0` does, and the two are inverse to
+each other, by agda-stdlib's `remove-insert`, `insert-remove`, `remQuot-combine`
+and `combine-remQuot`.
 
 ```agda
 -- punchOut respects equality in both of its points.

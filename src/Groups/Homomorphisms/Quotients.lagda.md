@@ -10,39 +10,37 @@ author: "the agda-groups development team"
 
 This is the `Groups.Homomorphisms.Quotients` module of the agda-groups library.
 
-For a normal subgroup N of a group G, the right cosets of N form a group
-G/N, with (N x)(N y) = N x y, and x ↦ N x is a homomorphism π from G onto
-G/N whose kernel is N (Aschbacher, § 1; Kurzweil and Stellmacher 1.2.4).
-The subgroups of G/N are then the images of the subgroups of G that hold
-N (Aschbacher (1.6)).  This module gives both for a finite group G and a
-decidable normal subgroup N, as follows:
+For a normal subgroup `N` of a group `G`, the right cosets of `N` form a group
+`G/N`, with `(N x)(N y) = N x y`, and `x ↦ N x` is a homomorphism `π` from `G`
+onto `G/N` whose kernel is `N` (Aschbacher, § 1; Kurzweil and Stellmacher
+1.2.4).  The subgroups of `G/N` are then the images of the subgroups of `G` that
+hold `N` (Aschbacher (1.6)).  This module gives both for a finite group `G` and
+a decidable normal subgroup `N`, as follows:
 
-+  **The quotient group G/N** is the Agda Universal Algebra Library's
-   quotient algebra of G by the congruence of N (x ∼ y when x y⁻¹ ∈ N,
-   that library's `congruenceOf`): G's carrier, with ∼ as its equality,
-   so that no representative of a coset is chosen (ADR 0001, § 6).  The
-   group equations hold in it since it is a homomorphic image of G (that
-   library's `⊧-H-invar`, through its projection `πepi`).  Its setoid is
-   the right coset space of N, by definition, so it is a finite group
-   enumerated by the first members of the right cosets
-   (`Groups.Subgroups.Cosets`' `rightCosets`), and its order is the index
-   |G : N|.
-+  **The projection** π, x ↦ N x, the identity on the carrier, is
-   agda-algebras' epimorphism onto the quotient algebra; its kernel is N.
-+  **The image and the preimage**.  The image π(H) of a subgroup H is the
-   set of the cosets N h, h in H, decided by a search of G; the preimage
-   π⁻¹(M) of a subgroup M of G/N is the set of the x with N x in M,
-   decided by M's decider.  For a subgroup L that holds N, the image L/N
-   (`over L`) has the elements of L and L's decider, and it is π(L).
++  **The quotient group `G/N`** is the Agda Universal Algebra Library's quotient
+   algebra of `G` by the congruence of `N` (`x ∼ y` when `x y⁻¹ ∈ N`, that
+   library's `congruenceOf`): `G`'s carrier, with `∼` as its equality, so that
+   no representative of a coset is chosen (ADR 0001, § 6).  The group equations
+   hold in it since it is a homomorphic image of `G` (that library's
+   `⊧-H-invar`, through its projection `πepi`).  Its setoid is the right coset
+   space of `N`, by definition, so it is a finite group enumerated by the first
+   members of the right cosets (`Groups.Subgroups.Cosets`' `rightCosets`), and
+   its order is the index `|G : N|`.
++  **The projection** `π`, `x ↦ N x`, the identity on the carrier, is
+   agda-algebras' epimorphism onto the quotient algebra; its kernel is `N`.
++  **The image and the preimage**.  The image `π(H)` of a subgroup `H` is the
+   set of the cosets `N h`, `h` in `H`, decided by a search of `G`; the preimage
+   `π⁻¹(M)` of a subgroup `M` of `G/N` is the set of the `x` with `N x` in `M`,
+   decided by `M`'s decider.  For a subgroup `L` that holds `N`, the image `L/N`
+   (`over L`) has the elements of `L` and `L`'s decider, and it is `π(L)`.
 +  **The correspondence theorem** (Aschbacher (1.6); Gorenstein 1.2.4(ii);
-   Isaacs X.21; Rotman 2.28): π and π⁻¹ are inverse bijections between
-   the subgroups of G that hold N and the subgroups of G/N, each equality
-   of subgroups stated as `≐`; both preserve inclusion and normality in
-   each direction; |G/N : M| = |G : π⁻¹(M)|; and |π⁻¹(M)| = |M| |N|.
+   Isaacs X.21; Rotman 2.28): `π` and `π⁻¹` are inverse bijections between the
+   subgroups of `G` that hold `N` and the subgroups of `G/N`, each equality of
+   subgroups stated as `≐`; both preserve inclusion and normality in each
+   direction; `|G/N : M| = |G : π⁻¹(M)|`; and `|π⁻¹(M)| = |M| |N|`.
 
-The second isomorphism theorem applies this module to a subgroup H as a
-group, so it lives in a module of its own,
-`Groups.Homomorphisms.SecondIsomorphism`.
+The second isomorphism theorem applies this module to a subgroup `H` as a group,
+so it lives in a module of its own, `Groups.Homomorphisms.SecondIsomorphism`.
 
 <!--
 ```agda
@@ -107,15 +105,14 @@ private variable α ρ ℓ : Level
 ```
 -->
 
-Everything below is about one finite group 𝔾 and one decidable subgroup N
-of it, with a proof that N is normal, the parameters of the module
-`Quotients`.  For a concrete group, the proof is `toWitness` of
-`Groups.Subgroups.Notions`' `normal?`, or of `normalGen?` for a subgroup
-given by generators.  Apply the module once for each N, with `open` or
-`module Q = Quotients 𝔾 N N◁G`, and use its names from there: Agda checks
-the proof against the parameter at each application, which on A₅ took
-about 430 ms each time (2026-11-30), and after it the order of G/N costs
-what `indexʳ N` costs.
+Everything below is about one finite group `𝔾` and one decidable subgroup `N` of
+it, with a proof that `N` is normal, the parameters of the module `Quotients`.
+For a concrete group, the proof is `toWitness` of `Groups.Subgroups.Notions`'
+`normal?`, or of `normalGen?` for a subgroup given by generators.  Apply the
+module once for each `N`, with `open` or `module Q = Quotients 𝔾 N N◁G`, and use
+its names from there: Agda checks the proof against the parameter at each
+application, which on `A₅` took about 430 ms each time (2026-11-30), and after
+it the order of `G/N` costs what `indexʳ N` costs.
 
 <!--
 ```agda
@@ -158,11 +155,10 @@ module Quotients
 
 #### The quotient group
 
-N, with its proofs, is the Agda Universal Algebra Library's
-`NormalSubgroup`, and its congruence is that library's `congruenceOf`: x
-and y are related when x y⁻¹ ∈ N, so that the classes are the right
-cosets N x.  The module `NormalCon` gives the congruence's laws, as `_∼_`
-and its lemmas.
+`N`, with its proofs, is the Agda Universal Algebra Library's `NormalSubgroup`,
+and its congruence is that library's `congruenceOf`: `x` and `y` are related
+when `x y⁻¹ ∈ N`, so that the classes are the right cosets `N x`.  The module
+`NormalCon` gives the congruence's laws, as `_∼_` and its lemmas.
 
 ```agda
   -- N, as agda-algebras' normal subgroup.
@@ -181,10 +177,10 @@ and its lemmas.
   quotientAlgebra = 𝑮 ╱ congruence
 ```
 
-The projection x ↦ N x is the identity on the carrier, and agda-algebras'
-`πepi` proves it an epimorphism onto the quotient algebra.  (`πepi` sits
-in a module parameterized by a homomorphism that it does not use; the
-identity `𝒾𝒹` serves.)
+The projection `x ↦ N x` is the identity on the carrier, and agda-algebras'
+`πepi` proves it an epimorphism onto the quotient algebra.  (`πepi` sits in a
+module parameterized by a homomorphism that it does not use; the identity `𝒾𝒹`
+serves.)
 
 ```agda
   -- The projection π, x ↦ N x, an epimorphism.
@@ -201,15 +197,14 @@ identity `𝒾𝒹` serves.)
 ```
 
 An equation true in an algebra is true in each of its homomorphic images
-(agda-algebras' `⊧-H-invar`), so the quotient algebra satisfies the five
-group equations of `Th-Group`, and is a group.  Its setoid is G's carrier
-under x y⁻¹ ∈ N, which is the right coset space of N of
-`Groups.Subgroups.Cosets` by definition: agda-algebras' `SubgroupRel`,
-which both use.  So its enumeration is the first members of the right
-cosets, `rightCosets N`, as it stands, and its order is the number of
-right cosets.  (Agda identifies the two spellings of the setoid here,
-where N is a variable, at no cost; for a concrete subgroup, a type that
-spells the quotient's setoid as `rightCosetSetoid N` exhausted a 2 GB
+(agda-algebras' `⊧-H-invar`), so the quotient algebra satisfies the five group
+equations of `Th-Group`, and is a group.  Its setoid is `G`'s carrier under
+`x y⁻¹ ∈ N`, which is the right coset space of `N` of `Groups.Subgroups.Cosets`
+by definition: agda-algebras' `SubgroupRel`, which both use.  So its enumeration
+is the first members of the right cosets, `rightCosets N`, as it stands, and its
+order is the number of right cosets.  (Agda identifies the two spellings of the
+setoid here, where `N` is a variable, at no cost; for a concrete subgroup, a
+type that spells the quotient's setoid as `rightCosetSetoid N` exhausted a 2 GB
 heap in under 5 s, so no such type is written.)
 
 ```agda
@@ -225,8 +220,8 @@ heap in under 5 s, so no such type is written.)
                      ; irredundant = toIrredundant (rightCosets N) }
 ```
 
-The order of G/N is the number of right cosets of N, by definition, and
-so the index |G : N|; by Lagrange's theorem, |G| = |G/N| |N|.
+The order of `G/N` is the number of right cosets of `N`, by definition, and so
+the index `|G : N|`; by Lagrange's theorem, `|G| = |G/N| |N|`.
 
 ```agda
   -- |G/N| is the number of right cosets of N ...
@@ -252,10 +247,10 @@ so the index |G : N|; by Lagrange's theorem, |G| = |G/N| |N|.
 
 #### The kernel of the projection
 
-The kernel of π is the set of the x with π x = 1 in G/N, and it is N
-(Aschbacher, § 1: "Notice ker(π) = H"): π x is 1 exactly when x 1⁻¹ ∈ N.
-That is agda-algebras' `normalOf∘congruenceOf`, the round trip from a
-normal subgroup to its congruence and back.
+The kernel of `π` is the set of the `x` with `π x = 1` in `G/N`, and it is `N`
+(Aschbacher, § 1: "Notice `ker(π) = H`"): `π x` is 1 exactly when `x 1⁻¹ ∈ N`.
+That is agda-algebras' `normalOf∘congruenceOf`, the round trip from a normal
+subgroup to its congruence and back.
 
 ```agda
   -- The kernel of π: the x with π x = 1 in G/N.
@@ -281,13 +276,13 @@ normal subgroup to its congruence and back.
 
 #### Images and preimages
 
-The image π(H) of a subgroup H of G is the set of the cosets N h, h in
-H: x lies in it when x ∼ h for some h in H.  It is a subgroup of G/N,
-since ∼ is a congruence, and a search of G's enumeration decides it.  The
-preimage π⁻¹(M) of a subgroup M of G/N is the set of the x with π x in
-M; it is a subgroup of G, since G/N has G's operations, and M's decider
-decides it.  (`Groups.Subgroups.Basic`'s `preimage g H` is the conjugate
-g⁻¹ H g, so these take other names.)
+The image `π(H)` of a subgroup `H` of `G` is the set of the cosets `N h`, `h` in
+`H`: `x` lies in it when `x ∼ h` for some `h` in `H`.  It is a subgroup of
+`G/N`, since `∼` is a congruence, and a search of `G`'s enumeration decides it.
+The preimage `π⁻¹(M)` of a subgroup `M` of `G/N` is the set of the `x` with
+`π x` in `M`; it is a subgroup of `G`, since `G/N` has `G`'s operations, and
+`M`'s decider decides it.  (`Groups.Subgroups.Basic`'s `preimage g H` is the
+conjugate `g⁻¹ H g`, so these take other names.)
 
 ```agda
   -- The image π(H) of a subgroup H: the cosets N h, h in H.
@@ -324,10 +319,10 @@ g⁻¹ H g, so these take other names.)
                          ; ε-closed to M-ε ; ⁻¹-closed to M-⁻¹ )
 ```
 
-For a subgroup L that holds N, the image L/N needs no search: x lies in
-it exactly when x ∈ L, a predicate that respects ∼, since y = (y x⁻¹) x
-with y x⁻¹ in N ⊆ L.  So L/N is a subgroup of G/N with L's own decider,
-written `over L N⊆L`, and it has the elements of π(L), the textbook's
+For a subgroup `L` that holds `N`, the image `L/N` needs no search: `x` lies in
+it exactly when `x ∈ L`, a predicate that respects `∼`, since `y = (y x⁻¹) x`
+with `y x⁻¹` in `N ⊆ L`.  So `L/N` is a subgroup of `G/N` with `L`'s own
+decider, written `over L N⊆L`, and it has the elements of `π(L)`, the textbook's
 form (ADR 0001, § 5).
 
 ```agda
@@ -353,13 +348,13 @@ form (ADR 0001, § 5).
 
 #### The correspondence theorem
 
-Every preimage holds N, since each member of N is ∼ to 1, and every
-subgroup H lies in the preimage of its image.  For L that holds N the
-preimage of π(L) is L, since an x with x ∼ l for some l in L is in L;
-and the image of π⁻¹(M) is M, since π is onto.  So π and π⁻¹ are inverse
-bijections between the subgroups of G that hold N and the subgroups of
-G/N (Aschbacher (1.6); Gorenstein 1.2.4(ii); Isaacs X.21; Rotman 2.28),
-each equality stated as `≐`.  On L/N, the round trips hold by definition.
+Every preimage holds `N`, since each member of `N` is `∼` to 1, and every
+subgroup `H` lies in the preimage of its image.  For `L` that holds `N` the
+preimage of `π(L)` is `L`, since an `x` with `x ∼ l` for some `l` in `L` is in
+`L`; and the image of `π⁻¹(M)` is `M`, since `π` is onto.  So `π` and `π⁻¹` are
+inverse bijections between the subgroups of `G` that hold `N` and the subgroups
+of `G/N` (Aschbacher (1.6); Gorenstein 1.2.4(ii); Isaacs X.21; Rotman 2.28),
+each equality stated as `≐`.  On `L/N`, the round trips hold by definition.
 
 ```agda
   -- Every preimage holds N ...
@@ -394,9 +389,9 @@ each equality stated as `≐`.  On L/N, the round trips hold by definition.
   over-π⁻¹≐ M = id , id
 ```
 
-Both maps preserve inclusion.  π⁻¹ reflects it, since π⁻¹(M) has the
-elements of M; π reflects it onto a subgroup K that holds N, since then
-π⁻¹(π(K)) = K (Rotman 2.28(i)).
+Both maps preserve inclusion.  `π⁻¹` reflects it, since `π⁻¹(M)` has the
+elements of `M`; `π` reflects it onto a subgroup `K` that holds `N`, since then
+`π⁻¹(π(K)) = K` (Rotman 2.28(i)).
 
 ```agda
   -- π preserves inclusion ...
@@ -417,11 +412,11 @@ elements of M; π reflects it onto a subgroup K that holds N, since then
   π⁻¹-⊆⇔ M M′ = mk⇔ (λ M⊆M′ → M⊆M′) (λ M⊆M′ → M⊆M′)
 ```
 
-Both maps preserve normality (Aschbacher (1.6): "Normal subgroups
-correspond to normal subgroups").  The image of a normal subgroup is
-normal, since x ∼ h gives x ^ g ∼ h ^ g; a subgroup L that holds N is
-normal when its image is, since L = π⁻¹(π(L)); and π⁻¹(M) is normal in G
-exactly when M is normal in G/N, which has G's operations.
+Both maps preserve normality (Aschbacher (1.6): "Normal subgroups correspond to
+normal subgroups").  The image of a normal subgroup is normal, since `x ∼ h`
+gives `x ^ g ∼ h ^ g`; a subgroup `L` that holds `N` is normal when its image
+is, since `L = π⁻¹(π(L))`; and `π⁻¹(M)` is normal in `G` exactly when `M` is
+normal in `G/N`, which has `G`'s operations.
 
 ```agda
   -- π preserves normality ...
@@ -442,11 +437,12 @@ exactly when M is normal in G/N, which has G's operations.
   π⁻¹-normal⇔ M = mk⇔ (λ M◁ g → M◁ g) (λ M◁ g → M◁ g)
 ```
 
-The left cosets of M in G/N and of π⁻¹(M) in G are the classes of one
-relation on G's carrier, x⁻¹ y ∈ M, so the two coset spaces are one, and
-|G/N : M| = |G : π⁻¹(M)| (Isaacs X.21(b); Rotman 2.28(i)).  Lagrange's
-theorem in G, in G/N and for N then gives |π⁻¹(M)| = |M| |N|: |G : π⁻¹(M)|
-|π⁻¹(M)| = |G| = |G/N| |N| = |G/N : M| |M| |N|, and the index cancels.
+The left cosets of `M` in `G/N` and of `π⁻¹(M)` in `G` are the classes of one
+relation on `G`'s carrier, `x⁻¹ y ∈ M`, so the two coset spaces are one, and
+`|G/N : M| = |G : π⁻¹(M)|` (Isaacs X.21(b); Rotman 2.28(i)).  Lagrange's theorem
+in `G`, in `G/N` and for `N` then gives `|π⁻¹(M)| = |M| |N|`:
+`|G : π⁻¹(M)| |π⁻¹(M)| = |G| = |G/N| |N| = |G/N : M| |M| |N|`, and the index
+cancels.
 
 ```agda
   -- |G/N : M| = |G : π⁻¹(M)|.
@@ -471,9 +467,9 @@ theorem in G, in G/N and for N then gives |π⁻¹(M)| = |M| |N|: |G : π⁻¹(M
     where m = ∣ M ∣ᴺ * ∣ N ∣
 ```
 
-For a subgroup L that holds N, L = π⁻¹(π(L)), so |L| = |L/N| |N| and
-|G/N : L/N| = |G : L|.  Subgroups with the same elements have the same
-index (`Groups.Subgroups.Cosets`' `≐⇒index≡`).
+For a subgroup `L` that holds `N`, `L = π⁻¹(π(L))`, so `|L| = |L/N| |N|` and
+`|G/N : L/N| = |G : L|`.  Subgroups with the same elements have the same index
+(`Groups.Subgroups.Cosets`' `≐⇒index≡`).
 
 ```agda
   -- |L| = |L/N| |N| for L that holds N ...

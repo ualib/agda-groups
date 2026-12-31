@@ -12,32 +12,30 @@ This is the `Groups.Linear.SL` module of the agda-groups library.
 
 It holds the following:
 
-+  **The determinant as a homomorphism** of GL_n(F) into the
-   multiplicative group F^×, onto it for n ≥ 1 (Isaacs, § 7A, p. 204:
-   "the determinant map … is a homomorphism from GL(n, F) onto the
-   multiplicative group F^×"; Rose, 2.17).  The determinant of an
-   invertible matrix is not 0 (`LinearAlgebra.Determinant`'s
-   `invertible⇔det≢0`), it is multiplicative (`det-·`), and for n ≥ 1 it
-   is onto, since the matrix I with its first entry replaced by u has
-   determinant u: `det-onto`, in the Agda Universal Algebra Library's
-   `IsSurjective`.
-+  **SL_n(F)**, its kernel, the elements of determinant 1 (Rotman, p.
-   220; Rose, 3.28: "Here Ker det = {x ∈ GLₙ(F): det x = 1}", the special
-   linear group), a normal subgroup, of index q − 1 for n ≥ 1 (Isaacs, p.
-   204; Wilson, p. 44: "a normal subgroup of index q − 1"; Rotman, Lemma
-   8.6, at t = q − 1, by the remark after it: |SL(m, q)| = |GL(m, q)|/(q −
-   1)).  Two elements lie in one coset of SL_n(F) exactly when
-   they have the same determinant, so for n ≥ 1 the cosets are in
-   bijection with F^×.  Taken as a
-   finite group of its own (`Groups.Subgroups.Group`), it is `SLGroup n`.
-+  **The center** of GL_n(F), the nonzero scalar matrices (Aschbacher,
-   (13.4)(2): "Z(GL(V)) is the set of nonzero scalar transformations";
-   Rotman, Theorem 8.9(i): "The center of GL(V) is Z(V)", the scalar
-   transformations; Wilson, p. 44), of order q − 1.  A scalar matrix
-   commutes with every matrix.  Conversely, a central z commutes with
-   each transvection T = I + E_ij (i ≠ j), which has determinant 1 and so
-   lies in GL_n(F); comparing the entries of z T = T z gives z_ki = 0 for
-   k ≠ i and z_ii = z_jj, so z is scalar.
++  **The determinant as a homomorphism** of `GL_n(F)` into the multiplicative
+   group `F^×`, onto it for `n ≥ 1` (Isaacs, § 7A, p. 204: "the determinant map
+   … is a homomorphism from `GL(n, F)` onto the multiplicative group `F^×`";
+   Rose, 2.17).  The determinant of an invertible matrix is not 0
+   (`LinearAlgebra.Determinant`'s `invertible⇔det≢0`), it is multiplicative
+   (`det-·`), and for `n ≥ 1` it is onto, since the matrix `I` with its first
+   entry replaced by `u` has determinant `u`: `det-onto`, in the Agda Universal
+   Algebra Library's `IsSurjective`.
++  **`SL_n(F)`**, its kernel, the elements of determinant 1 (Rotman, p. 220;
+   Rose, 3.28: "Here `Ker det = {x ∈ GLₙ(F): det x = 1}`", the special linear
+   group), a normal subgroup, of index `q − 1` for `n ≥ 1` (Isaacs, p. 204;
+   Wilson, p. 44: "a normal subgroup of index `q − 1`"; Rotman, Lemma 8.6, at
+   `t = q − 1`, by the remark after it: `|SL(m, q)| = |GL(m, q)|/(q − 1)`).  Two
+   elements lie in one coset of `SL_n(F)` exactly when they have the same
+   determinant, so for `n ≥ 1` the cosets are in bijection with `F^×`.  Taken as
+   a finite group of its own (`Groups.Subgroups.Group`), it is `SLGroup n`.
++  **The center** of `GL_n(F)`, the nonzero scalar matrices (Aschbacher,
+   (13.4)(2): "`Z(GL(V))` is the set of nonzero scalar transformations"; Rotman,
+   Theorem 8.9(i): "The center of `GL(V)` is `Z(V)`", the scalar
+   transformations; Wilson, p. 44), of order `q − 1`.  A scalar matrix commutes
+   with every matrix.  Conversely, a central `z` commutes with each transvection
+   `T = I + E_ij` (`i ≠ j`), which has determinant 1 and so lies in `GL_n(F)`;
+   comparing the entries of `z T = T z` gives `z_ki = 0` for `k ≠ i` and
+   `z_ii = z_jj`, so `z` is scalar.
 
 <!--
 ```agda
@@ -97,13 +95,12 @@ open GeneralLinear using ( GL )
 ```
 -->
 
-Everything below is over one field 𝔽, the parameter of the module
-`SLTheory`.  As in `Groups.Linear.GL`, the counting theorems are stated
-over n with an instance of `NonZero n`, and their types name GL_n(F) as
-`GL 𝔽 n`, through the module `GeneralLinear` opened without its
-parameter, so that a statement of one at a concrete field and size, with
-`GeneralLinear.GL 𝔽 2` or `GL 𝔽 2`, has the theorem's type (ADR 0003,
-§ 6).
+Everything below is over one field `𝔽`, the parameter of the module `SLTheory`.
+As in `Groups.Linear.GL`, the counting theorems are stated over `n` with an
+instance of `NonZero n`, and their types name `GL_n(F)` as `GL 𝔽 n`, through the
+module `GeneralLinear` opened without its parameter, so that a statement of one
+at a concrete field and size, with `GeneralLinear.GL 𝔽 2` or `GL 𝔽 2`, has the
+theorem's type (ADR 0003, § 6).
 
 ```agda
 module SLTheory (𝔽 : FinField) where
@@ -190,8 +187,8 @@ module SLTheory (𝔽 : FinField) where
     detᴴ = Homomorphisms.groupHom (glGroup n) unitGroup detFunc det-∙
 ```
 
-For n ≥ 1, the matrix I with its first entry replaced by u ≠ 0 has
-determinant u, so the determinant is onto F^×.
+For `n ≥ 1`, the matrix `I` with its first entry replaced by `u ≠ 0` has
+determinant `u`, so the determinant is onto `F^×`.
 
 ```agda
   module _ {n : ℕ} where
@@ -311,9 +308,9 @@ determinant u, so the determinant is onto F^×.
   ∣SLGroup∣ n = AsGroup.∣asFiniteGroup∣≡∣H∣ (GL 𝔽 n) (SL n)
 ```
 
-The scalar matrices of GL_n(F), c I with c ≠ 0, form a subgroup: the
-scalar of an element is nonzero when n ≥ 1, since its first row is c e₀,
-and the inverse of c I is c⁻¹ I.
+The scalar matrices of `GL_n(F)`, `c I` with `c ≠ 0`, form a subgroup: the
+scalar of an element is nonzero when `n ≥ 1`, since its first row is `c e₀`, and
+the inverse of `c I` is `c⁻¹ I`.
 
 ```agda
   private
@@ -374,11 +371,11 @@ and the inverse of c I is c⁻¹ I.
 
 #### The center
 
-A central element z commutes with each transvection T = I + E_ij, i ≠ j,
-the matrix I with row i replaced by eᵢ + eⱼ, which has determinant 1.
-Entry by entry, (z T)_kl = z_kl + z_ki δ_jl and (T z)_kl = z_kl + δ_ki
-z_jl, so z_ki δ_jl = δ_ki z_jl for all k and l: at k ≠ i and l = j it
-says z_ki = 0, and at k = i and l = j it says z_ii = z_jj.
+A central element `z` commutes with each transvection `T = I + E_ij`, `i ≠ j`,
+the matrix `I` with row `i` replaced by `eᵢ + eⱼ`, which has determinant 1.
+Entry by entry, `(z T)_kl = z_kl + z_ki δ_jl` and `(T z)_kl = z_kl + δ_ki z_jl`,
+so `z_ki δ_jl = δ_ki z_jl` for all `k` and `l`: at `k ≠ i` and `l = j` it says
+`z_ki = 0`, and at `k = i` and `l = j` it says `z_ii = z_jj`.
 
 ```agda
   module _ {n : ℕ} where
@@ -395,9 +392,9 @@ says z_ki = 0, and at k = i and l = j it says z_ii = z_jj.
               (λ e → 1≢0 (trans (sym (det-transvectionᴹ i j i≢j)) e))
 ```
 
-So a central element of GL_n(F), n ≥ 1, is the scalar matrix of its
-first entry: off the diagonal, z_kl = 0 from the transvection l k at the
-entry (k, k); on it, z_kk = z_00 from the transvection k 0 at (k, 0).
+So a central element of `GL_n(F)`, `n ≥ 1`, is the scalar matrix of its first
+entry: off the diagonal, `z_kl = 0` from the transvection `l k` at the entry
+`(k, k)`; on it, `z_kk = z_00` from the transvection `k 0` at `(k, 0)`.
 
 ```agda
   private
@@ -505,7 +502,7 @@ entry (k, k); on it, z_kk = z_00 from the transvection k 0 at (k, 0).
       }
 ```
 
-So the center of GL_n(F), n ≥ 1, has q − 1 elements.
+So the center of `GL_n(F)`, `n ≥ 1`, has `q − 1` elements.
 
 ```agda
   -- |Z(GL_n(F))| = q − 1.

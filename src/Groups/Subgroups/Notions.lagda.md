@@ -10,33 +10,31 @@ author: "the agda-groups development team"
 
 This is the `Groups.Subgroups.Notions` module of the agda-groups library.
 
-It states the notions that later modules use, each decided over a finite
-group: normal subgroups; abelian groups and subgroups; powers xⁿ and
-elementary abelian p-groups; the subgroups between two subgroups, and
-maximal subgroups; complements; and minimal normal subgroups, with the
-theorem that every nontrivial normal subgroup of a finite group contains
-a minimal normal one.
+It states the notions that later modules use, each decided over a finite group:
+normal subgroups; abelian groups and subgroups; powers `xⁿ` and elementary
+abelian p-groups; the subgroups between two subgroups, and maximal subgroups;
+complements; and minimal normal subgroups, with the theorem that every
+nontrivial normal subgroup of a finite group contains a minimal normal one.
 
 #### Two forms of a statement about every subgroup
 
-A statement about *every* subgroup between H and K can take two forms
-(ADR 0001, § 3).  Over the library's decidable subgroups it may end in a
-disjunction: every decidable subgroup L between H and K is H or K
-(`OnlyEnds`).  Over subgroups that are only predicates it carries a
-witness instead: every subgroup L between H and K that holds an element
-outside H contains K (`OnlyEndsʷ`).  The reason is the second rule of
-the plan.  For any proposition P, the predicate "x is 1, or P holds and x
-is in K" is a subgroup between 1 and K, so the disjunction about every
-predicate subgroup would prove P or not P; that subgroup is decidable
-only when P is, so the disjunction about every decidable subgroup decides
-nothing new.  The witnessed form gives the disjunction for decidable
-subgroups, by a search for the witness (`ʷ⇒OnlyEnds`), and the
-*generator condition* of ADR 0001's § 3, which a search decides for a
-concrete group, gives the witnessed form (`betweenʷ`) and so the
+A statement about *every* subgroup between `H` and `K` can take two forms (ADR
+0001, § 3).  Over the library's decidable subgroups it may end in a disjunction:
+every decidable subgroup `L` between `H` and `K` is `H` or `K` (`OnlyEnds`).
+Over subgroups that are only predicates it carries a witness instead: every
+subgroup `L` between `H` and `K` that holds an element outside `H` contains `K`
+(`OnlyEndsʷ`).  The reason is the second rule of the plan.  For any proposition
+`P`, the predicate "`x` is 1, or `P` holds and `x` is in `K`" is a subgroup
+between 1 and `K`, so the disjunction about every predicate subgroup would prove
+`P` or not `P`; that subgroup is decidable only when `P` is, so the disjunction
+about every decidable subgroup decides nothing new.  The witnessed form gives
+the disjunction for decidable subgroups, by a search for the witness
+(`ʷ⇒OnlyEnds`), and the *generator condition* of ADR 0001's § 3, which a search
+decides for a concrete group, gives the witnessed form (`betweenʷ`) and so the
 disjunction (`between`); conversely, the disjunction gives the condition
-(`generates`).  The Agda Universal Algebra Library's interval of
-subuniverses, `SubInterval`, is an interval of predicates, so over it
-only the witnessed form is stated (`OnlyEndsᴵ`).
+(`generates`).  The Agda Universal Algebra Library's interval of subuniverses,
+`SubInterval`, is an interval of predicates, so over it only the witnessed form
+is stated (`OnlyEndsᴵ`).
 
 Minimal normal subgroups take the witnessed form for the same reason, as
 that library's `MinimalNormalDescent` explains: minimality against every
@@ -97,8 +95,8 @@ private variable α ρ : Level
 ```
 -->
 
-Everything below is about one finite group 𝔾, the parameter of the
-module `Notions`.
+Everything below is about one finite group `𝔾`, the parameter of the module
+`Notions`.
 
 <!--
 ```agda
@@ -128,14 +126,13 @@ module Notions (𝔾 : FiniteGroup α ρ) where
 
 #### Normal subgroups
 
-H is **normal** in G when x ^ g = g x g⁻¹ lies in H for every x in H and
-every g (the Agda Universal Algebra Library's `IsNormal`).  It is decided
-by a sweep of the enumeration, over g and over x; and for H = ⟨A⟩, by
-the generators alone: ⟨A⟩ is normal exactly when a ^ g lies in ⟨A⟩ for
-every generator a and every g, by the universal property applied to the
-preimage of ⟨A⟩ under conjugation by g.  The module re-exports
-`IsNormal`, so that a statement about normal subgroups needs only this
-module.
+`H` is **normal** in `G` when `x ^ g = g x g⁻¹` lies in `H` for every `x` in `H`
+and every `g` (the Agda Universal Algebra Library's `IsNormal`).  It is decided
+by a sweep of the enumeration, over `g` and over `x`; and for `H = ⟨A⟩`, by the
+generators alone: `⟨A⟩` is normal exactly when `a ^ g` lies in `⟨A⟩` for every
+generator `a` and every `g`, by the universal property applied to the preimage
+of `⟨A⟩` under conjugation by `g`.  The module re-exports `IsNormal`, so that a
+statement about normal subgroups needs only this module.
 
 ```agda
   -- Normality: closure under conjugation.
@@ -203,10 +200,9 @@ decided by a sweep of the enumeration, over pairs.
 
 #### Powers and elementary abelian p-groups
 
-The power xⁿ is the product of n copies of x (Aschbacher, § 1), here
-agda-stdlib's multiple `n × x` in the group's monoid, written
-multiplicatively, with that library's laws: it respects `≈`, xᵐ⁺ⁿ = xᵐ
-xⁿ, and (xⁿ)ᵐ = xᵐⁿ.
+The power `xⁿ` is the product of `n` copies of `x` (Aschbacher, § 1), here
+agda-stdlib's multiple `n × x` in the group's monoid, written multiplicatively,
+with that library's laws: it respects `≈`, `xᵐ⁺ⁿ = xᵐ xⁿ`, and `(xⁿ)ᵐ = xᵐⁿ`.
 
 ```agda
   infixr 8 _^ⁿ_
@@ -263,13 +259,12 @@ on its elements.
 
 #### The subgroups between two subgroups
 
-L lies between H and K when H ⊆ L ⊆ K.  `OnlyEnds ℓ′ H K` is the
-disjunctive form: every decidable subgroup at level ℓ′ between H and K
-is H or K, up to `≐`.  `OnlyEndsʷ ℓ′ H K` is the witnessed form, over
-subgroups that are predicates: each between H and K that holds an
-element outside H contains K.  The witnessed form gives the disjunctive
-one for decidable subgroups, since L ⊆ H is decided and a failed
-inclusion has a witness.
+`L` lies between `H` and `K` when `H ⊆ L ⊆ K`.  `OnlyEnds ℓ′ H K` is the
+disjunctive form: every decidable subgroup at level `ℓ′` between `H` and `K` is
+`H` or `K`, up to `≐`.  `OnlyEndsʷ ℓ′ H K` is the witnessed form, over subgroups
+that are predicates: each between `H` and `K` that holds an element outside `H`
+contains `K`.  The witnessed form gives the disjunctive one for decidable
+subgroups, since `L ⊆ H` is decided and a failed inclusion has a witness.
 
 ```agda
   -- Every decidable subgroup between H and K is H or K.
@@ -289,13 +284,13 @@ inclusion has a witness.
   ... | no L⊈H   = inj₂ (L⊆K , w (set L) (isSubgroup L) H⊆L L⊆K (⊈⇒∃ L H L⊈H))
 ```
 
-A **maximal subgroup** of G is a proper subgroup H with no subgroup
-strictly between H and G: it misses some element, and every decidable
-subgroup between H and G is H or G (`OnlyEnds`, with G the whole group).
-The Agda Universal Algebra Library's `IsMaximalSubgroup` states the
-disjunction about every subgroup that is a predicate, which no concrete
-group can supply under `--safe`, as that module says; this is the form
-over decidable subgroups that it describes and leaves out.
+A **maximal subgroup** of `G` is a proper subgroup `H` with no subgroup strictly
+between `H` and `G`: it misses some element, and every decidable subgroup
+between `H` and `G` is `H` or `G` (`OnlyEnds`, with `G` the whole group).  The
+Agda Universal Algebra Library's `IsMaximalSubgroup` states the disjunction
+about every subgroup that is a predicate, which no concrete group can supply
+under `--safe`, as that module says; this is the form over decidable subgroups
+that it describes and leaves out.
 
 ```agda
   -- H is maximal: proper, and every decidable subgroup between H and G is H
@@ -304,11 +299,11 @@ over decidable subgroups that it describes and leaves out.
   Maximal ℓ′ H = (∃[ g ] g ∉ set H) × OnlyEnds ℓ′ H (whole 0ℓ)
 ```
 
-The **generator condition**, for H = ⟨B⟩ and a decidable K: every
-element x of K outside H generates K together with B, K ⊆ ⟨x, B⟩.  It is
+The **generator condition**, for `H = ⟨B⟩` and a decidable `K`: every element
+`x` of `K` outside `H` generates `K` together with `B`, `K ⊆ ⟨x, B⟩`.  It is
 stated at the enumerated elements, where a search decides it with the
-certificates of the ⟨x, B⟩ that `Adjoined B` holds, and it holds then at
-every element, since ⟨x, B⟩ depends on x only up to `≈`.
+certificates of the `⟨x, B⟩` that `Adjoined B` holds, and it holds then at every
+element, since `⟨x, B⟩` depends on `x` only up to `≈`.
 
 ```agda
   -- Each enumerated element of K outside ⟨B⟩ generates K together with B.
@@ -328,12 +323,11 @@ every element, since ⟨x, B⟩ depends on x only up to `≈`.
   generates? 𝔹 cs K = Fin.all? (λ i → (enum i ∈? K) →? (¬? (enum i ∈? ⟨ 𝔹 ⟩) →? (K ⊆? ⟨ adjoin cs i ⟩)))
 ```
 
-From the condition, the witnessed form holds: a subgroup L between ⟨B⟩
-and K holding an element x outside ⟨B⟩ holds x and B, so it holds ⟨x,
-B⟩ by the universal property, and so K.  The disjunctive form follows.
-Conversely, when ⟨B⟩ ⊆ K, the disjunction for the decidable subgroups
-⟨x, B⟩ gives the condition, since ⟨x, B⟩ is not ⟨B⟩ when x lies outside
-⟨B⟩.
+From the condition, the witnessed form holds: a subgroup `L` between `⟨B⟩` and
+`K` holding an element `x` outside `⟨B⟩` holds `x` and `B`, so it holds `⟨x, B⟩`
+by the universal property, and so `K`.  The disjunctive form follows.
+Conversely, when `⟨B⟩ ⊆ K`, the disjunction for the decidable subgroups `⟨x, B⟩`
+gives the condition, since `⟨x, B⟩` is not `⟨B⟩` when `x` lies outside `⟨B⟩`.
 
 ```agda
   -- The generator condition gives the witnessed form ...
@@ -365,12 +359,11 @@ Conversely, when ⟨B⟩ ⊆ K, the disjunction for the decidable subgroups
     choose (inj₂ (_ , K⊆L))  = K⊆L
 ```
 
-The Agda Universal Algebra Library's `SubInterval B C` is the interval
-[B, C] of its lattice of subuniverses, at the level L of
-`GroupSublattice 𝒢 ℓ₀`: predicates closed under the operations, which
-need not respect `≈`.  Its members that respect `≈` are subgroups, and
-over them the witnessed form reads as `OnlyEndsᴵ`; `OnlyEndsʷ` at the
-level L gives it.
+The Agda Universal Algebra Library's `SubInterval B C` is the interval `[B, C]`
+of its lattice of subuniverses, at the level `L` of `GroupSublattice 𝒢 ℓ₀`:
+predicates closed under the operations, which need not respect `≈`.  Its members
+that respect `≈` are subgroups, and over them the witnessed form reads as
+`OnlyEndsᴵ`; `OnlyEndsʷ` at the level `L` gives it.
 
 ```agda
   module _ (ℓ₀ : Level) where
@@ -389,15 +382,14 @@ level L gives it.
 
 #### Complements
 
-A subgroup K is a **complement** to N in G when N ∩ K = 1 and NK = G
-(Aschbacher, § 10, where N is normal; the definition does not use it).
-N ∩ K = 1 is stated as an inclusion in the trivial subgroup, the other
-inclusion being automatic, and NK = G as the Agda Universal Algebra
-Library's `Factors`, every element a product.  Both are decided: the
-first by an inclusion, the second by the decider of the set NK of
-products (`Groups.Subgroups.Basic`).  That library's `Complements`
-module treats complements in an interval of subgroups, which is not
-this notion.
+A subgroup `K` is a **complement** to `N` in `G` when `N ∩ K = 1` and `NK = G`
+(Aschbacher, § 10, where `N` is normal; the definition does not use it).
+`N ∩ K = 1` is stated as an inclusion in the trivial subgroup, the other
+inclusion being automatic, and `NK = G` as the Agda Universal Algebra Library's
+`Factors`, every element a product.  Both are decided: the first by an
+inclusion, the second by the decider of the set `NK` of products
+(`Groups.Subgroups.Basic`).  That library's `Complements` module treats
+complements in an interval of subgroups, which is not this notion.
 
 ```agda
   -- K is a complement to N.
@@ -415,11 +407,11 @@ this notion.
 
 #### Minimal normal subgroups
 
-A **minimal normal** subgroup of G is a minimal member of the set of
-nontrivial normal subgroups (Aschbacher, § 8).  The library's notion is
-the Agda Universal Algebra Library's witnessed form,
-`IsMinimalNormalʷ M`: M is normal, holds an element other than 1, and
-lies in every normal subgroup inside it that holds an element other than
+A **minimal normal** subgroup of `G` is a minimal member of the set of
+nontrivial normal subgroups (Aschbacher, § 8).  The library's notion is the Agda
+Universal Algebra Library's witnessed form, `IsMinimalNormalʷ M`: `M` is normal,
+holds an element other than 1, and lies in every normal subgroup inside it that
+holds an element other than
 1.  Its minimality quantifies over every normal subgroup that is a
 predicate, so its nontriviality carries a witness (the second rule; that
 library's `minimal→DNE` shows that the negative form there proves
@@ -427,9 +419,9 @@ double-negation elimination).  Against a decidable normal subgroup, the negative
 nontriviality suffices, since a search finds the witness
 (`minimal⇒minimalᵈ`).
 
-That library's descent theorem works at the level α ⊔ ρ of its normal
-closures; a decidable normal subgroup passes to its `Normalᵈ` there and
-back.  The module re-exports the names these statements use.
+That library's descent theorem works at the level `α ⊔ ρ` of its normal
+closures; a decidable normal subgroup passes to its `Normalᵈ` there and back.
+The module re-exports the names these statements use.
 
 ```agda
   -- The witnessed notions of minimal normality and of nontriviality, and Normalᵈ.
@@ -450,10 +442,10 @@ back.  The module re-exports the names these statements use.
   minimal⇒minimalᵈ M-min N nrm = minimalʷ→minimalᵈ M-min (toNormalᵈ N nrm)
 ```
 
-The descent theorem: every nontrivial normal subgroup N of a finite group
-contains a minimal normal subgroup.  N is a decidable subgroup, and its
-nontriviality is the textbook's N ≠ 1, the negative form, since a search
-of N finds an element other than 1.
+The descent theorem: every nontrivial normal subgroup `N` of a finite group
+contains a minimal normal subgroup.  `N` is a decidable subgroup, and its
+nontriviality is the textbook's `N ≠ 1`, the negative form, since a search of
+`N` finds an element other than 1.
 
 ```agda
   -- Every nontrivial normal subgroup contains a minimal normal subgroup.

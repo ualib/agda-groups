@@ -226,9 +226,8 @@ Algebra Library that yours imports.
    +  **Scope**: the prose of the modules under `src/`.  The README, this
       file, the ADRs and the notes under `docs/` are left as they are.
 
-   A module written before 2026-12-27 may not follow the rule yet:
-   `Groups.Sylow.Cauchy` and its examples do, and one pass over the other
-   modules is planned ([issue 84][prose-pass]).
+   Every module follows the rule since 2026-12-30, when one pass over the
+   library put it into the modules written before the rule.
 +  **Front matter**.  Every module opens with front matter of the
    following form, the form of the Agda Universal Algebra Library's
    modules, with the date the module was written; its first heading after
@@ -572,4 +571,3 @@ Ask in the issue or the pull request itself, or open an issue.
 
 [agda-algebras]: https://github.com/ualib/agda-algebras
 [Nix]: https://nixos.org/
-[prose-pass]: https://github.com/ualib/agda-groups/issues/84

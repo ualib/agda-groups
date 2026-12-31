@@ -11,11 +11,11 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.Examples.Conjugates` module of the
 agda-groups library.
 
-It evaluates the counts of `Groups.Permutations.Conjugates` on S₃
-(`Groups.Examples.Small.Symmetric3`), each against the index it equals,
-and applies each of the module's theorems.  Each check is a named
-definition proved by `refl`, or by a theorem whose instance Agda reduces
-to numbers, so that `--profile=definitions` reports its time.
+It evaluates the counts of `Groups.Permutations.Conjugates` on `S₃`
+(`Groups.Examples.Small.Symmetric3`), each against the index it equals, and
+applies each of the module's theorems.  Each check is a named definition proved
+by `refl`, or by a theorem whose instance Agda reduces to numbers, so that
+`--profile=definitions` reports its time.
 
 <!--
 ```agda
@@ -51,12 +51,12 @@ open FiniteSetoid using ( size )
 
 #### S₃
 
-In S₃, encoded as e, r, r², s, rs, r²s on 0 to 5, the conjugacy class of
-r is {r, r²} and that of s is {s, rs, r²s}: 2 and 3 elements, the
-indices |S₃ : C(r)| = |S₃ : ⟨r⟩| = 2 and |S₃ : C(s)| = |S₃ : ⟨s⟩| = 3.
-⟨s⟩ has three conjugates, ⟨s⟩, ⟨rs⟩ and ⟨r²s⟩, and |S₃ : N(⟨s⟩)| =
-|S₃ : ⟨s⟩| = 3; the normal subgroup A₃ = ⟨r⟩ has one, and N(A₃) = S₃.
-The fixed points of conjugation are the center, {e}.
+In `S₃`, encoded as `e`, `r`, `r²`, `s`, `rs`, `r²s` on 0 to 5, the conjugacy
+class of `r` is `{r, r²}` and that of `s` is `{s, rs, r²s}`: 2 and 3 elements,
+the indices `|S₃ : C(r)| = |S₃ : ⟨r⟩| = 2` and `|S₃ : C(s)| = |S₃ : ⟨s⟩| = 3`.
+`⟨s⟩` has three conjugates, `⟨s⟩`, `⟨rs⟩` and `⟨r²s⟩`, and
+`|S₃ : N(⟨s⟩)| = |S₃ : ⟨s⟩| = 3`; the normal subgroup `A₃ = ⟨r⟩` has one, and
+`N(A₃) = S₃`.  The fixed points of conjugation are the center, `{e}`.
 
 ```agda
 module S₃-conjugacy where

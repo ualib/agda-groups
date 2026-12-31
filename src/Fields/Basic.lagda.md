@@ -10,39 +10,36 @@ author: "the agda-groups development team"
 
 This is the `Fields.Basic` module of the agda-groups library.
 
-A **field** is a commutative ring with identity 1 ≠ 0 in which every
-nonzero element is a unit (Hungerford, Definition III.1.5: "A ring D with
-identity 1_D ≠ 0 in which every nonzero element is a unit is called a
-division ring.  A field is a commutative division ring.").  A field of q
-elements is given here on `Fin q`, under propositional equality, as a
-group on `Fin n` is given by `Groups.Tables.Basic`'s `FinGroup`: the
-record `FinField` holds its operations, the laws of a commutative ring
-stated with `≡`, the law 0 ≠ 1, and an inverse map with a⁻¹ a = 1 for
-every a ≠ 0.  The inverse is data, a map, so that computing with it
-normalizes no proof; the textbook's form, that every nonzero element is
-a unit, is the theorem `nonzero⇒unit`.
+A **field** is a commutative ring with identity `1 ≠ 0` in which every nonzero
+element is a unit (Hungerford, Definition III.1.5: "A ring `D` with identity
+`1_D ≠ 0` in which every nonzero element is a unit is called a division ring.  A
+field is a commutative division ring.").  A field of `q` elements is given here
+on `Fin q`, under propositional equality, as a group on `Fin n` is given by
+`Groups.Tables.Basic`'s `FinGroup`: the record `FinField` holds its operations,
+the laws of a commutative ring stated with `≡`, the law `0 ≠ 1`, and an inverse
+map with `a⁻¹ a = 1` for every `a ≠ 0`.  The inverse is data, a map, so that
+computing with it normalizes no proof; the textbook's form, that every nonzero
+element is a unit, is the theorem `nonzero⇒unit`.
 
 From the record come the following:
 
-+  **the other laws** of a commutative ring (the identities and inverses
-   on the right, distributivity on the right, a 0 = 0), and those of a
-   field: a field has no zero divisors (Hungerford, Remark (iii) after
-   Definition III.1.5), the inverse of a nonzero element is nonzero, and
-   a a⁻¹ = 1;
++  **the other laws** of a commutative ring (the identities and inverses on the
+   right, distributivity on the right, `a 0 = 0`), and those of a field: a field
+   has no zero divisors (Hungerford, Remark (iii) after Definition III.1.5), the
+   inverse of a nonzero element is nonzero, and `a a⁻¹ = 1`;
 +  **the field as a commutative ring** in the two libraries this one
    builds on: agda-stdlib's `CommutativeRing`, whose sums the linear
    algebra uses (`Algebra.Properties.Semiring.Sum`), and the Agda
    Universal Algebra Library's `CommutativeRing`, built by its
    `eqsToCommutativeRing` from the same laws;
-+  **the multiplicative group** F^× of the nonzero elements, a finite
-   group in the sense of ADR 0001 of order q − 1 (Hungerford, Remark
-   (ii) after Definition III.1.5: "A ring R with identity is a division
-   ring if and only if the nonzero elements of R form a group under
-   multiplication").
++  **the multiplicative group** `F^×` of the nonzero elements, a finite group in
+   the sense of ADR 0001 of order `q − 1` (Hungerford, Remark (ii) after
+   Definition III.1.5: "A ring `R` with identity is a division ring if and only
+   if the nonzero elements of `R` form a group under multiplication").
 
-The field ℤ/p, for p prime, is `Fields.PrimeField`'s; nothing here is
-particular to a prime, so a field of prime power order is one more value
-of the record.
+The field `ℤ/p`, for `p` prime, is `Fields.PrimeField`'s; nothing here is
+particular to a prime, so a field of prime power order is one more value of the
+record.
 
 <!--
 ```agda
@@ -154,14 +151,13 @@ Each law on the right is the law on the left read through commutativity.
 
 #### The field as agda-stdlib's commutative ring
 
-agda-stdlib's `CommutativeRing` of the field, whose equality is `≡` and
-whose operations are the record's, so that an identity agda-stdlib proves
-of it is an identity of the field as it stands.  (agda-stdlib's
-`Algebra.Solver.Ring.Simple` does not serve here: over a field whose
-operations do not compute, its normal forms keep coefficients such as
-1 · 1 that do not reduce to 1.  `Algebra.Solver.Ring.NaturalCoefficients`
-does, over the commutative semiring of `commutativeRingˢ`, for identities
-without negation.)
+agda-stdlib's `CommutativeRing` of the field, whose equality is `≡` and whose
+operations are the record's, so that an identity agda-stdlib proves of it is an
+identity of the field as it stands.  (agda-stdlib's `Algebra.Solver.Ring.Simple`
+does not serve here: over a field whose operations do not compute, its normal
+forms keep coefficients such as `1 · 1` that do not reduce to 1.
+`Algebra.Solver.Ring.NaturalCoefficients` does, over the commutative semiring of
+`commutativeRingˢ`, for identities without negation.)
 
 ```agda
   -- The laws as agda-stdlib's structure of a commutative ring.
@@ -200,12 +196,12 @@ without negation.)
 
 #### Zero, and the negatives
 
-A product with 0 is 0, negatives are unique, − (− a) = a, (−1) a = − a,
-and a negative factor may be taken out of a product on either side.  Each
-is agda-stdlib's lemma about `commutativeRingˢ` (in
+A product with 0 is 0, negatives are unique, `− (− a) = a`, `(−1) a = − a`, and
+a negative factor may be taken out of a product on either side.  Each is
+agda-stdlib's lemma about `commutativeRingˢ` (in
 `Algebra.Properties.RingWithoutOne`, `Algebra.Properties.Ring` and
-`Algebra.Properties.Group`), under the name this library gives it; the
-two laws of a negative factor keep agda-stdlib's names and orientation.
+`Algebra.Properties.Group`), under the name this library gives it; the two laws
+of a negative factor keep agda-stdlib's names and orientation.
 
 ```agda
   private
@@ -301,10 +297,10 @@ The textbook's form of the field law: every nonzero element is a unit.
 #### The multiplicative group
 
 The nonzero elements, compared by their values, form a group under
-multiplication: the product of two is nonzero, 1 is nonzero, and so is
-an inverse.  They are the decidable subset of `Fin q` that is the
-complement of {0}, so `Counting`'s enumeration of a subset makes them a
-finite group, of order q − 1.
+multiplication: the product of two is nonzero, 1 is nonzero, and so is an
+inverse.  They are the decidable subset of `Fin q` that is the complement of
+`{0}`, so `Counting`'s enumeration of a subset makes them a finite group, of
+order `q − 1`.
 
 ```agda
   -- The nonzero elements ...

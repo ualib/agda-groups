@@ -12,18 +12,18 @@ This is the `Groups.Permutations.Examples.ClassEquation` module of the
 agda-groups library.
 
 It evaluates the conjugacy classes and the class equation of
-`Groups.Permutations.ClassEquation` on S₃
+`Groups.Permutations.ClassEquation` on `S₃`
 (`Groups.Examples.Small.Symmetric3`), where the class equation reads
-6 = 1 + 2 + 3, and on V₄ (`Groups.Examples.Small.KleinFour`), which is
+`6 = 1 + 2 + 3`, and on `V₄` (`Groups.Examples.Small.KleinFour`), which is
 abelian, so that every class is central and the class equation reads
-4 = 4 + 0; and it applies each of the module's theorems.  Each check is a
-named definition proved by `refl`, or by a theorem whose instance Agda
-reduces to numbers, so that `--profile=definitions` reports its time.
+`4 = 4 + 0`; and it applies each of the module's theorems.  Each check is a
+named definition proved by `refl`, or by a theorem whose instance Agda reduces
+to numbers, so that `--profile=definitions` reports its time.
 
-A₅ is left out.  Its class equation, 60 = 1 + 12 + 12 + 15 + 20, is a sum
-over its five classes, and counting them takes longer than an examples
-module may: by their first members 6.5 s, and from five representatives,
-the decision that every element is conjugate to one of them 3.2 s.
+`A₅` is left out.  Its class equation, `60 = 1 + 12 + 12 + 15 + 20`, is a sum
+over its five classes, and counting them takes longer than an examples module
+may: by their first members 6.5 s, and from five representatives, the decision
+that every element is conjugate to one of them 3.2 s.
 
 <!--
 ```agda
@@ -64,11 +64,11 @@ open Equivalence using ( to )
 
 #### S₃
 
-In S₃, encoded as e, r, r², s, rs, r²s on 0 to 5, the conjugacy classes
-are {e}, {r, r²} and {s, rs, r²s}, with first members e, r and s.  Only
-the first is central, Z(S₃) = {e}, and the centralizers of r and s,
-⟨r⟩ and ⟨s⟩, have indices 2 and 3.  So the class equation of S₃ is
-6 = 1 + 2 + 3: |Z(S₃)| = 1, and the classes of r and s.
+In `S₃`, encoded as `e`, `r`, `r²`, `s`, `rs`, `r²s` on 0 to 5, the conjugacy
+classes are `{e}`, `{r, r²}` and `{s, rs, r²s}`, with first members `e`, `r` and
+`s`.  Only the first is central, `Z(S₃) = {e}`, and the centralizers of `r` and
+`s`, `⟨r⟩` and `⟨s⟩`, have indices 2 and 3.  So the class equation of `S₃` is
+`6 = 1 + 2 + 3`: `|Z(S₃)| = 1`, and the classes of `r` and `s`.
 
 ```agda
 module S₃-class-equation where
@@ -156,9 +156,9 @@ module S₃-class-equation where
 
 #### V₄
 
-V₄ is abelian, so each of its four elements is central and is a class of
-its own: Z(V₄) = V₄, no class has more than one element, and the class
-equation reads 4 = 4 + 0.
+`V₄` is abelian, so each of its four elements is central and is a class of its
+own: `Z(V₄) = V₄`, no class has more than one element, and the class equation
+reads `4 = 4 + 0`.
 
 ```agda
 module V₄-class-equation where

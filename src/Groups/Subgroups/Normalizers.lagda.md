@@ -10,31 +10,31 @@ author: "the agda-groups development team"
 
 This is the `Groups.Subgroups.Normalizers` module of the agda-groups library.
 
-`Groups.Subgroups.Basic` defines the normalizer N_G(H) of a subgroup H,
-the g for which conjugation by g and by g⁻¹ maps H into H, with the
-theorem that this is the textbook's condition g H g⁻¹ = H; and the
-centralizer C_G(S) of a decidable subset S, the Agda Universal Algebra
-Library's `C[_]`.  This module adds what finiteness and the textbook
-give them (Aschbacher, § 1), as follows:
+`Groups.Subgroups.Basic` defines the normalizer `N_G(H)` of a subgroup `H`, the
+`g` for which conjugation by `g` and by `g⁻¹` maps `H` into `H`, with the
+theorem that this is the textbook's condition `g H g⁻¹ = H`; and the centralizer
+`C_G(S)` of a decidable subset `S`, the Agda Universal Algebra Library's `C[_]`.
+This module adds what finiteness and the textbook give them (Aschbacher, § 1),
+as follows:
 
-+  **Conjugates have the order of H**: x ↦ g x g⁻¹ is a bijection of
-   g⁻¹ H g with H, so |H^g| = |g H g⁻¹| = |H|.
-+  **One inclusion suffices**: in a finite group, g H g⁻¹ ⊆ H gives
-   g H g⁻¹ = H, since the two have the same order
-   (`H⊆K∧∣H∣≡∣K∣⇒H≐K`), and so does g⁻¹ H g ⊆ H.  So g normalizes H
-   exactly when g H g⁻¹ ⊆ H, and the normalizer's decider may test one
-   inclusion, half the questions of the textbook decider.
-+  **N_G(H) is the largest subgroup in which H is normal** (Aschbacher,
-   § 1): H lies in N_G(H) and is normal in it, as a subgroup of N_G(H)
-   taken as a group (`Groups.Subgroups.Group`), and every subgroup K that
-   holds H, with H normal in K, lies in N_G(H).  So H is normal in G
-   exactly when N_G(H) holds every element.
-+  **The centralizer of an element**: C_G(x) is the centralizer of the
-   singleton {x}, the textbook's definition, and is decided by one
-   comparison, g x = x g.
-+  **The center** Z(G) = C_G(G) (Aschbacher, § 1), the elements that
-   commute with every element: a decidable subgroup, normal and abelian,
-   inside every C_G(x); and G is abelian exactly when Z(G) is G.
++  **Conjugates have the order of `H`**: `x ↦ g x g⁻¹` is a bijection of
+   `g⁻¹ H g` with `H`, so `|H^g| = |g H g⁻¹| = |H|`.
++  **One inclusion suffices**: in a finite group, `g H g⁻¹ ⊆ H` gives
+   `g H g⁻¹ = H`, since the two have the same order (`H⊆K∧∣H∣≡∣K∣⇒H≐K`), and so
+   does `g⁻¹ H g ⊆ H`.  So `g` normalizes `H` exactly when `g H g⁻¹ ⊆ H`, and
+   the normalizer's decider may test one inclusion, half the questions of the
+   textbook decider.
++  **`N_G(H)` is the largest subgroup in which `H` is normal** (Aschbacher,
+   § 1): `H` lies in `N_G(H)` and is normal in it, as a subgroup of `N_G(H)`
+   taken as a group (`Groups.Subgroups.Group`), and every subgroup `K` that
+   holds `H`, with `H` normal in `K`, lies in `N_G(H)`.  So `H` is normal in `G`
+   exactly when `N_G(H)` holds every element.
++  **The centralizer of an element**: `C_G(x)` is the centralizer of the
+   singleton `{x}`, the textbook's definition, and is decided by one comparison,
+   `g x = x g`.
++  **The center** `Z(G) = C_G(G)` (Aschbacher, § 1), the elements that commute
+   with every element: a decidable subgroup, normal and abelian, inside every
+   `C_G(x)`; and `G` is abelian exactly when `Z(G)` is `G`.
 
 <!--
 ```agda
@@ -75,8 +75,8 @@ private variable α ρ : Level
 ```
 -->
 
-Everything below is about one finite group 𝔾, the parameter of the
-module `Normalizers`.
+Everything below is about one finite group `𝔾`, the parameter of the module
+`Normalizers`.
 
 <!--
 ```agda
@@ -110,12 +110,11 @@ module Normalizers (𝔾 : FiniteGroup α ρ) where
 
 #### Conjugates have the order of the subgroup
 
-Write x ^ g for g x g⁻¹, the Agda Universal Algebra Library's
-conjugation.  The preimage of H under conjugation by g, `preimage g H`,
-is Aschbacher's H^g = g⁻¹ H g, and x ↦ x ^ g maps it onto H, with
-y ↦ y ^ g⁻¹ as its inverse; so the two have the same order.  The
-conjugate g H g⁻¹, `conjugateᵈ g H`, is the preimage under conjugation by
-g⁻¹.
+Write `x ^ g` for `g x g⁻¹`, the Agda Universal Algebra Library's conjugation.
+The preimage of `H` under conjugation by `g`, `preimage g H`, is Aschbacher's
+`H^g = g⁻¹ H g`, and `x ↦ x ^ g` maps it onto `H`, with `y ↦ y ^ g⁻¹` as its
+inverse; so the two have the same order.  The conjugate `g H g⁻¹`,
+`conjugateᵈ g H`, is the preimage under conjugation by `g⁻¹`.
 
 ```agda
   -- H^g = g⁻¹ H g has the order of H ...
@@ -143,10 +142,10 @@ g⁻¹.
 
 #### One inclusion suffices
 
-If conjugation by g maps H into H, then H lies in g⁻¹ H g, which has the
-order of H, so the two are equal, and conjugation by g⁻¹ maps H into H
-too.  The same holds from g⁻¹ H g ⊆ H.  So g normalizes H exactly when
-g H g⁻¹ ⊆ H, the textbook's conjugate (`[ H ]^ g`) inside H.
+If conjugation by `g` maps `H` into `H`, then `H` lies in `g⁻¹ H g`, which has
+the order of `H`, so the two are equal, and conjugation by `g⁻¹` maps `H` into
+`H` too.  The same holds from `g⁻¹ H g ⊆ H`.  So `g` normalizes `H` exactly when
+`g H g⁻¹ ⊆ H`, the textbook's conjugate (`[ H ]^ g`) inside `H`.
 
 ```agda
   module _ (H : DecSubgroup 𝒢 ℓ) (g : Carrier) where
@@ -178,8 +177,8 @@ g H g⁻¹ ⊆ H, the textbook's conjugate (`[ H ]^ g`) inside H.
       to N (h , h∈H , x≈hᵍ) = respects (≈sym x≈hᵍ) (N h∈H .proj₁)
 ```
 
-So the normalizer is decided by one inclusion: x ^ g ∈ H for every
-enumerated x in H.  `normalizer⊆ H` is N_G(H), the textbook predicate of
+So the normalizer is decided by one inclusion: `x ^ g ∈ H` for every enumerated
+`x` in `H`.  `normalizer⊆ H` is `N_G(H)`, the textbook predicate of
 `Groups.Subgroups.Basic`, with that decider.
 
 ```agda
@@ -201,13 +200,13 @@ enumerated x in H.  `normalizer⊆ H` is N_G(H), the textbook predicate of
 
 #### The largest subgroup in which H is normal
 
-H lies in N_G(H), since a subgroup is closed under conjugation by its
-own elements.  Taken as a group, N_G(H) holds H as a subgroup (the
-restriction of `Groups.Subgroups.Group`), and conjugation by a member of
-N_G(H) maps H into H, so H is normal in it.  Conversely, a subgroup K
-that holds H, with H normal in K, lies in N_G(H), by one inclusion.  So
-N_G(H) is the largest subgroup in which H is normal (Aschbacher, § 1),
-and H is normal in G exactly when N_G(H) holds every element.
+`H` lies in `N_G(H)`, since a subgroup is closed under conjugation by its own
+elements.  Taken as a group, `N_G(H)` holds `H` as a subgroup (the restriction
+of `Groups.Subgroups.Group`), and conjugation by a member of `N_G(H)` maps `H`
+into `H`, so `H` is normal in it.  Conversely, a subgroup `K` that holds `H`,
+with `H` normal in `K`, lies in `N_G(H)`, by one inclusion.  So `N_G(H)` is the
+largest subgroup in which `H` is normal (Aschbacher, § 1), and `H` is normal in
+`G` exactly when `N_G(H)` holds every element.
 
 ```agda
   module _ (H : DecSubgroup 𝒢 ℓ) where
@@ -245,13 +244,13 @@ and H is normal in G exactly when N_G(H) holds every element.
 
 #### The centralizer of an element
 
-The centralizer of a decidable subset S, `Groups.Subgroups.Basic`'s
-`centralizer S`, is the Agda Universal Algebra Library's C[ S ]: the g
-with g y = y g for every y in S, decided by testing every enumerated
-element of S.  The textbook's C_G(x) is the centralizer of the singleton
-{x}, the decidable subset of the elements equal to x; its members are
-the g with g x = x g, so `centralizerᵉ x` is that predicate, decided by
-one comparison, and `centralizerᵉ-≐` says that it is C_G({x}).
+The centralizer of a decidable subset `S`, `Groups.Subgroups.Basic`'s
+`centralizer S`, is the Agda Universal Algebra Library's `C[ S ]`: the `g` with
+`g y = y g` for every `y` in `S`, decided by testing every enumerated element of
+`S`.  The textbook's `C_G(x)` is the centralizer of the singleton `{x}`, the
+decidable subset of the elements equal to `x`; its members are the `g` with
+`g x = x g`, so `centralizerᵉ x` is that predicate, decided by one comparison,
+and `centralizerᵉ-≐` says that it is `C_G({x})`.
 
 ```agda
   -- The singleton {x}, a decidable subset.
@@ -284,12 +283,11 @@ one comparison, and `centralizerᵉ-≐` says that it is C_G({x}).
 
 #### The center
 
-The center Z(G) is C_G(G) (Aschbacher, § 1), the centralizer of the
-whole group as a decidable subset: the elements that commute with every
-element.  It is normal, since the centralizer of a normal subset is
-normal (the Agda Universal Algebra Library's `C-isNormal`), abelian, and
-inside every C_G(x); and G is abelian exactly when Z(G) holds every
-element.
+The center `Z(G)` is `C_G(G)` (Aschbacher, § 1), the centralizer of the whole
+group as a decidable subset: the elements that commute with every element.  It
+is normal, since the centralizer of a normal subset is normal (the Agda
+Universal Algebra Library's `C-isNormal`), abelian, and inside every `C_G(x)`;
+and `G` is abelian exactly when `Z(G)` holds every element.
 
 ```agda
   -- Z(G) = C_G(G).

@@ -10,29 +10,28 @@ author: "the agda-groups development team"
 
 This is the `Groups.Permutations.Actions` module of the agda-groups library.
 
-An **action** of a finite group G on a setoid X assigns to each x in X
-and g in G an element x · g of X, so that x · 1 = x and
-x · (g h) = (x · g) · h.  This is a *right* action, as Aschbacher writes
-one (*Finite Group Theory*, § 5, a permutation representation, with xg
-the image of x under g, so that x(gh) = (xg)h), and as the Agda Universal
-Algebra Library's `RightAction` is.  The convention decides the rest of
-the theory, as follows:
+An **action** of a finite group `G` on a setoid `X` assigns to each `x` in `X`
+and `g` in `G` an element `x · g` of `X`, so that `x · 1 = x` and
+`x · (g h) = (x · g) · h`.  This is a *right* action, as Aschbacher writes one
+(*Finite Group Theory*, § 5, a permutation representation, with `xg` the image
+of `x` under `g`, so that `x(gh) = (xg)h`), and as the Agda Universal Algebra
+Library's `RightAction` is.  The convention decides the rest of the theory, as
+follows:
 
-+  **the coset action** is Aschbacher's (5.4): G acts on the right cosets
-   H x of a subgroup H by right multiplication, H x · g = H (x g), on the
++  **the coset action** is Aschbacher's (5.4): `G` acts on the right cosets
+   `H x` of a subgroup `H` by right multiplication, `H x · g = H (x g)`, on the
    right coset space of `Groups.Subgroups.Cosets`;
-+  **conjugation** is (5.5): x · g = g⁻¹ x g, which is x ^ (g⁻¹) in the
-   Agda Universal Algebra Library's notation, where x ^ g is g x g⁻¹;
-+  **the conjugate of a subgroup** H by g is Aschbacher's
-   H^g = g⁻¹ H g, the set of the x with g x g⁻¹ in H, which is
-   `Groups.Subgroups.Basic`'s `preimage g H`, and (H^g)^k = H^(g k).
++  **conjugation** is (5.5): `x · g = g⁻¹ x g`, which is `x ^ (g⁻¹)` in the Agda
+   Universal Algebra Library's notation, where `x ^ g` is `g x g⁻¹`;
++  **the conjugate of a subgroup** `H` by `g` is Aschbacher's `H^g = g⁻¹ H g`,
+   the set of the `x` with `g x g⁻¹` in `H`, which is `Groups.Subgroups.Basic`'s
+   `preimage g H`, and `(H^g)^k = H^(g k)`.
 
-The setoid is acted on up to its own equality: x ≈ y and g ≈ h give
-x · g ≈ y · h.  So G acts on a coset space, or on the conjugates of a
-subgroup, which are G's elements under a coarser equality, without a
-choice of representatives.  Each element acts invertibly, by the
-action's laws alone.  The theory of orbits and stabilizers is
-`Groups.Permutations.Orbits`.
+The setoid is acted on up to its own equality: `x ≈ y` and `g ≈ h` give
+`x · g ≈ y · h`.  So `G` acts on a coset space, or on the conjugates of a
+subgroup, which are `G`'s elements under a coarser equality, without a choice of
+representatives.  Each element acts invertibly, by the action's laws alone.  The
+theory of orbits and stabilizers is `Groups.Permutations.Orbits`.
 
 The module gives the record and its laws; equivalence of actions
 (Aschbacher, § 5: a bijection that commutes with the actions); the
@@ -41,19 +40,18 @@ action on a bare type under `≡`, and back to one on `Fin n` for an
 action on a finite setoid; the action of a subgroup, by restriction; and
 the actions that later modules use, as follows:
 
-+  the natural action of Sym(n) on `Fin n`, i · σ = σ⁻¹(i), since
-   `Groups.Permutations.Symmetric`'s product applies its right factor
-   first;
-+  the action on the decidable subsets of X that an action on X induces
-   (Aschbacher (5.3)), Y · g = {y g : y ∈ Y};
-+  G acting on itself by right multiplication and by conjugation (5.5);
-+  G acting on the right cosets of H by right multiplication (5.4), and
-   on the left cosets, agda-algebras' `CosetAction`, by
-   g H · k = k⁻¹ g H, the two equivalent through x ↦ x⁻¹;
-+  G acting on the conjugates of H: the setoid of G's elements with g
-   and h the same when H^g ≐ H^h, which holds exactly when g h⁻¹
-   normalizes H, so that it is the right coset space of N_G(H), and G
-   acts on it by right multiplication, H^g · k = H^(g k).
++  the natural action of `Sym(n)` on `Fin n`, `i · σ = σ⁻¹(i)`, since
+   `Groups.Permutations.Symmetric`'s product applies its right factor first;
++  the action on the decidable subsets of `X` that an action on `X` induces
+   (Aschbacher (5.3)), `Y · g = {y g : y ∈ Y}`;
++  `G` acting on itself by right multiplication and by conjugation (5.5);
++  `G` acting on the right cosets of `H` by right multiplication (5.4), and on
+   the left cosets, agda-algebras' `CosetAction`, by `g H · k = k⁻¹ g H`, the
+   two equivalent through `x ↦ x⁻¹`;
++  `G` acting on the conjugates of `H`: the setoid of `G`'s elements with `g`
+   and `h` the same when `H^g ≐ H^h`, which holds exactly when `g h⁻¹`
+   normalizes `H`, so that it is the right coset space of `N_G(H)`, and `G` acts
+   on it by right multiplication, `H^g · k = H^(g k)`.
 
 <!--
 ```agda
@@ -128,9 +126,9 @@ open FiniteSetoid using ( size ; enum ; idx ; enum-idx ; idx-cong ; idx-enum )
 
 #### The record
 
-`Action 𝔾 X` is the structure of an action of the finite group 𝔾 on the
-setoid X: the map `_·_`, which respects both equalities, the identity
-law and the law of a right action.
+`Action 𝔾 X` is the structure of an action of the finite group `𝔾` on the setoid
+`X`: the map `_·_`, which respects both equalities, the identity law and the law
+of a right action.
 
 ```agda
 record Action (𝔾 : FiniteGroup α ρ) (X : Setoid ξ ℓ) : Type (α ⊔ ρ ⊔ ξ ⊔ ℓ)
@@ -151,10 +149,10 @@ record Action (𝔾 : FiniteGroup α ρ) (X : Setoid ξ ℓ) : Type (α ⊔ ρ �
     ·-∙     : ∀ x g h → x · (g ∙ h) ≈ (x · g) · h
 ```
 
-Each element acts invertibly: acting by g and then by g⁻¹, or by g⁻¹ and
-then by g, is the identity, by the law of a right action, the inverse
-laws of the group and the identity law.  So each element acts one to
-one, and x · g ≈ y exactly when x ≈ y · g⁻¹.
+Each element acts invertibly: acting by `g` and then by `g⁻¹`, or by `g⁻¹` and
+then by `g`, is the identity, by the law of a right action, the inverse laws of
+the group and the identity law.  So each element acts one to one, and
+`x · g ≈ y` exactly when `x ≈ y · g⁻¹`.
 
 ```agda
   -- Acting by g, then by g⁻¹, is the identity ...
@@ -179,9 +177,9 @@ one, and x · g ≈ y exactly when x ≈ y · g⁻¹.
 
 #### Equivalent actions
 
-Two actions of one group are *equivalent* (Aschbacher, § 5) when a
-bijection between their setoids commutes with them: it sends x · g to
-(the image of x) · g.
+Two actions of one group are *equivalent* (Aschbacher, § 5) when a bijection
+between their setoids commutes with them: it sends `x · g` to (the image of `x`)
+`· g`.
 
 ```agda
 record Equivalent  {𝔾 : FiniteGroup α ρ} {X : Setoid ξ ℓ} {Y : Setoid ξ′ ℓ′}
@@ -198,12 +196,12 @@ record Equivalent  {𝔾 : FiniteGroup α ρ} {X : Setoid ξ ℓ} {Y : Setoid ξ
 
 #### The Agda Universal Algebra Library's right actions
 
-That library's `RightAction I 𝒢` is an action on a bare type I under
-`≡`, written `act g i`, with `act (g ∙ h) i ≡ act h (act g i)`: a right
-action in the convention of this module, on the setoid of I under `≡`.
-Conversely, an action on a finite setoid X is read through X's
-enumeration as a right action on `Fin |X|`, g sending the position of x
-to the position of x · g, and the index map is an equivalence of the two.
+That library's `RightAction I 𝒢` is an action on a bare type `I` under `≡`,
+written `act g i`, with `act (g ∙ h) i ≡ act h (act g i)`: a right action in the
+convention of this module, on the setoid of `I` under `≡`.  Conversely, an
+action on a finite setoid `X` is read through `X`'s enumeration as a right
+action on `Fin |X|`, `g` sending the position of `x` to the position of `x · g`,
+and the index map is an equivalence of the two.
 
 ```agda
 module _ {𝔾 : FiniteGroup α ρ} where
@@ -252,15 +250,15 @@ module _ {𝔾 : FiniteGroup α ρ} where
 
 #### The natural action of Sym(n)
 
-Sym(n) acts on `Fin n` by i · σ = σ⁻¹(i), the image of i under the
-inverse permutation, read off the vector of preimages that each
-permutation carries.  `Groups.Permutations.Symmetric`'s product στ
-applies τ first, so i ↦ σ(i) is a left action, and its inverse is a
-right one: i · (στ) = τ⁻¹(σ⁻¹(i)) = (i · σ) · τ.  The two have the same
-orbits and the same stabilizers.  The identity and the product of the
-group Sym(n) are opaque (`Groups.Permutations.Symmetric`), so the two
-laws that read them are proved in a block that unfolds them, and the
-action itself stays transparent, so that it evaluates.
+`Sym(n)` acts on `Fin n` by `i · σ = σ⁻¹(i)`, the image of `i` under the inverse
+permutation, read off the vector of preimages that each permutation carries.
+`Groups.Permutations.Symmetric`'s product `στ` applies `τ` first, so `i ↦ σ(i)`
+is a left action, and its inverse is a right one:
+`i · (στ) = τ⁻¹(σ⁻¹(i)) = (i · σ) · τ`.  The two have the same orbits and the
+same stabilizers.  The identity and the product of the group `Sym(n)` are opaque
+(`Groups.Permutations.Symmetric`), so the two laws that read them are proved in
+a block that unfolds them, and the action itself stays transparent, so that it
+evaluates.
 
 ```agda
 opaque
@@ -288,10 +286,10 @@ natural n = record
 
 #### The induced action on subsets
 
-The decidable subsets of a setoid X form a setoid under `≐`.  An action
-of G on X induces one on them (Aschbacher (5.3)): Y · g is the set of
-the y · g for y in Y.  It is decided as the set of the z with z · g⁻¹ in
-Y, and `onSubsets-≐` says that the two have the same elements.
+The decidable subsets of a setoid `X` form a setoid under `≐`.  An action of `G`
+on `X` induces one on them (Aschbacher (5.3)): `Y · g` is the set of the `y · g`
+for `y` in `Y`.  It is decided as the set of the `z` with `z · g⁻¹` in `Y`, and
+`onSubsets-≐` says that the two have the same elements.
 
 ```agda
 -- The decidable subsets of X, at level p, under ≐.
@@ -357,11 +355,11 @@ module _ {𝔾 : FiniteGroup α ρ} {X : Setoid ξ ℓ} (A : Action 𝔾 X) wher
 
 #### The action on an invariant subset
 
-A decidable subset Y of X is *invariant* when y · g lies in Y for every
-y in Y and every g; then G acts on Y, the setoid of Y's members, as it
-acts on X (Aschbacher, proof of (5.17): "G acting on Y and Z").  This is
-G acting by conjugation on a normal subgroup, the action of Isaacs 1.19
-and Kurzweil and Stellmacher 3.1.11.
+A decidable subset `Y` of `X` is *invariant* when `y · g` lies in `Y` for every
+`y` in `Y` and every `g`; then `G` acts on `Y`, the setoid of `Y`'s members, as
+it acts on `X` (Aschbacher, proof of (5.17): "`G` acting on `Y` and `Z`").  This
+is `G` acting by conjugation on a normal subgroup, the action of Isaacs 1.19 and
+Kurzweil and Stellmacher 3.1.11.
 
 ```agda
   -- The action on an invariant subset Y.
@@ -375,8 +373,8 @@ and Kurzweil and Stellmacher 3.1.11.
     }
 ```
 
-Everything below is about one finite group 𝔾, the parameter of the
-module `Actions`.
+Everything below is about one finite group `𝔾`, the parameter of the module
+`Actions`.
 
 <!--
 ```agda
@@ -410,10 +408,10 @@ module Actions (𝔾 : FiniteGroup α ρ) where
 
 #### The action of a subgroup
 
-A subgroup H, taken as a finite group (`Groups.Subgroups.Group`'s
-`asFiniteGroup`), acts on X by restriction: a member h of H acts as h
-does.  This is the action of a p-subgroup on a set, or of one Sylow
-subgroup on the cosets of another.
+A subgroup `H`, taken as a finite group (`Groups.Subgroups.Group`'s
+`asFiniteGroup`), acts on `X` by restriction: a member `h` of `H` acts as `h`
+does.  This is the action of a p-subgroup on a set, or of one Sylow subgroup on
+the cosets of another.
 
 ```agda
   -- The action of a subgroup H, by restriction.
@@ -430,10 +428,10 @@ subgroup on the cosets of another.
 
 #### G acting on itself
 
-G acts on itself by right multiplication, x · g = x g, the right regular
-representation, and by conjugation (Aschbacher (5.5)), x · g = g⁻¹ x g,
-which is x ^ (g⁻¹) in the Agda Universal Algebra Library's notation; its
-`conj-action-∙` says that x ↦ x ^ g is a left action, so its inverse is a
+`G` acts on itself by right multiplication, `x · g = x g`, the right regular
+representation, and by conjugation (Aschbacher (5.5)), `x · g = g⁻¹ x g`, which
+is `x ^ (g⁻¹)` in the Agda Universal Algebra Library's notation; its
+`conj-action-∙` says that `x ↦ x ^ g` is a left action, so its inverse is a
 right one.
 
 ```agda
@@ -458,10 +456,9 @@ right one.
     }
 ```
 
-A normal subgroup N is invariant under conjugation: g⁻¹ x g lies in N
-for x in N.  So G acts on N's members by conjugation (Isaacs, proof of
-1.19; Kurzweil and Stellmacher, proof of 3.1.11), the action on an
-invariant subset.
+A normal subgroup `N` is invariant under conjugation: `g⁻¹ x g` lies in `N` for
+`x` in `N`.  So `G` acts on `N`'s members by conjugation (Isaacs, proof of 1.19;
+Kurzweil and Stellmacher, proof of 3.1.11), the action on an invariant subset.
 
 ```agda
   -- G acting by conjugation on a normal subgroup N.
@@ -472,13 +469,12 @@ invariant subset.
 
 #### G acting on cosets
 
-Right multiplication moves a right coset to a right coset: if x y⁻¹ is
-in H, so is (x g)(y g)⁻¹, which is x y⁻¹.  So G acts on the right coset
-space of H by H x · g = H (x g) (Aschbacher (5.4)).  On the left coset
-space, agda-algebras' `CosetAction` makes G act by left multiplication,
-a left action; g H · k = k⁻¹ g H is a right one, and x ↦ x⁻¹, which
-carries g H to H g⁻¹ (`Groups.Subgroups.Cosets`' `gH↦Hg⁻¹`), is an
-equivalence of the two.
+Right multiplication moves a right coset to a right coset: if `x y⁻¹` is in `H`,
+so is `(x g)(y g)⁻¹`, which is `x y⁻¹`.  So `G` acts on the right coset space of
+`H` by `H x · g = H (x g)` (Aschbacher (5.4)).  On the left coset space,
+agda-algebras' `CosetAction` makes `G` act by left multiplication, a left
+action; `g H · k = k⁻¹ g H` is a right one, and `x ↦ x⁻¹`, which carries `g H`
+to `H g⁻¹` (`Groups.Subgroups.Cosets`' `gH↦Hg⁻¹`), is an equivalence of the two.
 
 ```agda
   private
@@ -544,15 +540,15 @@ equivalence of the two.
 
 #### G acting on the conjugates of a subgroup
 
-The conjugate of H by g is H^g = g⁻¹ H g, the set of the x with
-x ^ g = g x g⁻¹ in H (`preimage g H`), and (H^g)^k = H^(g k), by
-agda-algebras' `conj-action-∙`.  The textbook's setoid of the conjugates
-of H is G's elements, with g and h the same when H^g ≐ H^h; the theorem
-`sameConjugate⇔` says that this holds exactly when g h⁻¹ normalizes H,
-so that it is decided by the normalizer's decider, and the setoid is the
-right coset space of N_G(H), with M3-1's relation.  It is a finite
-setoid, enumerated by first members (`Partition`), and G acts on it by
-right multiplication, H^g · k = H^(g k).
+The conjugate of `H` by `g` is `H^g = g⁻¹ H g`, the set of the `x` with
+`x ^ g = g x g⁻¹` in `H` (`preimage g H`), and `(H^g)^k = H^(g k)`, by
+agda-algebras' `conj-action-∙`.  The textbook's setoid of the conjugates of `H`
+is `G`'s elements, with `g` and `h` the same when `H^g ≐ H^h`; the theorem
+`sameConjugate⇔` says that this holds exactly when `g h⁻¹` normalizes `H`, so
+that it is decided by the normalizer's decider, and the setoid is the right
+coset space of `N_G(H)`, with M3-1's relation.  It is a finite setoid,
+enumerated by first members (`Partition`), and `G` acts on it by right
+multiplication, `H^g · k = H^(g k)`.
 
 ```agda
   module _ (H : DecSubgroup 𝒢 ℓ₀) where
@@ -569,11 +565,11 @@ right multiplication, H^g · k = H^(g k).
     SameConjugate g h = set (preimage g H) ≐ set (preimage h H)
 ```
 
-The two directions of `sameConjugate⇔`.  If g h⁻¹ normalizes H, then g
-y g⁻¹ and h y h⁻¹ are conjugate by g h⁻¹ and its inverse, so H^g and H^h
-have the same elements.  Conversely, if H^g ≐ H^h and x is in H, then
-h⁻¹ x h is in H^h, so in H^g, and conjugated by g it is x ^ (g h⁻¹); the
-same with g and h exchanged gives x ^ (g h⁻¹)⁻¹.
+The two directions of `sameConjugate⇔`.  If `g h⁻¹` normalizes `H`, then
+`g y g⁻¹` and `h y h⁻¹` are conjugate by `g h⁻¹` and its inverse, so `H^g` and
+`H^h` have the same elements.  Conversely, if `H^g ≐ H^h` and `x` is in `H`,
+then `h⁻¹ x h` is in `H^h`, so in `H^g`, and conjugated by `g` it is
+`x ^ (g h⁻¹)`; the same with `g` and `h` exchanged gives `x ^ (g h⁻¹)⁻¹`.
 
 ```agda
     private
@@ -613,10 +609,10 @@ same with g and h exchanged gives x ^ (g h⁻¹)⁻¹.
       mk⇔ (sameConjugate⇒normalizes g h) (normalizes⇒sameConjugate g h)
 ```
 
-The setoid of the conjugates, decided through the normalizer, finite by
-its first members, and G acting on it.  Equal elements give the same
-conjugate, and the action's laws are those of right multiplication on
-the cosets of N_G(H), carried across `sameConjugate⇔`.
+The setoid of the conjugates, decided through the normalizer, finite by its
+first members, and `G` acting on it.  Equal elements give the same conjugate,
+and the action's laws are those of right multiplication on the cosets of
+`N_G(H)`, carried across `sameConjugate⇔`.
 
 ```agda
     -- SameConjugate as an equivalence relation.

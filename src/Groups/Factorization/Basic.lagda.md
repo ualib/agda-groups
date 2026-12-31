@@ -10,30 +10,28 @@ author: "the agda-groups development team"
 
 This is the `Groups.Factorization.Basic` module of the agda-groups library.
 
-A finite group G is *factorized* by two subgroups A and B when G = AB,
-that is, when every element of G is a product a b with a in A and b in
-B (Dixon, *Problems in Group Theory*, Chapter 9, calls G *factorizable*
-when A and B are proper).  The statement is the Agda Universal Algebra
-Library's `Factors (set A) (set B)`, and it is decided over G's
-enumeration by the decider of the set AB, `Groups.Subgroups.Basic`'s
-`A ∙ᵈ B`.  This module gives the elementary facts about factorizations
-that need no action, as follows:
+A finite group `G` is *factorized* by two subgroups `A` and `B` when `G = AB`,
+that is, when every element of `G` is a product `a b` with `a` in `A` and `b` in
+`B` (Dixon, *Problems in Group Theory*, Chapter 9, calls `G` *factorizable* when
+`A` and `B` are proper).  The statement is the Agda Universal Algebra Library's
+`Factors (set A) (set B)`, and it is decided over `G`'s enumeration by the
+decider of the set `AB`, `Groups.Subgroups.Basic`'s `A ∙ᵈ B`.  This module gives
+the elementary facts about factorizations that need no action, as follows:
 
-+  **The order criterion** (Dixon 9.T.1): |A| |B| ≤ |G| |A ∩ B|, with
-   equality exactly when G = AB.  It follows from the product formula
-   of `Groups.Subgroups.Products` (Aschbacher (1.7)(3)), |AB| |A ∩ B| =
-   |A| |B|, since AB is a subset of G.
-+  **Conjugates of the factors**: if G = AB, then G = A^g B^h for all g
-   and h in G (Dixon 9.7), where A^g = g⁻¹ A g is Aschbacher's
-   conjugate; and A^g ∩ B^h is a conjugate of A ∩ B.  Both come from one
-   element k with A^g = A^k and B^h = B^k.
-+  **No factorization by two conjugates** (Kurzweil and Stellmacher,
-   Exercise 1.1.5; Dixon 9.8): if G = A A^g, then G = A; so a proper
-   subgroup is never conjugate to a subgroup that it factorizes G with.
-+  **Overgroups of a factor** (Kurzweil and Stellmacher 1.1.11, the
-   Dedekind identity; Aschbacher (1.14)): if G = AB and A ⊆ C, then
-   G = CB, and C = A (B ∩ C), by the Agda Universal Algebra Library's
-   `dedekindˡ`.
++  **The order criterion** (Dixon 9.T.1): `|A| |B| ≤ |G| |A ∩ B|`, with equality
+   exactly when `G = AB`.  It follows from the product formula of
+   `Groups.Subgroups.Products` (Aschbacher (1.7)(3)), `|AB| |A ∩ B| = |A| |B|`,
+   since `AB` is a subset of `G`.
++  **Conjugates of the factors**: if `G = AB`, then `G = A^g B^h` for all `g`
+   and `h` in `G` (Dixon 9.7), where `A^g = g⁻¹ A g` is Aschbacher's conjugate;
+   and `A^g ∩ B^h` is a conjugate of `A ∩ B`.  Both come from one element `k`
+   with `A^g = A^k` and `B^h = B^k`.
++  **No factorization by two conjugates** (Kurzweil and Stellmacher, Exercise
+   1.1.5; Dixon 9.8): if `G = A A^g`, then `G = A`; so a proper subgroup is
+   never conjugate to a subgroup that it factorizes `G` with.
++  **Overgroups of a factor** (Kurzweil and Stellmacher 1.1.11, the Dedekind
+   identity; Aschbacher (1.14)): if `G = AB` and `A ⊆ C`, then `G = CB`, and
+   `C = A (B ∩ C)`, by the Agda Universal Algebra Library's `dedekindˡ`.
 
 <!--
 ```agda
@@ -90,8 +88,8 @@ private variable α ρ : Level
 ```
 -->
 
-Everything below is about one finite group 𝔾, the parameter of the
-module `Factorizations`.
+Everything below is about one finite group `𝔾`, the parameter of the module
+`Factorizations`.
 
 <!--
 ```agda
@@ -128,12 +126,11 @@ module Factorizations (𝔾 : FiniteGroup α ρ) where
 
 #### G = AB
 
-`Factors (set A) (set B)` says that every element is a product of a
-member of A and a member of B; the Agda Universal Algebra Library's
-`Factors-sym` reads it in either order, G = AB exactly when G = BA.
-Both are re-exported.  The statement is decided by asking the decider of
-AB about every element of G's enumeration, as
-`Groups.Subgroups.Notions`' `isComplement?` does.
+`Factors (set A) (set B)` says that every element is a product of a member of
+`A` and a member of `B`; the Agda Universal Algebra Library's `Factors-sym`
+reads it in either order, `G = AB` exactly when `G = BA`.  Both are re-exported.
+The statement is decided by asking the decider of `AB` about every element of
+`G`'s enumeration, as `Groups.Subgroups.Notions`' `isComplement?` does.
 
 ```agda
   -- G = AB, and G = AB exactly when G = BA.
@@ -147,13 +144,13 @@ AB about every element of G's enumeration, as
 
 #### The order criterion
 
-The product formula of `Groups.Subgroups.Products` (Aschbacher (1.7)(3))
-says |AB| |A ∩ B| = |A| |B|.  The set AB lies in G, so |AB| ≤ |G|, which
-gives the inequality.  If G = AB, then |AB| = |G| (`Products`'
-`∣NK∣≡∣G∣`), which gives the equality.  Conversely, the equality gives
-|AB| |A ∩ B| = |G| |A ∩ B|, and |A ∩ B| is positive, so |AB| = |G|, and
-a subset of G with |G| elements holds every element
-(`Groups.Finite.Subset`'s `∣P∣≡n⇒∈P`).
+The product formula of `Groups.Subgroups.Products` (Aschbacher (1.7)(3)) says
+`|AB| |A ∩ B| = |A| |B|`.  The set `AB` lies in `G`, so `|AB| ≤ |G|`, which
+gives the inequality.  If `G = AB`, then `|AB| = |G|` (`Products`' `∣NK∣≡∣G∣`),
+which gives the equality.  Conversely, the equality gives
+`|AB| |A ∩ B| = |G| |A ∩ B|`, and `|A ∩ B|` is positive, so `|AB| = |G|`, and a
+subset of `G` with `|G|` elements holds every element (`Groups.Finite.Subset`'s
+`∣P∣≡n⇒∈P`).
 
 ```agda
   module _ (A : DecSubgroup 𝒢 ℓ) (B : DecSubgroup 𝒢 ℓ′) where
@@ -182,15 +179,15 @@ a subset of G with |G| elements holds every element
 
 #### Conjugates of the factors
 
-Write x ^ g for g x g⁻¹, the Agda Universal Algebra Library's
-conjugation, so that Aschbacher's A^g = g⁻¹ A g, `preimage g A`, is the
-set of the x with x ^ g in A.  `Groups.Permutations.Actions`'
-`SameConjugate A g h` says A^g = A^h; its `≈⇒sameConjugate` gives it
-for g ≈ h, and its `normalizes⇒sameConjugate` for g h⁻¹ in N_G(A).  Two
-facts follow, as private lemmas of the proofs: A^(a g) = A^g for a in
-A, since (a g) g⁻¹ = a lies in A, which lies in N_G(A)
-(`Groups.Subgroups.Normalizers`' `H⊆N[H]`); and A^g lies in A for g in
-A, since conjugation by g⁻¹ maps A into A.
+Write `x ^ g` for `g x g⁻¹`, the Agda Universal Algebra Library's conjugation,
+so that Aschbacher's `A^g = g⁻¹ A g`, `preimage g A`, is the set of the `x` with
+`x ^ g` in `A`.  `Groups.Permutations.Actions`' `SameConjugate A g h` says
+`A^g = A^h`; its `≈⇒sameConjugate` gives it for `g ≈ h`, and its
+`normalizes⇒sameConjugate` for `g h⁻¹` in `N_G(A)`.  Two facts follow, as
+private lemmas of the proofs: `A^(a g) = A^g` for `a` in `A`, since
+`(a g) g⁻¹ = a` lies in `A`, which lies in `N_G(A)`
+(`Groups.Subgroups.Normalizers`' `H⊆N[H]`); and `A^g` lies in `A` for `g` in
+`A`, since conjugation by `g⁻¹` maps `A` into `A`.
 
 ```agda
   private
@@ -210,13 +207,13 @@ A, since conjugation by g⁻¹ maps A into A.
         A.respects (conj⁻¹-conj g x) (proj₂ (H⊆N[H] A g∈A m))
 ```
 
-If G = AB, then g h⁻¹ = a b for some a in A and b in B, and k = a⁻¹ g is
-b h; so A^g = A^k and B^h = B^k.  Conjugation by k carries the
-factorization G = AB to G = A^k B^k, since x ^ k = a′ b′ gives x =
-a′ ^ k⁻¹ b′ ^ k⁻¹; so G = A^g B^h (Dixon 9.7).  And A^g ∩ B^h = A^k ∩
-B^k, which is (A ∩ B)^k by definition.  Both proofs take k apart with a
-`let`: a `with` on `common-conjugate g h` cost 0.6 to 1.1 s in each of
-them, where the `let` costs under 20 ms (measured 2026-12-20).
+If `G = AB`, then `g h⁻¹ = a b` for some `a` in `A` and `b` in `B`, and
+`k = a⁻¹ g` is `b h`; so `A^g = A^k` and `B^h = B^k`.  Conjugation by `k`
+carries the factorization `G = AB` to `G = A^k B^k`, since `x ^ k = a′ b′` gives
+`x = a′ ^ k⁻¹ b′ ^ k⁻¹`; so `G = A^g B^h` (Dixon 9.7).  And
+`A^g ∩ B^h = A^k ∩ B^k`, which is `(A ∩ B)^k` by definition.  Both proofs take
+`k` apart with a `let`: a `with` on `common-conjugate g h` cost 0.6 to 1.1 s in
+each of them, where the `let` costs under 20 ms (measured 2026-12-20).
 
 ```agda
   module _  (A : DecSubgroup 𝒢 ℓ) (B : DecSubgroup 𝒢 ℓ′)
@@ -278,11 +275,11 @@ them, where the `let` costs under 20 ms (measured 2026-12-20).
 
 #### No factorization by two conjugates
 
-If G = A A^g, then g = a y with a in A and y ^ g in A; then y = a⁻¹ g,
-and y ^ g = g a⁻¹ g g⁻¹ = g a⁻¹, so g a⁻¹ and g lie in A.  So A^g lies
-in A, and G = A A^g lies in A, the product of A with itself (the Agda
-Universal Algebra Library's `Factors-least`).  If A is proper and
-G = AB, then B is not a conjugate of A, since G would be A A^g.
+If `G = A A^g`, then `g = a y` with `a` in `A` and `y ^ g` in `A`; then
+`y = a⁻¹ g`, and `y ^ g = g a⁻¹ g g⁻¹ = g a⁻¹`, so `g a⁻¹` and `g` lie in `A`.
+So `A^g` lies in `A`, and `G = A A^g` lies in `A`, the product of `A` with
+itself (the Agda Universal Algebra Library's `Factors-least`).  If `A` is proper
+and `G = AB`, then `B` is not a conjugate of `A`, since `G` would be `A A^g`.
 
 ```agda
   module _ (A : DecSubgroup 𝒢 ℓ) where
@@ -326,10 +323,10 @@ G = AB, then B is not a conjugate of A, since G would be A A^g.
 
 #### Overgroups of a factor
 
-If G = AB and A ⊆ C, then every product a b is a product c b, so G = CB.
-The Agda Universal Algebra Library's `dedekindˡ`, for A ⊆ C with C a
-subgroup, says A (B ∩ C) = AB ∩ C, Dedekind's law (Aschbacher (1.14));
-with AB = G, the right side is C.
+If `G = AB` and `A ⊆ C`, then every product `a b` is a product `c b`, so
+`G = CB`.  The Agda Universal Algebra Library's `dedekindˡ`, for `A ⊆ C` with
+`C` a subgroup, says `A (B ∩ C) = AB ∩ C`, Dedekind's law (Aschbacher (1.14));
+with `AB = G`, the right side is `C`.
 
 ```agda
   module _  (A : DecSubgroup 𝒢 ℓ) (B : DecSubgroup 𝒢 ℓ′)

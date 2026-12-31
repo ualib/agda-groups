@@ -12,14 +12,14 @@ This is the `Groups.Arithmetic.Examples.PrimitiveDivisors` module of the
 agda-groups library.
 
 It evaluates `Groups.Arithmetic.PrimitiveDivisors` and
-`Groups.Arithmetic.SmallExponents`: the primitive prime divisors of
-2ⁿ − 1 for n ≤ 12 and of 3ⁿ − 1 for n ≤ 7, listed by the decision; the
-exceptions 2¹ − 1 = 1, 3² − 1 = 8, 7² − 1 = 48 and 2⁶ − 1 = 63, which
-have none, by the decision and by the theorems; the properties of the
-primitive prime divisor 13 of 2¹² − 1; and the small exponents, with the
-primes their proofs find, and the exceptions decided.  Each evaluation
-is a named definition proved by `refl`, so that `--profile=definitions`
-reports its time; a decision is applied with `from-yes` or `from-no`.
+`Groups.Arithmetic.SmallExponents`: the primitive prime divisors of `2ⁿ − 1` for
+`n ≤ 12` and of `3ⁿ − 1` for `n ≤ 7`, listed by the decision; the exceptions
+`2¹ − 1 = 1`, `3² − 1 = 8`, `7² − 1 = 48` and `2⁶ − 1 = 63`, which have none, by
+the decision and by the theorems; the properties of the primitive prime divisor
+13 of `2¹² − 1`; and the small exponents, with the primes their proofs find, and
+the exceptions decided.  Each evaluation is a named definition proved by `refl`,
+so that `--profile=definitions` reports its time; a decision is applied with
+`from-yes` or `from-no`.
 
 <!--
 ```agda
@@ -91,10 +91,9 @@ private
 
 #### Primitive prime divisors
 
-The primitive prime divisors of 2ⁿ − 1 for n = 1, ..., 12, and of 3ⁿ − 1
-for n = 1, ..., 7, listed by the decision: none for 2¹ − 1 = 1,
-3² − 1 = 8 and 2⁶ − 1 = 63, two for 2¹¹ − 1 = 2047 = 23 · 89, and one
-otherwise.
+The primitive prime divisors of `2ⁿ − 1` for `n = 1, ..., 12`, and of `3ⁿ − 1`
+for `n = 1, ..., 7`, listed by the decision: none for `2¹ − 1 = 1`, `3² − 1 = 8`
+and `2⁶ − 1 = 63`, two for `2¹¹ − 1 = 2047 = 23 · 89`, and one otherwise.
 
 ```agda
 -- The primitive prime divisors of 2ⁿ − 1, n = 1, ..., 12.

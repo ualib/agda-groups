@@ -10,14 +10,14 @@ author: "the agda-groups development team"
 
 This is the `Groups.Examples.Small.Cyclic2` module of the agda-groups library.
 
-It makes the cyclic group ℤ/2 of the Agda Universal Algebra Library's
-`Examples.Classical.Groups.CyclicGroup6`, which defines it beside ℤ/6, a
-finite group of this library.  ℤ/2 is `Fin 2` under addition modulo 2,
-with 0 the identity, built by that library's `eqsToGroup`; so
-`Groups.Tables.Basic`'s `onFin` gives it the identity enumeration, whose
-index map is the identity (ADR 0001, § 1), and keeps the group itself:
-`FiniteGroup.group z2` is `z2-group`.  `Groups.Tables.Cyclic` gives the
-cyclic group ℤ/n of this library for every n ≥ 1.
+It makes the cyclic group `ℤ/2` of the Agda Universal Algebra Library's
+`Examples.Classical.Groups.CyclicGroup6`, which defines it beside `ℤ/6`, a
+finite group of this library.  `ℤ/2` is `Fin 2` under addition modulo 2, with 0
+the identity, built by that library's `eqsToGroup`; so `Groups.Tables.Basic`'s
+`onFin` gives it the identity enumeration, whose index map is the identity (ADR
+0001, § 1), and keeps the group itself: `FiniteGroup.group z2` is `z2-group`.
+`Groups.Tables.Cyclic` gives the cyclic group `ℤ/n` of this library for every
+`n ≥ 1`.
 
 <!--
 ```agda

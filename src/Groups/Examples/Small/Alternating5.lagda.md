@@ -11,17 +11,16 @@ author: "the agda-groups development team"
 This is the `Groups.Examples.Small.Alternating5` module of the agda-groups
 library.
 
-It makes the alternating group A₅ of the Agda Universal Algebra Library's
-`Examples.Classical.Groups.AlternatingGroup5` a finite group of this
-library, and names four of its elements.  A₅ is the group of the even
-permutations of five points, on `Fin 60`, with 0 the identity, built by
-that library's `eqsToGroup`; so `Groups.Tables.Basic`'s `onFin` gives it
-the identity enumeration, whose index map is the identity (ADR 0001,
-§ 1), and keeps the group itself: `FiniteGroup.group a5` is `a5-group`,
-and that library's theorems about it (A₅ is simple, say) apply unchanged.
-That library marks its A₅ and A₅'s tables slow to check, so a module that
-needs a small group other than A₅ imports that group's module, not this
-one.
+It makes the alternating group `A₅` of the Agda Universal Algebra Library's
+`Examples.Classical.Groups.AlternatingGroup5` a finite group of this library,
+and names four of its elements.  `A₅` is the group of the even permutations of
+five points, on `Fin 60`, with 0 the identity, built by that library's
+`eqsToGroup`; so `Groups.Tables.Basic`'s `onFin` gives it the identity
+enumeration, whose index map is the identity (ADR 0001, § 1), and keeps the
+group itself: `FiniteGroup.group a5` is `a5-group`, and that library's theorems
+about it (`A₅` is simple, say) apply unchanged.  That library marks its `A₅` and
+`A₅`'s tables slow to check, so a module that needs a small group other than
+`A₅` imports that group's module, not this one.
 
 <!--
 ```agda
@@ -57,10 +56,9 @@ a5 = onFin (proj₂ a5-group)
 
 #### Elements of A₅
 
-The Agda Universal Algebra Library's generators of A₅, s = (0 1 2 3 4)
-and t = (0 1 2), and two double transpositions that fix the point 4,
-which with 1 and their product form a Klein four-group in A₅, a Sylow
-2-subgroup.
+The Agda Universal Algebra Library's generators of `A₅`, `s = (0 1 2 3 4)` and
+`t = (0 1 2)`, and two double transpositions that fix the point 4, which with 1
+and their product form a Klein four-group in `A₅`, a Sylow 2-subgroup.
 
 ```agda
 -- The generators s = (0 1 2 3 4) and t = (0 1 2) of A₅.

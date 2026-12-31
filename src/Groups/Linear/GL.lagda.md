@@ -10,42 +10,41 @@ author: "the agda-groups development team"
 
 This is the `Groups.Linear.GL` module of the agda-groups library.
 
-It holds the theorems of the general linear group GL_n(F) over a field F
-of q elements, as follows:
+It holds the theorems of the general linear group `GL_n(F)` over a field `F` of
+`q` elements, as follows:
 
-+  **The order formula** (Rotman, Theorem 8.5: "|GL(m, q)| = (q^m − 1)(q^m
-   − q) ⋯ (q^m − q^{m−1})"; Wilson, § 3.3.1, (3.1); Rose, 2.16; Isaacs,
-   § 7A, p. 204).  Rotman proves it by a bijection of GL(V) with the
-   ordered bases, and by counting them: "there are q^m − 1 candidates for
-   v₁ (the zero vector is not a candidate)", and "there are q^m − q^i
-   candidates for v_{i+1}" (pp. 219 to 220).  Here GL_n(F) is
-   enumerated by its rows, which are an ordered basis
-   (`Groups.Linear.Basic`), so its order is the number of ordered bases
-   (`LinearAlgebra.Bases`), whose count is the product.
-+  **The textbook's count**: the invertible matrices among the q^(n²)
-   matrices, decided by the determinant, number the same, since a finite
-   setoid has one size (`∣invertible∣`).
-+  **The regular action on ordered bases**: GL_n(F) acts on the ordered
-   bases by b · g = b g, row by row, and regularly, since an element is
-   determined by the image of a basis, which may be any basis (Rose, 2.16:
-   "for any base w₁, …, wₙ of V there is a unique linear map θ : V → V
-   such that vᵢθ = wᵢ for i = 1, …, n"; Aschbacher's (13.1)(2) takes
-   "the unique element of GL(V) with xᵢh = yᵢ" as given).
-+  **The action on the nonzero vectors**, v · g = v g, which is transitive
-   (Dixon and Mortimer, § 2.8, p. 56: GL_d(F) on F^d "has two orbits, namely
-   {0}, and the set Ω = F^d \ {0} of nonzero vectors"; Rotman, Theorem 9.28:
-   "V# = V − {0} is a transitive GL(V)-set").  A nonzero vector v is the
-   first row of an invertible matrix: with vᵣ ≠ 0, put v in place of row r
-   of I and exchange rows 0 and r, which leaves a matrix of determinant ±
-   vᵣ.  So the stabilizer of the first standard vector e₀ has order
-   |GL_n(F)| / (qⁿ − 1), by the orbit-stabilizer theorem.
-+  **The action on the points**, the nonzero vectors up to nonzero scalars
-   (the 1-dimensional subspaces), of which there are (qⁿ − 1)/(q − 1)
-   (Isaacs, Lemma 8.29: "of degree (q^n − 1)/(q − 1)"), each holding q −
-   1 nonzero vectors; it is transitive, since the action on vectors is, and
-   the stabilizer of a point has order |GL_n(F)| (q − 1)/(qⁿ − 1).  No
-   book states these orders of stabilizers for every n; they are the
-   orbit-stabilizer theorem's.
++  **The order formula** (Rotman, Theorem 8.5:
+   "`|GL(m, q)| = (q^m − 1)(q^m − q) ⋯ (q^m − q^{m−1})`"; Wilson, § 3.3.1,
+   (3.1); Rose, 2.16; Isaacs, § 7A, p. 204).  Rotman proves it by a bijection of
+   `GL(V)` with the ordered bases, and by counting them: "there are `q^m − 1`
+   candidates for `v₁` (the zero vector is not a candidate)", and "there are
+   `q^m − q^i` candidates for `v_{i+1}`" (pp. 219 to 220).  Here `GL_n(F)` is
+   enumerated by its rows, which are an ordered basis (`Groups.Linear.Basic`),
+   so its order is the number of ordered bases (`LinearAlgebra.Bases`), whose
+   count is the product.
++  **The textbook's count**: the invertible matrices among the `q^(n²)`
+   matrices, decided by the determinant, number the same, since a finite setoid
+   has one size (`∣invertible∣`).
++  **The regular action on ordered bases**: `GL_n(F)` acts on the ordered bases
+   by `b · g = b g`, row by row, and regularly, since an element is determined
+   by the image of a basis, which may be any basis (Rose, 2.16: "for any base
+   `w₁, …, wₙ` of `V` there is a unique linear map `θ : V → V` such that
+   `vᵢθ = wᵢ` for `i = 1, …, n`"; Aschbacher's (13.1)(2) takes "the unique
+   element of `GL(V)` with `xᵢh = yᵢ`" as given).
++  **The action on the nonzero vectors**, `v · g = v g`, which is transitive
+   (Dixon and Mortimer, § 2.8, p. 56: `GL_d(F)` on `F^d` "has two orbits, namely
+   `{0}`, and the set `Ω = F^d \ {0}` of nonzero vectors"; Rotman, Theorem 9.28:
+   "`V# = V − {0}` is a transitive `GL(V)`-set").  A nonzero vector `v` is the
+   first row of an invertible matrix: with `vᵣ ≠ 0`, put `v` in place of row `r`
+   of `I` and exchange rows 0 and `r`, which leaves a matrix of determinant
+   `± vᵣ`.  So the stabilizer of the first standard vector `e₀` has order
+   `|GL_n(F)| / (qⁿ − 1)`, by the orbit-stabilizer theorem.
++  **The action on the points**, the nonzero vectors up to nonzero scalars (the
+   1-dimensional subspaces), of which there are `(qⁿ − 1)/(q − 1)` (Isaacs,
+   Lemma 8.29: "of degree `(q^n − 1)/(q − 1)`"), each holding `q − 1` nonzero
+   vectors; it is transitive, since the action on vectors is, and the stabilizer
+   of a point has order `|GL_n(F)| (q − 1)/(qⁿ − 1)`.  No book states these
+   orders of stabilizers for every `n`; they are the orbit-stabilizer theorem's.
 
 <!--
 ```agda
@@ -115,8 +114,7 @@ open GeneralLinear using ( GL )
 ```
 -->
 
-Everything below is over one field 𝔽, the parameter of the module
-`GLTheory`.
+Everything below is over one field `𝔽`, the parameter of the module `GLTheory`.
 
 ```agda
 module GLTheory (𝔽 : FinField) where
@@ -285,9 +283,9 @@ module GLTheory (𝔽 : FinField) where
 
 ```
 
-A nonzero vector v is the first row of an element of GL_n(F): with vᵣ ≠
-0, the matrix I with v put in at row r has determinant vᵣ, and exchanging
-its rows 0 and r leaves determinant ± vᵣ and v as row 0.
+A nonzero vector `v` is the first row of an element of `GL_n(F)`: with `vᵣ ≠ 0`,
+the matrix `I` with `v` put in at row `r` has determinant `vᵣ`, and exchanging
+its rows 0 and `r` leaves determinant `± vᵣ` and `v` as row 0.
 
 ```agda
   private
@@ -363,21 +361,20 @@ its rows 0 and r leaves determinant ± vᵣ and v as row 0.
       v                              ∎
 ```
 
-So GL_n(F), n ≥ 1, carries every nonzero vector to every other: u = e₀
-g_u and v = e₀ g_v give u (g_u⁻¹ g_v) = v.  The orders of the
-stabilizers are the orbit-stabilizer theorem's, through
-`Groups.Permutations.Orbits`' `transitive⇒order`.
+So `GL_n(F)`, `n ≥ 1`, carries every nonzero vector to every other: `u = e₀ g_u`
+and `v = e₀ g_v` give `u (g_u⁻¹ g_v) = v`.  The orders of the stabilizers are
+the orbit-stabilizer theorem's, through `Groups.Permutations.Orbits`'
+`transitive⇒order`.
 
-These theorems, and those of `Groups.Linear.SL`, are stated over n with
-an instance of `NonZero n`, as agda-stdlib states such lemmas, and their
-types name GL_n(F), the nonzero vectors, their action and their points
-by the names that declare them, `GL 𝔽 n` (the module `GeneralLinear`
-opened without its parameter, so that `GL` is the original, not a copy)
-and `GLTheory`'s and this module's names.  So a statement of one at a
-concrete field and size, with `GeneralLinear.GL 𝔽 2` or `GL 𝔽 2`, has
-the theorem's type, and costs nothing; spelled through a copy, as
-`module L = GeneralLinear 𝔽` and `L.GL 2` make, Agda compares the two by
-counting (ADR 0003, § 6; agda-algebras issue 654).
+These theorems, and those of `Groups.Linear.SL`, are stated over `n` with an
+instance of `NonZero n`, as agda-stdlib states such lemmas, and their types name
+`GL_n(F)`, the nonzero vectors, their action and their points by the names that
+declare them, `GL 𝔽 n` (the module `GeneralLinear` opened without its parameter,
+so that `GL` is the original, not a copy) and `GLTheory`'s and this module's
+names.  So a statement of one at a concrete field and size, with
+`GeneralLinear.GL 𝔽 2` or `GL 𝔽 2`, has the theorem's type, and costs nothing;
+spelled through a copy, as `module L = GeneralLinear 𝔽` and `L.GL 2` make, Agda
+compares the two by counting (ADR 0003, § 6; agda-algebras issue 654).
 
 ```agda
 module GLActions (𝔽 : FinField) where
@@ -428,12 +425,11 @@ module GLActions (𝔽 : FinField) where
 
 #### The action on the points
 
-Two nonzero vectors span the same point when one is a multiple of the
-other; the multiplier is then nonzero, so the relation is an equivalence,
-decided by a search of F.  Its classes are the points, and each holds the
-q − 1 nonzero multiples of one vector, so there are (qⁿ − 1)/(q − 1)
-points.  The action on vectors respects it, and so acts on the points,
-transitively.
+Two nonzero vectors span the same point when one is a multiple of the other; the
+multiplier is then nonzero, so the relation is an equivalence, decided by a
+search of `F`.  Its classes are the points, and each holds the `q − 1` nonzero
+multiples of one vector, so there are `(qⁿ − 1)/(q − 1)` points.  The action on
+vectors respects it, and so acts on the points, transitively.
 
 ```agda
   module _ (n : ℕ) where

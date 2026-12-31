@@ -15,11 +15,10 @@ modules under `Fields/`, which hold the finite fields that the groups of
 matrices are built over (`Groups.Linear`).  The modules are the
 following:
 
-+  `Fields.Basic`: a field on `Fin q` under propositional equality, the
-   record `FinField`, with the other laws of a commutative ring and of a
-   field, the field as agda-stdlib's and the Agda Universal Algebra
-   Library's commutative ring, and its multiplicative group F^× of order
-   q − 1;
++  `Fields.Basic`: a field on `Fin q` under propositional equality, the record
+   `FinField`, with the other laws of a commutative ring and of a field, the
+   field as agda-stdlib's and the Agda Universal Algebra Library's commutative
+   ring, and its multiplicative group `F^×` of order `q − 1`;
 +  `Fields.PrimeField`: the field `ℤ/p` for a prime `p`, with the operations
    modulo `p` of `Groups.Tables.Cyclic` and the inverse found by a search, which
    succeeds by Euclid's lemma.

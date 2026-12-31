@@ -10,13 +10,13 @@ author: "the agda-groups development team"
 
 This is the `Groups.Tables.Retabulation` module of the agda-groups library.
 
-Every finite group G is isomorphic to a group on `Fin |G|`
-(`Groups.Tables.Basic`), through its enumeration: the product of the
-indices a and b is the index of the product of the elements at a and b.
-So the groups on `Fin n` are, up to isomorphism, all finite groups: a view
-and a constructor, not the type of a finite group, since a re-tabulated
-product recomputes the original product and its index each time (ADR
-0001, § 1, and its note, § 2).
+Every finite group `G` is isomorphic to a group on `Fin |G|`
+(`Groups.Tables.Basic`), through its enumeration: the product of the indices `a`
+and `b` is the index of the product of the elements at `a` and `b`.  So the
+groups on `Fin n` are, up to isomorphism, all finite groups: a view and a
+constructor, not the type of a finite group, since a re-tabulated product
+recomputes the original product and its index each time (ADR 0001, § 1, and its
+note, § 2).
 
 <!--
 ```agda
@@ -50,11 +50,11 @@ private variable α ρ : Level
 
 #### Re-tabulation
 
-Every finite group G, with its enumeration e and index map idx, gives a
-group on `Fin |G|`: the product of a and b is idx(e(a) e(b)), the
-identity idx(1), and the inverse of a is idx(e(a)⁻¹).  The enumeration
-is an isomorphism from it onto G, with the index map its inverse, since
-e(idx(x)) = x and idx(e(i)) = i.
+Every finite group `G`, with its enumeration `e` and index map `idx`, gives a
+group on `Fin |G|`: the product of `a` and `b` is `idx(e(a) e(b))`, the identity
+`idx(1)`, and the inverse of `a` is `idx(e(a)⁻¹)`.  The enumeration is an
+isomorphism from it onto `G`, with the index map its inverse, since
+`e(idx(x)) = x` and `idx(e(i)) = i`.
 
 <!--
 ```agda

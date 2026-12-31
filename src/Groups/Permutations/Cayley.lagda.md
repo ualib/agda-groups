@@ -10,31 +10,29 @@ author: "the agda-groups development team"
 
 This is the `Groups.Permutations.Cayley` module of the agda-groups library.
 
-**Cayley's theorem** (Gorenstein 1.2.16; Rotman 3.12; Isaacs, p. 2):
-every group of order n is isomorphic to a subgroup of the symmetric group
-of degree n.  The proof is Rotman's.  For g in G, the *left translation*
-λ(g), x ↦ gx, is a permutation of G, and λ(gh) = λ(g) ∘ λ(h), so the
-*left regular representation* λ is a homomorphism from G into the
-symmetric group on G; it is one-to-one, since λ(g) sends 1 to g; so G is
-isomorphic to its image.  (Isaacs and Aschbacher, § 15, act on the right,
-by the *regular permutation representation* x ↦ xg, a homomorphism for
-their product, which applies its left factor first.  Aschbacher states
-no theorem of Cayley's.)
+**Cayley's theorem** (Gorenstein 1.2.16; Rotman 3.12; Isaacs, p. 2): every group
+of order `n` is isomorphic to a subgroup of the symmetric group of degree `n`.
+The proof is Rotman's.  For `g` in `G`, the *left translation* `λ(g)`, `x ↦ gx`,
+is a permutation of `G`, and `λ(gh) = λ(g) ∘ λ(h)`, so the *left regular
+representation* `λ` is a homomorphism from `G` into the symmetric group on `G`;
+it is one-to-one, since `λ(g)` sends 1 to `g`; so `G` is isomorphic to its
+image.  (Isaacs and Aschbacher, § 15, act on the right, by the *regular
+permutation representation* `x ↦ xg`, a homomorphism for their product, which
+applies its left factor first.  Aschbacher states no theorem of Cayley's.)
 
-Here G is a finite group with its enumeration e and index map idx, and the
-symmetric group is Sym(|G|) of `Groups.Permutations.Symmetric`, whose
-product applies its right factor first, so that the left regular
-representation is a homomorphism.  The permutation λ(g) of `Fin |G|` sends
-the index of x to the index of g x: it sends i to idx(g e(i)), the
-operation g of the Agda Universal Algebra Library's regular action
-(`Regular` in `Classical.Structures.Group.RegularAction`, G acting on
-itself by left translation) read through the enumeration.  Its image is a
-subgroup of Sym(|G|), the set of the λ(g), and it is decided without a
-search: a permutation σ is λ(g) for some g exactly when it is
-λ(e(σ(idx 1))), since λ(g) sends the index of 1 to the index of g.  The
-decider compares vectors of images, |G| points, and computes no index of
-Sym(|G|), whose order |G|! is out of reach of evaluation beyond the
-smallest groups.
+Here `G` is a finite group with its enumeration `e` and index map `idx`, and the
+symmetric group is `Sym(|G|)` of `Groups.Permutations.Symmetric`, whose product
+applies its right factor first, so that the left regular representation is a
+homomorphism.  The permutation `λ(g)` of `Fin |G|` sends the index of `x` to the
+index of `g x`: it sends `i` to `idx(g e(i))`, the operation `g` of the Agda
+Universal Algebra Library's regular action (`Regular` in
+`Classical.Structures.Group.RegularAction`, `G` acting on itself by left
+translation) read through the enumeration.  Its image is a subgroup of
+`Sym(|G|)`, the set of the `λ(g)`, and it is decided without a search: a
+permutation `σ` is `λ(g)` for some `g` exactly when it is `λ(e(σ(idx 1)))`,
+since `λ(g)` sends the index of 1 to the index of `g`.  The decider compares
+vectors of images, `|G|` points, and computes no index of `Sym(|G|)`, whose
+order `|G|!` is out of reach of evaluation beyond the smallest groups.
 
 <!--
 ```agda
@@ -90,8 +88,8 @@ private variable α ρ : Level
 ```
 -->
 
-Everything below is about one finite group 𝔾, the parameter of the
-module `Cayley`.
+Everything below is about one finite group `𝔾`, the parameter of the module
+`Cayley`.
 
 <!--
 ```agda
@@ -113,8 +111,8 @@ module Cayley (𝔾 : FiniteGroup α ρ) where
 
 #### The left regular representation
 
-λ(g) is stored as a permutation of `Fin |G|`: its images idx(g e(i)), and
-the images idx(g⁻¹ e(i)) of its inverse, λ(g⁻¹).  Two left translations by
+`λ(g)` is stored as a permutation of `Fin |G|`: its images `idx(g e(i))`, and
+the images `idx(g⁻¹ e(i))` of its inverse, `λ(g⁻¹)`.  Two left translations by
 mutually inverse elements compose to the identity.
 
 ```agda
@@ -145,8 +143,8 @@ mutually inverse elements compose to the identity.
                         (cancel (g ⁻¹) g (invˡ-law g))
 ```
 
-λ(g) sends the index of x to the index of g x, which is the operation g
-of the Agda Universal Algebra Library's regular action, applied to x.
+`λ(g)` sends the index of `x` to the index of `g x`, which is the operation `g`
+of the Agda Universal Algebra Library's regular action, applied to `x`.
 
 ```agda
   -- λ(g) sends the index of x to the index of g x ...
@@ -162,9 +160,9 @@ of the Agda Universal Algebra Library's regular action, applied to x.
   leftRegular-regular = leftRegular-⟨$⟩
 ```
 
-The textbook's three facts: λ respects equality, λ(g h) = λ(g) ∘ λ(h), and
-λ is one-to-one, since λ(g) sends the index of 1 to the index of g; also
-λ(1) is the identity.
+The textbook's three facts: `λ` respects equality, `λ(g h) = λ(g) ∘ λ(h)`, and
+`λ` is one-to-one, since `λ(g)` sends the index of 1 to the index of `g`; also
+`λ(1)` is the identity.
 
 ```agda
   -- λ respects equality.
@@ -208,14 +206,13 @@ The textbook's three facts: λ respects equality, λ(g h) = λ(g) ∘ λ(h), and
                      (readOff-leftRegular h))
 ```
 
-So λ is a homomorphism, and a monomorphism, of G into Sym(|G|), in the
-Agda Universal Algebra Library's sense.  The product of the group
-Sym(|G|) is opaque (`Groups.Permutations.Symmetric`, `_∙ₛ_`), so the
-two proofs that read it (λ preserves it, and g ↦ λ(g) preserves the
-image's) unfold it in blocks of their own; the image's subgroup proof,
-whose witnesses `fromImage` reads, steps through `∙ₛ≡∘ₚ`, `εₛ≡idₚ` and
-`⁻¹ₛ≡⁻¹` instead and stays transparent.  λ and the facts above are
-stated with the permutations' own product.
+So `λ` is a homomorphism, and a monomorphism, of `G` into `Sym(|G|)`, in the
+Agda Universal Algebra Library's sense.  The product of the group `Sym(|G|)` is
+opaque (`Groups.Permutations.Symmetric`, `_∙ₛ_`), so the two proofs that read it
+(`λ` preserves it, and `g ↦ λ(g)` preserves the image's) unfold it in blocks of
+their own; the image's subgroup proof, whose witnesses `fromImage` reads, steps
+through `∙ₛ≡∘ₚ`, `εₛ≡idₚ` and `⁻¹ₛ≡⁻¹` instead and stays transparent.  `λ` and
+the facts above are stated with the permutations' own product.
 
 ```agda
   -- λ as a map of setoids.
@@ -242,11 +239,11 @@ stated with the permutations' own product.
 
 #### The image
 
-The image of λ is the set of the permutations λ(g), g in G: the
-textbook's predicate.  It is a subgroup of Sym(|G|), since λ preserves
-products, the identity and inverses (λ(g⁻¹) is λ(g)⁻¹, the inverse vector
-λ(g) carries).  Its decider reads g off σ at the index of 1 and compares
-λ(g) with σ.
+The image of `λ` is the set of the permutations `λ(g)`, `g` in `G`: the
+textbook's predicate.  It is a subgroup of `Sym(|G|)`, since `λ` preserves
+products, the identity and inverses (`λ(g⁻¹)` is `λ(g)⁻¹`, the inverse vector
+`λ(g)` carries).  Its decider reads `g` off `σ` at the index of 1 and compares
+`λ(g)` with `σ`.
 
 ```agda
   -- The image of λ: the permutations λ(g).
@@ -281,9 +278,9 @@ products, the identity and inverses (λ(g⁻¹) is λ(g)⁻¹, the inverse vecto
 
 #### G is isomorphic to the image
 
-G is isomorphic to the image as a group (`Groups.Subgroups.Group`): g goes
-to λ(g), and an element (σ, g, p) of the image back to g.  So the image
-has the order of G.
+`G` is isomorphic to the image as a group (`Groups.Subgroups.Group`): `g` goes
+to `λ(g)`, and an element `(σ, g, p)` of the image back to `g`.  So the image
+has the order of `G`.
 
 <!--
 ```agda

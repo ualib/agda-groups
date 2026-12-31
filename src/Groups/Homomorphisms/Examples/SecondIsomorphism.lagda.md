@@ -12,9 +12,9 @@ This is the `Groups.Homomorphisms.Examples.SecondIsomorphism` module of the
 agda-groups library.
 
 It evaluates the second isomorphism theorem of
-`Groups.Homomorphisms.SecondIsomorphism` in S₃, encoded as e, r, r², s,
-rs, r²s on 0 to 5, for H = ⟨s⟩ and N = A₃ = ⟨r⟩, and applies each of its
-theorems there.  Each check is by evaluation, `refl`, or applies a
+`Groups.Homomorphisms.SecondIsomorphism` in `S₃`, encoded as `e`, `r`, `r²`,
+`s`, `rs`, `r²s` on 0 to 5, for `H = ⟨s⟩` and `N = A₃ = ⟨r⟩`, and applies each
+of its theorems there.  Each check is by evaluation, `refl`, or applies a
 theorem to the groups at hand.
 
 <!--
@@ -60,8 +60,8 @@ open Func using () renaming ( to to _⟨$⟩_ )
 
 #### HN/N and H/(H ∩ N) in S₃
 
-For H = ⟨s⟩ and N = A₃, HN is S₃ and H ∩ N is 1, so |HN : N| = 2 = |H :
-1|, and both quotients have order 2.
+For `H = ⟨s⟩` and `N = A₃`, `HN` is `S₃` and `H ∩ N` is 1, so
+`|HN : N| = 2 = |H : 1|`, and both quotients have order 2.
 
 ```agda
 module S₃-second-isomorphism where
@@ -95,12 +95,12 @@ module S₃-second-isomorphism where
   orders = refl
 ```
 
-The theorems, each applied: HN is S₃, a decided inclusion; it holds s,
-since s ∈ H, and r, since r ∈ N; rs lies in the set N H of products and
-in the set H N; N restricted to H is normal in H; the isomorphism sends
-1 s to A₃ s, and A₃ rs, which is A₃ s, back to 1 s, since the member of
-H that the membership of rs in HN carries is s; and so HN/N ≅ H/(H ∩
-N), the two have the same order, and |HN : N| = |H : H ∩ N|.
+The theorems, each applied: `HN` is `S₃`, a decided inclusion; it holds `s`,
+since `s ∈ H`, and `r`, since `r ∈ N`; `rs` lies in the set `N H` of products
+and in the set `H N`; `N` restricted to `H` is normal in `H`; the isomorphism
+sends `1 s` to `A₃ s`, and `A₃ rs`, which is `A₃ s`, back to `1 s`, since the
+member of `H` that the membership of `rs` in `HN` carries is `s`; and so
+`HN/N ≅ H/(H ∩ N)`, the two have the same order, and `|HN : N| = |H : H ∩ N|`.
 
 ```agda
   -- HN is S₃, a decided inclusion.

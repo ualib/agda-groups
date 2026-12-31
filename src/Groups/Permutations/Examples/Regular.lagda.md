@@ -12,21 +12,21 @@ This is the `Groups.Permutations.Examples.Regular` module of the
 agda-groups library.
 
 It evaluates the last part of `Groups.Permutations.CosetRepresentations`,
-Cayley's theorem again, on S₃ and V₄ (`Groups.Examples.Small`, each by
-its table), in Sym(6) and Sym(4).  In the encoding e, r, r², s, rs, r²s
-of S₃ on 0 to 5: under right multiplication φ(r) is the right
-translation by r⁻¹, x ↦ x r², with the images 2, 0, 1, 4, 5, 3; under
-x · k = k⁻¹ x it is the left translation λ(r) of
+Cayley's theorem again, on `S₃` and `V₄` (`Groups.Examples.Small`, each by its
+table), in `Sym(6)` and `Sym(4)`.  In the encoding `e`, `r`, `r²`, `s`, `rs`,
+`r²s` of `S₃` on 0 to 5: under right multiplication `φ(r)` is the right
+translation by `r⁻¹`, `x ↦ x r²`, with the images 2, 0, 1, 4, 5, 3; under
+`x · k = k⁻¹ x` it is the left translation `λ(r)` of
 `Groups.Permutations.Cayley`, with the images 1, 2, 0, 4, 5, 3; and the
-inversion of the points exchanges r and r² and fixes the rest, so that
-conjugating the second by it gives the first.  S₃ is not abelian, so the
-two images are different subgroups of Sym(6); V₄ is abelian, so its two
-images are equal.
+inversion of the points exchanges `r` and `r²` and fixes the rest, so that
+conjugating the second by it gives the first.  `S₃` is not abelian, so the two
+images are different subgroups of `Sym(6)`; `V₄` is abelian, so its two images
+are equal.
 
-Each check is a named definition, so that `--profile=definitions`
-reports its time.  The groups compute by their tables, and no operation
-of Sym(6) or Sym(4) is evaluated, so nothing here needs an `opaque`
-block; a lemma applied at S₃ or V₄ takes its own type, `_`
+Each check is a named definition, so that `--profile=definitions` reports its
+time.  The groups compute by their tables, and no operation of `Sym(6)` or
+`Sym(4)` is evaluated, so nothing here needs an `opaque` block; a lemma applied
+at `S₃` or `V₄` takes its own type, `_`
 (`Groups.Permutations.Examples.Representations` says why).
 
 <!--
@@ -119,10 +119,10 @@ module S₃-regular where
   decisions = refl
 ```
 
-The lemmas, at S₃: faithfulness by the theorems; the right translation
-at the position of s; φ(r) as the left translation of Cayley's theorem,
-and that image as Cayley's; Cayley's theorem by right translations; and
-the conjugacy of the two images by the inversion.
+The lemmas, at `S₃`: faithfulness by the theorems; the right translation at the
+position of `s`; `φ(r)` as the left translation of Cayley's theorem, and that
+image as Cayley's; Cayley's theorem by right translations; and the conjugacy of
+the two images by the inversion.
 
 ```agda
   -- Right multiplication is faithful ...
@@ -175,9 +175,9 @@ the conjugacy of the two images by the inversion.
       in-conjugate
 ```
 
-S₃ is not abelian, which a search decides, so its two images are not
-equal; and the regular actions are the coset actions of the trivial
-subgroup, the identity map being the equivalence.
+`S₃` is not abelian, which a search decides, so its two images are not equal;
+and the regular actions are the coset actions of the trivial subgroup, the
+identity map being the equivalence.
 
 ```agda
   -- The two images of S₃ are different subgroups of Sym(6).
@@ -201,9 +201,9 @@ subgroup, the identity map being the equivalence.
 
 #### V₄ on itself
 
-V₄ is abelian, so the right translations are the left translations: the
-two images are equal.  The other half of the criterion gives that V₄ is
-abelian back, from the equality of the images.
+`V₄` is abelian, so the right translations are the left translations: the two
+images are equal.  The other half of the criterion gives that `V₄` is abelian
+back, from the equality of the images.
 
 ```agda
 module V₄-regular where

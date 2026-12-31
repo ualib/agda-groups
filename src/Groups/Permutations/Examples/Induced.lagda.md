@@ -11,29 +11,26 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.Examples.Induced` module of the
 agda-groups library.
 
-It evaluates `Groups.Permutations.Induced` on the dihedral group of
-order 8, D₄ = ⟨(0 1 2 3), (0 2)⟩ in Sym(4), acting on the vertices 0, 1,
-2, 3 of a square (`Groups.Permutations.Examples.Blocks`' `D₄-on-square`
-and `Diagonals`).  The points are `Fin 4` with the identity enumeration,
-so the index map is the identity, and the permutation that represents an
-element of D₄ is that element: the induced group has the elements of
-D₄.  The action of D₄ is equivalent to the natural action
-of the induced group along g ↦ φ(g), so the induced group is transitive,
-as D₄ is, and imprimitive, as D₄ is, with the diagonals carried across
-as a congruence; and (1 3), which fixes 0, goes to an element that fixes
-the position 0.  Two more equivalences apply the halves of `Along` that
-ask nothing of the map: the action of D₄ is the natural action of
-Sym(4) along the inclusion of D₄, which is not onto, so Sym(4) is
-transitive because D₄ is; and Sym(4), which is primitive on four points
-(`Groups.Permutations.Examples.Primitivity`), has a primitive induced
-group.
+It evaluates `Groups.Permutations.Induced` on the dihedral group of order 8,
+`D₄ = ⟨(0 1 2 3), (0 2)⟩` in `Sym(4)`, acting on the vertices 0, 1, 2, 3 of a
+square (`Groups.Permutations.Examples.Blocks`' `D₄-on-square` and `Diagonals`).
+The points are `Fin 4` with the identity enumeration, so the index map is the
+identity, and the permutation that represents an element of `D₄` is that
+element: the induced group has the elements of `D₄`.  The action of `D₄` is
+equivalent to the natural action of the induced group along `g ↦ φ(g)`, so the
+induced group is transitive, as `D₄` is, and imprimitive, as `D₄` is, with the
+diagonals carried across as a congruence; and `(1 3)`, which fixes 0, goes to an
+element that fixes the position 0.  Two more equivalences apply the halves of
+`Along` that ask nothing of the map: the action of `D₄` is the natural action of
+`Sym(4)` along the inclusion of `D₄`, which is not onto, so `Sym(4)` is
+transitive because `D₄` is; and `Sym(4)`, which is primitive on four points
+(`Groups.Permutations.Examples.Primitivity`), has a primitive induced group.
 
-Each check is a named definition, so that `--profile=definitions`
-reports its time; what computes through the operations of Sym(4) sits
-in an `opaque` block that unfolds them.  A lemma applied at D₄ takes its
-own type, `_`, wherever a statement written here would name an element
-or a product through this module's opening of the group
-(`Groups.Permutations.Examples.Representations` says why).
+Each check is a named definition, so that `--profile=definitions` reports its
+time; what computes through the operations of `Sym(4)` sits in an `opaque` block
+that unfolds them.  A lemma applied at `D₄` takes its own type, `_`, wherever a
+statement written here would name an element or a product through this module's
+opening of the group (`Groups.Permutations.Examples.Representations` says why).
 
 <!--
 ```agda
@@ -130,11 +127,11 @@ module D₄-induced where
     faithful {g} = from-yes (faithful? A (Finᶠ 4) _≟ᶠ_) {g}
 ```
 
-The equivalence of the two actions.  Its bijection is the index map of
-`Fin 4`, the identity, and it sends 0 · ρ to 0 · φ(ρ); D₄ is transitive
-(`Diagonals`' `tr`), so the induced group is; and D₄ is imprimitive,
-with the diagonals as a congruence (`Diagonals`' `not-primitive`), so
-the induced group is not primitive either.
+The equivalence of the two actions.  Its bijection is the index map of `Fin 4`,
+the identity, and it sends `0 · ρ` to `0 · φ(ρ)`; `D₄` is transitive
+(`Diagonals`' `tr`), so the induced group is; and `D₄` is imprimitive, with the
+diagonals as a congruence (`Diagonals`' `not-primitive`), so the induced group
+is not primitive either.
 
 ```agda
   -- The index map of the vertices is the identity.
@@ -161,9 +158,9 @@ the induced group is not primitive either.
     (Equivalence.from (induced-primitive⇔ A (Finᶠ 4) _≟ᶠ_ {0ℓ}) prim)
 ```
 
-Stabilizers.  τ = (1 3) fixes the vertex 0, so φ(τ) fixes the position
-0, and conversely; and the stabilizer of the position 0 in the induced
-group is the image of G₀.
+Stabilizers.  `τ = (1 3)` fixes the vertex 0, so `φ(τ)` fixes the position 0,
+and conversely; and the stabilizer of the position 0 in the induced group is the
+image of `G₀`.
 
 ```agda
   -- τ fixes 0 ...
@@ -194,8 +191,8 @@ group is the image of G₀.
       {toImage A (Finᶠ 4) _≟ᶠ_ ⟨$⟩ τ} φτ-fixes
 ```
 
-The action is faithful, so the equivalence is along an isomorphism of
-D₄ with the induced group (Rose 4.19).
+The action is faithful, so the equivalence is along an isomorphism of `D₄` with
+the induced group (Rose 4.19).
 
 ```agda
   -- D₄ on the vertices and the induced group on the positions, equivalent
@@ -205,11 +202,10 @@ D₄ with the induced group (Rose 4.19).
     faithful⇒equivalent A (Finᶠ 4) _≟ᶠ_ (λ {g} → faithful {g})
 ```
 
-The lemmas of `Along`, at this equivalence and the map g ↦ φ(g), which
-is onto: 0 and 2 lie in one orbit of D₄, so their positions lie in one
-orbit of the induced group, and conversely; the diagonals are carried to
-a congruence of the induced group, which relates the positions 0 and 2,
-and carried back.
+The lemmas of `Along`, at this equivalence and the map `g ↦ φ(g)`, which is
+onto: 0 and 2 lie in one orbit of `D₄`, so their positions lie in one orbit of
+the induced group, and conversely; the diagonals are carried to a congruence of
+the induced group, which relates the positions 0 and 2, and carried back.
 
 ```agda
   private
@@ -261,15 +257,14 @@ and carried back.
     not-primitive (Equivalence.from (L.primitive⇔ onto {0ℓ}) prim)
 ```
 
-Along a map that is not onto.  D₄ acts on the vertices by the natural
-action of Sym(4), restricted (`D₄-on-square`'s A), so that action and
-the natural action of Sym(4) are the same action along the inclusion of
-D₄ in Sym(4), with the identity of the vertices as the bijection.  The
-inclusion is not onto, since (0 1) is not in D₄, and the half of `Along`
-that asks nothing of the map applies: 0 and 2 lie in one orbit of
-Sym(4), since they lie in one orbit of D₄; Sym(4) is transitive on the
-four points, since its subgroup D₄ is; and (1 3) fixes 0 in Sym(4),
-since it does in D₄.
+Along a map that is not onto.  `D₄` acts on the vertices by the natural action
+of `Sym(4)`, restricted (`D₄-on-square`'s `A`), so that action and the natural
+action of `Sym(4)` are the same action along the inclusion of `D₄` in `Sym(4)`,
+with the identity of the vertices as the bijection.  The inclusion is not onto,
+since `(0 1)` is not in `D₄`, and the half of `Along` that asks nothing of the
+map applies: 0 and 2 lie in one orbit of `Sym(4)`, since they lie in one orbit
+of `D₄`; `Sym(4)` is transitive on the four points, since its subgroup `D₄` is;
+and `(1 3)` fixes 0 in `Sym(4)`, since it does in `D₄`.
 
 ```agda
   -- The inclusion of D₄ in Sym(4).
@@ -316,12 +311,11 @@ since it does in D₄.
   τ-fixesˢ = Equivalence.to (R.stabilizer⇔ 0F τ) τ-fixes
 ```
 
-An equivalence of two actions of one group is one along the identity,
-and conversely: the index map of the vertices, as an equivalence of
-D₄'s action with its action on the positions
-(`Groups.Permutations.Actions`' `toRightAction-≃`), there and back.  And
-the induced group with the equality that the enumeration decides is
-`Induced`'s.
+An equivalence of two actions of one group is one along the identity, and
+conversely: the index map of the vertices, as an equivalence of `D₄`'s action
+with its action on the positions (`Groups.Permutations.Actions`'
+`toRightAction-≃`), there and back.  And the induced group with the equality
+that the enumeration decides is `Induced`'s.
 
 ```agda
   -- The index map, as an equivalence along the identity of D₄ ...
@@ -343,14 +337,12 @@ the induced group with the equality that the enumeration decides is
 
 #### A primitive group: Sym(4) on four points
 
-Sym(4) is primitive on `Fin 4`
-(`Groups.Permutations.Examples.Primitivity`'s `S₄-primitive`), so its
-induced group is primitive on the four positions: by `Along`'s
-`primitive⇒`, and by the equivalence `induced-primitive⇔`, which also
-gives the primitivity of Sym(4) back.  The lemma `primitive⇒` asks
-nothing of the map; the map it is applied along here, g ↦ φ(g), is onto
-all the same, and no example has a primitive group along a map that is
-not.
+`Sym(4)` is primitive on `Fin 4` (`Groups.Permutations.Examples.Primitivity`'s
+`S₄-primitive`), so its induced group is primitive on the four positions: by
+`Along`'s `primitive⇒`, and by the equivalence `induced-primitive⇔`, which also
+gives the primitivity of `Sym(4)` back.  The lemma `primitive⇒` asks nothing of
+the map; the map it is applied along here, `g ↦ φ(g)`, is onto all the same, and
+no example has a primitive group along a map that is not.
 
 ```agda
 module S₄-induced where

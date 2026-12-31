@@ -10,20 +10,20 @@ author: "the agda-groups development team"
 
 This is the `LinearAlgebra.Matrices` module of the agda-groups library.
 
-An n × n **matrix** over a field F is given in two forms (William,
+An `n × n` **matrix** over a field `F` is given in two forms (William,
 2026-12-19), as follows:
 
-+  **as data**, a list of n rows, each a vector of `LinearAlgebra.Basic`:
-   `Matrix n = Vec (Vector n) n`, compared by propositional equality.
-   This is the form the groups of matrices compute with: Agda evaluates
-   a product of matrices once and shares it, where products of functions
-   are evaluated again at every entry, so that one entry of a product of
-   eight 3 × 3 matrices took 29 s as functions and 82 ms as data (the
-   design note `docs/notes/matrix-groups.md`, § 3);
-+  **as a function**, the textbook's (a_ij): `Matrixᶠ n = Fin n → Fin n →
-   F`, compared entry by entry, with the textbook's product (A B)_ij = ∑ₖ
-   a_ik b_kj and identity.  This is the form the determinant is defined
-   and reasoned about in (`LinearAlgebra.Determinant`).
++  **as data**, a list of `n` rows, each a vector of `LinearAlgebra.Basic`:
+   `Matrix n = Vec (Vector n) n`, compared by propositional equality.  This is
+   the form the groups of matrices compute with: Agda evaluates a product of
+   matrices once and shares it, where products of functions are evaluated again
+   at every entry, so that one entry of a product of eight `3 × 3` matrices took
+   29 s as functions and 82 ms as data (the design note
+   `docs/notes/matrix-groups.md`, § 3);
++  **as a function**, the textbook's `(a_ij)`: `Matrixᶠ n = Fin n → Fin n → F`,
+   compared entry by entry, with the textbook's product
+   `(A B)_ij = ∑ₖ a_ik b_kj` and identity.  This is the form the determinant is
+   defined and reasoned about in (`LinearAlgebra.Determinant`).
 
 The **bridge** between them is `toMatrix`, which tabulates a function,
 and `entries`, which reads a matrix's entries; the two are inverse
@@ -31,11 +31,11 @@ and `entries`, which reads a matrix's entries; the two are inverse
 either form to the other's (`toMatrix-·`, `entries-·`), and the identity
 from functions to data (`toMatrix-I`).
 
-On data, the rows are vectors: v A is the combination of the rows of A
-with the coefficients v, the i-th row of A B is the i-th row of A times
-B, and eᵢ A is the i-th row of A.  The product is associative with
-identity I, and (v A) B = v (A B).  The n × n matrices are a finite setoid
-of size q^(n²).
+On data, the rows are vectors: `v A` is the combination of the rows of `A` with
+the coefficients `v`, the i-th row of `A B` is the i-th row of `A` times `B`,
+and `eᵢ A` is the i-th row of `A`.  The product is associative with identity
+`I`, and `(v A) B = v (A B)`.  The `n × n` matrices are a finite setoid of size
+`q^(n²)`.
 
 <!--
 ```agda
@@ -87,8 +87,7 @@ open FiniteSetoid using ( size )
 ```
 -->
 
-Everything below is over one field 𝔽, the parameter of the module
-`Matrices`.
+Everything below is over one field `𝔽`, the parameter of the module `Matrices`.
 
 ```agda
 module Matrices (𝔽 : FinField) where
@@ -195,8 +194,8 @@ module Matrices (𝔽 : FinField) where
     }
 ```
 
-An entry of v A is ∑ᵢ vᵢ a_ij, so the bridge carries the product: an
-entry of A B is ∑ₖ a_ik b_kj.
+An entry of `v A` is `∑ᵢ vᵢ a_ij`, so the bridge carries the product: an entry
+of `A B` is `∑ₖ a_ik b_kj`.
 
 ```agda
   -- An entry of a combination ...
@@ -242,9 +241,8 @@ entry of A B is ∑ₖ a_ik b_kj.
 
 #### The laws of the product
 
-(v A) B = v (A B), by induction on v and the rows of A, since a
-combination is linear in its coefficients; associativity follows row by
-row.
+`(v A) B = v (A B)`, by induction on `v` and the rows of `A`, since a
+combination is linear in its coefficients; associativity follows row by row.
 
 ```agda
   -- A vector times a product.
@@ -279,9 +277,8 @@ row.
     A                         ∎
 ```
 
-On the right, v I = v: I's rows after the first are 0 followed by the
-rows of the smaller identity, and a combination of such rows begins with
-0.
+On the right, `v I = v`: `I`'s rows after the first are 0 followed by the rows
+of the smaller identity, and a combination of such rows begins with 0.
 
 ```agda
   private
@@ -333,9 +330,9 @@ rows of the smaller identity, and a combination of such rows begins with
 
 #### The scalar matrices
 
-The entries of I are 1 on the diagonal and 0 off it, so c I has c on its
-diagonal and determines c.  c I times B, and B times c I, are both B with
-every row multiplied by c, so scalar matrices commute with every matrix.
+The entries of `I` are 1 on the diagonal and 0 off it, so `c I` has `c` on its
+diagonal and determines `c`.  `c I` times `B`, and `B` times `c I`, are both `B`
+with every row multiplied by `c`, so scalar matrices commute with every matrix.
 
 ```agda
   -- The diagonal of I is 1 ...

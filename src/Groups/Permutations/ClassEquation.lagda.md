@@ -11,40 +11,38 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.ClassEquation` module of the agda-groups
 library.
 
-A finite group G acts on itself by conjugation, x · g = g⁻¹ x g
-(Aschbacher (5.5); `Groups.Permutations.Actions`' `conjugation`), and
-its orbits are the conjugacy classes.  This module names them and counts
-them, from the theorems of `Groups.Permutations.Orbits` and
-`Groups.Permutations.Conjugates`, as follows:
+A finite group `G` acts on itself by conjugation, `x · g = g⁻¹ x g` (Aschbacher
+(5.5); `Groups.Permutations.Actions`' `conjugation`), and its orbits are the
+conjugacy classes.  This module names them and counts them, from the theorems of
+`Groups.Permutations.Orbits` and `Groups.Permutations.Conjugates`, as follows:
 
-+  **Conjugacy**: x and y are conjugate when y = x^g = g⁻¹ x g for some
-   g (Aschbacher, § 1), which is the orbit relation of conjugation, so
-   it is decided by a search of G's enumeration; in the Agda Universal
-   Algebra Library's notation, where x ^ g is g x g⁻¹, it says that
-   y = x ^ g for some g.
-+  **The conjugacy classes**: the class x^G of x is its orbit under
-   conjugation, and the classes form a finite setoid, counted by their
-   first members, the least position of G's enumeration in each, which
-   are the representatives of the classes.
-+  **Their sizes**: x^G has |G : C_G(x)| elements (Gorenstein 1.2.3(i);
-   Aschbacher (5.12), for the subset {x}; `Groups.Permutations.Conjugates`'
-   `∣xᴳ∣≡index`), so its size divides |G|; and it has one element exactly
-   when x is central, more than one exactly when x is not (Kurzweil and
++  **Conjugacy**: `x` and `y` are conjugate when `y = x^g = g⁻¹ x g` for some
+   `g` (Aschbacher, § 1), which is the orbit relation of conjugation, so it is
+   decided by a search of `G`'s enumeration; in the Agda Universal Algebra
+   Library's notation, where `x ^ g` is `g x g⁻¹`, it says that `y = x ^ g` for
+   some `g`.
++  **The conjugacy classes**: the class `x^G` of `x` is its orbit under
+   conjugation, and the classes form a finite setoid, counted by their first
+   members, the least position of `G`'s enumeration in each, which are the
+   representatives of the classes.
++  **Their sizes**: `x^G` has `|G : C_G(x)|` elements (Gorenstein 1.2.3(i);
+   Aschbacher (5.12), for the subset `{x}`; `Groups.Permutations.Conjugates`'
+   `∣xᴳ∣≡index`), so its size divides `|G|`; and it has one element exactly when
+   `x` is central, more than one exactly when `x` is not (Kurzweil and
    Stellmacher, § 3.1, before 3.1.8).
-+  **The class equation**, in three forms: |G| is the sum of the sizes of
-   the classes (Isaacs, p. 5, "sometimes called the class equation"), so
-   |G| = Σᵢ |G : C_G(xᵢ)| over the first members xᵢ of all the classes
-   (Gorenstein 1.2.3(ii)); and |G| = |Z(G)| + Σᵢ |G : C_G(xᵢ)|, the sum
-   over the first members of the classes of more than one element
-   (Kurzweil and Stellmacher 3.1.8).  Aschbacher does not state it.
++  **The class equation**, in three forms: `|G|` is the sum of the sizes of the
+   classes (Isaacs, p. 5, "sometimes called the class equation"), so
+   `|G| = Σᵢ |G : C_G(xᵢ)|` over the first members `xᵢ` of all the classes
+   (Gorenstein 1.2.3(ii)); and `|G| = |Z(G)| + Σᵢ |G : C_G(xᵢ)|`, the sum over
+   the first members of the classes of more than one element (Kurzweil and
+   Stellmacher 3.1.8).  Aschbacher does not state it.
 
-The last form is a sum over the positions of the classes, `Fin k` for k
-classes, restricted by `Groups.Finite.Sum`'s `sumOn` to the classes
-whose first member is not central, which are the classes of more than
-one element.  It is `Groups.Finite.Sum`'s split of a sum by a decidable
-set of indices, `sum≡sumOn+sumOn∁`, with the central classes as the set;
-a count modulo p splits the same sum by the same set
-(`sum≡sumOn+q*p`).
+The last form is a sum over the positions of the classes, `Fin k` for `k`
+classes, restricted by `Groups.Finite.Sum`'s `sumOn` to the classes whose first
+member is not central, which are the classes of more than one element.  It is
+`Groups.Finite.Sum`'s split of a sum by a decidable set of indices,
+`sum≡sumOn+sumOn∁`, with the central classes as the set; a count modulo `p`
+splits the same sum by the same set (`sum≡sumOn+q*p`).
 
 <!--
 ```agda
@@ -109,8 +107,8 @@ open FiniteSetoid using ( size ; enum )
 ```
 -->
 
-Everything below is about one finite group 𝔾, the parameter of the
-module `ClassEquation`.
+Everything below is about one finite group `𝔾`, the parameter of the module
+`ClassEquation`.
 
 <!--
 ```agda
@@ -144,12 +142,12 @@ module ClassEquation (𝔾 : FiniteGroup α ρ) where
 
 #### Conjugacy
 
-x and y are conjugate when y = x^g = g⁻¹ x g for some g (Aschbacher,
-§ 1), that is, when y = x · g under conjugation: the orbit relation of
-`Groups.Permutations.Orbits`, decided by its search of G's enumeration.
-The Agda Universal Algebra Library writes x ^ g for g x g⁻¹, Aschbacher's
-x^(g⁻¹); so x and y are conjugate exactly when y = x ^ g for some g,
-with g⁻¹ for g each way.
+`x` and `y` are conjugate when `y = x^g = g⁻¹ x g` for some `g` (Aschbacher,
+§ 1), that is, when `y = x · g` under conjugation: the orbit relation of
+`Groups.Permutations.Orbits`, decided by its search of `G`'s enumeration.  The
+Agda Universal Algebra Library writes `x ^ g` for `g x g⁻¹`, Aschbacher's
+`x^(g⁻¹)`; so `x` and `y` are conjugate exactly when `y = x ^ g` for some `g`,
+with `g⁻¹` for `g` each way.
 
 ```agda
   -- x and y are conjugate: y = g⁻¹ x g for some g.
@@ -169,9 +167,9 @@ with g⁻¹ for g each way.
 
 #### The conjugacy classes and their sizes
 
-The conjugacy class x^G of x is its orbit under conjugation, and the
-classes are the orbits, a finite setoid enumerated by their first
-members (`Groups.Finite.Sum`'s `Partition`).
+The conjugacy class `x^G` of `x` is its orbit under conjugation, and the classes
+are the orbits, a finite setoid enumerated by their first members
+(`Groups.Finite.Sum`'s `Partition`).
 
 ```agda
   -- The conjugacy class of x, x^G, decided.
@@ -183,13 +181,13 @@ members (`Groups.Finite.Sum`'s `Partition`).
   conjugacyClasses = orbits
 ```
 
-x^G has |G : C_G(x)| elements (`Groups.Permutations.Conjugates`'
-`∣xᴳ∣≡index`, Gorenstein 1.2.3(i)), so its size divides |G|, by the
-orbit-stabilizer theorem (`∣orbit∣∣∣G∣`).  x is central exactly when
-conjugation fixes it (`center≐fixedPoints`), and a fixed point is a point
-whose orbit has one element (`fixed⇔∣orbit∣≡1`): so x^G has one element
-exactly when x lies in Z(G).  It holds x, so it has more than one
-element exactly when x does not.
+`x^G` has `|G : C_G(x)|` elements (`Groups.Permutations.Conjugates`'
+`∣xᴳ∣≡index`, Gorenstein 1.2.3(i)), so its size divides `|G|`, by the
+orbit-stabilizer theorem (`∣orbit∣∣∣G∣`).  `x` is central exactly when
+conjugation fixes it (`center≐fixedPoints`), and a fixed point is a point whose
+orbit has one element (`fixed⇔∣orbit∣≡1`): so `x^G` has one element exactly when
+`x` lies in `Z(G)`.  It holds `x`, so it has more than one element exactly when
+`x` does not.
 
 ```agda
   -- |x^G| divides |G|.
@@ -212,9 +210,9 @@ element exactly when x does not.
 
 #### The central classes
 
-A class is *central* when its first member lies in Z(G), so that it has
-one element; the central classes are a decidable set of the positions of
-the classes, decided by Z(G)'s decider.
+A class is *central* when its first member lies in `Z(G)`, so that it has one
+element; the central classes are a decidable set of the positions of the
+classes, decided by `Z(G)`'s decider.
 
 ```agda
   -- The c-th class is central: its first member lies in Z(G).
@@ -226,14 +224,13 @@ the classes, decided by Z(G)'s decider.
   centralClass? c = enum conjugacyClasses c ∈? center
 ```
 
-The central classes are the orbits of one point of conjugation: the
-c-th class is central when its first member lies in Z(G), and it is an
-orbit of one point when its first member is fixed, which is the same by
-`center≐fixedPoints`.  So they number |Z(G)|: the orbits of one point of
-any action number its fixed points (`Groups.Permutations.Orbits`'
-`#fixedOrbits≡∣Fix∣`), the two deciders give the same sum
-(`Groups.Finite.Sum`'s `sumOn-≐`), and Z(G) and the fixed points have the
-same size.
+The central classes are the orbits of one point of conjugation: the c-th class
+is central when its first member lies in `Z(G)`, and it is an orbit of one point
+when its first member is fixed, which is the same by `center≐fixedPoints`.  So
+they number `|Z(G)|`: the orbits of one point of any action number its fixed
+points (`Groups.Permutations.Orbits`' `#fixedOrbits≡∣Fix∣`), the two deciders
+give the same sum (`Groups.Finite.Sum`'s `sumOn-≐`), and `Z(G)` and the fixed
+points have the same size.
 
 ```agda
   -- The central classes number |Z(G)|.
@@ -259,10 +256,9 @@ same size.
 
 #### The class equation
 
-G is the disjoint union of its classes, so |G| is the sum of their sizes
-(`Groups.Permutations.Orbits`' `size≡∑∣orbit∣`, Isaacs, p. 5), and so of
-the indices of the centralizers of their first members (Gorenstein
-1.2.3(ii)).
+`G` is the disjoint union of its classes, so `|G|` is the sum of their sizes
+(`Groups.Permutations.Orbits`' `size≡∑∣orbit∣`, Isaacs, p. 5), and so of the
+indices of the centralizers of their first members (Gorenstein 1.2.3(ii)).
 
 ```agda
   -- |G| is the sum of the sizes of the classes (Isaacs, p. 5) ...
@@ -277,12 +273,12 @@ the indices of the centralizers of their first members (Gorenstein
     trans ∣G∣≡∑∣xᴳ∣ (sum-cong-≗ (∣xᴳ∣≡index ∘ enum conjugacyClasses))
 ```
 
-The sum splits into the central classes and the others
-(`sum≡sumOn+sumOn∁`).  The centralizer of a central x is G, of index 1,
-so the central part is the number of central classes, |Z(G)|: the class
-equation (Kurzweil and Stellmacher 3.1.8), |G| = |Z(G)| + Σᵢ |G : C_G(xᵢ)|,
-the sum over the first members xᵢ of the classes that are not central,
-which are the classes of more than one element (`1<∣xᴳ∣⇔noncentral`).
+The sum splits into the central classes and the others (`sum≡sumOn+sumOn∁`).
+The centralizer of a central `x` is `G`, of index 1, so the central part is the
+number of central classes, `|Z(G)|`: the class equation (Kurzweil and
+Stellmacher 3.1.8), `|G| = |Z(G)| + Σᵢ |G : C_G(xᵢ)|`, the sum over the first
+members `xᵢ` of the classes that are not central, which are the classes of more
+than one element (`1<∣xᴳ∣⇔noncentral`).
 
 ```agda
   -- The class equation (Kurzweil and Stellmacher 3.1.8).

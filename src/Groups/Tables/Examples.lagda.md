@@ -88,10 +88,9 @@ open FiniteGroup using ( order )
 
 #### The Agda Universal Algebra Library's examples
 
-Their orders, by definition and as the number of elements of the whole
-group, counted by its decider over the enumeration; and A₅'s group is
-that library's `a5-group` itself, so its theorems about A₅ apply to the
-finite group.
+Their orders, by definition and as the number of elements of the whole group,
+counted by its decider over the enumeration; and `A₅`'s group is that library's
+`a5-group` itself, so its theorems about `A₅` apply to the finite group.
 
 ```agda
 module Examples where
@@ -115,18 +114,17 @@ module Examples where
 
 #### S₃ from its action on three points
 
-S₃, in the Agda Universal Algebra Library's encoding e, r, r², s, rs, r²s
-on 0 to 5, acts on the points 0, 1 and 2, r as the rotation i ↦ i + 1 and
-s as the reflection that fixes 0; each element is the vector of its
-images.  So `TableGroupBuilder` builds S₃ from its table: the two
+`S₃`, in the Agda Universal Algebra Library's encoding `e`, `r`, `r²`, `s`,
+`rs`, `r²s` on 0 to 5, acts on the points 0, 1 and 2, `r` as the rotation
+`i ↦ i + 1` and `s` as the reflection that fixes 0; each element is the vector
+of its images.  So `TableGroupBuilder` builds `S₃` from its table: the two
 quadratic hypotheses (the action is faithful, and the table computes
 composition) and the four linear laws are decided once each, in a named
-definition, and the group's associativity follows.  The rotations, A₃,
-form a Boolean subgroup, given by their characteristic vector, with its
-three closure checks decided once each.  (A₅ built the same way from its
-action on five points, `a5-act-table`, decides its two quadratic
-hypotheses in about 1.1 s, which would take this module over three
-seconds.)
+definition, and the group's associativity follows.  The rotations, `A₃`, form a
+Boolean subgroup, given by their characteristic vector, with its three closure
+checks decided once each.  (`A₅` built the same way from its action on five
+points, `a5-act-table`, decides its two quadratic hypotheses in about 1.1 s,
+which would take this module over three seconds.)
 
 ```agda
 module S₃-table where
@@ -202,10 +200,10 @@ module S₃-table where
 
 #### The cyclic groups
 
-The orders of ℤ/1, ℤ/2 and ℤ/7; the tables of ℤ/3 and ℤ/6 are the Agda
-Universal Algebra Library's; in ℤ/7, −3 = 4, and the power 1⁵ is 5, as
-`1^ⁿ-toℕ` says of every element; ℤ/6 is abelian, and its subgroups ⟨1⟩,
-⟨2⟩ and ⟨3⟩, by generators, have orders 6, 3 and 2.
+The orders of `ℤ/1`, `ℤ/2` and `ℤ/7`; the tables of `ℤ/3` and `ℤ/6` are the Agda
+Universal Algebra Library's; in `ℤ/7`, `−3 = 4`, and the power `1⁵` is 5, as
+`1^ⁿ-toℕ` says of every element; `ℤ/6` is abelian, and its subgroups `⟨1⟩`,
+`⟨2⟩` and `⟨3⟩`, by generators, have orders 6, 3 and 2.
 
 ```agda
 module Cyclic where
@@ -352,10 +350,10 @@ module Multiplication where
 
 #### Re-tabulation
 
-A₃ = ⟨r⟩ inside S₃, as a finite group (`Groups.Subgroups.Group`), is
-enumerated by the indices 0, 1 and 2 of S₃ that it holds, the elements e,
-r and r²; re-tabulated, it is a group on `Fin 3`, and its table is that
-of ℤ/3.
+`A₃ = ⟨r⟩` inside `S₃`, as a finite group (`Groups.Subgroups.Group`), is
+enumerated by the indices 0, 1 and 2 of `S₃` that it holds, the elements `e`,
+`r` and `r²`; re-tabulated, it is a group on `Fin 3`, and its table is that of
+`ℤ/3`.
 
 ```agda
 module Retabulated where

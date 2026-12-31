@@ -11,13 +11,13 @@ author: "the agda-groups development team"
 This is the `Groups.Permutations.Examples.Cayley` module of the
 agda-groups library.
 
-It evaluates the left regular representations of
-`Groups.Permutations.Cayley` on V₄, S₃ and A₅ (`Groups.Examples.Small`),
-in Sym(4), Sym(6) and Sym(60).  Each check is a named definition proved by
-`refl`, so that Agda computes both sides while it checks the module and
-`--profile=definitions` reports the time of each; a decision is checked by
-its Boolean, `does`.  A permutation is written by its vector of images,
-σ(0), σ(1), ..., and in the comments in cycle notation.
+It evaluates the left regular representations of `Groups.Permutations.Cayley` on
+`V₄`, `S₃` and `A₅` (`Groups.Examples.Small`), in `Sym(4)`, `Sym(6)` and
+`Sym(60)`.  Each check is a named definition proved by `refl`, so that Agda
+computes both sides while it checks the module and `--profile=definitions`
+reports the time of each; a decision is checked by its Boolean, `does`.  A
+permutation is written by its vector of images, `σ(0), σ(1), ...`, and in the
+comments in cycle notation.
 
 <!--
 ```agda
@@ -53,8 +53,8 @@ open import Groups.Subgroups.Basic              using  ( module Subgroups )
 
 #### V₄ in Sym(4)
 
-λ(1) is (0 1)(2 3); the image, the subgroup of Sym(4) that `cayley`
-gives for V₄, has order 4, counted over Sym(4); and (0 1) is not in it.
+`λ(1)` is `(0 1)(2 3)`; the image, the subgroup of `Sym(4)` that `cayley` gives
+for `V₄`, has order 4, counted over `Sym(4)`; and `(0 1)` is not in it.
 
 ```agda
 module V₄ where
@@ -76,10 +76,10 @@ module V₄ where
 
 #### S₃ in Sym(6)
 
-In the encoding e, r, r², s, rs, r²s on 0 to 5, λ(r) is (0 1 2)(3 4 5)
-and λ(s) is (0 3)(1 5)(2 4); λ(r) λ(s) is in the image, and (0 1) is not.
-(The order of the image, 6, counted over the 720 elements of Sym(6),
-takes about 0.9 s; `∣image∣≡∣G∣` proves it for every finite group.)
+In the encoding `e`, `r`, `r²`, `s`, `rs`, `r²s` on 0 to 5, `λ(r)` is
+`(0 1 2)(3 4 5)` and `λ(s)` is `(0 3)(1 5)(2 4)`; `λ(r) λ(s)` is in the image,
+and `(0 1)` is not.  (The order of the image, 6, counted over the 720 elements
+of `Sym(6)`, takes about 0.9 s; `∣image∣≡∣G∣` proves it for every finite group.)
 
 ```agda
 module S₃ where
@@ -106,9 +106,9 @@ module S₃ where
 
 #### A₅ in Sym(60)
 
-λ(s) gives back s at the index of 1; λ(s t) = λ(s) λ(t); and λ(s) λ(t) is
-in the image.  None of these computes an index of Sym(60), whose order is
-60!.
+`λ(s)` gives back `s` at the index of 1; `λ(s t) = λ(s) λ(t)`; and `λ(s) λ(t)`
+is in the image.  None of these computes an index of `Sym(60)`, whose order is
+`60!`.
 
 ```agda
 module A₅ where

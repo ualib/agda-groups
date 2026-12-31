@@ -10,19 +10,19 @@ author: "the agda-groups development team"
 
 This is the `LinearAlgebra.Examples` module of the agda-groups library.
 
-It applies the lemmas of `LinearAlgebra.Determinant` that take matrices
-or rows a type cannot determine to one concrete matrix over ℤ/3, the
-matrix A with rows (1, 1, 0), (0, 1, 1) and (0, 0, 1), and its inverse B,
-with rows (1, 2, 1), (0, 1, 2) and (0, 0, 1), as follows:
+It applies the lemmas of `LinearAlgebra.Determinant` that take matrices or rows
+a type cannot determine to one concrete matrix over `ℤ/3`, the matrix `A` with
+rows `(1, 1, 0)`, `(0, 1, 1)` and `(0, 0, 1)`, and its inverse `B`, with rows
+`(1, 2, 1)`, `(0, 1, 2)` and `(0, 0, 1)`, as follows:
 
-+  **A B = I and B A = I**, by `refl` and by `rightInverse⇒leftInverse`;
-+  **the rows of A are independent**, by `rightInverse⇒independent`;
-+  **the determinant of A is 1**, by `refl`, and exchanging its first two
-   rows negates it, by `Forms.swap`.
++  **`A B = I` and `B A = I`**, by `refl` and by `rightInverse⇒leftInverse`;
++  **the rows of `A` are independent**, by `rightInverse⇒independent`;
++  **the determinant of `A` is 1**, by `refl`, and exchanging its first two rows
+   negates it, by `Forms.swap`.
 
-At a concrete matrix the product computes, so Agda cannot read a matrix
-back from an equation such as A B = I: these lemmas take their matrices
-and rows explicitly, and each instance below names them.
+At a concrete matrix the product computes, so Agda cannot read a matrix back
+from an equation such as `A B = I`: these lemmas take their matrices and rows
+explicitly, and each instance below names them.
 
 <!--
 ```agda

@@ -17,18 +17,17 @@ Algebra Library's subgroups do (its `IsSubgroup.respects`), with a
 decision procedure for membership; two of them are equal when they have
 the same elements, `≐`, a pair of inclusions.
 
-Over a finite setoid of size n, a decidable subset P has a *table*, its
-decisions at the n enumerated elements, a vector of n Booleans
-(agda-stdlib's `Subset n`).  The size of P, written `∣ P ∣`, is the size of
-its table, the number of positions it holds.  The inequalities between
-sizes are agda-stdlib's facts about `Subset n`
-(`Data.Fin.Subset.Properties`), carried along the table: a subset of a
-subset is no larger, a proper subset is smaller, and the complement has
-the remaining size; so a subset of a subset with the same size contains
-it.  That last fact needs the respect of `≈`.  On `Bool`
-with `≈` total, enumerated by `true` alone, the predicates "is `true`" and
-"anything" have the same size 1, and the first lies in the second, but
-`false` lies in the second only; the first does not respect `≈`.
+Over a finite setoid of size `n`, a decidable subset `P` has a *table*, its
+decisions at the `n` enumerated elements, a vector of `n` Booleans
+(agda-stdlib's `Subset n`).  The size of `P`, written `∣ P ∣`, is the size of
+its table, the number of positions it holds.  The inequalities between sizes are
+agda-stdlib's facts about `Subset n` (`Data.Fin.Subset.Properties`), carried
+along the table: a subset of a subset is no larger, a proper subset is smaller,
+and the complement has the remaining size; so a subset of a subset with the same
+size contains it.  That last fact needs the respect of `≈`.  On `Bool` with `≈`
+total, enumerated by `true` alone, the predicates "is `true`" and "anything"
+have the same size 1, and the first lies in the second, but `false` lies in the
+second only; the first does not respect `≈`.
 
 A decidable subset is also a finite setoid in its own right, the
 *subsetoid* of its members compared in the setoid, enumerated by the
@@ -86,9 +85,9 @@ private variable a ℓ p q : Level
 
 #### Decidable subsets
 
-`DecSubset S p` is the type of the decidable subsets of the setoid `S`, at
-level p: a predicate on the carrier, the proof that it respects `≈`, and
-the decision procedure for membership.
+`DecSubset S p` is the type of the decidable subsets of the setoid `S`, at level
+`p`: a predicate on the carrier, the proof that it respects `≈`, and the
+decision procedure for membership.
 
 ```agda
 record DecSubset (S : Setoid a ℓ) (p : Level) : Type (a ⊔ ℓ ⊔ lsuc p) where
@@ -101,10 +100,10 @@ record DecSubset (S : Setoid a ℓ) (p : Level) : Type (a ⊔ ℓ ⊔ lsuc p) wh
 open DecSubset public
 ```
 
-The complement of a decidable subset is decidable; so are the whole
-setoid and the empty subset.  The *subsetoid* of P is the setoid of the
-members of P, each with its proof of membership, compared as elements of
-the setoid (agda-stdlib's `Relation.Binary.Construct.On`).
+The complement of a decidable subset is decidable; so are the whole setoid and
+the empty subset.  The *subsetoid* of `P` is the setoid of the members of `P`,
+each with its proof of membership, compared as elements of the setoid
+(agda-stdlib's `Relation.Binary.Construct.On`).
 
 ```agda
 module _ {S : Setoid a ℓ} where
@@ -133,10 +132,10 @@ module _ {S : Setoid a ℓ} where
 
 #### The positions a table holds
 
-Three functions on agda-stdlib's `Subset n`: the k-th position the table
-t holds (`pos`), the rank of a position it holds among them (`rank`), and
-their laws.  `rank` uses the proof that t holds i only to rule out the
-impossible case, so evaluating it walks the table and never the proof.
+Three functions on agda-stdlib's `Subset n`: the k-th position the table `t`
+holds (`pos`), the rank of a position it holds among them (`rank`), and their
+laws.  `rank` uses the proof that `t` holds `i` only to rule out the impossible
+case, so evaluating it walks the table and never the proof.
 
 ```agda
 private
@@ -224,7 +223,7 @@ module Counting {S : Setoid a ℓ} (F : FiniteSetoid S) where
   ∣ P ∣ = Sub.∣ table P ∣
 ```
 
-The table holds the position i exactly when P holds the i-th element.
+The table holds the position `i` exactly when `P` holds the i-th element.
 
 ```agda
   -- The i-th entry of the table.
@@ -395,10 +394,10 @@ the witness of the failed inclusion.
 
 #### A table as a decidable subset
 
-A table over the enumeration, read back through the index map, is a
-decidable subset: x is in it when the table holds the position of x.  The
-table of that subset is the table, and the subset of the table of P is P,
-as inclusions; so a decision procedure is remembered as its table.
+A table over the enumeration, read back through the index map, is a decidable
+subset: `x` is in it when the table holds the position of `x`.  The table of
+that subset is the table, and the subset of the table of `P` is `P`, as
+inclusions; so a decision procedure is remembered as its table.
 
 ```agda
   -- The decidable subset of the elements whose positions t holds.
@@ -422,10 +421,10 @@ as inclusions; so a decision procedure is remembered as its table.
 
 #### A decidable subset as a finite setoid
 
-The subsetoid of P is a finite setoid of size `∣ P ∣`: its k-th element is
-the element at the k-th position the table holds, and the position of a
-member x is the rank of `idx x` among them.  So a theorem about finite
-setoids applies to a decidable subset, and a subgroup's order is its size.
+The subsetoid of `P` is a finite setoid of size `∣ P ∣`: its k-th element is the
+element at the k-th position the table holds, and the position of a member `x`
+is the rank of `idx x` among them.  So a theorem about finite setoids applies to
+a decidable subset, and a subgroup's order is its size.
 
 ```agda
   -- The subsetoid of P, enumerated by the positions its table holds.

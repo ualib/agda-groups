@@ -13,13 +13,13 @@ library.
 
 It evaluates the orders of finite groups and of their subgroups, and the
 decisions of `Groups.Subgroups.Basic`, `Groups.Subgroups.Generated`,
-`Groups.Subgroups.Group` and `Groups.Subgroups.Notions`, on the Klein
-four-group V₄, on S₃ and on A₅ (`Groups.Examples.Small`).  Each check is
-a named definition proved by `refl`, so that Agda computes both sides
-while it checks the module and `--profile=definitions` reports the time
-of each; a decision is checked by its Boolean, `does`.  A subgroup given
-by generators has its certificate checked where its record is built, so
-the time of building it and the time of counting it are reported apart.
+`Groups.Subgroups.Group` and `Groups.Subgroups.Notions`, on the Klein four-group
+`V₄`, on `S₃` and on `A₅` (`Groups.Examples.Small`).  Each check is a named
+definition proved by `refl`, so that Agda computes both sides while it checks
+the module and `--profile=definitions` reports the time of each; a decision is
+checked by its Boolean, `does`.  A subgroup given by generators has its
+certificate checked where its record is built, so the time of building it and
+the time of counting it are reported apart.
 
 <!--
 ```agda
@@ -59,7 +59,7 @@ open FiniteGroup using ( order )
 
 #### The acceptance checks
 
-The orders of V₄ and S₃, and of their trivial and whole subgroups.
+The orders of `V₄` and `S₃`, and of their trivial and whole subgroups.
 
 ```agda
 module V₄ where
@@ -77,11 +77,11 @@ module S₃ where
   orders = refl
 ```
 
-The orders of four subgroups of A₅ given by generators: a Sylow
-5-subgroup ⟨s⟩, a Sylow 3-subgroup ⟨t⟩, a Sylow 2-subgroup V = ⟨v₁, v₂⟩
-(the double transpositions that fix the point 4, with 1), and the
-stabilizer A₄ of the point 4, ⟨t, v₁⟩.  Building each record checks its
-certificate; counting each evaluates its decider at the sixty elements.
+The orders of four subgroups of `A₅` given by generators: a Sylow 5-subgroup
+`⟨s⟩`, a Sylow 3-subgroup `⟨t⟩`, a Sylow 2-subgroup `V = ⟨v₁, v₂⟩` (the double
+transpositions that fix the point 4, with 1), and the stabilizer `A₄` of the
+point 4, `⟨t, v₁⟩`.  Building each record checks its certificate; counting each
+evaluates its decider at the sixty elements.
 
 ```agda
 module A₅ where
@@ -126,15 +126,15 @@ module A₅ where
 
 #### The decisions on S₃
 
-In S₃, encoded as e, r, r², s, rs, r²s on 0 to 5, take A₃ = ⟨r⟩ and ⟨s⟩,
-by generators.  A₃ is normal and ⟨s⟩ is not; ⟨s⟩ is its own normalizer
-and A₃'s is S₃, by the textbook decider and by the generators; the
-conjugate of ⟨s⟩ by r is another subgroup, and A₃'s is A₃; ⟨s⟩ is a
-complement to A₃, and A₃ is not one to itself; S₃ is not abelian, and
-A₃ is elementary abelian for 3; the centralizer of A₃ is A₃, and the
-center, the centralizer of S₃, is trivial; the set A₃⟨s⟩ of products
-is S₃; and the generator condition, with B empty (so ⟨B⟩ = 1), holds
-between 1 and A₃ and fails between 1 and S₃, where ⟨s⟩ lies between.
+In `S₃`, encoded as `e`, `r`, `r²`, `s`, `rs`, `r²s` on 0 to 5, take `A₃ = ⟨r⟩`
+and `⟨s⟩`, by generators.  `A₃` is normal and `⟨s⟩` is not; `⟨s⟩` is its own
+normalizer and `A₃`'s is `S₃`, by the textbook decider and by the generators;
+the conjugate of `⟨s⟩` by `r` is another subgroup, and `A₃`'s is `A₃`; `⟨s⟩` is
+a complement to `A₃`, and `A₃` is not one to itself; `S₃` is not abelian, and
+`A₃` is elementary abelian for 3; the centralizer of `A₃` is `A₃`, and the
+center, the centralizer of `S₃`, is trivial; the set `A₃⟨s⟩` of products is
+`S₃`; and the generator condition, with `B` empty (so `⟨B⟩ = 1`), holds between
+1 and `A₃` and fails between 1 and `S₃`, where `⟨s⟩` lies between.
 
 ```agda
 module S₃-decisions where
@@ -219,10 +219,10 @@ module V₄-decisions where
 
 #### The decisions on A₅
 
-The normalizers of the three Sylow subgroups of A₅, of orders 10, 6 and
-12, by the generators and by the textbook decider; and the normalizer of
-the normalizer of ⟨s⟩, with the inner decider remembered by `memo`
-(asked afresh, the same check takes about 2.3 s).
+The normalizers of the three Sylow subgroups of `A₅`, of orders 10, 6 and 12, by
+the generators and by the textbook decider; and the normalizer of the normalizer
+of `⟨s⟩`, with the inner decider remembered by `memo` (asked afresh, the same
+check takes about 2.3 s).
 
 ```agda
 module A₅-decisions where

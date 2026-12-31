@@ -20,7 +20,7 @@ Isaacs sets it in Problem 1A.8 (he proves 1.9 from Sylow's theorem).  It needs
 neither quotients nor the class equation, and it runs as follows:
 
 +  **The set `Ω`** of the p-tuples `(x₀, ..., xₚ₋₁)` of elements of `G` with
-   `x₀ ⋯ xₚ₋₁ = 1`.  The entries `x₁`, ..., `xₚ₋₁` can be chosen freely, and
+   `x₀ ⋯ xₚ₋₁ = 1`.  The entries `x₁, ..., xₚ₋₁` can be chosen freely, and
    they determine `x₀`, so `|Ω| = |G|ᵖ⁻¹`, which `p` divides, since `p` divides
    `|G|` and `p − 1 ≥ 1`.  (The books let the first `p − 1` entries determine
    the last; `Groups.Finite.Sum` builds a tuple from its first entry and the
@@ -298,7 +298,7 @@ i-th element is the completion of the i-th k-tuple, and no table is built.
 #### The rotations
 
 `ℤ/n` acts on the n-tuples by rotation: `j` sends `w` to the tuple whose i-th
-entry is w's entry at `i + j`, the sum taken in `ℤ/n`.  It is a right action,
+entry is `w`'s entry at `i + j`, the sum taken in `ℤ/n`.  It is a right action,
 since `(i + l) + j = i + (j + l)`.
 
 ```agda

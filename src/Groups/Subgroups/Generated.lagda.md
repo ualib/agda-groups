@@ -10,44 +10,42 @@ author: "the agda-groups development team"
 
 This is the `Groups.Subgroups.Generated` module of the agda-groups library.
 
-A subgroup is given as GAP gives one, by generators (ADR 0001, § 2).  For
-a list A of elements of a finite group G, a *letter* is an element of A
-or the inverse of one, a *word* is a list of letters, and the subgroup
-**generated** by A, ⟨A⟩, is the set of the elements that some word
-evaluates to.  That is the textbook's description of ⟨A⟩ (Aschbacher
-(1.3)), and a proof of membership carries its word.  Its *universal
-property* is the textbook's definition, the least subgroup that holds A
-(Aschbacher, § 1): a subgroup that holds every element of A holds ⟨A⟩.
+A subgroup is given as GAP gives one, by generators (ADR 0001, § 2).  For a list
+`A` of elements of a finite group `G`, a *letter* is an element of `A` or the
+inverse of one, a *word* is a list of letters, and the subgroup **generated** by
+`A`, `⟨A⟩`, is the set of the elements that some word evaluates to.  That is the
+textbook's description of `⟨A⟩` (Aschbacher (1.3)), and a proof of membership
+carries its word.  Its *universal property* is the textbook's definition, the
+least subgroup that holds `A` (Aschbacher, § 1): a subgroup that holds every
+element of `A` holds `⟨A⟩`.
 
-A decider for ⟨A⟩ reads a **Schreier vector**: for each index of G's
-enumeration, a word that reaches the element there, or nothing.  A
-breadth-first search from the identity computes it, as GAP's orbit
-algorithm computes an orbit with its transversal.  Three decided checks
-make it a **certificate**: the identity is reached; the reached indices
-are closed under multiplication by every letter; and every word in the
-vector evaluates to the element at its index.  A concrete group
-discharges the checks by evaluation, so nothing rests on the search
-being right: a wrong search fails to type-check.  With a certificate,
-the indices the vector reaches are exactly the elements of ⟨A⟩, so the
-two forms of ⟨A⟩ (the least subgroup that holds A, and the elements a
+A decider for `⟨A⟩` reads a **Schreier vector**: for each index of `G`'s
+enumeration, a word that reaches the element there, or nothing.  A breadth-first
+search from the identity computes it, as GAP's orbit algorithm computes an orbit
+with its transversal.  Three decided checks make it a **certificate**: the
+identity is reached; the reached indices are closed under multiplication by
+every letter; and every word in the vector evaluates to the element at its
+index.  A concrete group discharges the checks by evaluation, so nothing rests
+on the search being right: a wrong search fails to type-check.  With a
+certificate, the indices the vector reaches are exactly the elements of `⟨A⟩`,
+so the two forms of `⟨A⟩` (the least subgroup that holds `A`, and the elements a
 search reaches) agree, as ADR 0001's § 5 asks.
 
-A certificate is held in a record, never written in a type at a call
-(ADR 0001, § 2).  Where Agda compares such a type with another spelling
-of it, it evaluates the certificate again, and under a bound variable it
-evaluates it symbolically: sixty certificates passed that way exhausted
-a 6 GB heap in 49 s.  The record `Generators` holds a list with its
-vector and certificate, and `Adjoined B` the certificates of every ⟨x,
-B⟩, x in G; Agda compares a record type by its name and arguments.  Each
-is built by `mkGenerators` and `mkAdjoined` with its checks solved by `_`
-where the record is made.
+A certificate is held in a record, never written in a type at a call (ADR 0001,
+§ 2).  Where Agda compares such a type with another spelling of it, it evaluates
+the certificate again, and under a bound variable it evaluates it symbolically:
+sixty certificates passed that way exhausted a 6 GB heap in 49 s.  The record
+`Generators` holds a list with its vector and certificate, and `Adjoined B` the
+certificates of every `⟨x, B⟩`, `x` in `G`; Agda compares a record type by its
+name and arguments.  Each is built by `mkGenerators` and `mkAdjoined` with its
+checks solved by `_` where the record is made.
 
-From the universal property, inclusion, the normalizer and the equality
-of two conjugates are decided by testing the generators alone: |A|
-questions where a sweep of the enumeration asks |G|.  The decider of ⟨A⟩
-for every finite group, which closes A under the letters in at most |G|
-steps and needs no certificate, is `Groups.Subgroups.Closure`'s; a
-certificate serves a concrete group.
+From the universal property, inclusion, the normalizer and the equality of two
+conjugates are decided by testing the generators alone: `|A|` questions where a
+sweep of the enumeration asks `|G|`.  The decider of `⟨A⟩` for every finite
+group, which closes `A` under the letters in at most `|G|` steps and needs no
+certificate, is `Groups.Subgroups.Closure`'s; a certificate serves a concrete
+group.
 
 <!--
 ```agda
@@ -100,8 +98,8 @@ private variable α ρ : Level
 ```
 -->
 
-Everything below is about one finite group 𝔾, the parameter of the
-module `Generated`.
+Everything below is about one finite group `𝔾`, the parameter of the module
+`Generated`.
 
 <!--
 ```agda
@@ -125,11 +123,10 @@ module Generated (𝔾 : FiniteGroup α ρ) where
 
 #### Words
 
-A letter of A is an index into A with a Boolean: `true` for the
-generator, `false` for its inverse.  A word is a list of letters, its
-head the last letter, so that `l ∷ w` evaluates to the value of w times
-the letter l.  The inverse of a word is its letters flipped, in the
-opposite order.
+A letter of `A` is an index into `A` with a Boolean: `true` for the generator,
+`false` for its inverse.  A word is a list of letters, its head the last letter,
+so that `l ∷ w` evaluates to the value of `w` times the letter `l`.  The inverse
+of a word is its letters flipped, in the opposite order.
 
 ```agda
   module _ (A : List Carrier) where
@@ -183,11 +180,10 @@ opposite order.
 
 #### The generated subgroup
 
-x lies in ⟨A⟩ when some word evaluates to x.  It is a subgroup: the
-product of two words is their concatenation, and the inverse of a word
-is its inverse word.  Each generator lies in it, as a word of one
-letter, and a subgroup that holds every generator holds it, by
-induction on words.
+`x` lies in `⟨A⟩` when some word evaluates to `x`.  It is a subgroup: the
+product of two words is their concatenation, and the inverse of a word is its
+inverse word.  Each generator lies in it, as a word of one letter, and a
+subgroup that holds every generator holds it, by induction on words.
 
 ```agda
     -- The subgroup generated by A, as a predicate.
@@ -224,13 +220,13 @@ induction on words.
 
 #### The Schreier vector
 
-The vector holds, at each index of the enumeration, a word that reaches
-the element there, or nothing.  The search keeps a *frontier*, the
-indices reached in the last round with their words, and in each round
-multiplies each of them by every letter, recording each new index with
-its word.  It starts from the identity, with the empty word, and stops
-when a round reaches nothing new; at most |G| rounds are needed, since
-each round that does not stop reaches a new index.
+The vector holds, at each index of the enumeration, a word that reaches the
+element there, or nothing.  The search keeps a *frontier*, the indices reached
+in the last round with their words, and in each round multiplies each of them by
+every letter, recording each new index with its word.  It starts from the
+identity, with the empty word, and stops when a round reaches nothing new; at
+most `|G|` rounds are needed, since each round that does not stop reaches a new
+index.
 
 ```agda
     -- A Schreier vector: a word, or nothing, at each index.
@@ -349,9 +345,9 @@ word's value, and the decider reads its answer off the vector.
                                          (subst (Reached sv) (idx-cong p) (reached w)))
 ```
 
-Two facts about adjoining a generator, for the subgroups ⟨x, B⟩ of
-`Groups.Subgroups.Notions`: ⟨B⟩ lies in ⟨x, B⟩, and ⟨x, B⟩ depends
-on x only up to `≈`.
+Two facts about adjoining a generator, for the subgroups `⟨x, B⟩` of
+`Groups.Subgroups.Notions`: `⟨B⟩` lies in `⟨x, B⟩`, and `⟨x, B⟩` depends on `x`
+only up to `≈`.
 
 ```agda
   -- ⟨B⟩ lies in ⟨x, B⟩ ...
@@ -370,10 +366,10 @@ on x only up to `≈`.
 #### Certificates in records
 
 `Generators` holds a list with its vector and certificate, and
-`mkGenerators A _` builds it from the list, Agda solving the `_` by
-evaluating the three checks once, there.  `Adjoined B` holds the
-certificates of every ⟨x, B⟩, x in G, and `adjoin` gives the generators
-x ∷ B of each.  A function of a subgroup by generators takes the record.
+`mkGenerators A _` builds it from the list, Agda solving the `_` by evaluating
+the three checks once, there.  `Adjoined B` holds the certificates of every
+`⟨x, B⟩`, `x` in `G`, and `adjoin` gives the generators `x ∷ B` of each.  A
+function of a subgroup by generators takes the record.
 
 ```agda
   -- A list of generators, with its Schreier vector and certificate.
@@ -414,15 +410,15 @@ x ∷ B of each.  A function of a subgroup by generators takes the record.
 
 #### Decisions by the generators alone
 
-⟨A⟩ ⊆ K exactly when every generator lies in K, as GAP tests the
-inclusion of one group in another (its `IsSubset` for groups).  With
-x ^ g for the conjugate g x g⁻¹, as in `Groups.Subgroups.Basic`,
-g normalizes ⟨A⟩ exactly when a ^ g and a ^ g⁻¹ lie in ⟨A⟩ for every
-generator a, by the universal property applied to the preimages of ⟨A⟩
-under conjugation; the normalizer by generators is the textbook
-predicate of `Groups.Subgroups.Basic` with this faster decider.  And
-g ⟨A⟩ g⁻¹ ⊆ K exactly when every a ^ g lies in K, which decides the
-equality of two conjugates by |A| questions each way.
+`⟨A⟩ ⊆ K` exactly when every generator lies in `K`, as GAP tests the inclusion
+of one group in another (its `IsSubset` for groups).  With `x ^ g` for the
+conjugate `g x g⁻¹`, as in `Groups.Subgroups.Basic`, `g` normalizes `⟨A⟩`
+exactly when `a ^ g` and `a ^ g⁻¹` lie in `⟨A⟩` for every generator `a`, by the
+universal property applied to the preimages of `⟨A⟩` under conjugation; the
+normalizer by generators is the textbook predicate of `Groups.Subgroups.Basic`
+with this faster decider.  And `g ⟨A⟩ g⁻¹ ⊆ K` exactly when every `a ^ g` lies
+in `K`, which decides the equality of two conjugates by `|A|` questions each
+way.
 
 ```agda
   -- ⟨A⟩ ⊆ K, decided by the generators.

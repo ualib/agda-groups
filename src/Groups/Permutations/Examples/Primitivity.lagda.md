@@ -12,12 +12,12 @@ This is the `Groups.Permutations.Examples.Primitivity` module of the
 agda-groups library.
 
 It evaluates Cameron's Theorem 1.7 and Aschbacher (5.20) from
-`Groups.Permutations.Primitivity` on S₄ = Sym(4) acting on the points 0
-to 3 by i · σ = σ⁻¹(i) (`Groups.Permutations.Actions`' `natural`), which
-is 2-transitive (`Groups.Permutations.Examples.Pairs`).  Each check is a named
-definition, so that `--profile=definitions` reports its time; a decision
-that a theorem needs is supplied by its decider, through agda-stdlib's
-`from-yes`, as in `Groups.Permutations.Examples.Pairs`.
+`Groups.Permutations.Primitivity` on `S₄ = Sym(4)` acting on the points 0 to 3
+by `i · σ = σ⁻¹(i)` (`Groups.Permutations.Actions`' `natural`), which is
+2-transitive (`Groups.Permutations.Examples.Pairs`).  Each check is a named
+definition, so that `--profile=definitions` reports its time; a decision that a
+theorem needs is supplied by its decider, through agda-stdlib's `from-yes`, as
+in `Groups.Permutations.Examples.Pairs`.
 
 <!--
 ```agda
@@ -63,11 +63,11 @@ open import Groups.Subgroups.Notions       using  ( module Notions )
 
 #### Primitivity
 
-S₄ is primitive, by Cameron's Theorem 1.7(a), at any level, so it is not
-imprimitive.  G₀ is maximal, by 1.7(c) (Aschbacher (5.19)), since S₄ has
-a point other than 0, and (0 1), the element that carries 0 to 1, lies
-outside it; and the whole group, between G₀ and S₄, is S₄, not G₀.
-Conversely, the maximality of G₀ gives primitivity again.
+`S₄` is primitive, by Cameron's Theorem 1.7(a), at any level, so it is not
+imprimitive.  `G₀` is maximal, by 1.7(c) (Aschbacher (5.19)), since `S₄` has a
+point other than 0, and `(0 1)`, the element that carries 0 to 1, lies outside
+it; and the whole group, between `G₀` and `S₄`, is `S₄`, not `G₀`.  Conversely,
+the maximality of `G₀` gives primitivity again.
 
 ```agda
 module S₄-primitive where
@@ -130,16 +130,16 @@ module S₄-primitive where
 
 #### Normal and transitive subgroups
 
-The Klein four-group V = ⟨(0 1)(2 3), (0 2)(1 3)⟩ is normal in S₄ (by
-`Groups.Subgroups.Notions`' `normalGen?`), so its orbits are a
-congruence of S₄, which relates 0 and 3; S₄ is primitive, so V is
-transitive (Cameron's Theorem 1.7(b)).  The cyclic group ⟨(0 1 2 3)⟩ is
-transitive, by a search, so every element of S₄ is s c with s in G₀ and
-c in ⟨(0 1 2 3)⟩ (Aschbacher (5.20)), as the decider of the set
-G₀ ⟨(0 1 2 3)⟩ confirms for (0 1) = (1 2 3) (0 3 2 1), the product
-applying its right factor first; conversely the factorization gives the
-transitivity again.  (Evaluating the factor that the theorem's proof
-finds for (0 1) took 0.78 s, so the check asks the decider instead.)
+The Klein four-group `V = ⟨(0 1)(2 3), (0 2)(1 3)⟩` is normal in `S₄` (by
+`Groups.Subgroups.Notions`' `normalGen?`), so its orbits are a congruence of
+`S₄`, which relates 0 and 3; `S₄` is primitive, so `V` is transitive (Cameron's
+Theorem 1.7(b)).  The cyclic group `⟨(0 1 2 3)⟩` is transitive, by a search, so
+every element of `S₄` is `s c` with `s` in `G₀` and `c` in `⟨(0 1 2 3)⟩`
+(Aschbacher (5.20)), as the decider of the set `G₀ ⟨(0 1 2 3)⟩` confirms for
+`(0 1) = (1 2 3) (0 3 2 1)`, the product applying its right factor first;
+conversely the factorization gives the transitivity again.  (Evaluating the
+factor that the theorem's proof finds for `(0 1)` took 0.78 s, so the check asks
+the decider instead.)
 
 ```agda
 module S₄-subgroups where

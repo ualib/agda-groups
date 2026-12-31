@@ -10,31 +10,30 @@ author: "the agda-groups development team"
 
 This is the `Groups.Tables.Units` module of the agda-groups library.
 
-For a prime p, the nonzero residues 1, 2, ..., p − 1 modulo p form a
-group under multiplication modulo p, the **group of units** U(ℤ/p), of
-order p − 1 (Rotman, the proof of 2.14, which writes U(ℤ_p)).  The module
-builds it as a group on `Fin (p − 1)` (`Groups.Tables.Basic`), whose
-element i stands for the residue i + 1, as follows:
+For a prime `p`, the nonzero residues `1, 2, ..., p − 1` modulo `p` form a group
+under multiplication modulo `p`, the **group of units** `U(ℤ/p)`, of order
+`p − 1` (Rotman, the proof of 2.14, which writes `U(ℤ_p)`).  The module builds
+it as a group on `Fin (p − 1)` (`Groups.Tables.Basic`), whose element `i` stands
+for the residue `i + 1`, as follows:
 
 +  **The product** is multiplication modulo `p` on `Fin p`, `_*ₘ_`
    (`Groups.Tables.Cyclic`), of the two residues `x` and `y`.  It is not
    0: `p` divides neither `x` nor `y`, so it does not divide `x y`, by
    Euclid's lemma (agda-stdlib's `euclidsLemma`).
-+  **The inverse** of a residue x comes from Bézout's identity: p does
-   not divide x, so x is prime to p (`Groups.Sylow.PrimePowers`'
-   `∤⇒coprime`), and agda-stdlib's `coprime-Bézout` gives numbers u and
-   v with 1 + v p = u x, so that u is an inverse of x, or with
-   1 + u x = v p, so that (p − 1) u is one, since
-   (p − 1) u x + v p = 1 + u x p.
++  **The inverse** of a residue `x` comes from Bézout's identity: `p` does not
+   divide `x`, so `x` is prime to `p` (`Groups.Sylow.PrimePowers`' `∤⇒coprime`),
+   and agda-stdlib's `coprime-Bézout` gives numbers `u` and `v` with
+   `1 + v p = u x`, so that `u` is an inverse of `x`, or with `1 + u x = v p`,
+   so that `(p − 1) u` is one, since `(p − 1) u x + v p = 1 + u x p`.
 +  **The group laws** are proved by comparing residues, which determine
    the elements.  Associativity, commutativity and the identity law are
    those of `_*ₘ_`, which `Groups.Tables.Cyclic` proves modulo every
    `n ≥ 1`.
 
-The class [a] of a number a that p does not divide is the element whose
-residue is the remainder of a, and the residue of its power [a]ᵏ is the
-remainder of aᵏ.  So the theorem g^|G| = 1 for the element [a] of U(ℤ/p)
-says that aᵖ⁻¹ leaves the remainder 1, which is Fermat's little theorem
+The class `[a]` of a number `a` that `p` does not divide is the element whose
+residue is the remainder of `a`, and the residue of its power `[a]ᵏ` is the
+remainder of `aᵏ`.  So the theorem `g^|G| = 1` for the element `[a]` of `U(ℤ/p)`
+says that `aᵖ⁻¹` leaves the remainder 1, which is Fermat's little theorem
 (`Groups.Arithmetic.Fermat`).
 
 The field `ℤ/p` of `Fields.PrimeField` has `U(ℤ/p)` as its multiplicative
@@ -96,8 +95,7 @@ open ≡-Reasoning using ( begin_ ; step-≡-⟩ ; step-≡-⟨ ; _∎ )
 ```
 -->
 
-Everything below is about one prime p, the parameter of the module
-`Units`.
+Everything below is about one prime `p`, the parameter of the module `Units`.
 
 ```agda
 module Units {p : ℕ} (pr : Prime p) where
@@ -123,15 +121,15 @@ module Units {p : ℕ} (pr : Prime p) where
 
 #### Residues
 
-The element i of `Fin (p − 1)` is the residue i + 1, which lies between
-1 and p − 1, so p does not divide it; and a number x with 0 < x < p is
-the residue of one element.  `fromResidue` gives that element.  The proofs
-of `0 < x` and `x < p` are **irrelevant** arguments of it (a dot before the
-type), as the proof is that agda-stdlib's `fromℕ<` takes: the element does
-not depend on them, so Agda does not compare them when it compares two
-elements.  An element that is a product of products would otherwise carry a
-proof about each, and comparing two such elements in a subgroup would take
-seconds (ADR 0003, § 2).
+The element `i` of `Fin (p − 1)` is the residue `i + 1`, which lies between 1
+and `p − 1`, so `p` does not divide it; and a number `x` with `0 < x < p` is the
+residue of one element.  `fromResidue` gives that element.  The proofs of
+`0 < x` and `x < p` are **irrelevant** arguments of it (a dot before the type),
+as the proof is that agda-stdlib's `fromℕ<` takes: the element does not depend
+on them, so Agda does not compare them when it compares two elements.  An
+element that is a product of products would otherwise carry a proof about each,
+and comparing two such elements in a subgroup would take seconds (ADR 0003,
+§ 2).
 
 ```agda
   -- The residue of an element: i in Fin (p − 1) is the residue i + 1.
@@ -181,8 +179,8 @@ The residue is an element of `Fin p` as well, `residueₘ i`, whose value is
     (trans (sym (toℕ-residueₘ i)) (trans (cong toℕ e) (toℕ-residueₘ j)))
 ```
 
-The class [a] of a number a that p does not divide is the element whose
-residue is the remainder of a, which is not 0.
+The class `[a]` of a number `a` that `p` does not divide is the element whose
+residue is the remainder of `a`, which is not 0.
 
 <!--
 ```agda
@@ -276,9 +274,8 @@ not divide that product, by Euclid's lemma.
       (trans (toℕ-residueₘ 1ᵤ) (trans residue-1ᵤ (sym (trans (toℕ-mod 1) 1%p))))
 ```
 
-A number m that p does not divide has an inverse u modulo p, with u m
-leaving the remainder 1, by Bézout's identity, in either of its two
-forms.
+A number `m` that `p` does not divide has an inverse `u` modulo `p`, with `u m`
+leaving the remainder 1, by Bézout's identity, in either of its two forms.
 
 <!--
 ```agda
@@ -324,8 +321,8 @@ forms.
                (trans (cong (v *_) (suc-pred p)) (sym eq)))
 ```
 
-The inverse of an element is the class of the inverse of its residue,
-which p does not divide, since their product leaves the remainder 1.
+The inverse of an element is the class of the inverse of its residue, which `p`
+does not divide, since their product leaves the remainder 1.
 
 <!--
 ```agda
@@ -431,8 +428,8 @@ does not finish (ADR 0003, § 2), where applying a law to it does not.
 
 #### Powers
 
-The power [a]ᵏ, the product of k copies of [a] (`Groups.Subgroups.Notions`),
-has the residue aᵏ % p, by induction on k.
+The power `[a]ᵏ`, the product of `k` copies of `[a]`
+(`Groups.Subgroups.Notions`), has the residue `aᵏ % p`, by induction on `k`.
 
 <!--
 ```agda

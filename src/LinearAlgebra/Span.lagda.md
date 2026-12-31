@@ -10,21 +10,21 @@ author: "the agda-groups development team"
 
 This is the `LinearAlgebra.Span` module of the agda-groups library.
 
-The **span** of vectors v₀, …, v_{k−1} of Fⁿ is the set of their
-combinations, and they are **linearly independent** when the only
-combination of them that is 0 is the one with every coefficient 0.  Over
-a finite field both are decided by a search of the qᵏ coefficient
-vectors, so the span is a decidable subset of Fⁿ.
+The **span** of vectors `v₀, …, v_{k−1}` of `Fⁿ` is the set of their
+combinations, and they are **linearly independent** when the only combination of
+them that is 0 is the one with every coefficient 0.  Over a finite field both
+are decided by a search of the `qᵏ` coefficient vectors, so the span is a
+decidable subset of `Fⁿ`.
 
-The count that the order of GL_n(F) rests on is here, as in the proof of
-Rotman's Theorem 8.5: "we may choose v_{i+1} to be any vector not in
-⟨v₁, …, v_i⟩, and so there are q^m − q^i candidates for v_{i+1}".
-For independent vectors, the map c ↦ ∑ cᵢ vᵢ is one to one, so it is a
-bijection of Fᵏ with the span, which has qᵏ elements, and qⁿ − qᵏ vectors
-lie outside it.  Independence is built one vector at a time: a vector
-outside the span of independent vectors extends them to independent
-vectors, and every independent list is so extended.  And n independent
-vectors of Fⁿ span it, since their span has qⁿ elements.
+The count that the order of `GL_n(F)` rests on is here, as in the proof of
+Rotman's Theorem 8.5: "we may choose `v_{i+1}` to be any vector not in
+`⟨v₁, …, v_i⟩`, and so there are `q^m − q^i` candidates for `v_{i+1}`".  For
+independent vectors, the map `c ↦ ∑ cᵢ vᵢ` is one to one, so it is a bijection
+of `Fᵏ` with the span, which has `qᵏ` elements, and `qⁿ − qᵏ` vectors lie
+outside it.  Independence is built one vector at a time: a vector outside the
+span of independent vectors extends them to independent vectors, and every
+independent list is so extended.  And `n` independent vectors of `Fⁿ` span it,
+since their span has `qⁿ` elements.
 
 <!--
 ```agda
@@ -63,8 +63,7 @@ open FiniteSetoid using ( any? ; all? )
 ```
 -->
 
-Everything below is over one field 𝔽, the parameter of the module
-`Span`.
+Everything below is over one field `𝔽`, the parameter of the module `Span`.
 
 ```agda
 module Span (𝔽 : FinField) where
@@ -133,9 +132,9 @@ of the coefficients.
 
 #### The size of a span
 
-The coefficients of a member of the span of independent vectors are
-unique, so c ↦ ∑ cᵢ vᵢ is a bijection of Fᵏ with the span, and the span
-has qᵏ elements.
+The coefficients of a member of the span of independent vectors are unique, so
+`c ↦ ∑ cᵢ vᵢ` is a bijection of `Fᵏ` with the span, and the span has `qᵏ`
+elements.
 
 ```agda
   module _ {n : ℕ} where
@@ -178,11 +177,11 @@ has qᵏ elements.
 
 #### Independence one vector at a time
 
-If c₀ v + ∑ cᵢ vᵢ = 0 with the vᵢ independent and v outside their span,
-then c₀ = 0, since otherwise v = ∑ (−c₀⁻¹ cᵢ) vᵢ; and then every cᵢ is 0.
-Conversely, the vᵢ of an independent list v, v₀, … are independent, with
-the coefficient 0 at v, and v is outside their span, since v = ∑ cᵢ vᵢ
-gives the combination with coefficients −1, c₀, … that is 0.
+If `c₀ v + ∑ cᵢ vᵢ = 0` with the `vᵢ` independent and `v` outside their span,
+then `c₀ = 0`, since otherwise `v = ∑ (−c₀⁻¹ cᵢ) vᵢ`; and then every `cᵢ` is 0.
+Conversely, the `vᵢ` of an independent list `v, v₀, …` are independent, with the
+coefficient 0 at `v`, and `v` is outside their span, since `v = ∑ cᵢ vᵢ` gives
+the combination with coefficients `−1, c₀, …` that is 0.
 
 ```agda
     private

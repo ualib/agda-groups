@@ -11,12 +11,12 @@ author: "the agda-groups development team"
 This is the `Groups.Subgroups.Examples.Normalizers` module of the
 agda-groups library.
 
-It evaluates `Groups.Subgroups.Normalizers` on S₃ and V₄
-(`Groups.Examples.Small`), and applies each of its theorems.  Each check
-is a named definition proved by `refl`, or by a theorem whose instance
-Agda reduces to numbers, so that `--profile=definitions` reports its
-time.  A membership or a normality that a theorem needs is supplied by
-its decider, through agda-stdlib's `from-yes`.
+It evaluates `Groups.Subgroups.Normalizers` on `S₃` and `V₄`
+(`Groups.Examples.Small`), and applies each of its theorems.  Each check is a
+named definition proved by `refl`, or by a theorem whose instance Agda reduces
+to numbers, so that `--profile=definitions` reports its time.  A membership or a
+normality that a theorem needs is supplied by its decider, through agda-stdlib's
+`from-yes`.
 
 <!--
 ```agda
@@ -62,13 +62,13 @@ open Equivalence using ( to )
 
 #### S₃
 
-In S₃, encoded as e, r, r², s, rs, r²s on 0 to 5, take ⟨s⟩ and A₃ = ⟨r⟩,
-by generators.  The acceptance check is the first: the center of S₃ is
-trivial, holding e and not r.  The centralizers of the six elements have
-orders 6, 3, 3, 2, 2, 2, by one comparison each, and C(r) has order 3 as
-the centralizer of the singleton {r} too.  The conjugates of ⟨s⟩ by r
-have order 2.  The normalizer decided by one inclusion is ⟨s⟩ for ⟨s⟩
-and S₃ for A₃, as the textbook decider says (`Groups.Subgroups.Examples.Basic`).
+In `S₃`, encoded as `e`, `r`, `r²`, `s`, `rs`, `r²s` on 0 to 5, take `⟨s⟩` and
+`A₃ = ⟨r⟩`, by generators.  The acceptance check is the first: the center of
+`S₃` is trivial, holding `e` and not `r`.  The centralizers of the six elements
+have orders 6, 3, 3, 2, 2, 2, by one comparison each, and `C(r)` has order 3 as
+the centralizer of the singleton `{r}` too.  The conjugates of `⟨s⟩` by `r` have
+order 2.  The normalizer decided by one inclusion is `⟨s⟩` for `⟨s⟩` and `S₃`
+for `A₃`, as the textbook decider says (`Groups.Subgroups.Examples.Basic`).
 
 ```agda
 module S₃-normalizers where
@@ -140,11 +140,11 @@ module S₃-normalizers where
   normalizers = refl
 ```
 
-The theorems, applied.  A₃ is normal, by its generators; so conjugation
-by s maps A₃ into A₃, and s normalizes A₃ by that one inclusion, and by
-the inclusion s⁻¹ A₃ s ⊆ A₃ that A₃'s decider decides; A₃ is normal in
-S₃ as N(A₃) holds every element; S₃, which holds A₃ with A₃ normal in
-it, lies in N(A₃); and ⟨s⟩ lies in N(⟨s⟩) and is normal in it.
+The theorems, applied.  `A₃` is normal, by its generators; so conjugation by `s`
+maps `A₃` into `A₃`, and `s` normalizes `A₃` by that one inclusion, and by the
+inclusion `s⁻¹ A₃ s ⊆ A₃` that `A₃`'s decider decides; `A₃` is normal in `S₃` as
+`N(A₃)` holds every element; `S₃`, which holds `A₃` with `A₃` normal in it, lies
+in `N(A₃)`; and `⟨s⟩` lies in `N(⟨s⟩)` and is normal in it.
 
 ```agda
   -- A₃ is normal.
@@ -191,9 +191,8 @@ it, lies in N(A₃); and ⟨s⟩ lies in N(⟨s⟩) and is normal in it.
   ⟨s⟩◁N[⟨s⟩] = normal-in-normalizer ⟨ 𝕊 ⟩
 ```
 
-The center's theorems: Z(S₃) is normal,
-by its theorem and by the decider of `Groups.Subgroups.Notions`; it is
-abelian; and it lies in C(r).
+The center's theorems: `Z(S₃)` is normal, by its theorem and by the decider of
+`Groups.Subgroups.Notions`; it is abelian; and it lies in `C(r)`.
 
 ```agda
   -- Z(S₃) is normal, by the theorem and by the decider ...
@@ -215,7 +214,7 @@ abelian; and it lies in C(r).
 
 #### V₄
 
-V₄ is abelian, so its center is V₄, of order 4, by the theorem and by
+`V₄` is abelian, so its center is `V₄`, of order 4, by the theorem and by
 evaluation; and its identity commutes with every element.
 
 ```agda

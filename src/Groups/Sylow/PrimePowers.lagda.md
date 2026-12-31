@@ -10,30 +10,30 @@ author: "the agda-groups development team"
 
 This is the `Groups.Sylow.PrimePowers` module of the agda-groups library.
 
-It holds the arithmetic that the theory of p-groups needs and agda-stdlib
-2.4.1 lacks: for a prime p, the divisors of pᵏ are the powers pʲ with
-j ≤ k, so a divisor of a power of p is a power of p, and p divides every
-power of p other than 1.  A p-group is a group whose order is a power of
-p (Aschbacher, § 1, p. 5), so these give that subgroups and quotients
-of p-groups are p-groups, and that an orbit of a p-group has either one
-point or a multiple of p.
+It holds the arithmetic that the theory of p-groups needs and agda-stdlib 2.4.1
+lacks: for a prime `p`, the divisors of `pᵏ` are the powers `pʲ` with `j ≤ k`,
+so a divisor of a power of `p` is a power of `p`, and `p` divides every power of
+`p` other than 1.  A p-group is a group whose order is a power of `p`
+(Aschbacher, § 1, p. 5), so these give that subgroups and quotients of p-groups
+are p-groups, and that an orbit of a p-group has either one point or a multiple
+of `p`.
 
-The divisors of pᵏ are a consequence of unique factorization, which the
-books use without a number; Mathlib states them as `Nat.dvd_prime_pow`.
-agda-stdlib 2.4.1 has no such lemma (a search of `Data.Nat` on
-2026-12-08 found none), nor one that a number p does not divide is prime
-to p (its `prime⇒coprime` asks n < p), so the module proves both.  The
-proof is an induction on k: if p divides d, then d = d′ p with d′ a
-divisor of pᵏ⁻¹, by cancelling p (agda-stdlib's `*-cancelˡ-∣`); if not,
-d is prime to p and divides p pᵏ⁻¹, so it divides pᵏ⁻¹ (`coprime-divisor`
-of `Data.Nat.Coprimality`).  Which case holds is decided by `_∣?_`.
+The divisors of `pᵏ` are a consequence of unique factorization, which the books
+use without a number; Mathlib states them as `Nat.dvd_prime_pow`.  agda-stdlib
+2.4.1 has no such lemma (a search of `Data.Nat` on 2026-12-08 found none), nor
+one that a number `p` does not divide is prime to `p` (its `prime⇒coprime` asks
+`n < p`), so the module proves both.  The proof is an induction on `k`: if `p`
+divides `d`, then `d = d′ p` with `d′` a divisor of `pᵏ⁻¹`, by cancelling `p`
+(agda-stdlib's `*-cancelˡ-∣`); if not, `d` is prime to `p` and divides `p pᵏ⁻¹`,
+so it divides `pᵏ⁻¹` (`coprime-divisor` of `Data.Nat.Coprimality`).  Which case
+holds is decided by `_∣?_`.
 
-Being a power of p is decidable: n is a power of p exactly when n
-divides pⁿ, since pᵏ = n gives k < n, and a divisor of pⁿ is a power of
-p.  So one test of divisibility decides it, where a search over the
-exponents k ≤ n would test n + 1 of them.  And for every p ≥ 1, a number
-X > p that p² does not divide is not a power of p, which shows a number
-of unknown size not to be one.
+Being a power of `p` is decidable: `n` is a power of `p` exactly when `n`
+divides `pⁿ`, since `pᵏ = n` gives `k < n`, and a divisor of `pⁿ` is a power of
+`p`.  So one test of divisibility decides it, where a search over the exponents
+`k ≤ n` would test `n + 1` of them.  And for every `p ≥ 1`, a number `X > p`
+that `p²` does not divide is not a power of `p`, which shows a number of unknown
+size not to be one.
 
 <!--
 ```agda
@@ -74,7 +74,7 @@ open import Relation.Nullary.Negation   using  ( ¬_ )
 
 #### Powers of p
 
-n is a power of p when n = pᵏ for some k.
+`n` is a power of `p` when `n = pᵏ` for some `k`.
 
 ```agda
 -- n is a power of p: n = pᵏ for some k.
@@ -82,8 +82,8 @@ PowerOf : ℕ → ℕ → Type
 PowerOf p n = ∃[ k ] n ≡ p ^ k
 ```
 
-A number X > p that p² does not divide is not a power of p, for every
-p ≥ 1: p⁰ = 1 and p¹ = p are at most p, and p² divides every other
+A number `X > p` that `p²` does not divide is not a power of `p`, for every
+`p ≥ 1`: `p⁰ = 1` and `p¹ = p` are at most `p`, and `p²` divides every other
 power.
 
 ```agda
@@ -98,9 +98,9 @@ power.
                                           (*-comm (p * p) (p ^ k)))))
 ```
 
-Everything below is about one prime p, the parameter of the anonymous
-module that follows; p is not 0, which `_%_`, `_/_` and agda-stdlib's
-cancellation ask as an instance, and p > 1.
+Everything below is about one prime `p`, the parameter of the anonymous module
+that follows; `p` is not 0, which `_%_`, `_/_` and agda-stdlib's cancellation
+ask as an instance, and `p > 1`.
 
 <!--
 ```agda
@@ -124,9 +124,9 @@ module _ {p : ℕ} (pr : Prime p) where
 
 #### The divisors of pᵏ
 
-A number d that p does not divide is prime to p: a common divisor of d
-and p is 1 or p, since p is irreducible (agda-stdlib's
-`prime⇒irreducible`), and it is not p, which does not divide d.
+A number `d` that `p` does not divide is prime to `p`: a common divisor of `d`
+and `p` is 1 or `p`, since `p` is irreducible (agda-stdlib's
+`prime⇒irreducible`), and it is not `p`, which does not divide `d`.
 
 ```agda
   -- A number p does not divide is prime to p.
@@ -136,10 +136,10 @@ and p is 1 or p, since p is irreducible (agda-stdlib's
   ... | inj₂ i≡p  = ⊥-elim (p∤d (subst (_∣ _) i≡p i∣d))
 ```
 
-A divisor d of pᵏ is pʲ for some j ≤ k, by induction on k.  For k = 0,
-d divides 1, so it is 1.  For k + 1, either p divides d, and d = d′ p
-with d′ ∣ pᵏ, so d′ = pʲ and d = pʲ⁺¹; or p does not, and d, prime to p,
-divides pᵏ.
+A divisor `d` of `pᵏ` is `pʲ` for some `j ≤ k`, by induction on `k`.  For
+`k = 0`, `d` divides 1, so it is 1.  For `k + 1`, either `p` divides `d`, and
+`d = d′ p` with `d′ ∣ pᵏ`, so `d′ = pʲ` and `d = pʲ⁺¹`; or `p` does not, and
+`d`, prime to `p`, divides `pᵏ`.
 
 ```agda
   -- A divisor of pᵏ is pʲ for some j ≤ k.
@@ -160,8 +160,8 @@ divides pᵏ.
           (∣p^k⇒≡p^j k (coprime-divisor (∤⇒coprime p∤d) d∣p^k+1))
 ```
 
-Conversely pʲ divides pᵏ when j ≤ k (agda-stdlib's `n≤o⇒m^n∣m^o`), so
-the divisors of pᵏ are exactly the pʲ with j ≤ k, the form of Mathlib's
+Conversely `pʲ` divides `pᵏ` when `j ≤ k` (agda-stdlib's `n≤o⇒m^n∣m^o`), so the
+divisors of `pᵏ` are exactly the `pʲ` with `j ≤ k`, the form of Mathlib's
 `Nat.dvd_prime_pow`.
 
 ```agda
@@ -172,8 +172,8 @@ the divisors of pᵏ are exactly the pʲ with j ≤ k, the form of Mathlib's
                         → subst (_∣ p ^ k) (sym d≡p^j) (n≤o⇒m^n∣m^o p j≤k))
 ```
 
-So a divisor of a power of p is a power of p, and p divides every power
-of p other than p⁰ = 1.
+So a divisor of a power of `p` is a power of `p`, and `p` divides every power of
+`p` other than `p⁰ = 1`.
 
 ```agda
   -- A divisor of a power of p is a power of p.
@@ -191,9 +191,9 @@ of p other than p⁰ = 1.
 
 #### Deciding whether n is a power of p
 
-If n = pᵏ, then k < n, so n = pᵏ divides pⁿ; and if n divides pⁿ, then n
-is a power of p.  So one test of divisibility decides whether n is a
-power of p.
+If `n = pᵏ`, then `k < n`, so `n = pᵏ` divides `pⁿ`; and if `n` divides `pⁿ`,
+then `n` is a power of `p`.  So one test of divisibility decides whether `n` is
+a power of `p`.
 
 ```agda
   -- n is a power of p exactly when n divides pⁿ ...

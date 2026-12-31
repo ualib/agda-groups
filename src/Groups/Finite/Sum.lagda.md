@@ -12,7 +12,7 @@ This is the `Groups.Finite.Sum` module of the agda-groups library.
 
 It counts the finite setoids that later modules build: the disjoint union and
 the product of two finite setoids, of sizes `m + n` and `mn`; the dependent
-functions on `Fin k` to a family of finite setoids `S₀`, ..., `Sₖ₋₁`, under
+functions on `Fin k` to a family of finite setoids `S₀, ..., Sₖ₋₁`, under
 pointwise equality, of size `|S₀| ⋯ |Sₖ₋₁|`, and their constant case, the
 functions from `Fin k` to a finite setoid of size `n`, of size `nᵏ` (the
 p-tuples of Cauchy's theorem); the functions from a finite set `I`, of size
@@ -111,10 +111,10 @@ open FiniteSetoid using  ( size ; enum ; enum-sur ; enum-inj ; idx ; enum-idx
 
 #### Disjoint unions and products
 
-The disjoint union of finite setoids of sizes m and n is enumerated by
-`Fin (m + n)`, through agda-stdlib's `splitAt` and `join` (the bijection
-`+↔⊎`); the product, by `Fin (m * n)`, through `remQuot` and `combine`
-(the bijection `*↔×`).  The sizes are m + n and m * n by definition.
+The disjoint union of finite setoids of sizes `m` and `n` is enumerated by
+`Fin (m + n)`, through agda-stdlib's `splitAt` and `join` (the bijection `+↔⊎`);
+the product, by `Fin (m * n)`, through `remQuot` and `combine` (the bijection
+`*↔×`).  The sizes are `m + n` and `m * n` by definition.
 
 ```agda
 module _ {S : Setoid a ℓ} {T : Setoid b ℓ′} where
@@ -315,11 +315,10 @@ size-^ᶠ[] F E = size-^ᶠ F (size E)
 
 #### Sizes as sums
 
-The size of a decidable subset is the sum, over the positions, of 1 where
-the subset holds the element and 0 elsewhere.  The two sides are
-recursions on n, agda-stdlib's `count`, by which `Data.Fin.Subset`
-measures a table, and its `sum`, so their agreement is an induction on
-the table.
+The size of a decidable subset is the sum, over the positions, of 1 where the
+subset holds the element and 0 elsewhere.  The two sides are recursions on `n`,
+agda-stdlib's `count`, by which `Data.Fin.Subset` measures a table, and its
+`sum`, so their agreement is an induction on the table.
 
 ```agda
 -- 1 for true, 0 for false.
@@ -370,27 +369,26 @@ module _ {S : Setoid a ℓ} (F : FiniteSetoid S) where
 
 #### Sums over a partition
 
-A decidable equivalence relation ∼ on a finite setoid, coarser than `≈`
-(x ≈ y gives x ∼ y, as agda-algebras' `≈⇒∼` gives it for the coset
-relation), partitions it into classes.  Its classes form the setoid of
-the same carrier under ∼ (agda-algebras' quotient `_/_`, of which its
-coset space `cosetSetoid` is an instance), and the class of x is the
-decidable subset of the y with x ∼ y.  The module `Partition` holds them,
-with two theorems, as follows:
+A decidable equivalence relation `∼` on a finite setoid, coarser than `≈`
+(`x ≈ y` gives `x ∼ y`, as agda-algebras' `≈⇒∼` gives it for the coset
+relation), partitions it into classes.  Its classes form the setoid of the same
+carrier under `∼` (agda-algebras' quotient `_/_`, of which its coset space
+`cosetSetoid` is an instance), and the class of `x` is the decidable subset of
+the `y` with `x ∼ y`.  The module `Partition` holds them, with two theorems, as
+follows:
 
-+  **the classes are a finite setoid**, counted by their first members:
-   the indices i such that no smaller index j has `enum j ∼ enum i`.  The
-   least index in the class of x is found by agda-stdlib's
-   `search-least⟨_⟩`, the first members are the indices that are least in
-   their classes (as a transversal of cosets chooses the first element of
-   each), and they form a decidable subset of `Fin n`, enumerated as a
-   finite setoid by `Groups.Finite.Subset`;
-+  **the size of the setoid is the sum of the sizes of its classes**, for
-   any finite structure on the classes, and k times the number of classes
-   when every class has k elements.  Each element lies in exactly one
-   class, so the sum of the class sizes counts each element once: the two
-   sums of the indicator of "x is in the c-th class" agree (agda-stdlib's
-   `∑-comm`).
++  **the classes are a finite setoid**, counted by their first members: the
+   indices `i` such that no smaller index `j` has `enum j ∼ enum i`.  The least
+   index in the class of `x` is found by agda-stdlib's `search-least⟨_⟩`, the
+   first members are the indices that are least in their classes (as a
+   transversal of cosets chooses the first element of each), and they form a
+   decidable subset of `Fin n`, enumerated as a finite setoid by
+   `Groups.Finite.Subset`;
++  **the size of the setoid is the sum of the sizes of its classes**, for any
+   finite structure on the classes, and `k` times the number of classes when
+   every class has `k` elements.  Each element lies in exactly one class, so the
+   sum of the class sizes counts each element once: the two sums of the
+   indicator of "`x` is in the c-th class" agree (agda-stdlib's `∑-comm`).
 
 ```agda
 module Partition
@@ -425,9 +423,8 @@ module Partition
     }
 ```
 
-The least index in the class of x, and its laws: it lies in the class, no
-smaller index does, and two elements of one class have the same least
-index.
+The least index in the class of `x`, and its laws: it lies in the class, no
+smaller index does, and two elements of one class have the same least index.
 
 ```agda
   -- The least index in the class of x, found by a search from 0.
@@ -497,10 +494,10 @@ classes enumerated by them.
   size-classes = refl
 ```
 
-The size of the setoid is the sum of the sizes of the classes, for any
-finite structure C on the classes (the first members, or agda-algebras'
-coset space with its own enumeration), and k times the number of classes
-when every class has k elements.
+The size of the setoid is the sum of the sizes of the classes, for any finite
+structure `C` on the classes (the first members, or agda-algebras' coset space
+with its own enumeration), and `k` times the number of classes when every class
+has `k` elements.
 
 ```agda
   module _ (C : FiniteSetoid classSetoid) where
@@ -569,14 +566,13 @@ module _ {T : Setoid b ℓ′} where
 
 #### Sums modulo p
 
-`sumOn D? f` is the sum of the terms of f at the indices in the decidable
-set D.  A sum splits into the terms in D and the terms outside it; when
-p divides each term outside D, p divides their sum, so the whole sum is
-the sum over D plus a multiple of p, congruent to it modulo p, and p
-divides the one exactly when it divides the other.  With f the sizes of
-the orbits of a p-group acting on a finite set and D the orbits of size
-1, it is the count of fixed points; and the sum over D of 1 is the number
-of indices in D.
+`sumOn D? f` is the sum of the terms of `f` at the indices in the decidable set
+`D`.  A sum splits into the terms in `D` and the terms outside it; when `p`
+divides each term outside `D`, `p` divides their sum, so the whole sum is the
+sum over `D` plus a multiple of `p`, congruent to it modulo `p`, and `p` divides
+the one exactly when it divides the other.  With `f` the sizes of the orbits of
+a p-group acting on a finite set and `D` the orbits of size 1, it is the count
+of fixed points; and the sum over `D` of 1 is the number of indices in `D`.
 
 ```agda
 -- The sum of the terms of f at the indices in a decidable set D.
