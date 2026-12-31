@@ -52,7 +52,11 @@ open import Groups.Subgroups.Notions       using  ( module Notions )
 open import Groups.Permutations.Symmetric  using  ( Perm ; images ; fromImages ; _⁻¹
                                                   ; _∘ₚ_ ; idₚ ; _≟_ ; Sym ; rank
                                                   ; unrank ; transposition ; tabulateₚ
-                                                  ; lookupₚ ; _∙ₛ_ )
+                                                  ; lookupₚ ; _∙ₛ_ ; εₛ ; _⁻¹ₛ
+                                                  ; _⟨$⟩_ ; images-∙ₛ
+                                                  ; images-εₛ ; images-⁻¹ₛ
+                                                  ; ⟨$⟩-∙ₛ ; ⟨$⟩-εₛ ; ⟨$⟩-⁻¹ₛˡ
+                                                  ; ⟨$⟩-⁻¹ₛʳ )
                                            renaming ( _≈_ to _≈ₚ_ )
 
 open FiniteGroup using ( order )
@@ -102,8 +106,12 @@ module Orders where
 
 Six permutations of the points 0 to 3, each given by its images with the vector
 of its inverse found by `fromImages`; the product applies its right factor
-first, and the transposition `(0 1)` is agda-stdlib's.  Then five subgroups by
-generators: `Sym(4) = ⟨(0 1), (0 1 2 3)⟩`; `A₄ = ⟨(0 1 2), (0 1)(2 3)⟩`;
+first, and the transposition `(0 1)` is agda-stdlib's.  The product, the
+identity and the inverse of the group `Sym(4)` are opaque, so their images, and
+the image of a point under each, are read by the lemmas of
+`Groups.Permutations.Symmetric` (`images-∙ₛ` and the six after it), outside any
+`opaque` block.  Then five subgroups by generators:
+`Sym(4) = ⟨(0 1), (0 1 2 3)⟩`; `A₄ = ⟨(0 1 2), (0 1)(2 3)⟩`;
 `V = ⟨(0 1)(2 3), (0 2)(1 3)⟩`, which is normal; `D₄ = ⟨(0 1 2 3), (0 2)⟩`, of
 order 8, a Sylow 2-subgroup, its own normalizer, so that `Sym(4)` has `24/8 = 3`
 of them; and `⟨(0 1 2)⟩`, a Sylow 3-subgroup, whose normalizer has order 6, so
@@ -142,6 +150,34 @@ module Sym₄ where
   equality :  does (c₄ ∘ₚ c₄ ∘ₚ c₄ ∘ₚ c₄ ≟ idₚ) ∷ᵛ does (t ≟ c₄) ∷ᵛ []ᵛ
               ≡ true ∷ᵛ false ∷ᵛ []ᵛ
   equality = refl
+
+  -- The product of the group: (0 1 2 3)(0 1) = (0 2 3), as above ...
+  images-product : images (c₄ ∙ₛ t) ≡ 2F ∷ᵛ 1F ∷ᵛ 3F ∷ᵛ 0F ∷ᵛ []ᵛ
+  images-product = images-∙ₛ c₄ t
+
+  -- ... its identity ...
+  images-identity : images εₛ ≡ 0F ∷ᵛ 1F ∷ᵛ 2F ∷ᵛ 3F ∷ᵛ []ᵛ
+  images-identity = images-εₛ
+
+  -- ... and the inverse of (0 1 2 3), which is (0 3 2 1).
+  images-inverse : images (c₄ ⁻¹ₛ) ≡ 3F ∷ᵛ 0F ∷ᵛ 1F ∷ᵛ 2F ∷ᵛ []ᵛ
+  images-inverse = images-⁻¹ₛ c₄
+
+  -- (0 1 2 3)(0 1) sends 0 to 2 ...
+  point-product : (c₄ ∙ₛ t) ⟨$⟩ 0F ≡ 2F
+  point-product = ⟨$⟩-∙ₛ c₄ t 0F
+
+  -- ... the identity fixes 3 ...
+  point-identity : εₛ {4} ⟨$⟩ 3F ≡ 3F
+  point-identity = ⟨$⟩-εₛ 3F
+
+  -- ... (0 1 2 3) sends 0 to 1, which its inverse sends back to 0 ...
+  point-inverseˡ : (c₄ ⁻¹ₛ) ⟨$⟩ 1F ≡ 0F
+  point-inverseˡ = ⟨$⟩-⁻¹ₛˡ c₄ 0F
+
+  -- ... and the inverse sends 0 to 3, which (0 1 2 3) sends back to 0.
+  point-inverseʳ : c₄ ⟨$⟩ ((c₄ ⁻¹ₛ) ⟨$⟩ 0F) ≡ 0F
+  point-inverseʳ = ⟨$⟩-⁻¹ₛʳ c₄ 0F
 
   open Generated (Sym 4)  using  ( Generators ; mkGenerators ; ⟨_⟩
                                  ; normalizerGen )

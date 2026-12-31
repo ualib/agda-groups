@@ -324,6 +324,52 @@ symGroup n = setoidEqsToGroup (setoid {n}) _∙ₛ_ εₛ _⁻¹ₛ ∙ₛ-cong
   ∙ₛ-assoc ∙ₛ-identityˡ ∙ₛ-identityʳ ∙ₛ-inverseˡ ∙ₛ-inverseʳ
 ```
 
+A proof about a group of permutations seldom wants an equation between
+permutations: it wants the vector of images of a product, or the image of a
+point.  The lemmas below give both for the product, the identity and the inverse
+of the group, from the three equations and the inverse laws, so that a proof
+steps through them outside any `opaque` block.  The last two say that `σ⁻¹`
+undoes `σ`, on either side.
+
+```agda
+module _ {n : ℕ} where
+
+  -- The images of a product are the product of the vectors of images ...
+  images-∙ₛ : (σ τ : Perm n) → images (σ ∙ₛ τ) ≡ images σ ⨁ images τ
+  images-∙ₛ σ τ = cong images (∙ₛ≡∘ₚ σ τ)
+
+  -- ... those of the identity are the points in order ...
+  images-εₛ : images (εₛ {n}) ≡ ι
+  images-εₛ = cong images εₛ≡idₚ
+
+  -- ... and those of an inverse are the preimages.
+  images-⁻¹ₛ : (σ : Perm n) → images (σ ⁻¹ₛ) ≡ preimages σ
+  images-⁻¹ₛ σ = cong images (⁻¹ₛ≡⁻¹ σ)
+
+  -- A product sends i where its left factor sends the image of i under its
+  -- right factor ...
+  ⟨$⟩-∙ₛ : (σ τ : Perm n) (i : Fin n) → (σ ∙ₛ τ) ⟨$⟩ i ≡ σ ⟨$⟩ (τ ⟨$⟩ i)
+  ⟨$⟩-∙ₛ σ τ i = trans  (cong (λ u → lookup u i) (images-∙ₛ σ τ))
+                        (lookup∘tabulate (λ p → σ ⟨$⟩ (τ ⟨$⟩ p)) i)
+
+  -- ... and the identity fixes every point.
+  ⟨$⟩-εₛ : (i : Fin n) → εₛ ⟨$⟩ i ≡ i
+  ⟨$⟩-εₛ i = trans  (cong (λ u → lookup u i) images-εₛ)
+                    (lookup∘tabulate id i)
+
+  -- The inverse of σ sends the image of i under σ back to i ...
+  ⟨$⟩-⁻¹ₛˡ : (σ : Perm n) (i : Fin n) → (σ ⁻¹ₛ) ⟨$⟩ (σ ⟨$⟩ i) ≡ i
+  ⟨$⟩-⁻¹ₛˡ σ i =
+    trans  (sym (⟨$⟩-∙ₛ (σ ⁻¹ₛ) σ i))
+           (trans (cong (λ u → lookup u i) (∙ₛ-inverseˡ σ)) (⟨$⟩-εₛ i))
+
+  -- ... and σ sends the image of i under its inverse back to i.
+  ⟨$⟩-⁻¹ₛʳ : (σ : Perm n) (i : Fin n) → σ ⟨$⟩ ((σ ⁻¹ₛ) ⟨$⟩ i) ≡ i
+  ⟨$⟩-⁻¹ₛʳ σ i =
+    trans  (sym (⟨$⟩-∙ₛ σ (σ ⁻¹ₛ) i))
+           (trans (cong (λ u → lookup u i) (∙ₛ-inverseʳ σ)) (⟨$⟩-εₛ i))
+```
+
 #### Permutations from agda-stdlib's, and back
 
 agda-stdlib's `Permutation′ n` (`Data.Fin.Permutation`) is a bijection

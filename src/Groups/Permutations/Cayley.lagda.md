@@ -78,8 +78,8 @@ open import Groups.Subgroups.Basic         using  ( module Subgroups )
 open import Groups.Subgroups.Group         using  ( module AsGroup )
 open import Groups.Permutations.Symmetric  using  ( Perm ; perm ; _∘ₚ_ ; idₚ
                                                   ; ⁻¹-cong ; symGroup ; Sym ; ι
-                                                  ; _⟨$⟩_ ; _∙ₛ_ ; images
-                                                  ; ∙ₛ≡∘ₚ ; εₛ≡idₚ ; ⁻¹ₛ≡⁻¹ )
+                                                  ; _⟨$⟩_ ; _∙ₛ_ ; images-∙ₛ
+                                                  ; images-εₛ ; images-⁻¹ₛ )
                                            renaming ( setoid to permSetoid
                                                     ; _≈_ to _≈ₚ_
                                                     ; _≟_ to _≟ₚ_ )
@@ -211,8 +211,8 @@ Agda Universal Algebra Library's sense.  The product of the group `Sym(|G|)` is
 opaque (`Groups.Permutations.Symmetric`, `_∙ₛ_`), so the two proofs that read it
 (`λ` preserves it, and `g ↦ λ(g)` preserves the image's) unfold it in blocks of
 their own; the image's subgroup proof, whose witnesses `fromImage` reads, steps
-through `∙ₛ≡∘ₚ`, `εₛ≡idₚ` and `⁻¹ₛ≡⁻¹` instead and stays transparent.  `λ` and
-the facts above are stated with the permutations' own product.
+through `images-∙ₛ`, `images-εₛ` and `images-⁻¹ₛ` instead and stays transparent.
+`λ` and the facts above are stated with the permutations' own product.
 
 ```agda
   -- λ as a map of setoids.
@@ -256,10 +256,10 @@ products, the identity and inverses (`λ(g⁻¹)` is `λ(g)⁻¹`, the inverse v
     (λ σ≈τ (g , p) → g , trans p σ≈τ)
     (λ {σ} {τ} (g , p) (h , q) → g ∙ h
       , trans (leftRegular-∙ g h)
-              (trans (cong₂ _⨁_ p q) (sym (cong images (∙ₛ≡∘ₚ σ τ)))))
-    (ε , trans leftRegular-ε (sym (cong images εₛ≡idₚ)))
+              (trans (cong₂ _⨁_ p q) (sym (images-∙ₛ σ τ))))
+    (ε , trans leftRegular-ε (sym images-εₛ))
     (λ {σ} (g , p) → g ⁻¹
-      , trans (⁻¹-cong (leftRegular g) σ p) (sym (cong images (⁻¹ₛ≡⁻¹ σ))))
+      , trans (⁻¹-cong (leftRegular g) σ p) (sym (images-⁻¹ₛ σ)))
 
   -- Membership in the image, decided at the index of 1.
   inImage? : (σ : Perm order) → Dec (InImage σ)

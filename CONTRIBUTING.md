@@ -447,9 +447,12 @@ The rules, each with its reason, are as follows.
       there; a library definition keeps its data transparent and proves
       in a block only the laws that read the operations (`natural-ε`
       and `natural-∙` in `Groups.Permutations.Actions`), and a proof
-      whose witnesses are data steps through `∙ₛ≡∘ₚ`, `εₛ≡idₚ` and
-      `⁻¹ₛ≡⁻¹` instead (the image's subgroup proof in
-      `Groups.Permutations.Cayley`);
+      whose witnesses are data steps instead through `∙ₛ≡∘ₚ`, `εₛ≡idₚ`
+      and `⁻¹ₛ≡⁻¹`, or through the lemmas that follow from them: the
+      images of a product, the identity and an inverse (`images-∙ₛ`,
+      `images-εₛ`, `images-⁻¹ₛ`), and the image of a point (`⟨$⟩-∙ₛ`,
+      `⟨$⟩-εₛ`, `⟨$⟩-⁻¹ₛˡ`, `⟨$⟩-⁻¹ₛʳ`), as the image's subgroup proof
+      in `Groups.Permutations.Cayley` does;
    +  with a type signature, which an opaque definition needs (and so
       does a helper in its `where` clause), and with a signature that is
       well typed before any name unfolds, since a block's clause does not
