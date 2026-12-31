@@ -20,7 +20,7 @@ An `n × n` **matrix** over a field `F` is given in two forms (William,
    at every entry, so that one entry of a product of eight `3 × 3` matrices took
    29 s as functions and 82 ms as data (the design note
    `docs/notes/matrix-groups.md`, § 3);
-+  **as a function**, the textbook's (`a_ij`): `Matrixᶠ n = Fin n → Fin n → F`,
++  **as a function**, the textbook's `(a_ij)`: `Matrixᶠ n = Fin n → Fin n → F`,
    compared entry by entry, with the textbook's product
    `(A B)_ij = ∑ₖ a_ik b_kj` and identity.  This is the form the determinant is
    defined and reasoned about in (`LinearAlgebra.Determinant`).
