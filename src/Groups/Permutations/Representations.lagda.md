@@ -140,10 +140,10 @@ open import Groups.Homomorphisms.Quotients
 open import Groups.Permutations.Actions    using  ( Action ; toRightAction
                                                   ; natural )
 open import Groups.Permutations.Orbits     using  ( module Stabilizers )
-open import Groups.Permutations.Symmetric  using  ( Perm ; perm ; images
-                                                  ; _∘ₚ_ ; idₚ ; symGroup
-                                                  ; Sym ; ι ; _⟨$⟩_ ; _∙ₛ_
-                                                  ; εₛ ; _⁻¹ₛ ; εₛ≡idₚ )
+open import Groups.Permutations.Symmetric  using  ( Perm ; perm ; _∘ₚ_
+                                                  ; idₚ ; symGroup ; Sym ; ι
+                                                  ; _⟨$⟩_ ; _∙ₛ_ ; εₛ ; _⁻¹ₛ
+                                                  ; images-εₛ )
                                            renaming ( setoid to permSetoid
                                                     ; _≈_ to _≈ₚ_
                                                     ; _≟_ to _≟ₚ_
@@ -581,12 +581,12 @@ of `Sym(n)`, since `φ(g)` is the identity exactly when `g⁻¹` acts as 1 does.
     to f = trans
       (Equivalence.from (permutation≈⇔ (g ⁻¹) ε)
         (Equivalence.from ε-step (Equivalence.from ⁻¹-step f)))
-      (trans permutation-ε (sym (cong images εₛ≡idₚ)))
+      (trans permutation-ε (sym images-εₛ))
 
     from : represent g ≈ₚ εₛ → Fixes g
     from e = Equivalence.to ⁻¹-step (Equivalence.to ε-step
       (Equivalence.to (permutation≈⇔ (g ⁻¹) ε)
-        (trans e (trans (cong images εₛ≡idₚ) (sym permutation-ε)))))
+        (trans e (trans images-εₛ (sym permutation-ε)))))
 ```
 
 `φ(g) = φ(h)` exactly when `g` and `h` lie in one right coset of the kernel,
